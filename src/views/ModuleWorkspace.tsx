@@ -32,9 +32,9 @@ interface ModuleWorkspaceProps {
 }
 
 const TABS: Array<{ id: WorkspaceTab; index: string; label: string }> = [
-  { id: 'lesson', index: '01', label: 'Materi & Bedah Sintaks' },
-  { id: 'challenge', index: '02', label: 'Tantangan Kode' },
-  { id: 'scratch', index: '03', label: 'Buat Dari Nol' },
+  { id: 'lesson', index: '01', label: 'Materi' },
+  { id: 'challenge', index: '02', label: 'Latihan Kode' },
+  { id: 'scratch', index: '03', label: 'Buat dari Nol' },
   { id: 'lab', index: '04', label: 'Praktik di Laptop' },
   { id: 'quiz', index: '05', label: 'Kuis & Catatan' },
 ];
@@ -70,7 +70,7 @@ export function ModuleWorkspace({
   const showPrereqTip = Boolean(prevPhaseObj && prevPhaseScore < 50);
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
+    <div className="mx-auto max-w-5xl px-5 py-8 sm:px-8">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-app-border pb-4">
         <button
           type="button"
@@ -132,36 +132,36 @@ export function ModuleWorkspace({
         </div>
       )}
 
-      <header className="app-card-shadow mt-6 rounded-2xl border border-app-border bg-app-surface p-6">
+      <header className="mt-6 rounded-lg border border-app-border bg-app-surface p-5 sm:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-4">
-          <p className="font-mono text-xs uppercase tracking-wider text-app-accent">
+          <p className="font-mono text-xs text-app-accent">
             Fase {String(phase.id).padStart(2, '0')} · {phase.layer}
           </p>
-          <div className="flex flex-wrap items-center gap-4 font-mono text-xs text-app-muted">
+          <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-app-muted">
             <span>
-              Sub-Modul: {breakdown.completedSubmoduleCount}/{SUBMODULES_PER_PHASE}
+              Materi {breakdown.completedSubmoduleCount}/{SUBMODULES_PER_PHASE}
             </span>
             <span>
-              Praktik Laptop: {breakdown.completedLabStepCount}/{phase.handsOnLab.steps.length}
+              Laptop {breakdown.completedLabStepCount}/{phase.handsOnLab.steps.length}
             </span>
-            <span>Estimasi ~{phase.estimatedMinutes} menit</span>
-            <span className="rounded-md bg-app-elevated px-2.5 py-0.5 font-semibold text-app-brand">
-              Penguasaan: {breakdown.total}/100 ({breakdown.grade})
+            <span>~{phase.estimatedMinutes} menit</span>
+            <span className="font-semibold text-app-ink tabular-nums">
+              {breakdown.total}/100 ({breakdown.grade})
             </span>
           </div>
         </div>
-        <h1 className="mt-2.5 font-serif text-3xl font-semibold tracking-tight text-app-ink sm:text-4xl">
+        <h1 className="mt-2 font-serif text-2xl font-semibold tracking-tight text-app-ink sm:text-3xl">
           {phase.title}
         </h1>
-        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-app-body">{phase.subtitle}</p>
-        <p className="mt-3.5 rounded-lg border border-app-border bg-app-elevated/70 px-3.5 py-2 font-mono text-xs text-app-body">
-          <span className="font-semibold text-app-brand">Milestone TokoKarsa POS:</span>{' '}
+        <p className="mt-2.5 max-w-3xl text-sm leading-relaxed text-app-body">{phase.subtitle}</p>
+        <p className="mt-3 border-l-2 border-app-accent/60 pl-3 text-xs text-app-muted">
+          <span className="font-medium text-app-ink">Target akhir fase ini:</span>{' '}
           {phase.posMilestone}
         </p>
       </header>
 
       <div
-        className="mt-6 flex flex-wrap gap-2 rounded-xl border border-app-border bg-app-surface p-1.5"
+        className="mt-6 flex flex-wrap gap-1 border-b border-app-border"
         role="tablist"
       >
         {TABS.map((tab) => {
@@ -173,13 +173,13 @@ export function ModuleWorkspace({
               role="tab"
               aria-selected={isActive}
               onClick={() => onSelectTab(tab.id)}
-              className={`rounded-lg px-3.5 py-2 text-xs font-medium transition-all sm:text-sm ${
+              className={`-mb-px border-b-2 px-3.5 py-2.5 text-xs font-medium transition-colors sm:text-sm ${
                 isActive
-                  ? 'bg-app-elevated font-semibold text-app-ink shadow-sm ring-1 ring-app-border-strong'
-                  : 'text-app-muted hover:bg-app-elevated/50 hover:text-app-ink'
+                  ? 'border-app-accent text-app-ink'
+                  : 'border-transparent text-app-muted hover:text-app-ink'
               }`}
             >
-              <span className="mr-1.5 font-mono text-xs text-app-accent">{tab.index}</span>
+              <span className="mr-1.5 font-mono text-[11px] text-app-muted">{tab.index}</span>
               {tab.label}
             </button>
           );

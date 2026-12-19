@@ -162,7 +162,7 @@ export const PHASE_5: RawPhaseModule = {
       estimatedMinutes: 25,
       paragraphs: [
         'Memilih tipe data SQL yang tepat bukan soal estetika, melainkan soal keakuratan dan kecepatan. Aturan emas untuk uang di PostgreSQL: JANGAN PERNAH memakai FLOAT, REAL, atau DOUBLE PRECISION! Tipe floating-point biner tidak dapat merepresentasikan pecahan desimal secara eksak (0.1 + 0.2 !== 0.3), yang akan menyebabkan selisih receh pada laporan kas toko. Untuk Rupiah (tanpa sen), gunakan INTEGER atau BIGINT. Untuk mata uang berdesimal (USD/EUR), gunakan NUMERIC(12, 2) atau simpan dalam satuan terkecil (sen) sebagai BIGINT.',
-        'Untuk waktu, selalu gunakan TIMESTAMPTZ (timestamp with time zone), BUKAN TIMESTAMP polos. TIMESTAMPTZ menyimpan momen waktu absolut dalam UTC lalu menampilkannya sesuai zona waktu sesi klien—sangat krusial saat server database berada di Singapura (UTC+0) sementara toko buka di Jakarta (WIB/UTC+7). Untuk teks, di PostgreSQL tidak ada penalti performa memakai TEXT dibanding VARCHAR(255), tetapi tambahkan CHECK (char_length(name) <= 150) jika ingin membatasi panjang input.',
+        'Untuk waktu, pakai `TIMESTAMPTZ` (`timestamp with time zone`), bukan `TIMESTAMP` biasa. `TIMESTAMPTZ` menyimpan waktu dalam UTC lalu menampilkannya sesuai zona waktu lokal — penting kalau server ada di Singapura (UTC+0) sedangkan toko buka di Jakarta (WIB/UTC+7). Untuk teks, di PostgreSQL `TEXT` tidak lebih lambat dari `VARCHAR(255)`; kalau mau membatasi panjang, cukup tambah `CHECK (char_length(name) <= 150)`.',
         'Database Constraints (NOT NULL, UNIQUE, CHECK, FOREIGN KEY) adalah sabuk pengaman terakhir yang TIDAK BISA ditembus oleh bug backend, skrip migrasi manual, maupun kode buatan AI yang ceroboh. Memasang CHECK (stock >= 0) di tabel products berarti mustahil secara matematis saldo stok di database menjadi -1!',
         'Di aplikasi bisnis nyata, kita jarang menghapus data master (produk, pelanggan, kasir) memakai DELETE FROM products karena akan memutus referensi riwayat struk masa lalu. Standar industri adalah Soft Delete: tambahkan kolom is_active BOOLEAN NOT NULL DEFAULT TRUE (atau deleted_at TIMESTAMPTZ NULL) sehingga produk nonaktif hilang dari layar kasir baru, tetapi tetap utuh terbaca di laporan akuntansi tahun lalu.'
       ],
@@ -178,7 +178,7 @@ export const PHASE_5: RawPhaseModule = {
         ]
       },
       dissectedCode: {
-        title: 'Bedah Tabel Master products dengan Benteng Constraint Lengkap',
+        title: 'Bedah Tabel Master products dengan Constraint Lengkap',
         language: 'sql',
         caption: 'Setiap constraint pada kolom ini melindungi toko dari data korup bahkan sebelum baris disimpan ke disk.',
         lines: [
@@ -761,7 +761,7 @@ export const PHASE_5: RawPhaseModule = {
     guidedSteps: [
       {
         stepNumber: 1,
-        title: 'Buat Tabel Master products dengan Benteng Constraint',
+        title: 'Buat Tabel Master products dengan Constraint Lengkap',
         instruction:
           'Tulis CREATE TABLE products yang memiliki id SERIAL PRIMARY KEY, sku TEXT NOT NULL UNIQUE, name TEXT NOT NULL, price INTEGER NOT NULL CHECK (price >= 0), dan stock INTEGER NOT NULL CHECK (stock >= 0).',
         whyItMatters:
@@ -860,7 +860,7 @@ COMMIT;
 `,
     rules: [
       { id: 'r1', label: 'Menciptakan tabel products dengan SKU UNIQUE dan harga INTEGER', anyPatterns: ['create table products', 'unique'] },
-      { id: 'r2', label: 'Memasang benteng constraint CHECK (stock >= 0)', anyPatterns: ['check (stock >= 0)', 'check(stock >= 0)'] },
+      { id: 'r2', label: 'Memasang constraint CHECK (stock >= 0)', anyPatterns: ['check (stock >= 0)', 'check(stock >= 0)'] },
       { id: 'r3', label: 'Menciptakan tabel orders dengan stempel waktu TIMESTAMPTZ', anyPatterns: ['create table orders', 'timestamptz'] },
       { id: 'r4', label: 'Menciptakan junction table order_items dengan Foreign Key REFERENCES', anyPatterns: ['create table order_items', 'references'] },
       { id: 'r5', label: 'Menyimpan snapshot harga historis (unit_price)', anyPatterns: ['unit_price'] },
@@ -876,7 +876,7 @@ COMMIT;
   quiz: [
     {
       id: 'p5-q1',
-      question: 'Mengapa tipe data FLOAT/DOUBLE dilarang keras untuk menyimpan harga barang dan total uang di PostgreSQL?',
+      question: 'Kenapa tipe data FLOAT/DOUBLE sebaiknya tidak dipakai untuk menyimpan harga barang dan uang di PostgreSQL?',
       options: [
         'Karena PostgreSQL tidak mendukung tipe data FLOAT',
         'Karena representasi biner floating-point menimbulkan galat pembulatan desimal sehingga saldo kas bisa selisih',

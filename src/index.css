@@ -1,70 +1,71 @@
 @import "tailwindcss";
 
 :root,
+[data-theme="charcoal"],
 [data-theme="midnight"] {
   color-scheme: dark;
-  --theme-canvas: #0B1120;
-  --theme-surface: #111A2E;
-  --theme-elevated: #17233C;
-  --theme-hover: #1E2E4F;
-  --theme-border: #223252;
-  --theme-border-strong: #324873;
-  --theme-rule: #354E7D;
+  --theme-canvas: #141416;
+  --theme-surface: #1B1B1E;
+  --theme-elevated: #232327;
+  --theme-hover: #2A2A2F;
+  --theme-border: #2C2C32;
+  --theme-border-strong: #3C3C44;
+  --theme-rule: #46464F;
 
-  --theme-ink: #F1F5F9;
-  --theme-body: #CBD5E1;
-  --theme-muted: #8FA3C0;
+  --theme-ink: #EAEAE6;
+  --theme-body: #C9C9C3;
+  --theme-muted: #8E8E88;
 
-  --theme-brand: #38BDF8;
-  --theme-primary: #2563EB;
-  --theme-primary-hover: #1D4ED8;
-  --theme-accent: #FBBF24;
-  --theme-accent-soft: rgba(245, 158, 11, 0.13);
+  --theme-brand: #E2DFD5;
+  --theme-primary: #3F5E57;
+  --theme-primary-hover: #4B6E66;
+  --theme-accent: #C79A5A;
+  --theme-accent-soft: rgba(199, 154, 90, 0.12);
 
-  --theme-success: #34D399;
-  --theme-success-soft: rgba(16, 185, 129, 0.15);
-  --theme-success-border: rgba(52, 211, 153, 0.45);
+  --theme-success: #79B895;
+  --theme-success-soft: rgba(121, 184, 149, 0.12);
+  --theme-success-border: rgba(121, 184, 149, 0.34);
 
-  --theme-danger: #FB7185;
-  --theme-danger-soft: rgba(244, 63, 94, 0.15);
-  --theme-danger-border: rgba(251, 113, 133, 0.45);
+  --theme-danger: #D88484;
+  --theme-danger-soft: rgba(216, 132, 132, 0.12);
+  --theme-danger-border: rgba(216, 132, 132, 0.34);
 
-  --theme-glow-a: rgba(56, 189, 248, 0.13);
-  --theme-glow-b: rgba(245, 158, 11, 0.08);
-  --theme-shadow: 0 12px 32px -12px rgba(2, 6, 23, 0.65);
+  --theme-glow-a: transparent;
+  --theme-glow-b: transparent;
+  --theme-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
 [data-theme="forest"] {
   color-scheme: dark;
-  --theme-canvas: #0A1413;
-  --theme-surface: #10201E;
-  --theme-elevated: #162B28;
-  --theme-hover: #1E3935;
-  --theme-border: #23423D;
-  --theme-border-strong: #315B54;
-  --theme-rule: #386860;
+  --theme-canvas: #121716;
+  --theme-surface: #181F1D;
+  --theme-elevated: #1F2826;
+  --theme-hover: #273330;
+  --theme-border: #2A3633;
+  --theme-border-strong: #384844;
+  --theme-rule: #42544F;
 
-  --theme-ink: #ECFDF5;
-  --theme-body: #C8DFDA;
-  --theme-muted: #89ACA5;
+  --theme-ink: #E6ECEA;
+  --theme-body: #C2CDC9;
+  --theme-muted: #869691;
 
-  --theme-brand: #5EEAD4;
-  --theme-primary: #0D9488;
-  --theme-primary-hover: #0F766E;
-  --theme-accent: #FBBF24;
-  --theme-accent-soft: rgba(245, 158, 11, 0.13);
+  --theme-brand: #CFE0D9;
+  --theme-primary: #356158;
+  --theme-primary-hover: #407368;
+  --theme-accent: #C79A5A;
+  --theme-accent-soft: rgba(199, 154, 90, 0.12);
 
-  --theme-success: #4ADE80;
-  --theme-success-soft: rgba(34, 197, 94, 0.15);
-  --theme-success-border: rgba(74, 222, 128, 0.45);
+  --theme-success: #7EC199;
+  --theme-success-soft: rgba(126, 193, 153, 0.12);
+  --theme-success-border: rgba(126, 193, 153, 0.34);
 
-  --theme-danger: #FDA4AF;
-  --theme-danger-soft: rgba(244, 63, 94, 0.15);
-  --theme-danger-border: rgba(253, 164, 175, 0.45);
+  --theme-danger: #D9898E;
+  --theme-danger-soft: rgba(217, 137, 142, 0.12);
+  --theme-danger-border: rgba(217, 137, 142, 0.34);
 
-  --theme-glow-a: rgba(45, 212, 191, 0.12);
-  --theme-glow-b: rgba(245, 158, 11, 0.07);
-  --theme-shadow: 0 12px 32px -12px rgba(2, 12, 10, 0.65);
+  --theme-glow-a: transparent;
+  --theme-glow-b: transparent;
+  --theme-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
 [data-theme="sepia"] {
@@ -95,9 +96,9 @@
   --theme-danger-soft: rgba(159, 29, 44, 0.11);
   --theme-danger-border: rgba(159, 29, 44, 0.4);
 
-  --theme-glow-a: rgba(15, 76, 92, 0.08);
-  --theme-glow-b: rgba(180, 83, 9, 0.08);
-  --theme-shadow: 0 10px 26px -12px rgba(68, 52, 32, 0.18);
+  --theme-glow-a: transparent;
+  --theme-glow-b: transparent;
+  --theme-shadow: 0 1px 2px rgba(68, 52, 32, 0.1);
 }
 
 @theme {
@@ -136,13 +137,9 @@
   body {
     font-family: var(--font-sans);
     background-color: var(--theme-canvas);
-    background-image:
-      radial-gradient(ellipse 80% 48% at 14% -8%, var(--theme-glow-a), transparent 60%),
-      radial-gradient(ellipse 60% 40% at 88% -4%, var(--theme-glow-b), transparent 55%);
-    background-attachment: fixed;
     color: var(--theme-ink);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-    transition: background-color 0.25s ease, color 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   h1, h2 {

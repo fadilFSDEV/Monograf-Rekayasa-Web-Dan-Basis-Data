@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Layers, Palette } from 'lucide-react';
+import { Palette } from 'lucide-react';
 import { getPhaseById } from './data/curriculum';
 import type { AppView, MasteryProgressState, PhaseId, WorkspaceTab } from './types';
 import {
@@ -107,35 +107,27 @@ export function App() {
 
   return (
     <div className="min-h-screen text-app-ink antialiased">
-      <header className="sticky top-0 z-30 border-b border-app-border bg-app-surface/85 backdrop-blur-md">
-        <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-2.5 sm:px-8">
+      <header className="sticky top-0 z-30 border-b border-app-border bg-app-canvas/95 backdrop-blur-sm">
+        <div className="mx-auto flex min-h-14 max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-2 sm:px-8">
           <button
             type="button"
             onClick={() => setView('home')}
-            className="group flex items-center gap-3 text-left"
+            className="group flex items-baseline gap-2.5 text-left"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-app-border-strong bg-app-elevated text-app-brand transition-colors group-hover:border-app-brand">
-              <Layers className="h-4 w-4" />
+            <span className="font-serif text-base font-semibold tracking-tight text-app-ink transition-colors group-hover:text-app-accent sm:text-lg">
+              Catatan Web &amp; DB
             </span>
-            <div>
-              <span className="block font-serif text-base font-semibold tracking-tight text-app-ink sm:text-lg">
-                Monograf Web &amp; DB
-              </span>
-              <span className="block font-mono text-[11px] text-app-muted">
-                Studi Kasus TokoKarsa POS
-              </span>
-            </div>
+            <span className="hidden font-mono text-[11px] text-app-muted sm:inline">
+              TokoKarsa POS
+            </span>
           </button>
 
-          <nav
-            aria-label="Navigasi Utama"
-            className="flex items-center gap-1 rounded-lg border border-app-border bg-app-elevated/80 p-1"
-          >
+          <nav aria-label="Navigasi Utama" className="flex items-center gap-1">
             {(
               [
                 ['home', 'Daftar Fase'],
-                ['workspace', 'Ruang Belajar'],
-                ['transcript', 'Transkrip'],
+                ['workspace', 'Belajar'],
+                ['transcript', 'Progres'],
               ] as const
             ).map(([id, label]) => {
               const active = view === id;
@@ -144,9 +136,9 @@ export function App() {
                   key={id}
                   type="button"
                   onClick={() => setView(id)}
-                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition-all sm:text-sm ${
+                  className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
                     active
-                      ? 'bg-app-surface text-app-brand shadow-sm ring-1 ring-app-border-strong'
+                      ? 'bg-app-elevated text-app-ink'
                       : 'text-app-muted hover:text-app-ink'
                   }`}
                 >
@@ -275,15 +267,13 @@ export function App() {
         )}
       </main>
 
-      <footer className="mt-16 border-t border-app-border bg-app-surface/75">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-xs text-app-muted sm:px-8">
+      <footer className="mt-16 border-t border-app-border">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-xs text-app-muted sm:px-8">
           <p>
-            Monograf Penguasaan Web &amp; Basis Data — {TOTAL_PHASES} Fase · {TOTAL_SUBMODULES}{' '}
-            Sub-Modul · Jalur Praktik Laptop Nyata · Studi Kasus TokoKarsa POS
+            Catatan belajar pribadi · {TOTAL_PHASES} fase, {TOTAL_SUBMODULES} sub-modul · Studi
+            kasus TokoKarsa POS
           </p>
-          <p className="font-mono text-[11px]">
-            Progres, Tema &amp; Catatan Tersimpan Otomatis di Browser Lokal
-          </p>
+          <p className="font-mono text-[11px]">Tersimpan otomatis di browser ini</p>
         </div>
       </footer>
     </div>

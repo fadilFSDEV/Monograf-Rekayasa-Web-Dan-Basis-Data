@@ -73,39 +73,35 @@ export function LessonWorkspace({
 
   return (
     <div className="space-y-8">
-      <section className="rounded-xl border border-app-border bg-app-surface p-5 space-y-4">
+      <section className="rounded-lg border border-app-border bg-app-surface p-5 space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <p className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-app-accent">
-            <Layers className="h-3.5 w-3.5" />
-            Peta Arsitektur Fase {String(phase.id).padStart(2, '0')} · Apa, Butuh Apa &amp; Kenapa
+          <p className="inline-flex items-center gap-1.5 text-xs font-medium text-app-ink">
+            <Layers className="h-3.5 w-3.5 text-app-muted" />
+            Gambaran singkat Fase {String(phase.id).padStart(2, '0')}
           </p>
-          <span className="font-mono text-xs font-semibold text-app-brand">
-            Progres Baca: {completedCount}/{totalSubs} Sub-Modul Tuntas
+          <span className="font-mono text-xs text-app-muted">
+            Dibaca {completedCount}/{totalSubs}
           </span>
         </div>
 
-        <div className="rounded-lg border border-app-border bg-app-elevated/70 px-4 py-2.5 font-mono text-xs text-app-brand overflow-x-auto">
+        <div className="rounded-md border border-app-border bg-app-elevated/60 px-3.5 py-2 font-mono text-xs text-app-body overflow-x-auto">
           {phaseGuide.flowSummary}
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="rounded-lg border border-app-border bg-app-elevated/45 p-3.5 text-xs leading-relaxed">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-app-brand">
-              Apa yang Kita Bangun di Fase Ini?
-            </p>
+          <div className="border-l-2 border-app-border-strong pl-3.5 text-xs leading-relaxed">
+            <p className="font-medium text-app-ink">Yang dibuat di fase ini</p>
             <p className="mt-1 text-app-body">{phaseGuide.whatWeBuild}</p>
           </div>
-          <div className="rounded-lg border border-app-border bg-app-elevated/45 p-3.5 text-xs leading-relaxed">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-app-accent">
-              Kenapa Secara Arsitektur Harus Begitu?
-            </p>
+          <div className="border-l-2 border-app-accent/60 pl-3.5 text-xs leading-relaxed">
+            <p className="font-medium text-app-ink">Kenapa dibuat begitu</p>
             <p className="mt-1 text-app-body">{phaseGuide.whyItMatters}</p>
           </div>
         </div>
 
-        <details className="rounded-lg border border-app-border bg-app-elevated/30 px-4 py-2.5 text-xs">
-          <summary className="cursor-pointer font-mono text-[11px] font-semibold uppercase tracking-wider text-app-muted hover:text-app-ink">
-            Lihat Daftar Komponen yang Dibutuhkan &amp; Target Kompetensi ({phase.objectives.length} Poin)
+        <details className="rounded-md border border-app-border bg-app-elevated/35 px-3.5 py-2 text-xs">
+          <summary className="cursor-pointer font-medium text-app-muted hover:text-app-ink">
+            Lihat komponen yang dipakai &amp; target belajar ({phase.objectives.length} poin)
           </summary>
           <div className="mt-3 space-y-4 border-t border-app-border pt-3">
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -444,24 +440,24 @@ export function LessonWorkspace({
 
           {activeSub.pitfalls && activeSub.pitfalls.length > 0 && (
             <section className="space-y-3">
-              <p className="font-mono text-xs uppercase tracking-wider text-app-danger">
-                Jebakan Umum &amp; Solusi Standar Industri
+              <p className="text-xs font-medium text-app-danger">
+                Kesalahan yang sering kejadian
               </p>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {activeSub.pitfalls.map((pitfall, idx) => (
                   <div
                     key={idx}
-                    className="rounded-xl border border-app-border bg-app-elevated/55 p-4 text-xs leading-relaxed"
+                    className="rounded-lg border border-app-border bg-app-surface p-4 text-xs leading-relaxed"
                   >
-                    <h4 className="font-serif text-sm font-semibold text-app-ink">
+                    <h4 className="font-sans text-sm font-medium text-app-ink">
                       {pitfall.title}
                     </h4>
-                    <p className="mt-2 text-app-danger">
-                      <span className="font-mono font-semibold uppercase">Kesalahan:</span>{' '}
+                    <p className="mt-2 text-app-body">
+                      <span className="font-medium text-app-danger">Yang keliru:</span>{' '}
                       {pitfall.mistake}
                     </p>
-                    <p className="mt-2 text-app-success">
-                      <span className="font-mono font-semibold uppercase">Standar Industri:</span>{' '}
+                    <p className="mt-2 text-app-body">
+                      <span className="font-medium text-app-success">Cara benarnya:</span>{' '}
                       {pitfall.industryFix}
                     </p>
                   </div>
@@ -471,12 +467,12 @@ export function LessonWorkspace({
           )}
 
           {showSimulatorHere && (
-            <section className="rounded-xl border border-app-brand/40 bg-app-elevated/75 p-5">
+            <section className="rounded-lg border border-app-border-strong bg-app-surface p-5">
               <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-app-border pb-3.5">
                 <div>
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-app-accent">
-                    Laboratorium Interaktif Fase {String(phase.id).padStart(2, '0')} · Bobot{' '}
-                    {SCORE_WEIGHTS.simulator} Poin
+                  <p className="font-mono text-[11px] text-app-muted">
+                    Simulasi Fase {String(phase.id).padStart(2, '0')} · bobot{' '}
+                    {SCORE_WEIGHTS.simulator} poin
                   </p>
                   <h3 className="mt-0.5 font-serif text-xl font-semibold text-app-ink">
                     {phase.simulatorTitle}
@@ -486,11 +482,11 @@ export function LessonWorkspace({
                   </p>
                 </div>
                 <span
-                  className={`font-mono text-xs font-semibold ${
-                    progress.simulatorExplored ? 'text-app-success' : 'text-app-accent'
+                  className={`font-mono text-xs ${
+                    progress.simulatorExplored ? 'text-app-success' : 'text-app-muted'
                   }`}
                 >
-                  {progress.simulatorExplored ? '[x] TEREKSPLORASI' : '[ ] UJI SIMULATOR'}
+                  {progress.simulatorExplored ? 'Sudah dicoba' : 'Belum dicoba'}
                 </span>
               </div>
               <PhaseSimulatorHost phaseId={phase.id} onInteract={onSimulatorInteract} />
@@ -498,25 +494,24 @@ export function LessonWorkspace({
           )}
 
           {primaryPitfall && (
-            <section className="rounded-xl border border-app-border-strong bg-app-surface p-5">
+            <section className="rounded-lg border border-app-border bg-app-surface p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-app-accent">
-                  <HelpCircle className="h-3.5 w-3.5" />
-                  Cek Pemahaman Cepat · Sub-Modul {activeSub.code}
+                <p className="inline-flex items-center gap-1.5 text-xs font-medium text-app-ink">
+                  <HelpCircle className="h-3.5 w-3.5 text-app-muted" />
+                  Cek cepat · {activeSub.code}
                 </p>
                 {microChoice && (
                   <span
-                    className={`font-mono text-[11px] font-semibold ${
+                    className={`font-mono text-[11px] font-medium ${
                       microChoice === 'fix' ? 'text-app-success' : 'text-app-danger'
                     }`}
                   >
-                    {microChoice === 'fix' ? 'TEPAT!' : 'KURANG TEPAT'}
+                    {microChoice === 'fix' ? 'Benar' : 'Coba lagi'}
                   </span>
                 )}
               </div>
-              <p className="mt-2 text-sm font-semibold text-app-ink">
-                Untuk kasus &quot;{primaryPitfall.title}&quot;, pendekatan mana yang benar secara
-                standar industri?
+              <p className="mt-2 text-sm font-medium text-app-ink">
+                Di kasus &quot;{primaryPitfall.title}&quot;, mana cara yang lebih aman?
               </p>
               <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {(fixFirst

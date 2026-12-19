@@ -42,7 +42,7 @@ export const PHASE_4: RawPhaseModule = {
         rows: [
           ['Validasi form cepat (input kosong)', 'Wajib (demi UX cepat)', 'WAJIB ULANG (demi keamanan)'],
           ['Menghitung estimasi subtotal di layar', 'Boleh (hanya pratinjau)', 'WAJIB HITUNG ULANG dari harga DB'],
-          ['Menyimpan API Key & Password DB', 'DILARANG KERAS (bisa dilihat user)', 'Wajib lewat process.env server'],
+          ['Menyimpan API Key & Password DB', 'Jangan di sini (bisa dilihat user)', 'Simpan lewat process.env di server'],
           ['Memeriksa hak akses Owner vs Kasir', 'Hanya menyembunyikan tombol UI', 'WAJIB TOLAK (403) di middleware server']
         ]
       },

@@ -41,7 +41,7 @@ export const PHASE_0: RawPhaseModule = {
           },
           {
             component: 'server/package.json',
-            purpose: 'KTP proyek backend yang memegang express, pg (driver Postgres), cors, dotenv, dan tsx.',
+            purpose: 'Daftar paket backend (express, pg, cors, dotenv, tsx) dan skrip terminal.',
           },
           {
             component: 'client/ (Vite + React + TS)',
@@ -53,8 +53,8 @@ export const PHASE_0: RawPhaseModule = {
         'Windows PowerShell 5.1 bawaan menolak operator penggabung "&&" (muncul error: The token && is not a valid statement separator). Ketik perintah satu baris demi satu baris dengan Enter! Selain itu, saat server Vite/Express sudah menyala, terminal memang sengaja "terkunci" menjaga server—jangan di-terminate, cukup klik tombol "+" di IDE untuk membuka tab terminal baru.',
       paragraphs: [
         'Tantangan terbesar pemula murni (0% pengalaman terminal) setelah membaca teori adalah kebingungan fisik saat berhadapan dengan layar kosong di laptop sendiri: "Tombol apa yang harus saya klik untuk membuka terminal? Bagaimana cara membuat folder `src/` atau file `.env`? Di mana menaruh kode tampilan dan kode database?" Pertama, bukalah folder kerja Anda di VS Code (tekan `Ctrl + \`` untuk membuka panel Terminal di bawah) atau IntelliJ / WebStorm (tekan `Alt + F12`). Perhatikan tulisan di kiri kursor seperti `PS C:\\Users\\nama\\Downloads>`—itulah alamat folder tempat Anda sedang berdiri. Untuk aplikasi web modern, kita membuat satu folder induk proyek `tokokarsa-pos/`, lalu membaginya tegas menjadi dua ruang kerja terpisah: `client/` (berisi antarmuka React + Vite yang berjalan di browser kasir) dan `server/` (berisi API Node.js + Express yang berbicara dengan database PostgreSQL).',
-        'Setiap ruang kerja Node.js dikendalikan oleh satu file KTP proyek bernama `package.json`. File ini mencatat 3 hal krusial: (1) `dependencies` — pustaka yang wajib ikut berjalan saat aplikasi dipakai pengguna (seperti `react` di client, atau `express` dan `pg` di server), (2) `devDependencies` — alat bantu khusus saat ngoding/kompilasi di laptop (seperti `typescript`, `vite`, `tsx`), dan (3) `scripts` — tombol pintas perintah terminal seperti `npm run dev` atau `npm run build`.',
-        'Saat Anda menjalankan `npm install`, npm mengunduh ratusan kode pustaka ke folder `node_modules/` dan mengunci nomor versi eksaknya di `package-lock.json`. Aturan suci nomor satu: `package.json` dan `package-lock.json` WAJIB disimpan ke Git agar rekan setim mendapat versi paket yang identik, sedangkan folder `node_modules/` DILARANG KERAS dimasukkan ke Git karena ukurannya ratusan megabyte dan selalu bisa dibangun ulang kapan saja lewat perintah `npm install`!',
+        'Setiap folder Node.js punya satu file konfigurasi utama bernama `package.json`. Isinya tiga hal: (1) `dependencies` — paket yang ikut jalan saat aplikasi dipakai (misalnya `react` di client, atau `express` dan `pg` di server), (2) `devDependencies` — alat bantu saat ngoding saja (seperti `typescript`, `vite`, `tsx`), dan (3) `scripts` — pintasan perintah terminal seperti `npm run dev` atau `npm run build`.',
+        'Waktu kamu menjalankan `npm install`, npm mengunduh semua paket ke folder `node_modules/` dan mengunci versinya di `package-lock.json`. Simpan `package.json` dan `package-lock.json` ke Git supaya versi paketnya selalu sama di komputer lain, tapi jangan masukkan `node_modules/` karena ukurannya besar dan bisa dipasang ulang kapan saja lewat `npm install`.',
         'Agar pemula punya "tombol undo" permanen sejak hari pertama, kenali 4 perintah Git dasar yang langsung dipakai di setiap lab: `git status` (cek file apa saja yang berubah dan pastikan `.env` tidak ikut terlacak), `git add .` (menandai perubahan siap simpan), dan `git commit -m "pesan singkat"` (mengunci titik simpanan lokal). Strategi branching tim & CI/CD akan didalami nanti di Fase 08, namun kebiasaan `commit` kecil di akhir setiap langkah sudah bisa Anda mulai dari sini.'
       ],
       analogy:
@@ -96,7 +96,7 @@ export const PHASE_0: RawPhaseModule = {
             code: 'npm install express pg cors dotenv',
             syntaxFocus: 'Instalasi Runtime Dependencies Server',
             explanation: 'Memasang framework HTTP (express), kabel driver PostgreSQL (pg), pengatur izin lintas port (cors), dan pembaca .env (dotenv).',
-            whyUsed: 'Keempat paket inti ini adalah tulang punggung server backend Node.js produksi.'
+            whyUsed: 'Empat paket ini adalah kebutuhan dasar untuk membuat server Express yang terhubung ke PostgreSQL.'
           },
           {
             code: 'npm install -D typescript tsx @types/node @types/express @types/pg @types/cors',

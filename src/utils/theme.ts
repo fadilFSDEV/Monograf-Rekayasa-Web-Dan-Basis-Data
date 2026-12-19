@@ -1,4 +1,4 @@
-export type UiThemeId = 'midnight' | 'forest' | 'sepia';
+export type UiThemeId = 'charcoal' | 'forest' | 'sepia';
 
 export interface UiThemeOption {
   id: UiThemeId;
@@ -6,25 +6,25 @@ export interface UiThemeOption {
   swatch: string;
 }
 
-const THEME_STORAGE_KEY = 'tokokarsa_ui_theme';
+const THEME_STORAGE_KEY = 'tokokarsa_ui_theme_v2';
 
 export const UI_THEMES: UiThemeOption[] = [
-  { id: 'midnight', label: 'Malam', swatch: '#38BDF8' },
-  { id: 'forest', label: 'Zamrud', swatch: '#34D399' },
-  { id: 'sepia', label: 'Sepia', swatch: '#D97706' },
+  { id: 'charcoal', label: 'Arang', swatch: '#52525B' },
+  { id: 'forest', label: 'Hutan', swatch: '#4B6E66' },
+  { id: 'sepia', label: 'Kertas', swatch: '#B89B72' },
 ];
 
 export function loadUiTheme(): UiThemeId {
-  if (typeof window === 'undefined') return 'midnight';
+  if (typeof window === 'undefined') return 'charcoal';
   try {
     const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved === 'midnight' || saved === 'forest' || saved === 'sepia') {
+    if (saved === 'charcoal' || saved === 'forest' || saved === 'sepia') {
       return saved;
     }
   } catch {
-    // Default to midnight
+    // Default to charcoal
   }
-  return 'midnight';
+  return 'charcoal';
 }
 
 export function applyUiTheme(theme: UiThemeId): void {
