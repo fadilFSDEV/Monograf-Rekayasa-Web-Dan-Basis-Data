@@ -616,7 +616,7 @@ export function CodelabWorkspace({
           {showSolution && (
             <div className="overflow-hidden rounded-md border border-app-border">
               <div className="flex items-center justify-between border-b border-app-border bg-app-elevated px-4 py-2 font-mono text-xs text-app-brand">
-                <span>Solusi Referensi Standar Industri ({phase.scratchMission.fileName})</span>
+                <span>Contoh Solusi Referensi ({phase.scratchMission.fileName})</span>
                 <button
                   type="button"
                   onClick={() => {

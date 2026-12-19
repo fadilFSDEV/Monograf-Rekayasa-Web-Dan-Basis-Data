@@ -125,7 +125,7 @@ export const PHASE_ARCHITECTURE_GUIDES: Record<PhaseId, LabArchitectureOverview>
     components: [
       {
         component: 'Migrasi DDL SQL + Constraints (CHECK >= 0)',
-        purpose: 'Benteng terakhir di tingkat database yang menolak harga pecahan float maupun stok negatif.',
+        purpose: 'Validasi akhir di tingkat basis data yang mencegah harga desimal float maupun stok bernilai negatif.',
       },
       {
         component: 'Snapshot unit_price di order_items',

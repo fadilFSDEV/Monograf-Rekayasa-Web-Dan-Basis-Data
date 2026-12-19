@@ -2118,7 +2118,7 @@ git commit -m "feat(phase-4): implement express pos routes, centralized error ha
           'Tulis File Migrasi SQL Pertama & Data Produk Awal (server/db/migrations/001_init_pos.sql)',
         goal: 'Merancang skema relasional 3 tabel (products, orders, order_items) dengan tipe INTEGER bulat untuk uang Rupiah, CHECK constraint anti-stok-minus, indeks waktu transaksi, dan 4 produk awal.',
         whyArchitecturally:
-          'Menaruh CHECK (stock >= 0) dan ON DELETE RESTRICT langsung di tabel PostgreSQL menciptakan benteng pertahanan terakhir yang tidak bisa ditembus bug aplikasi mana pun.',
+          'Menerapkan CHECK (stock >= 0) dan ON DELETE RESTRICT langsung pada skema PostgreSQL memberikan jaminan integritas data terakhir apabila terjadi kesalahan logika pada aplikasi.',
         fileSnippets: [
           {
             filePath: 'tokokarsa-pos/server/db/migrations/001_init_pos.sql',

@@ -74,7 +74,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
     plainExplanation:
       'Karena kita memisahkan ruang tampilan kasir (React di pintu nomor 3000) dan ruang dapur server (Express di pintu nomor 4000), browser otomatis curiga saat tampilan pintu 3000 mencoba meminta data ke pintu 4000. Fitur satpam bawaan browser ini bernama CORS. Di sini kita belajar cara memberi "surat izin resmi" di sisi server Express serta memasang jalur terowongan (Vite Proxy) supaya keduanya bisa mengobrol lancar tanpa pesan merah di browser.',
     reassurance:
-      'Jika suatu hari Anda melihat tulisan merah "Blocked by CORS policy" di browser, jangan panik dan jangan merasa kode tampilan Anda rusak. Itu hampir selalu berarti server belakang Anda lupa memberi izin port, atau server belakangnya belum dinyalakan.',
+      'Jika muncul pesan "Blocked by CORS policy" di browser, umumnya penyebabnya bukan kerusakan pada kode antarmuka. Pesan tersebut menunjukkan bahwa server backend belum memberikan izin origin/port untuk frontend, atau proses server belum berjalan.',
     glossary: [
       {
         term: 'localhost',
@@ -497,7 +497,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
     plainExplanation:
       'Di JavaScript biasa, salah ketik product.prize (padahal harusnya product.price) baru ketahuan meledak saat aplikasi dipakai pelanggan. TypeScript menambahkan "pemeriksa ejaan dan bentuk data otomatis" saat Anda masih mengetik di editor! Di sini kita belajar membuat kontrak bentuk data (interface), pilihan status terbatas (Union Type), dan wadah fleksibel aman bernama Generics (<T>).',
     reassurance:
-      'Anggap garis keriting merah dari TypeScript di editor bukan sebagai musuh yang cerewet, melainkan asisten pribadi yang menyelamatkan Anda dari bug memalukan sebelum kode sempat dijalankan. Dan ingat aturan emas kita: pantang memakai tipe any karena any mematikan asisten penyelamat tersebut!',
+      'Pesan galat merah dari TypeScript di editor membantu mendeteksi ketidakcocokan tipe data sebelum kode dijalankan. Oleh karena itu, hindari penggunaan tipe `any` karena dapat menonaktifkan pemeriksaan tipe tersebut.',
     glossary: [
       {
         term: 'Interface / Type Alias',
@@ -686,7 +686,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
     plainExplanation:
       'Mulai Fase 04 kita masuk ke ruang dapur belakang (server/). Pelajaran mental nomor satu seorang engineer backend adalah: JANGAN PERNAH PERCAYA DATA DARI BROWSER (Never Trust the Client)! Siapa pun pengguna nakal bisa menekan F12 di browsernya lalu memalsukan harga kopi dari Rp18.000 menjadi Rp1. Karena itu, browser hanya boleh mengirim kode barang dan jumlah beli, sedangkan harga resmi WAJIB dihitung ulang oleh server!',
     reassurance:
-      'Inilah alasan kenapa aplikasi profesional selalu punya validasi di dua sisi: validasi di React untuk kenyamanan pengguna baik-baik, dan validasi keras di Express sebagai benteng hukum terakhir yang tak bisa ditembus F12.',
+      'Karena alasan tersebut, validasi idealnya diterapkan pada dua lapisan: validasi di React untuk memberikan umpan balik cepat kepada pengguna, dan validasi di Express sebagai pemeriksaan akhir yang tidak dapat dilewati melalui konsol browser.',
     glossary: [
       {
         term: 'Trust Boundary (Batas Kepercayaan)',
@@ -972,7 +972,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
   // ============================================================================
   'p6-m1': {
     plainExplanation:
-      'Mulai Fase 06 kita memasang pintu keamanan pegawai pada TokoKarsa POS. Pertama, bedakan dulu Autentikasi ("Siapa kamu?" — dibuktikan lewat Login email & password) dengan Otorisasi ("Kamu boleh ngapain aja?" — Kasir boleh jual barang, tapi cuma Owner yang boleh lihat laporan laba atau hapus produk). Dan aturan mutlak industri: password pengguna DILARANG KERAS disimpan apa adanya dalam bentuk teks terbaca di database—wajib digiling satu arah dengan algoritma lambat khusus password bernama bcrypt atau Argon2id!',
+      'Pada Fase 06, kita menambahkan autentikasi dan otorisasi pegawai pada TokoKarsa POS. Autentikasi menjawab pertanyaan "siapa pengguna yang masuk?" (melalui email dan kata sandi), sedangkan otorisasi mengatur hak aksesnya (misalnya kasir mencatat transaksi, sedangkan pemilik dapat melihat laporan laba dan mengelola produk). Kata sandi tidak boleh disimpan dalam bentuk teks biasa di basis data, melainkan harus di-hash satu arah menggunakan algoritma khusus seperti bcrypt atau Argon2id.',
     reassurance:
       'Kenapa algoritma pengacak password justru harus "sengaja lambat" (sekitar 0,2 detik per cek)? Supaya kalau peretas mencuri tabelnya dan mencoba menebak jutaan password per detik dengan kartu grafis superkomputer, proses tebakannya menjadi terlalu lambat hingga butuh ratusan tahun!',
     glossary: [
@@ -1025,7 +1025,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       {
         term: 'OAuth 2.0 / OIDC',
         plainMeaning:
-          'Standar industri untuk mendelegasikan proses login secara aman ke penyedia identitas tepercaya seperti Google atau Microsoft.',
+          'Protokol umum untuk mendelegasikan proses masuk secara aman ke penyedia identitas seperti Google atau Microsoft.',
       },
       {
         term: 'State Parameter & PKCE',
@@ -1077,7 +1077,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
   },
   'p6-m6': {
     plainExplanation:
-      'Untuk melengkapi benteng keamanan backend, kita mempelajari empat pertahanan pelengkap: mencegah situs jebakan menyuruh browser mengirim aksi diam-diam (CSRF), memilih hanya kolom yang diizinkan saja dari kiriman user (mencegah user nakal menyelundupkan role: "OWNER" saat daftar akun / Mass Assignment), membatasi percobaan tebak password maksimal beberapa kali per menit (Rate Limiting), dan memasang helm pengaman header HTTP.',
+      'Untuk melengkapi perlindungan backend, terdapat empat mekanisme tambahan: pencegahan CSRF agar situs lain tidak memicu permintaan tanpa izin, pembatasan field input (*allowlist*) guna mencegah Mass Assignment (misalnya menyelipkan `role: "OWNER"` saat registrasi), Rate Limiting untuk membatasi percobaan login berulang, serta konfigurasi header keamanan HTTP.',
     reassurance:
       'Keamanan bukanlah fitur yang ditempel belakangan sehari sebelum rilis, melainkan kebiasaan kecil yang konsisten: parameter $1 di SQL, Cookie HttpOnly, middleware requireRole, dan pembatasan kolom input.',
     glossary: [
@@ -1168,7 +1168,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
   },
   'p7-m4': {
     plainExplanation:
-      'Bagaimana cara menyimpan foto produk kopi di aplikasi produksi? Pemula sering menyimpan file gambarnya langsung di dalam folder hardisk server Express—padahal kalau servernya di-deploy ulang di Cloud, semua file di folder sementara itu ikut terhapus! Arsitektur standar industri menyimpan file media di layanan gudang objek terpisah (seperti AWS S3 atau Cloudflare R2) memakai tiket unggah sementara bernama Presigned URL.',
+      'Pada lingkungan produksi, berkas gambar produk sebaiknya tidak disimpan langsung di disk lokal server Express karena dapat hilang saat server di-deploy ulang. Pendekatan yang umum digunakan adalah menyimpannya di layanan object storage terpisah (seperti AWS S3 atau Cloudflare R2) melalui URL unggah sementara (*Presigned URL*).',
     reassurance:
       'Di database PostgreSQL, kita TIDAK menyimpan isi biner file fotonya (karena akan membuat database bengkak dan lambat), melainkan hanya menyimpan alamat URL teks gambarnya saja!',
     glossary: [

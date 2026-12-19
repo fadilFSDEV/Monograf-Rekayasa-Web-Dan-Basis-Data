@@ -6,7 +6,7 @@ export const PHASE_6: RawPhaseModule = {
   title: 'Keamanan Produksi: Hashing, Sesi/JWT, OAuth, RBAC & Anti OWASP',
   shortTitle: 'Auth & Keamanan',
   subtitle:
-    'Melindungi uang, akun karyawan, dan database toko dari ancaman nyata: hashing password yang tahan brute-force, arsitektur sesi aman, hak akses berbasis peran (RBAC), pencegahan IDOR, serta benteng pertahanan OWASP Top 10.',
+    'Melindungi transaksi, akun pegawai, dan basis data melalui hashing kata sandi yang tahan brute-force, manajemen sesi yang aman, kontrol akses berbasis peran (RBAC), pencegahan IDOR, serta prinsip pengamanan OWASP Top 10.',
   estimatedMinutes: 155,
   posMilestone:
     'Gerbang Autentikasi, RBAC 3 Peran TokoKarsa (Kasir/Gudang/Owner) & Audit Pertahanan SQLi/XSS/CSRF/IDOR',
@@ -204,7 +204,7 @@ export const PHASE_6: RawPhaseModule = {
             code: '  httpOnly: true,',
             syntaxFocus: 'Bendera HttpOnly (Anti Pencurian XSS)',
             explanation: 'Mengunci Cookie agar sama sekali tidak dapat dibaca atau diubah oleh kode JavaScript document.cookie.',
-            whyUsed: 'Benteng utama yang jauh lebih aman daripada menyimpan token di localStorage.'
+            whyUsed: 'Pendekatan yang jauh lebih aman dibandingkan menyimpan token di localStorage.'
           },
           {
             code: '  secure: process.env.NODE_ENV === "production",',
