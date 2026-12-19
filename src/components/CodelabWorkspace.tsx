@@ -195,12 +195,12 @@ export function CodelabWorkspace({
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-md border border-app-border">
-          <div className="flex items-center justify-between border-b border-[#374151] bg-[#0F172A] px-4 py-2.5 font-mono text-xs text-[#D1D5DB]">
+        <div className="overflow-hidden rounded-md border border-app-code-border">
+          <div className="flex items-center justify-between border-b border-app-code-border bg-app-code-bar px-4 py-2.5 font-mono text-xs text-app-code-ink">
             <span>{phase.challenge.fileName}</span>
-            <span className="uppercase text-[#9CA3AF]">{phase.challenge.language}</span>
+            <span className="uppercase text-app-code-muted">{phase.challenge.language}</span>
           </div>
-          <div className="overflow-x-auto bg-[#070B14] p-4 font-mono text-xs leading-7 text-[#E5E7EB]">
+          <div className="overflow-x-auto bg-app-code-bg p-4 font-mono text-xs leading-7 text-app-code-ink">
             {phase.challenge.lines.map((line) => (
               <div key={line.lineNumber} className="flex items-baseline whitespace-pre">
                 <span className="mr-4 inline-block w-6 select-none text-right text-app-muted">
@@ -230,7 +230,7 @@ export function CodelabWorkspace({
                             ? isCorrect
                               ? 'border-[#10B981] bg-[#064E3B] text-[#A7F3D0]'
                               : 'border-[#EF4444] bg-[#7F1D1D] text-[#FECACA]'
-                            : 'border-[#4B5563] bg-[#0F172A] text-white focus:border-[#F59E0B]'
+                            : 'border-app-code-border bg-app-code-bar text-app-code-ink focus:border-app-code-accent'
                         }`}
                       />
                     );
@@ -291,8 +291,8 @@ export function CodelabWorkspace({
         </div>
 
         {checkedChallenge && (
-          <div className="rounded-md bg-[#070B14] p-4 font-mono text-xs text-[#E5E7EB]">
-            <p className="border-b border-[#374151] pb-2 text-[11px] uppercase text-[#9CA3AF]">
+          <div className="rounded-md border border-app-code-border bg-app-code-bg p-4 font-mono text-xs text-app-code-ink">
+            <p className="border-b border-app-code-border pb-2 text-[11px] uppercase text-app-code-muted">
               Terminal Verifikasi
             </p>
             {challengeScore === 100 ? (
@@ -455,7 +455,7 @@ export function CodelabWorkspace({
                               {isTipShown ? 'Sembunyikan Petunjuk Sintaks' : 'Lihat Petunjuk Sintaks'}
                             </button>
                             {isTipShown && (
-                              <pre className="mt-2 overflow-x-auto rounded bg-[#070B14] p-2.5 font-mono text-[11px] leading-relaxed text-[#FDE68A]">
+                              <pre className="mt-2 overflow-x-auto rounded bg-app-code-bg p-2.5 font-mono text-[11px] leading-relaxed text-app-code-accent">
                                 <code>{step.syntaxTip}</code>
                               </pre>
                             )}
@@ -546,8 +546,8 @@ export function CodelabWorkspace({
           </div>
 
           {sandboxResult && (
-            <div className="rounded-md border border-[#374151] bg-[#070B14] p-4 font-mono text-xs text-[#E5E7EB]">
-              <div className="flex items-center justify-between border-b border-[#374151] pb-2 text-[11px] uppercase text-[#9CA3AF]">
+            <div className="rounded-md border border-app-code-border bg-app-code-bg p-4 font-mono text-xs text-app-code-ink">
+              <div className="flex items-center justify-between border-b border-app-code-border pb-2 text-[11px] uppercase text-app-code-muted">
                 <span>Console Sandbox Browser ({sandboxResult.durationMs} ms)</span>
                 <span className={sandboxResult.ok ? 'text-[#34D399]' : 'text-[#F87171]'}>
                   {sandboxResult.ok ? 'EKSEKUSI SUKSES' : 'ADA ERROR'}
@@ -594,8 +594,8 @@ export function CodelabWorkspace({
           )}
 
           {checkedScratch && (
-            <div className="rounded-md bg-[#070B14] p-4 font-mono text-xs text-[#E5E7EB]">
-              <p className="border-b border-[#374151] pb-2 text-[11px] uppercase text-[#9CA3AF]">
+            <div className="rounded-md border border-app-code-border bg-app-code-bg p-4 font-mono text-xs text-app-code-ink">
+              <p className="border-b border-app-code-border pb-2 text-[11px] uppercase text-app-code-muted">
                 Laporan Evaluasi Milestone · Skor {scratchScore}%
               </p>
               {scratchScore >= 80 ? (
@@ -628,7 +628,7 @@ export function CodelabWorkspace({
                   Salin ke Editor
                 </button>
               </div>
-              <pre className="overflow-x-auto bg-[#070B14] p-4 font-mono text-xs leading-relaxed text-[#D1D5DB]">
+              <pre className="overflow-x-auto bg-app-code-bg p-4 font-mono text-xs leading-relaxed text-app-code-ink">
                 <code>{phase.scratchMission.solutionCode}</code>
               </pre>
             </div>

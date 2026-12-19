@@ -103,17 +103,17 @@ export function CodeEditorBox({
   };
 
   return (
-    <div className="overflow-hidden rounded-md border border-app-border">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#374151] bg-[#0F172A] px-4 py-2 font-mono text-xs text-[#D1D5DB]">
+    <div className="overflow-hidden rounded-md border border-app-code-border">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-app-code-border bg-app-code-bar px-4 py-2 font-mono text-xs text-app-code-ink">
         <span>{fileName}</span>
-        <span className="text-[11px] text-[#9CA3AF]">{subtitle}</span>
+        <span className="text-[11px] text-app-code-muted">{subtitle}</span>
       </div>
 
-      <div className="relative flex bg-[#070B14] font-mono text-xs leading-6">
+      <div className="relative flex bg-app-code-bg font-mono text-xs leading-6">
         <div
           ref={gutterRef}
           aria-hidden="true"
-          className="w-11 shrink-0 select-none overflow-hidden border-r border-[#1F2937] bg-[#0B1120] py-4 pr-2.5 text-right text-[#6B7280]"
+          className="w-11 shrink-0 select-none overflow-hidden border-r border-app-code-border bg-app-code-bar py-4 pr-2.5 text-right text-app-code-muted"
           style={{ maxHeight: `${rows * 1.5 + 2}rem` }}
         >
           {lines.map((_, idx) => (
@@ -142,7 +142,7 @@ export function CodeEditorBox({
         />
       </div>
 
-      <div className="flex items-center justify-between border-t border-[#1F2937] bg-[#0B1120] px-4 py-1.5 font-mono text-[11px] text-[#9CA3AF]">
+      <div className="flex items-center justify-between border-t border-app-code-border bg-app-code-bar px-4 py-1.5 font-mono text-[11px] text-app-code-muted">
         <span>
           Baris {cursorInfo.line}, Kolom {cursorInfo.col}
         </span>

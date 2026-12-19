@@ -58,10 +58,10 @@ export function CodeDissector({ block, resetKey }: CodeDissectorProps) {
 
       {!showAllMode ? (
         <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="overflow-hidden rounded-md border border-[#374151] bg-[#070B14] lg:col-span-7">
-            <div className="flex items-center justify-between border-b border-[#374151] bg-[#0F172A] px-3.5 py-2 font-mono text-[11px] text-[#9CA3AF]">
-              <span>Klik baris mana pun untuk membedah sintaksnya</span>
-              <span className="text-[#F59E0B]">
+          <div className="overflow-hidden rounded-md border border-app-code-border bg-app-code-bg lg:col-span-7">
+            <div className="flex items-center justify-between border-b border-app-code-border bg-app-code-bar px-3.5 py-2 font-mono text-[11px] text-app-code-muted">
+              <span>Klik baris mana pun untuk lihat penjelasannya</span>
+              <span className="text-app-code-accent">
                 Baris {safeIndex + 1}/{totalLines}
               </span>
             </div>
@@ -77,7 +77,7 @@ export function CodeDissector({ block, resetKey }: CodeDissectorProps) {
                     className={`flex w-full items-start px-3 py-1 text-left transition-colors ${
                       isSelected
                         ? 'bg-[#1E3A5F] text-white'
-                        : 'text-[#D1D5DB] hover:bg-[#0F172A]'
+                        : 'text-app-code-ink hover:bg-app-code-bar'
                     }`}
                   >
                     <span
@@ -125,7 +125,7 @@ export function CodeDissector({ block, resetKey }: CodeDissectorProps) {
                 </div>
               </div>
 
-              <div className="rounded bg-[#070B14] px-3 py-2 font-mono text-xs text-[#FDE68A]">
+              <div className="rounded bg-app-code-bg px-3 py-2 font-mono text-xs text-app-code-accent">
                 <code className="break-words">{activeLine.code}</code>
               </div>
 
@@ -171,7 +171,7 @@ export function CodeDissector({ block, resetKey }: CodeDissectorProps) {
             {block.lines.map((line, idx) => (
               <div key={idx} className="grid grid-cols-1 gap-3 p-3.5 md:grid-cols-12">
                 <div className="md:col-span-5">
-                  <div className="flex items-start gap-2 rounded bg-[#070B14] px-2.5 py-2 font-mono text-xs text-[#E5E7EB]">
+                  <div className="flex items-start gap-2 rounded bg-app-code-bg px-2.5 py-2 font-mono text-xs text-app-code-ink">
                     <span className="w-5 shrink-0 select-none text-right text-[#FBBF24]">
                       {idx + 1}
                     </span>

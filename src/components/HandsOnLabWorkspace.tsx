@@ -289,12 +289,12 @@ export function HandsOnLabWorkspace({
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
         <aside className="space-y-5 lg:sticky lg:top-24 lg:col-span-4">
-          <div className="overflow-hidden rounded-lg border border-[#374151] bg-[#070B14]">
-            <div className="flex items-center gap-2 border-b border-[#374151] bg-[#0F172A] px-4 py-2.5 font-mono text-xs text-[#E5E7EB]">
-              <FolderTree className="h-3.5 w-3.5 text-[#FBBF24]" />
-              <span>Target Struktur Folder Fase {String(phase.id).padStart(2, '0')}</span>
+          <div className="overflow-hidden rounded-lg border border-app-code-border bg-app-code-bg">
+            <div className="flex items-center gap-2 border-b border-app-code-border bg-app-code-bar px-4 py-2.5 font-mono text-xs text-app-code-ink">
+              <FolderTree className="h-3.5 w-3.5 text-app-code-accent" />
+              <span>Struktur Folder Fase {String(phase.id).padStart(2, '0')}</span>
             </div>
-            <pre className="overflow-x-auto p-4 font-mono text-xs leading-6 text-[#D1D5DB]">
+            <pre className="overflow-x-auto p-4 font-mono text-xs leading-6 text-app-code-ink">
               <code>{handsOnLab.folderTree}</code>
             </pre>
           </div>
@@ -486,15 +486,15 @@ export function HandsOnLabWorkspace({
                   return (
                     <div
                       key={blockCopyId}
-                      className={`mt-4 overflow-hidden rounded-lg border bg-[#070B14] ${
-                        isPsql ? 'border-emerald-500/60' : 'border-[#374151]'
+                      className={`mt-4 overflow-hidden rounded-lg border bg-app-code-bg ${
+                        isPsql ? 'border-emerald-500/50' : 'border-app-code-border'
                       }`}
                     >
                       <div
                         className={`flex flex-wrap items-center justify-between gap-2 border-b px-3.5 py-2 font-mono text-[11px] ${
                           isPsql
                             ? 'border-emerald-500/40 bg-emerald-950/60 text-emerald-200'
-                            : 'border-[#374151] bg-[#0F172A] text-[#D1D5DB]'
+                            : 'border-app-code-border bg-app-code-bar text-app-code-ink'
                         }`}
                       >
                         <span className="inline-flex items-center gap-1.5 font-semibold">
@@ -508,7 +508,7 @@ export function HandsOnLabWorkspace({
                         <button
                           type="button"
                           onClick={() => copyText(blockCopyId, block.command)}
-                          className="inline-flex items-center gap-1 rounded border border-[#4B5563] bg-[#0F172A] px-2 py-0.5 text-[11px] text-[#E5E7EB] hover:bg-[#374151]"
+                          className="inline-flex items-center gap-1 rounded border border-app-code-border bg-app-code-bg px-2 py-0.5 text-[11px] text-app-code-ink hover:bg-app-code-bar"
                         >
                           {copiedKey === blockCopyId ? (
                             <>
@@ -569,11 +569,11 @@ export function HandsOnLabWorkspace({
                   return (
                     <div
                       key={snippetCopyId}
-                      className="mt-4 overflow-hidden rounded-lg border border-[#374151] bg-[#070B14]"
+                      className="mt-4 overflow-hidden rounded-lg border border-app-code-border bg-app-code-bg"
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#374151] bg-[#0F172A] px-3.5 py-2 font-mono text-[11px] text-[#E5E7EB]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-app-code-border bg-app-code-bar px-3.5 py-2 font-mono text-[11px] text-app-code-ink">
                         <div className="flex flex-wrap items-center gap-2">
-                          <FileCode2 className="h-3.5 w-3.5 text-[#60A5FA]" />
+                          <FileCode2 className="h-3.5 w-3.5 text-app-code-accent" />
                           <span className="font-semibold">{snippet.filePath}</span>
                           <span
                             className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
@@ -588,7 +588,7 @@ export function HandsOnLabWorkspace({
                         <button
                           type="button"
                           onClick={() => copyText(snippetCopyId, snippet.code)}
-                          className="inline-flex items-center gap-1 rounded border border-[#4B5563] px-2 py-0.5 text-[11px] text-[#E5E7EB] hover:bg-[#374151]"
+                          className="inline-flex items-center gap-1 rounded border border-app-code-border px-2 py-0.5 text-[11px] text-app-code-ink hover:bg-app-code-bg"
                         >
                           {copiedKey === snippetCopyId ? (
                             <>

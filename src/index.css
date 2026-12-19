@@ -1,104 +1,118 @@
 @import "tailwindcss";
 
 :root,
-[data-theme="charcoal"],
-[data-theme="midnight"] {
+[data-theme="dusk"] {
   color-scheme: dark;
-  --theme-canvas: #141416;
-  --theme-surface: #1B1B1E;
-  --theme-elevated: #232327;
-  --theme-hover: #2A2A2F;
-  --theme-border: #2C2C32;
-  --theme-border-strong: #3C3C44;
-  --theme-rule: #46464F;
+  --theme-canvas: #24211E;
+  --theme-surface: #2C2824;
+  --theme-elevated: #36312C;
+  --theme-hover: #403A34;
+  --theme-border: #433D36;
+  --theme-border-strong: #544C43;
+  --theme-rule: #5E554B;
 
-  --theme-ink: #EAEAE6;
-  --theme-body: #C9C9C3;
-  --theme-muted: #8E8E88;
+  --theme-ink: #F2EDE4;
+  --theme-body: #D6CFC3;
+  --theme-muted: #A39A8B;
 
-  --theme-brand: #E2DFD5;
-  --theme-primary: #3F5E57;
-  --theme-primary-hover: #4B6E66;
-  --theme-accent: #C79A5A;
-  --theme-accent-soft: rgba(199, 154, 90, 0.12);
+  --theme-brand: #E5B994;
+  --theme-primary: #5D8B7E;
+  --theme-primary-hover: #6B9E90;
+  --theme-accent: #DF9B6D;
+  --theme-accent-soft: rgba(223, 155, 109, 0.14);
 
-  --theme-success: #79B895;
-  --theme-success-soft: rgba(121, 184, 149, 0.12);
-  --theme-success-border: rgba(121, 184, 149, 0.34);
+  --theme-success: #8AC49E;
+  --theme-success-soft: rgba(138, 196, 158, 0.13);
+  --theme-success-border: rgba(138, 196, 158, 0.38);
 
-  --theme-danger: #D88484;
-  --theme-danger-soft: rgba(216, 132, 132, 0.12);
-  --theme-danger-border: rgba(216, 132, 132, 0.34);
+  --theme-danger: #E28E89;
+  --theme-danger-soft: rgba(226, 142, 137, 0.13);
+  --theme-danger-border: rgba(226, 142, 137, 0.38);
 
-  --theme-glow-a: transparent;
-  --theme-glow-b: transparent;
-  --theme-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --theme-code-bg: #1B1917;
+  --theme-code-bar: #262320;
+  --theme-code-border: #3F3933;
+  --theme-code-ink: #EFEAE0;
+  --theme-code-muted: #9D9385;
+  --theme-code-accent: #F1C995;
+
+  --theme-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
 }
 
-[data-theme="forest"] {
-  color-scheme: dark;
-  --theme-canvas: #121716;
-  --theme-surface: #181F1D;
-  --theme-elevated: #1F2826;
-  --theme-hover: #273330;
-  --theme-border: #2A3633;
-  --theme-border-strong: #384844;
-  --theme-rule: #42544F;
-
-  --theme-ink: #E6ECEA;
-  --theme-body: #C2CDC9;
-  --theme-muted: #869691;
-
-  --theme-brand: #CFE0D9;
-  --theme-primary: #356158;
-  --theme-primary-hover: #407368;
-  --theme-accent: #C79A5A;
-  --theme-accent-soft: rgba(199, 154, 90, 0.12);
-
-  --theme-success: #7EC199;
-  --theme-success-soft: rgba(126, 193, 153, 0.12);
-  --theme-success-border: rgba(126, 193, 153, 0.34);
-
-  --theme-danger: #D9898E;
-  --theme-danger-soft: rgba(217, 137, 142, 0.12);
-  --theme-danger-border: rgba(217, 137, 142, 0.34);
-
-  --theme-glow-a: transparent;
-  --theme-glow-b: transparent;
-  --theme-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-}
-
-[data-theme="sepia"] {
+[data-theme="cream"] {
   color-scheme: light;
-  --theme-canvas: #EAE2D3;
-  --theme-surface: #F3EDE0;
-  --theme-elevated: #E5DCCB;
-  --theme-hover: #DDD2BD;
-  --theme-border: #CFC3AC;
-  --theme-border-strong: #B7A88D;
-  --theme-rule: #5C4F3D;
+  --theme-canvas: #F5F1E8;
+  --theme-surface: #FCF9F2;
+  --theme-elevated: #ECE6DA;
+  --theme-hover: #E3DBCC;
+  --theme-border: #DCD3C2;
+  --theme-border-strong: #C6BAA5;
+  --theme-rule: #6B5F4E;
 
-  --theme-ink: #211C15;
-  --theme-body: #3A3227;
-  --theme-muted: #6A5D4B;
+  --theme-ink: #27231D;
+  --theme-body: #423B32;
+  --theme-muted: #706556;
 
-  --theme-brand: #0F4C5C;
-  --theme-primary: #0F4C5C;
-  --theme-primary-hover: #166275;
-  --theme-accent: #A14A06;
-  --theme-accent-soft: rgba(180, 83, 9, 0.11);
+  --theme-brand: #2C5E56;
+  --theme-primary: #2C5E56;
+  --theme-primary-hover: #244F48;
+  --theme-accent: #B35834;
+  --theme-accent-soft: rgba(179, 88, 52, 0.11);
 
-  --theme-success: #0F6A4B;
-  --theme-success-soft: rgba(15, 106, 75, 0.12);
-  --theme-success-border: rgba(15, 106, 75, 0.42);
+  --theme-success: #256A4E;
+  --theme-success-soft: rgba(37, 106, 78, 0.11);
+  --theme-success-border: rgba(37, 106, 78, 0.36);
 
-  --theme-danger: #9F1D2C;
-  --theme-danger-soft: rgba(159, 29, 44, 0.11);
-  --theme-danger-border: rgba(159, 29, 44, 0.4);
+  --theme-danger: #A63636;
+  --theme-danger-soft: rgba(166, 54, 54, 0.11);
+  --theme-danger-border: rgba(166, 54, 54, 0.36);
 
-  --theme-glow-a: transparent;
-  --theme-glow-b: transparent;
-  --theme-shadow: 0 1px 2px rgba(68, 52, 32, 0.1);
+  --theme-code-bg: #282420;
+  --theme-code-bar: #322D28;
+  --theme-code-border: #463F38;
+  --theme-code-ink: #F2EDE4;
+  --theme-code-muted: #ADA395;
+  --theme-code-accent: #F0C493;
+
+  --theme-shadow: 0 1px 2px rgba(68, 52, 32, 0.08);
+}
+
+[data-theme="sage"] {
+  color-scheme: light;
+  --theme-canvas: #E9EFEA;
+  --theme-surface: #F3F7F4;
+  --theme-elevated: #DDE6DF;
+  --theme-hover: #D2DDD4;
+  --theme-border: #C8D4CB;
+  --theme-border-strong: #AEBEB2;
+  --theme-rule: #506158;
+
+  --theme-ink: #1F2B25;
+  --theme-body: #37463E;
+  --theme-muted: #5F7067;
+
+  --theme-brand: #285C4D;
+  --theme-primary: #2F6857;
+  --theme-primary-hover: #275849;
+  --theme-accent: #A85B35;
+  --theme-accent-soft: rgba(168, 91, 53, 0.11);
+
+  --theme-success: #24684B;
+  --theme-success-soft: rgba(36, 104, 75, 0.11);
+  --theme-success-border: rgba(36, 104, 75, 0.36);
+
+  --theme-danger: #A63B3B;
+  --theme-danger-soft: rgba(166, 59, 59, 0.11);
+  --theme-danger-border: rgba(166, 59, 59, 0.36);
+
+  --theme-code-bg: #1F2824;
+  --theme-code-bar: #28332E;
+  --theme-code-border: #3B4942;
+  --theme-code-ink: #EAF0EC;
+  --theme-code-muted: #98A9A0;
+  --theme-code-accent: #EDC899;
+
+  --theme-shadow: 0 1px 2px rgba(24, 42, 34, 0.08);
 }
 
 @theme {
@@ -131,6 +145,13 @@
   --color-app-danger: var(--theme-danger);
   --color-app-danger-soft: var(--theme-danger-soft);
   --color-app-danger-border: var(--theme-danger-border);
+
+  --color-app-code-bg: var(--theme-code-bg);
+  --color-app-code-bar: var(--theme-code-bar);
+  --color-app-code-border: var(--theme-code-border);
+  --color-app-code-ink: var(--theme-code-ink);
+  --color-app-code-muted: var(--theme-code-muted);
+  --color-app-code-accent: var(--theme-code-accent);
 }
 
 @layer base {

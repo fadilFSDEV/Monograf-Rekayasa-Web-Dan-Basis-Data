@@ -105,7 +105,7 @@ export function QuizWorkspace({
                 </div>
 
                 {q.codeSnippet && (
-                  <pre className="mt-3 overflow-x-auto rounded-md bg-[#070B14] p-3.5 font-mono text-xs leading-relaxed text-[#E5E7EB]">
+                  <pre className="mt-3 overflow-x-auto rounded-md border border-app-code-border bg-app-code-bg p-3.5 font-mono text-xs leading-relaxed text-app-code-ink">
                     <code>{q.codeSnippet}</code>
                   </pre>
                 )}
