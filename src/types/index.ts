@@ -1,0 +1,200 @@
+export type PhaseId = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+
+export type WorkspaceTab = 'lesson' | 'challenge' | 'scratch' | 'lab' | 'quiz';
+
+export type AppView = 'home' | 'workspace' | 'transcript';
+
+export interface LessonTable {
+  caption?: string;
+  headers: string[];
+  rows: string[][];
+}
+
+export interface DissectedLine {
+  code: string;
+  syntaxFocus: string;
+  explanation: string;
+  whyUsed: string;
+}
+
+export interface DissectedCodeBlock {
+  title: string;
+  language: string;
+  caption?: string;
+  lines: DissectedLine[];
+}
+
+export interface PitfallItem {
+  title: string;
+  mistake: string;
+  industryFix: string;
+}
+
+export interface SubModule {
+  id: string;
+  code: string;
+  title: string;
+  summary: string;
+  estimatedMinutes: number;
+  paragraphs: string[];
+  analogy?: string;
+  bullets?: string[];
+  table?: LessonTable;
+  dissectedCode: DissectedCodeBlock;
+  pitfalls?: PitfallItem[];
+  includeSimulator?: boolean;
+}
+
+export interface CodeBlank {
+  id: string;
+  placeholder: string;
+  acceptedAnswers: string[];
+  hint: string;
+  widthCh?: number;
+}
+
+export type CodeLinePart =
+  | { type: 'text'; value: string }
+  | { type: 'blank'; blankId: string };
+
+export interface CodeLine {
+  lineNumber: number;
+  parts: CodeLinePart[];
+}
+
+export interface CodeChallenge {
+  title: string;
+  fileName: string;
+  language: string;
+  context: string;
+  lines: CodeLine[];
+  blanks: Record<string, CodeBlank>;
+  expectedOutput: string[];
+}
+
+export interface ScratchRubricRule {
+  id: string;
+  label: string;
+  anyPatterns: string[];
+}
+
+export interface GuidedScratchStep {
+  stepNumber: number;
+  title: string;
+  instruction: string;
+  whyItMatters: string;
+  syntaxTip: string;
+  ruleIds: string[];
+}
+
+export interface ScratchMission {
+  title: string;
+  milestoneName: string;
+  scenario: string;
+  fileName: string;
+  requirements: string[];
+  guidedSteps: GuidedScratchStep[];
+  starterCode: string;
+  solutionCode: string;
+  rules: ScratchRubricRule[];
+  expectedOutput: string[];
+}
+
+export interface LabCodeSnippet {
+  filePath: string;
+  language: string;
+  code: string;
+}
+
+export interface HandsOnLabStep {
+  id: string;
+  title: string;
+  goal: string;
+  terminalCommand?: string;
+  fileSnippet?: LabCodeSnippet;
+  verification: string;
+}
+
+export interface LabTroubleshootingItem {
+  errorSignature: string;
+  cause: string;
+  fix: string;
+}
+
+export interface HandsOnLab {
+  title: string;
+  subtitle: string;
+  projectFolderStatus: string;
+  folderTree: string;
+  prerequisites: string[];
+  steps: HandsOnLabStep[];
+  troubleshooting: LabTroubleshootingItem[];
+}
+
+export interface QuizQuestion {
+  id: string;
+  question: string;
+  codeSnippet?: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+export interface PhaseModule {
+  id: PhaseId;
+  layer: string;
+  title: string;
+  shortTitle: string;
+  subtitle: string;
+  estimatedMinutes: number;
+  posMilestone: string;
+  objectives: string[];
+  simulatorTitle: string;
+  simulatorSubtitle: string;
+  submodules: SubModule[];
+  challenge: CodeChallenge;
+  scratchMission: ScratchMission;
+  handsOnLab: HandsOnLab;
+  quiz: QuizQuestion[];
+}
+
+export interface RawPhaseModule extends Omit<PhaseModule, 'handsOnLab'> {
+  handsOnLab?: HandsOnLab;
+}
+
+export interface ChallengeProgress {
+  answers: Record<string, string>;
+  score: number;
+  passed: boolean;
+}
+
+export interface ScratchProgress {
+  code: string;
+  score: number;
+  passed: boolean;
+}
+
+export interface QuizProgress {
+  bestScore: number;
+  completed: boolean;
+  lastAnswers: Record<string, number>;
+}
+
+export interface PhaseProgress {
+  lessonRead: boolean;
+  completedSubmodules: string[];
+  simulatorExplored: boolean;
+  challenge: ChallengeProgress;
+  scratch: ScratchProgress;
+  completedLabSteps: string[];
+  quiz: QuizProgress;
+  notes: string;
+}
+
+export interface MasteryProgressState {
+  version: number;
+  activePhaseId: PhaseId;
+  activeSubmoduleId: string;
+  activeTab: WorkspaceTab;
+  phases: Record<PhaseId, PhaseProgress>;
+}

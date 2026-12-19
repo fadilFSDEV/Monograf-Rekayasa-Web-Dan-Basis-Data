@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="id" data-theme="midnight">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Monograf Rekayasa Web &amp; Basis Data — TokoKarsa POS</title>
+    <meta
+      name="description"
+      content="Modul belajar mandiri rekayasa aplikasi web full-stack dan PostgreSQL dari nol dalam 10 fase, 60 sub-modul, dan 10 panduan praktik merakit proyek nyata di laptop."
+    />
+    <script>
+      try {
+        var t = localStorage.getItem('tokokarsa_ui_theme');
+        if (t === 'midnight' || t === 'forest' || t === 'sepia') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="antialiased selection:bg-app-brand/25 selection:text-app-ink">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
