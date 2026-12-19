@@ -1,118 +1,118 @@
 @import "tailwindcss";
 
 :root,
-[data-theme="dusk"] {
+[data-theme="midnight"] {
   color-scheme: dark;
-  --theme-canvas: #24211E;
-  --theme-surface: #2C2824;
-  --theme-elevated: #36312C;
-  --theme-hover: #403A34;
-  --theme-border: #433D36;
-  --theme-border-strong: #544C43;
-  --theme-rule: #5E554B;
+  --theme-canvas: #0B1120;
+  --theme-surface: #111A2E;
+  --theme-elevated: #17233C;
+  --theme-hover: #1E2E4F;
+  --theme-border: #223252;
+  --theme-border-strong: #324873;
+  --theme-rule: #354E7D;
 
-  --theme-ink: #F2EDE4;
-  --theme-body: #D6CFC3;
-  --theme-muted: #A39A8B;
+  --theme-ink: #F1F5F9;
+  --theme-body: #CBD5E1;
+  --theme-muted: #8FA3C0;
 
-  --theme-brand: #E5B994;
-  --theme-primary: #5D8B7E;
-  --theme-primary-hover: #6B9E90;
-  --theme-accent: #DF9B6D;
-  --theme-accent-soft: rgba(223, 155, 109, 0.14);
+  --theme-brand: #38BDF8;
+  --theme-primary: #2563EB;
+  --theme-primary-hover: #1D4ED8;
+  --theme-accent: #FBBF24;
+  --theme-accent-soft: rgba(245, 158, 11, 0.13);
 
-  --theme-success: #8AC49E;
-  --theme-success-soft: rgba(138, 196, 158, 0.13);
-  --theme-success-border: rgba(138, 196, 158, 0.38);
+  --theme-success: #34D399;
+  --theme-success-soft: rgba(16, 185, 129, 0.15);
+  --theme-success-border: rgba(52, 211, 153, 0.45);
 
-  --theme-danger: #E28E89;
-  --theme-danger-soft: rgba(226, 142, 137, 0.13);
-  --theme-danger-border: rgba(226, 142, 137, 0.38);
+  --theme-danger: #FB7185;
+  --theme-danger-soft: rgba(244, 63, 94, 0.15);
+  --theme-danger-border: rgba(251, 113, 133, 0.45);
 
-  --theme-code-bg: #1B1917;
-  --theme-code-bar: #262320;
-  --theme-code-border: #3F3933;
-  --theme-code-ink: #EFEAE0;
-  --theme-code-muted: #9D9385;
-  --theme-code-accent: #F1C995;
+  --theme-code-bg: #070B14;
+  --theme-code-bar: #0F172A;
+  --theme-code-border: #374151;
+  --theme-code-ink: #E5E7EB;
+  --theme-code-muted: #9CA3AF;
+  --theme-code-accent: #FDE68A;
 
-  --theme-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+  --theme-shadow: 0 12px 32px -12px rgba(2, 6, 23, 0.65);
 }
 
-[data-theme="cream"] {
-  color-scheme: light;
-  --theme-canvas: #F5F1E8;
-  --theme-surface: #FCF9F2;
-  --theme-elevated: #ECE6DA;
-  --theme-hover: #E3DBCC;
-  --theme-border: #DCD3C2;
-  --theme-border-strong: #C6BAA5;
-  --theme-rule: #6B5F4E;
+[data-theme="forest"] {
+  color-scheme: dark;
+  --theme-canvas: #0A1413;
+  --theme-surface: #10201E;
+  --theme-elevated: #162B28;
+  --theme-hover: #1E3935;
+  --theme-border: #23423D;
+  --theme-border-strong: #315B54;
+  --theme-rule: #386860;
 
-  --theme-ink: #27231D;
-  --theme-body: #423B32;
-  --theme-muted: #706556;
+  --theme-ink: #ECFDF5;
+  --theme-body: #C8DFDA;
+  --theme-muted: #89ACA5;
 
-  --theme-brand: #2C5E56;
-  --theme-primary: #2C5E56;
-  --theme-primary-hover: #244F48;
-  --theme-accent: #B35834;
-  --theme-accent-soft: rgba(179, 88, 52, 0.11);
+  --theme-brand: #5EEAD4;
+  --theme-primary: #0D9488;
+  --theme-primary-hover: #0F766E;
+  --theme-accent: #FBBF24;
+  --theme-accent-soft: rgba(245, 158, 11, 0.13);
 
-  --theme-success: #256A4E;
-  --theme-success-soft: rgba(37, 106, 78, 0.11);
-  --theme-success-border: rgba(37, 106, 78, 0.36);
+  --theme-success: #4ADE80;
+  --theme-success-soft: rgba(34, 197, 94, 0.15);
+  --theme-success-border: rgba(74, 222, 128, 0.45);
 
-  --theme-danger: #A63636;
-  --theme-danger-soft: rgba(166, 54, 54, 0.11);
-  --theme-danger-border: rgba(166, 54, 54, 0.36);
+  --theme-danger: #FDA4AF;
+  --theme-danger-soft: rgba(244, 63, 94, 0.15);
+  --theme-danger-border: rgba(253, 164, 175, 0.45);
 
-  --theme-code-bg: #282420;
-  --theme-code-bar: #322D28;
-  --theme-code-border: #463F38;
-  --theme-code-ink: #F2EDE4;
-  --theme-code-muted: #ADA395;
-  --theme-code-accent: #F0C493;
+  --theme-code-bg: #070B14;
+  --theme-code-bar: #0F172A;
+  --theme-code-border: #374151;
+  --theme-code-ink: #E5E7EB;
+  --theme-code-muted: #9CA3AF;
+  --theme-code-accent: #FDE68A;
 
-  --theme-shadow: 0 1px 2px rgba(68, 52, 32, 0.08);
+  --theme-shadow: 0 12px 32px -12px rgba(2, 12, 10, 0.65);
 }
 
-[data-theme="sage"] {
+[data-theme="sepia"] {
   color-scheme: light;
-  --theme-canvas: #E9EFEA;
-  --theme-surface: #F3F7F4;
-  --theme-elevated: #DDE6DF;
-  --theme-hover: #D2DDD4;
-  --theme-border: #C8D4CB;
-  --theme-border-strong: #AEBEB2;
-  --theme-rule: #506158;
+  --theme-canvas: #EAE2D3;
+  --theme-surface: #F3EDE0;
+  --theme-elevated: #E5DCCB;
+  --theme-hover: #DDD2BD;
+  --theme-border: #CFC3AC;
+  --theme-border-strong: #B7A88D;
+  --theme-rule: #5C4F3D;
 
-  --theme-ink: #1F2B25;
-  --theme-body: #37463E;
-  --theme-muted: #5F7067;
+  --theme-ink: #211C15;
+  --theme-body: #3A3227;
+  --theme-muted: #6A5D4B;
 
-  --theme-brand: #285C4D;
-  --theme-primary: #2F6857;
-  --theme-primary-hover: #275849;
-  --theme-accent: #A85B35;
-  --theme-accent-soft: rgba(168, 91, 53, 0.11);
+  --theme-brand: #0F4C5C;
+  --theme-primary: #0F4C5C;
+  --theme-primary-hover: #166275;
+  --theme-accent: #A14A06;
+  --theme-accent-soft: rgba(180, 83, 9, 0.11);
 
-  --theme-success: #24684B;
-  --theme-success-soft: rgba(36, 104, 75, 0.11);
-  --theme-success-border: rgba(36, 104, 75, 0.36);
+  --theme-success: #0F6A4B;
+  --theme-success-soft: rgba(15, 106, 75, 0.12);
+  --theme-success-border: rgba(15, 106, 75, 0.42);
 
-  --theme-danger: #A63B3B;
-  --theme-danger-soft: rgba(166, 59, 59, 0.11);
-  --theme-danger-border: rgba(166, 59, 59, 0.36);
+  --theme-danger: #9F1D2C;
+  --theme-danger-soft: rgba(159, 29, 44, 0.11);
+  --theme-danger-border: rgba(159, 29, 44, 0.4);
 
-  --theme-code-bg: #1F2824;
-  --theme-code-bar: #28332E;
-  --theme-code-border: #3B4942;
-  --theme-code-ink: #EAF0EC;
-  --theme-code-muted: #98A9A0;
-  --theme-code-accent: #EDC899;
+  --theme-code-bg: #070B14;
+  --theme-code-bar: #0F172A;
+  --theme-code-border: #374151;
+  --theme-code-ink: #E5E7EB;
+  --theme-code-muted: #9CA3AF;
+  --theme-code-accent: #FDE68A;
 
-  --theme-shadow: 0 1px 2px rgba(24, 42, 34, 0.08);
+  --theme-shadow: 0 10px 26px -12px rgba(68, 52, 32, 0.18);
 }
 
 @theme {

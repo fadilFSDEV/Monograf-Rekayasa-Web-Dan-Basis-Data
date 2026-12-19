@@ -1,4 +1,4 @@
-export type UiThemeId = 'dusk' | 'cream' | 'sage';
+export type UiThemeId = 'midnight' | 'forest' | 'sepia';
 
 export interface UiThemeOption {
   id: UiThemeId;
@@ -6,25 +6,25 @@ export interface UiThemeOption {
   swatch: string;
 }
 
-const THEME_STORAGE_KEY = 'tokokarsa_ui_theme_v3';
+const THEME_STORAGE_KEY = 'tokokarsa_ui_theme_v4';
 
 export const UI_THEMES: UiThemeOption[] = [
-  { id: 'dusk', label: 'Senja', swatch: '#DF9B6D' },
-  { id: 'cream', label: 'Kertas', swatch: '#E8DFCF' },
-  { id: 'sage', label: 'Daun', swatch: '#7FA893' },
+  { id: 'midnight', label: 'Malam', swatch: '#38BDF8' },
+  { id: 'forest', label: 'Zamrud', swatch: '#34D399' },
+  { id: 'sepia', label: 'Sepia', swatch: '#D97706' },
 ];
 
 export function loadUiTheme(): UiThemeId {
-  if (typeof window === 'undefined') return 'dusk';
+  if (typeof window === 'undefined') return 'midnight';
   try {
     const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved === 'dusk' || saved === 'cream' || saved === 'sage') {
+    if (saved === 'midnight' || saved === 'forest' || saved === 'sepia') {
       return saved;
     }
   } catch {
-    // Default to dusk
+    // Default to midnight
   }
-  return 'dusk';
+  return 'midnight';
 }
 
 export function applyUiTheme(theme: UiThemeId): void {
