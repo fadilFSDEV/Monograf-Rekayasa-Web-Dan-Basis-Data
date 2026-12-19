@@ -6,9 +6,12 @@ import {
   Check,
   CheckCircle2,
   Cpu,
+  Layers,
   Square,
+  Terminal,
 } from 'lucide-react';
 import { getSubmoduleById } from '../data/curriculum';
+import { PHASE_ARCHITECTURE_GUIDES } from '../data/phaseArchitectureGuides';
 import type { PhaseModule, PhaseProgress } from '../types';
 import { SCORE_WEIGHTS } from '../utils/storage';
 import { CodeDissector } from './CodeDissector';
@@ -46,6 +49,8 @@ export function LessonWorkspace({
   const completedCount = phase.submodules.filter((s) => completedSet.has(s.id)).length;
   const totalSubs = phase.submodules.length;
   const showSimulatorHere = Boolean(activeSub.includeSimulator) || forceShowSimulator;
+  const phaseGuide = PHASE_ARCHITECTURE_GUIDES[phase.id];
+  const subBlueprint = activeSub.architectureBlueprint;
 
   useEffect(() => {
     setForceShowSimulator(false);
@@ -58,25 +63,63 @@ export function LessonWorkspace({
 
   return (
     <div className="space-y-8">
-      <section className="rounded-xl border border-app-border bg-app-surface p-5">
+      <section className="rounded-xl border border-app-border bg-app-surface p-5 space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <p className="font-mono text-[11px] uppercase tracking-wider text-app-accent">
-            Target Kompetensi Fase {String(phase.id).padStart(2, '0')} · {totalSubs} Sub-Modul Mendalam
+          <p className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-app-accent">
+            <Layers className="h-3.5 w-3.5" />
+            Peta Arsitektur Fase {String(phase.id).padStart(2, '0')} · Apa, Butuh Apa &amp; Kenapa
           </p>
           <span className="font-mono text-xs font-semibold text-app-brand">
             Progres Baca: {completedCount}/{totalSubs} Sub-Modul Tuntas
           </span>
         </div>
-        <ul className="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 text-xs leading-relaxed text-app-body md:grid-cols-2">
-          {phase.objectives.map((objective, idx) => (
-            <li key={idx} className="flex items-start gap-2.5">
-              <span className="mt-0.5 font-mono text-[11px] font-semibold text-app-brand">
-                {String(idx + 1).padStart(2, '0')}.
-              </span>
-              <span>{objective}</span>
-            </li>
-          ))}
-        </ul>
+
+        <div className="rounded-lg border border-app-border bg-app-elevated/70 px-4 py-2.5 font-mono text-xs text-app-brand overflow-x-auto">
+          {phaseGuide.flowSummary}
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="rounded-lg border border-app-border bg-app-elevated/45 p-3.5 text-xs leading-relaxed">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-app-brand">
+              Apa yang Kita Bangun di Fase Ini?
+            </p>
+            <p className="mt-1 text-app-body">{phaseGuide.whatWeBuild}</p>
+          </div>
+          <div className="rounded-lg border border-app-border bg-app-elevated/45 p-3.5 text-xs leading-relaxed">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-app-accent">
+              Kenapa Secara Arsitektur Harus Begitu?
+            </p>
+            <p className="mt-1 text-app-body">{phaseGuide.whyItMatters}</p>
+          </div>
+        </div>
+
+        <details className="rounded-lg border border-app-border bg-app-elevated/30 px-4 py-2.5 text-xs">
+          <summary className="cursor-pointer font-mono text-[11px] font-semibold uppercase tracking-wider text-app-muted hover:text-app-ink">
+            Lihat Daftar Komponen yang Dibutuhkan &amp; Target Kompetensi ({phase.objectives.length} Poin)
+          </summary>
+          <div className="mt-3 space-y-4 border-t border-app-border pt-3">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {phaseGuide.components.map((item, idx) => (
+                <div key={idx} className="rounded border border-app-border bg-app-surface p-2.5">
+                  <p className="font-mono text-[11px] font-semibold text-app-brand">
+                    {item.component}
+                  </p>
+                  <p className="mt-0.5 text-app-body leading-relaxed">{item.purpose}</p>
+                </div>
+              ))}
+            </div>
+            <ul className="grid grid-cols-1 gap-x-6 gap-y-2 leading-relaxed text-app-body md:grid-cols-2">
+              {phase.objectives.map((objective, idx) => (
+                <li key={idx} className="flex items-start gap-2.5">
+                  <span className="mt-0.5 font-mono text-[11px] font-semibold text-app-brand">
+                    {String(idx + 1).padStart(2, '0')}.
+                  </span>
+                  <span>{objective}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </details>
       </section>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
@@ -204,6 +247,65 @@ export function LessonWorkspace({
               {activeSub.summary}
             </p>
           </header>
+
+          {subBlueprint && (
+            <section className="rounded-xl border border-app-brand/40 bg-app-elevated/70 p-5 space-y-4">
+              <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-app-brand">
+                <Layers className="h-4 w-4 text-app-accent" />
+                <span>Cetak Biru Arsitektur Sub-Bab {activeSub.code}</span>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 text-xs leading-relaxed">
+                <div className="rounded-lg border border-app-border bg-app-surface p-3.5">
+                  <p className="font-mono text-[11px] font-semibold uppercase text-app-brand">
+                    1. Apa yang Kita Bangun?
+                  </p>
+                  <p className="mt-1 text-app-body">{subBlueprint.whatWeBuild}</p>
+                </div>
+                <div className="rounded-lg border border-app-border bg-app-surface p-3.5">
+                  <p className="font-mono text-[11px] font-semibold uppercase text-app-accent">
+                    2. Kenapa Harus Dibuat Begitu?
+                  </p>
+                  <p className="mt-1 text-app-body">{subBlueprint.whyArchitecturally}</p>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto rounded-lg border border-app-border bg-app-surface">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-app-border bg-app-elevated font-mono text-app-ink">
+                    <tr>
+                      <th className="px-3.5 py-2 font-semibold">
+                        3. Komponen / Alat yang Dibutuhkan
+                      </th>
+                      <th className="px-3.5 py-2 font-semibold">Fungsi &amp; Peran Arsitekturnya</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-app-border">
+                    {subBlueprint.componentsNeeded.map((item, idx) => (
+                      <tr key={idx}>
+                        <td className="px-3.5 py-2 align-top font-mono font-semibold text-app-brand">
+                          {item.component}
+                        </td>
+                        <td className="px-3.5 py-2 align-top leading-relaxed text-app-body">
+                          {item.purpose}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
+          {activeSub.windowsPowerShellNote && (
+            <div className="rounded-xl border border-app-accent/45 bg-app-accent-soft p-4 text-xs leading-relaxed text-app-body">
+              <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-app-accent">
+                <Terminal className="h-3.5 w-3.5" />
+                Catatan Praktis Pengguna Windows PowerShell &amp; Terminal IDE
+              </p>
+              <p className="mt-1.5">{activeSub.windowsPowerShellNote}</p>
+            </div>
+          )}
 
           <div className="space-y-4">
             {activeSub.paragraphs.map((paragraph, idx) => (

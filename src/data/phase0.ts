@@ -29,6 +29,28 @@ export const PHASE_0: RawPhaseModule = {
       summary:
         'Apa yang pertama kali diketik seorang engineer ketika memulai proyek web dari direktori kosong di laptop, dan bagaimana memisahkan folder frontend dan backend agar tidak berantakan.',
       estimatedMinutes: 25,
+      architectureBlueprint: {
+        whatWeBuild:
+          'Satu folder induk repositori Git (`tokokarsa-pos/`) yang terbagi tegas menjadi ruang dapur backend (`server/`) dan ruang tampilan kasir (`client/`).',
+        whyArchitecturally:
+          'Memisahkan `client/` dan `server/` mencegah paket rahasia database (`pg`, `bcrypt`, `.env`) ikut terbundel ke dalam file JavaScript publik yang diunduh browser pengguna.',
+        componentsNeeded: [
+          {
+            component: 'tokokarsa-pos/ (.git)',
+            purpose: 'Folder induk tempat riwayat Git mencatat perkembangan frontend dan backend dalam satu atap.',
+          },
+          {
+            component: 'server/package.json',
+            purpose: 'KTP proyek backend yang memegang express, pg (driver Postgres), cors, dotenv, dan tsx.',
+          },
+          {
+            component: 'client/ (Vite + React + TS)',
+            purpose: 'Kerangka UI browser cepat (awalnya menyala di port :5173 sebelum diarahkan ke :3000 di vite.config.ts).',
+          },
+        ],
+      },
+      windowsPowerShellNote:
+        'Windows PowerShell 5.1 bawaan menolak operator penggabung "&&" (muncul error: The token && is not a valid statement separator). Ketik perintah satu baris demi satu baris dengan Enter! Selain itu, saat server Vite/Express sudah menyala, terminal memang sengaja "terkunci" menjaga server—jangan di-terminate, cukup klik tombol "+" di IDE untuk membuka tab terminal baru.',
       paragraphs: [
         'Tantangan terbesar pemula setelah menonton banyak tutorial adalah kebingungan saat berhadapan dengan folder kosong di laptop sendiri: "File apa yang harus saya buat duluan? Di mana saya menaruh kode React, dan di mana saya menaruh kode server database?" Di dunia kerja, aplikasi web modern jarang dicampur aduk dalam satu file. Kita membuat satu folder induk proyek—misalnya `tokokarsa-pos/`—lalu membaginya tegas menjadi dua ruang kerja: `client/` (berisi antarmuka React + Vite yang berjalan di browser kasir) dan `server/` (berisi API Node.js + Express yang berbicara dengan database PostgreSQL).',
         'Setiap ruang kerja Node.js dikendalikan oleh satu file KTP proyek bernama `package.json`. File ini mencatat 3 hal krusial: (1) `dependencies` — pustaka yang wajib ikut berjalan saat aplikasi dipakai pengguna (seperti `react` di client, atau `express` dan `pg` di server), (2) `devDependencies` — alat bantu khusus saat ngoding/kompilasi di laptop (seperti `typescript`, `vite`, `tsx`), dan (3) `scripts` — tombol pintas perintah terminal seperti `npm run dev` atau `npm run build`.',
@@ -49,30 +71,30 @@ export const PHASE_0: RawPhaseModule = {
       dissectedCode: {
         title: 'Bedah Perintah Terminal Inisialisasi Proyek Full-Stack Pertama di Laptop',
         language: 'bash',
-        caption: 'Klik tiap baris perintah untuk memahami apa yang terjadi di komputer Anda saat merakit proyek dari nol.',
+        caption: 'Klik tiap baris perintah (ditulis per baris agar 100% aman di Windows PowerShell maupun Linux/Mac) untuk memahami apa yang terjadi di komputer Anda.',
         lines: [
           {
-            code: 'mkdir tokokarsa-pos && cd tokokarsa-pos',
-            syntaxFocus: 'mkdir & cd (Navigasi Direktori)',
-            explanation: 'Membuat folder induk baru bernama tokokarsa-pos lalu langsung masuk ke dalamnya di terminal.',
-            whyUsed: 'Semua komponen proyek (database compose, backend, frontend) terorganisir rapi dalam satu akar repositori.'
+            code: 'mkdir tokokarsa-pos\ncd tokokarsa-pos',
+            syntaxFocus: 'mkdir & cd (Buat & Masuk Folder Induk)',
+            explanation: 'Membuat folder induk baru bernama tokokarsa-pos lalu memindahkan posisi kursor terminal masuk ke dalamnya.',
+            whyUsed: 'Ditulis terpisah per baris tanpa "&&" agar bebas error sintaks di Windows PowerShell 5.1.'
           },
           {
             code: 'git init',
             syntaxFocus: 'Inisialisasi Repositori Git Sejak Detik Pertama',
-            explanation: 'Mengaktifkan pelacakan riwayat perubahan Git di folder proyek sejak masih kosong.',
+            explanation: 'Membuat folder tersembunyi .git/ untuk mengaktifkan pelacakan riwayat perubahan kode sejak proyek masih kosong.',
             whyUsed: 'Agar setiap tahap pembangunan yang sudah berhasil bisa langsung dikunci dengan git commit.'
           },
           {
-            code: 'mkdir server && cd server && npm init -y',
-            syntaxFocus: 'npm init -y pada Folder Backend',
-            explanation: 'Membuat subfolder server/ dan menghasilkan file package.json awal secara instan tanpa tanya-jawab.',
+            code: 'mkdir server\ncd server\nnpm init -y',
+            syntaxFocus: 'Subfolder server/ & npm init -y',
+            explanation: 'Membuat ruang kerja backend server/, masuk ke dalamnya, dan membuat file package.json awal otomatis (-y = yes).',
             whyUsed: 'Memisahkan dependensi server (express, pg, bcrypt) agar tidak bercampur dengan pustaka UI browser.'
           },
           {
             code: 'npm install express pg cors dotenv',
             syntaxFocus: 'Instalasi Runtime Dependencies Server',
-            explanation: 'Memasang framework HTTP (express), driver resmi PostgreSQL (pg), pengatur izin lintas port (cors), dan pembaca .env (dotenv).',
+            explanation: 'Memasang framework HTTP (express), kabel driver PostgreSQL (pg), pengatur izin lintas port (cors), dan pembaca .env (dotenv).',
             whyUsed: 'Keempat paket inti ini adalah tulang punggung server backend Node.js produksi.'
           },
           {
@@ -82,10 +104,10 @@ export const PHASE_0: RawPhaseModule = {
             whyUsed: 'tsx watch menjalankan file .ts server secara langsung dan otomatis me-restart server tiap kali Anda menyimpan file.'
           },
           {
-            code: 'cd .. && npm create vite@latest client -- --template react-ts',
-            syntaxFocus: 'Scaffolding Frontend React + TypeScript Resmi',
-            explanation: 'Kembali ke folder induk lalu membangkitkan kerangka proyek React + TypeScript modern di dalam folder client/.',
-            whyUsed: 'Cara resmi tercepat mendapatkan konfigurasi Vite, React, dan TypeScript yang bersih tanpa sampah boilerplate.'
+            code: 'cd ..\nnpm create vite@latest client -- --template react-ts',
+            syntaxFocus: 'Naik ke Induk (cd ..) & Rakit Frontend client/',
+            explanation: 'Keluar dari server/ kembali ke tokokarsa-pos/, lalu memanggil generator resmi Vite untuk merakit React + TypeScript di folder client/.',
+            whyUsed: 'Jika saat instalasi memilih "Start now: Yes", Vite otomatis hidup di localhost:5173 dan mengunci tab tersebut—buka tab "+" baru untuk lanjut bekerja!'
           }
         ]
       },
@@ -105,14 +127,40 @@ export const PHASE_0: RawPhaseModule = {
     {
       id: 'p0-m2',
       code: '0.2',
-      title: 'Menyalakan PostgreSQL Lokal (Docker Compose vs Installer) & DATABASE_URL',
+      title: 'Menyalakan PostgreSQL Lokal (Windows Native / Docker) & Arsitektur DATABASE_URL',
       summary:
-        'Dua cara praktis menghidupkan mesin PostgreSQL di laptop sendiri dalam 3 menit, memahami setiap potongan kalimat DATABASE_URL, dan menguji koneksi pertama.',
+        'Memahami mengapa npm install pg saja belum memasang mesin database, dua cara menghidupkan PostgreSQL 16 di laptop (Installer Windows hemat RAM vs Docker), prinsip user khusus Least Privilege, dan anatomi DATABASE_URL.',
       estimatedMinutes: 26,
+      architectureBlueprint: {
+        whatWeBuild:
+          'Mesin server PostgreSQL 16 aktif di port TCP `5432`, lengkap dengan user khusus aplikasi (`tokokarsa`) dan ruang database terisolasi (`tokokarsa_dev`).',
+        whyArchitecturally:
+          'Paket `pg` di Node.js hanyalah "kabel telepon" (driver), bukan mesin gudang datanya! Selain itu, standar keamanan industri (Least Privilege) melarang aplikasi memakai akun admin utama `postgres` secara langsung—kita wajib membuat user khusus `tokokarsa` yang hanya menguasai database `tokokarsa_dev`.',
+        componentsNeeded: [
+          {
+            component: 'Servis PostgreSQL 16 (:5432)',
+            purpose: 'Mesin database latar belakang (bisa diinstal ringan via winget Windows atau kontainer Docker).',
+          },
+          {
+            component: 'User Khusus: tokokarsa',
+            purpose: 'Akun terbatas khusus backend Express agar proyek lain di laptop/server tetap aman.',
+          },
+          {
+            component: 'Database: tokokarsa_dev',
+            purpose: 'Ruang katalog terpisah untuk menyimpan tabel products, orders, dan users proyek ini.',
+          },
+          {
+            component: 'Kalimat Kunci DATABASE_URL',
+            purpose: 'Alamat standar postgresql://tokokarsa:rahasia_lokal@localhost:5432/tokokarsa_dev untuk server/.env.',
+          },
+        ],
+      },
+      windowsPowerShellNote:
+        'Belum punya Docker Desktop di Windows? Tidak perlu pasang Docker yang berat di RAM! Cukup jalankan "winget install -e --id PostgreSQL.PostgreSQL.16", cek servis dengan "Get-Service *postgres*" & "Test-NetConnection -ComputerName localhost -Port 5432", lalu masuk via "& \'C:\\Program Files\\PostgreSQL\\16\\bin\\psql.exe\' -U postgres -h localhost -p 5432" untuk menjalankan CREATE USER tokokarsa dan CREATE DATABASE tokokarsa_dev OWNER tokokarsa. (Saat mengetik password di psql, huruf memang sengaja tidak tampil di layar—tetap ketik lalu tekan Enter!).',
       paragraphs: [
-        'Kode SQL tidak akan bisa dijalankan kalau mesin server PostgreSQL-nya belum hidup di komputer Anda. Ada dua cara standar menghidupkan PostgreSQL lokal: (1) Cara Modern Paling Bersih — menggunakan Docker Desktop dengan satu file `docker-compose.yml`, di mana PostgreSQL 16 berjalan terisolasi dalam kontainer tanpa mengotori sistem operasi Windows/Mac Anda dan bisa dihapus/dibuat ulang kapan saja; atau (2) Cara Installer Native — mengunduh installer resmi PostgreSQL dari postgresql.org (sudah termasuk aplikasi visual pgAdmin 4 dan alat terminal `psql`).',
-        'Begitu mesin PostgreSQL menyala, ia mendengarkan koneksi TCP secara default di alamat `localhost` pada **Port `5432`**. Agar kode Node.js Anda tahu ke mana harus mengetuk pintu, industri menggunakan satu format alamat standar bernama **Connection String (`DATABASE_URL`)**: `postgresql://tokokarsa:rahasia_lokal@localhost:5432/tokokarsa_dev`. Jangan hafal mati—pahami tiap potongannya: `postgresql://` adalah protokolnya, `tokokarsa` adalah username DB, `rahasia_lokal` adalah password-nya, `localhost:5432` adalah alamat mesin & port-nya, dan `tokokarsa_dev` adalah nama database spesifik proyek Anda.',
-        'Bagaimana cara memastikan database lokal benar-benar sudah hidup sebelum kita menyentuh kode Node.js? Uji langsung menggunakan klien database! Anda bisa memakai terminal (`docker exec -it tokokarsa-db psql -U tokokarsa -d tokokarsa_dev`) atau membuka GUI gratis seperti **DBeaver**, **DataGrip**, atau **pgAdmin**, masukkan host `localhost`, port `5432`, user, password, dan klik **Test Connection**. Jika tombol tes sudah hijau, barulah Anda 100% yakin fondasi database siap dipakai.'
+        'Kesalahpahaman paling umum saat pertama kali belajar backend adalah mengira perintah `npm install pg` sudah menginstal database. Padahal paket `pg` hanyalah **kabel penghubung (driver)** di sisi Node.js, sementara **mesin server PostgreSQL 16** adalah program terpisah yang harus hidup sendiri di laptop Anda pada **Port `5432`**. Ada dua jalur resmi yang bisa Anda pilih cukup salah satu: **(1) Jalur Windows Native (Hemat RAM, Tanpa Docker)** lewat `winget install -e --id PostgreSQL.PostgreSQL.16` yang langsung menjalankan servis Windows `postgresql-x64-16` + aplikasi visual pgAdmin 4; atau **(2) Jalur Docker Compose** lewat satu file `docker-compose.yml` bagi yang sudah memakai Docker Desktop.',
+        'Secara arsitektur keamanan (*Least Privilege*), aplikasi web tidak boleh masuk memakai akun superuser bawaan `postgres`. Jika Anda menggunakan jalur Windows Native, masuklah sekali sebagai admin `postgres` lewat `psql.exe`, lalu jalankan perintah SQL: `CREATE USER tokokarsa WITH PASSWORD \'rahasia_lokal\';` diikuti `CREATE DATABASE tokokarsa_dev OWNER tokokarsa;`. (Pada jalur Docker Compose, ketiga variabel `POSTGRES_USER`, `POSTGRES_PASSWORD`, dan `POSTGRES_DB` otomatis membuatkan user dan database tersebut saat pertama kali menyala).',
+        'Setelah mesin menyala di `localhost:5432`, server Express membutuhkan satu baris alamat kunci bernama **Connection String (`DATABASE_URL`)**: `postgresql://tokokarsa:rahasia_lokal@localhost:5432/tokokarsa_dev`. Pahami 4 potongannya: `postgresql://` (protokol), `tokokarsa:rahasia_lokal` (user & password), `@localhost:5432` (mesin lokal & port TCP), serta `/tokokarsa_dev` (nama database). Sebelum menulis satu baris pun kode Node.js, selalu uji kunci tersebut langsung dari terminal (`psql "postgresql://tokokarsa:rahasia_lokal@localhost:5432/tokokarsa_dev"`) atau klik **Test Connection** di panel Database IntelliJ / DBeaver / pgAdmin sampai centang hijau!'
       ],
       table: {
         caption: 'Bedah Anatomi Connection String DATABASE_URL',
@@ -188,6 +236,24 @@ export const PHASE_0: RawPhaseModule = {
       summary:
         'Mengapa browser memblokir fetch() dari localhost:3000 ke localhost:4000 dengan pesan merah CORS Policy, dan dua cara bersih mengatasinya tanpa trik berbahaya.',
       estimatedMinutes: 26,
+      architectureBlueprint: {
+        whatWeBuild:
+          'Jembatan komunikasi HTTP resmi antara aplikasi React di browser (Port 3000) dan server API Express (Port 4000) menggunakan CORS Whitelist serta Vite Dev Proxy.',
+        whyArchitecturally:
+          'Browser menerapkan pengaman Same-Origin Policy (SOP): port :3000 (atau :5173 bawaan Vite) dan port :4000 dianggap dua gedung berbeda. Tanpa izin eksplisit dari server, browser wajib memblokir pembacaan respons demi melindungi pengguna dari pencurian data lintas situs.',
+        componentsNeeded: [
+          {
+            component: 'Middleware cors() di Express',
+            purpose: 'Mengirimkan header izin resmi Access-Control-Allow-Origin khusus untuk port frontend kita.',
+          },
+          {
+            component: 'server.port & proxy di vite.config.ts',
+            purpose: 'Mengunci port Vite ke 3000 (dari default 5173) dan meneruskan panggilan /api langsung ke localhost:4000.',
+          },
+        ],
+      },
+      windowsPowerShellNote:
+        'Secara bawaan, Vite pertama kali menyala di http://localhost:5173. Setelah Anda menambahkan pengaturan "port: 3000" di client/vite.config.ts, Vite akan berpindah ke http://localhost:3000 agar cocok persis dengan izin CORS di Express.',
       paragraphs: [
         'Hampir 99% pemula yang pertama kali memisahkan proyek React dan server Express di laptop pasti menabrak tembok yang sama: server Express di `http://localhost:4000/api/products` sudah berhasil dibuka langsung di tab browser, TETAPI begitu dipanggil lewat `fetch()` dari aplikasi React di `http://localhost:3000`, layar kosong dan Console merah berteriak: `Access to fetch at "http://localhost:4000/api/products" from origin "http://localhost:3000" has been blocked by CORS policy`!',
         'Tenang—itu BUKAN bug pada React Anda, melainkan fitur keamanan inti browser bernama **Same-Origin Policy (SOP)**. Bagi browser, dua alamat hanya dianggap satu "Origin" (satu rumah) jika **Skema + Host + Port**-nya kembar identik. Meskipun sama-sama `localhost`, port `:3000` dan port `:4000` dianggap **dua rumah berbeda**! Demi mencegah situs jahat diam-diam membaca data API lokal Anda, browser menahan responsnya kecuali server `:4000` secara eksplisit mengirim surat izin HTTP Header bernama `Access-Control-Allow-Origin: http://localhost:3000`.',
@@ -256,6 +322,26 @@ export const PHASE_0: RawPhaseModule = {
       summary:
         'Membedakan rahasia server vs konfigurasi publik frontend agar password database tidak bocor ke browser, serta cara membuat tabel SQL pertama otomatis lewat skrip.',
       estimatedMinutes: 24,
+      architectureBlueprint: {
+        whatWeBuild:
+          'Pemisahan konfigurasi rahasia `server/.env` (pembaca `dotenv/config` + `pg.Pool`) serta skrip otomatisasi migrasi SQL pertama (`migrate.ts`).',
+        whyArchitecturally:
+          'Kredensial tidak boleh ditanam permanen (hardcoded) di kode sumber agar kode aman diunggah ke GitHub dan bisa berganti database antara laptop lokal dengan server Cloud cukup dengan mengganti isi .env.',
+        componentsNeeded: [
+          {
+            component: 'server/.env & .gitignore',
+            purpose: 'Menyimpan DATABASE_URL secara lokal di laptop dan menahannya agar tidak pernah ter-push ke GitHub.',
+          },
+          {
+            component: 'pg.Pool (Connection Pool)',
+            purpose: 'Mengelola kumpulan jalur koneksi database siap pakai agar server tidak lambat membuka-tutup TCP berulang.',
+          },
+          {
+            component: 'db/migrations/001_init.sql',
+            purpose: 'Cetak biru pembuatan tabel SQL tercatat sehingga struktur database rekan setim selalu identik.',
+          },
+        ],
+      },
       paragraphs: [
         'Aplikasi profesional tidak pernah menanam password database atau alamat server secara permanen (*hardcoded*) di dalam kode TypeScript, melainkan membacanya dari **Environment Variables** melalui file `.env`. Namun hati-hati! Aturan `.env` di **Backend (`server/.env`)** dan di **Frontend (`client/.env`)** punya sifat keamanan yang bertolak belakang 180 derajat!',
         'Di `server/.env`, kode berjalan tertutup di mesin server—di sinilah tempat yang benar untuk menaruh `DATABASE_URL`, `SESSION_SECRET`, dan `MIDTRANS_SERVER_KEY` lalu membacanya lewat `process.env.DATABASE_URL`. Sebaliknya, di `client/.env` (Vite), semua variabel yang diawali `VITE_` (seperti `VITE_API_BASE_URL`) akan **ditempel mentah ke dalam bundel JavaScript publik yang diunduh ke browser semua pengunjung**! Karena itu, Vite sengaja mengabaikan variabel tanpa awalan `VITE_` demi mencegah Anda tak sengaja membocorkan password database ke seluruh internet.',
@@ -323,6 +409,22 @@ export const PHASE_0: RawPhaseModule = {
       summary:
         'Memahami bagaimana browser memodelkan halaman HTML sebagai pohon objek JavaScript, cara kerja Event Bubbling, e.preventDefault(), serta menangkap input keyboard & scanner kasir.',
       estimatedMinutes: 25,
+      architectureBlueprint: {
+        whatWeBuild:
+          'Penangkap interaksi form scan barcode (`submit` + `event.preventDefault()`) dan pintasan keyboard kasir global (`F2`) di atas pohon DOM browser.',
+        whyArchitecturally:
+          'React berjalan di atas DOM asli browser. Tanpa memahami mengapa form HTML secara bawaan me-reload halaman dan bagaimana event merambat naik (Bubbling), developer sering kehilangan state keranjang atau memicu aksi ganda.',
+        componentsNeeded: [
+          {
+            component: 'event.preventDefault() pada <form>',
+            purpose: 'Mencegah browser me-refresh halaman ketika scanner barcode mengirim tombol Enter.',
+          },
+          {
+            component: 'window keydown Listener (Tombol F2)',
+            purpose: 'Memungkinkan kasir langsung memindahkan kursor ke kolom scan tanpa menyentuh mouse.',
+          },
+        ],
+      },
       paragraphs: [
         'Sebelum melompat ke React di Fase 03, seorang engineer web wajib mengerti apa yang sebenarnya hidup di dalam browser: **DOM (Document Object Model)**. Ketika browser membaca file HTML, ia mengubah setiap tag (`<form>`, `<input>`, `<button>`) menjadi pohon objek JavaScript hidup di memori. Di JavaScript murni, kita mencari elemen dengan `document.querySelector("#barcode-input")`, membaca nilainya lewat `.value`, dan mendengarkan interaksi pengguna menggunakan `.addEventListener("keydown", handler)`.',
         'Dua perilaku bawaan browser yang paling sering mengejutkan pemula adalah **Default Browser Action** dan **Event Bubbling**. Pertama: saat tombol `<button type="submit">` di dalam `<form>` ditekan (atau user menekan `Enter`), perilaku bawaan browser kuno adalah **me-reload seluruh halaman web** dan mengosongkan semua data di layar! Itulah sebabnya baik di Vanilla JS maupun di React nanti, kita wajib memanggil **`event.preventDefault()`** di awal handler submit form. Kedua: saat Anda mengklik tombol "Hapus" yang berada di dalam kartu produk, event klik tersebut **merambat naik ke atas (Bubbling)** memicu klik pada kartu induknya kecuali dihentikan dengan `event.stopPropagation()` atau ditangani lewat pola *Event Delegation*.',
@@ -399,6 +501,24 @@ export const PHASE_0: RawPhaseModule = {
         'Cara mengelola tiga komponen aplikasi yang hidup bersamaan di laptop (Postgres, Express, Vite) dan keterampilan membaca log error seperti detektif.',
       estimatedMinutes: 24,
       includeSimulator: true,
+      architectureBlueprint: {
+        whatWeBuild:
+          'Orkestrasi 3 mesin lokal yang berjalan serentak (PostgreSQL `:5432`, Express `:4000`, Vite `:3000`) beserta kebiasaan diagnosa 3 Jendela Bukti (Console, Network, Terminal Server).',
+        whyArchitecturally:
+          'Aplikasi full-stack terdiri dari tiga proses independen. Mengetahui proses mana yang sedang mengunci tab terminal dan ke jendela mana harus melihat saat terjadi error 500 vs CORS vs Blank Screen memangkas waktu debugging dari berjam-jam menjadi hitungan detik.',
+        componentsNeeded: [
+          {
+            component: '3 Tab Terminal / Skrip concurrently',
+            purpose: 'Menjaga server backend dan frontend tetap menyala berdampingan sambil menyisakan 1 tab bebas untuk perintah Git.',
+          },
+          {
+            component: 'DevTools Console & Network + Log Server',
+            purpose: 'Tiga sumber bukti akurat untuk melacak bug UI, kegagalan request HTTP, maupun error query SQL.',
+          },
+        ],
+      },
+      windowsPowerShellNote:
+        'Jangan mengetik "npm run dev" dua kali untuk folder client/ yang sama di dua tab terminal berbeda—Vite 8 akan menolaknya dengan pesan "Plugin: vite:command-lock (Found another Vite dev process)". Cukup biarkan 1 tab menjaga Vite, 1 tab menjaga Express, dan 1 tab bebas untuk mengetik git commit.',
       paragraphs: [
         'Saat merakit aplikasi web full-stack di laptop, ingatlah bahwa Anda sedang menjalankan **3 mesin terpisah yang harus sama-sama hidup**: (1) Mesin Database **PostgreSQL di port `5432`** (hidup di latar belakang lewat Docker/Service), (2) Terminal 1 menjalankan **Backend Express di port `4000`** (`cd server && npm run dev`), dan (3) Terminal 2 menjalankan **Frontend Vite di port `3000`** (`cd client && npm run dev`). Jika salah satu dari ketiganya mati, aplikasi tidak akan berfungsi utuh!',
         'Agar tidak pusing membuka banyak tab terminal manual, Anda juga bisa membuat `package.json` kecil di akar folder `tokokarsa-pos/` menggunakan paket dev `concurrently` sehingga satu perintah `npm run dev` otomatis menyalakan server `:4000` dan client `:3000` berdampingan dengan label warna berbeda (`[SERVER]` biru, `[CLIENT]` hijau).',

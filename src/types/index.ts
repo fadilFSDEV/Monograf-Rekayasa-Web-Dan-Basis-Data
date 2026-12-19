@@ -30,12 +30,25 @@ export interface PitfallItem {
   industryFix: string;
 }
 
+export interface ArchitectureComponentItem {
+  component: string;
+  purpose: string;
+}
+
+export interface SubmoduleArchitectureBlueprint {
+  whatWeBuild: string;
+  whyArchitecturally: string;
+  componentsNeeded: ArchitectureComponentItem[];
+}
+
 export interface SubModule {
   id: string;
   code: string;
   title: string;
   summary: string;
   estimatedMinutes: number;
+  architectureBlueprint?: SubmoduleArchitectureBlueprint;
+  windowsPowerShellNote?: string;
   paragraphs: string[];
   analogy?: string;
   bullets?: string[];
@@ -106,12 +119,35 @@ export interface LabCodeSnippet {
   code: string;
 }
 
+export interface LabCommandBreakdown {
+  command: string;
+  meaning: string;
+}
+
+export interface LabAlternativeTerminal {
+  primaryLabel: string;
+  secondaryLabel: string;
+  command: string;
+  breakdowns?: LabCommandBreakdown[];
+}
+
+export interface LabArchitectureOverview {
+  whatWeBuild: string;
+  whyItMatters: string;
+  flowSummary: string;
+  components: ArchitectureComponentItem[];
+}
+
 export interface HandsOnLabStep {
   id: string;
   title: string;
   goal: string;
+  whyArchitecturally?: string;
   terminalCommand?: string;
+  commandBreakdowns?: LabCommandBreakdown[];
+  alternativeTerminal?: LabAlternativeTerminal;
   fileSnippet?: LabCodeSnippet;
+  practicalTips?: string[];
   verification: string;
 }
 
@@ -126,6 +162,7 @@ export interface HandsOnLab {
   subtitle: string;
   projectFolderStatus: string;
   folderTree: string;
+  architectureOverview?: LabArchitectureOverview;
   prerequisites: string[];
   steps: HandsOnLabStep[];
   troubleshooting: LabTroubleshootingItem[];

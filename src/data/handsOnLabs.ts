@@ -21,19 +21,79 @@ export const HANDS_ON_LABS: Record<PhaseId, HandsOnLab> = {
         └── App.tsx`,
     prerequisites: [
       'Node.js v20+ terpasang di laptop (cek dengan perintah `node -v`)',
-      'PostgreSQL 16 lokal (disarankan via Docker Desktop, atau installer resmi PostgreSQL)',
+      'PostgreSQL 16 lokal (pilih salah satu di Langkah 01: PostgreSQL Windows Native via `winget` yang hemat RAM, ATAU Docker Desktop)',
       'Code Editor (VS Code / IntelliJ / WebStorm) dan browser modern (Chrome / Edge / Firefox)'
     ],
     steps: [
       {
         id: 'p0-lab-1',
-        title: 'Buat Folder Induk, Git & Nyalakan PostgreSQL 16 Lokal',
-        goal: 'Membuat direktori proyek baru dari nol, melindungi file rahasia dengan .gitignore, dan menyalakan database PostgreSQL di port 5432.',
+        title: 'Buat Folder Induk, Git & Siapkan Gudang PostgreSQL 16 (User tokokarsa + DB tokokarsa_dev)',
+        goal: 'Membuat direktori proyek dari nol, menghidupkan mesin PostgreSQL 16 di port 5432, serta membuat akun khusus aplikasi (tokokarsa) dan database terisolasi (tokokarsa_dev).',
+        whyArchitecturally:
+          'Paket "pg" di Node.js hanyalah kabel telepon (driver), bukan mesin databasenya. Sesuai prinsip keamanan Least Privilege, aplikasi web tidak boleh memakai akun dewa "postgres", melainkan dibuatkan user khusus "tokokarsa" yang hanya menguasai database "tokokarsa_dev".',
         terminalCommand: `mkdir tokokarsa-pos
 cd tokokarsa-pos
-git init`,
+git init
+winget install -e --id PostgreSQL.PostgreSQL.16
+Get-Service *postgres*
+Test-NetConnection -ComputerName localhost -Port 5432
+& "C:\\Program Files\\PostgreSQL\\16\\bin\\psql.exe" -U postgres -h localhost -p 5432
+# Saat kursor berubah jadi postgres=#, jalankan 3 baris SQL ini:
+# CREATE USER tokokarsa WITH PASSWORD 'rahasia_lokal';
+# CREATE DATABASE tokokarsa_dev OWNER tokokarsa;
+# \\q
+& "C:\\Program Files\\PostgreSQL\\16\\bin\\psql.exe" "postgresql://tokokarsa:rahasia_lokal@localhost:5432/tokokarsa_dev"`,
+        commandBreakdowns: [
+          {
+            command: 'mkdir tokokarsa-pos  →  cd tokokarsa-pos  →  git init',
+            meaning: 'Membuat folder induk proyek, masuk ke dalamnya, dan mengaktifkan pelacakan riwayat Git (.git/).',
+          },
+          {
+            command: 'winget install -e --id PostgreSQL.PostgreSQL.16',
+            meaning: 'Mengunduh & memasang mesin resmi PostgreSQL 16 Windows (hemat RAM, tanpa perlu Docker Desktop).',
+          },
+          {
+            command: 'Get-Service *postgres*  &  Test-NetConnection ... -Port 5432',
+            meaning: 'Memastikan servis latar belakang postgresql-x64-16 berstatus Running dan pintu jaringan TCP 5432 terbuka (TcpTestSucceeded: True).',
+          },
+          {
+            command: '& "C:\\Program Files\\...\\psql.exe" -U postgres -h localhost -p 5432',
+            meaning: 'Masuk pertama kali ke ruang kendali PostgreSQL memakai akun admin utama (postgres).',
+          },
+          {
+            command: "CREATE USER tokokarsa ...  &  CREATE DATABASE tokokarsa_dev OWNER tokokarsa;",
+            meaning: 'Membuat akun khusus aplikasi beserta ruang database proyek, lalu \\q untuk keluar.',
+          },
+          {
+            command: 'psql.exe "postgresql://tokokarsa:rahasia_lokal@localhost:5432/tokokarsa_dev"',
+            meaning: 'Menguji langsung kalimat DATABASE_URL yang nanti akan dipakai oleh server Express Anda.',
+          },
+        ],
+        alternativeTerminal: {
+          primaryLabel: 'Jalur A: Windows Native via winget (Hemat RAM, Tanpa Docker)',
+          secondaryLabel: 'Jalur B: Docker Compose (Jika Sudah Pakai Docker Desktop)',
+          command: `mkdir tokokarsa-pos
+cd tokokarsa-pos
+git init
+docker compose up -d
+docker ps`,
+          breakdowns: [
+            {
+              command: 'mkdir tokokarsa-pos  →  cd tokokarsa-pos  →  git init',
+              meaning: 'Membuat folder induk proyek, masuk ke dalamnya, dan mengaktifkan pelacakan Git.',
+            },
+            {
+              command: 'docker compose up -d',
+              meaning: 'Membaca docker-compose.yml dan menyalakan kontainer PostgreSQL 16 di latar belakang (-d = detached, tidak mengunci terminal).',
+            },
+            {
+              command: 'docker ps',
+              meaning: 'Memastikan kontainer tokokarsa-db berstatus Up dan memetakan port 0.0.0.0:5432->5432/tcp.',
+            },
+          ],
+        },
         fileSnippet: {
-          filePath: 'tokokarsa-pos/docker-compose.yml',
+          filePath: 'tokokarsa-pos/docker-compose.yml (Khusus jika memilih Jalur B Docker)',
           language: 'yaml',
           code: `services:
   postgres:
@@ -50,13 +110,19 @@ git init`,
 volumes:
   pgdata:`
         },
+        practicalTips: [
+          'Saat mengetik password di psql, layar terminal memang sengaja tetap kosong (tidak muncul huruf maupun bintang). Tetap ketik password Anda (atau "postgres" jika instalasi winget berjalan otomatis) lalu tekan Enter.',
+          'Begitu kursor berubah menjadi "tokokarsa_dev=>", ketik \\q lalu Enter untuk kembali ke PowerShell biasa.'
+        ],
         verification:
-          'Jalankan `docker compose up -d` (atau pastikan service PostgreSQL installer Anda aktif), lalu cek `docker ps` menampilkan `tokokarsa-db` berstatus Up di port 5432.'
+          'Pada Jalur A: perintah uji DATABASE_URL berhasil masuk menampilkan prompt `tokokarsa_dev=>`. Pada Jalur B: `docker ps` menampilkan `tokokarsa-db` berstatus `Up` di port `5432`.'
       },
       {
         id: 'p0-lab-2',
         title: 'Inisialisasi Folder server/ Express + TypeScript + Koneksi Pool DB',
         goal: 'Membangun backend API di port 4000 yang membaca server/.env dan menguji koneksi nyata ke PostgreSQL lokal.',
+        whyArchitecturally:
+          'Hanya folder server/ yang boleh memegang driver "pg" dan file rahasia ".env". Browser pengunjung tidak pernah berbicara langsung ke port 5432, melainkan selalu melewati penjaga API di port 4000.',
         terminalCommand: `mkdir server
 cd server
 npm init -y
@@ -96,6 +162,9 @@ app.listen(4000, () => {
   console.log("Backend TokoKarsa aktif di http://localhost:4000");
 });`
         },
+        practicalTips: [
+          'Saat Anda menjalankan "npx tsx watch src/index.ts", tab terminal ini memang sengaja "terkunci" (standby) menjaga server port 4000. Jangan dimatikan—klik ikon "+" di panel terminal IDE untuk membuka tab baru!',
+        ],
         verification:
           'Buat file `server/.env`, jalankan `npx tsx watch src/index.ts`, lalu buka `http://localhost:4000/api/health` di browser. Pastikan muncul JSON `{"status":"ok","db":"connected"}`!'
       },
@@ -103,6 +172,8 @@ app.listen(4000, () => {
         id: 'p0-lab-3',
         title: 'Inisialisasi Folder client/ React + Vite & Sambungkan Proxy ke Port 4000',
         goal: 'Membangkitkan proyek React TypeScript di port 3000 dan menghubungkannya ke server Express tanpa hambatan CORS.',
+        whyArchitecturally:
+          'Wajib naik dulu ke folder induk ("cd ..") agar folder client/ sejajar dengan server/ (bukan bersarang di dalam server/client/). Proxy "/api" di vite.config.ts membuat browser merasa berbicara ke satu origin yang sama.',
         terminalCommand: `cd ..
 npm create vite@latest client -- --template react-ts
 cd client
@@ -126,17 +197,23 @@ export default defineConfig({
   },
 });`
         },
+        practicalTips: [
+          'Secara default Vite pertama kali menyala di port :5173. Setelah Anda menyimpan client/vite.config.ts di atas dan menjalankan ulang npm run dev, Vite otomatis pindah ke http://localhost:3000.',
+          'Jika muncul peringatan kuning "npm warn EBADENGINE", itu hanya selisih versi patch minor sub-paket linter dan aman diabaikan.'
+        ],
         verification:
-          'Buka terminal kedua di folder `client/`, jalankan `npm run dev`, lalu akses `http://localhost:3000/api/health` di browser—respons JSON dari Express harus langsung muncul melalui port 3000!'
+          'Buka tab terminal khusus di folder `client/`, jalankan `npm run dev`, lalu akses `http://localhost:3000/api/health` di browser—respons JSON dari Express harus langsung muncul melalui port 3000!'
       },
       {
         id: 'p0-lab-4',
         title: 'Pasang .gitignore Aman & Simpan Checkpoint Git Pertama',
         goal: 'Memastikan node_modules dan server/.env tidak pernah bocor ke Git, lalu menyimpan fondasi proyek yang sudah menyala.',
+        whyArchitecturally:
+          'Mencadangkan setiap milestone bersih ke Git memastikan Anda selalu punya titik kembali yang aman, sementara .gitignore membentengi password database lokal agar tidak pernah bocor ke GitHub publik.',
         terminalCommand: `cd ..
 git status
 git add .
-git commit -m "chore: bootstrap client, server, and local postgres compose"`,
+git commit -m "chore: bootstrap client, server, and local postgres"`,
         fileSnippet: {
           filePath: 'tokokarsa-pos/.gitignore',
           language: 'gitignore',
@@ -153,19 +230,29 @@ dist/
     ],
     troubleshooting: [
       {
+        errorSignature: "The token '&&' is not a valid statement separator in this version",
+        cause: 'Windows PowerShell 5.1 bawaan belum mendukung operator penggabung perintah `&&` ala Bash.',
+        fix: 'Jalankan perintah satu baris demi satu baris dengan menekan Enter (seluruh perintah di halaman ini sudah dirapikan satu per baris).'
+      },
+      {
+        errorSignature: "The term 'psql' is not recognized as the name of a cmdlet",
+        cause: 'Folder `bin` PostgreSQL Windows belum masuk ke variabel PATH sistem secara otomatis.',
+        fix: 'Panggil memakai alamat lengkapnya: `& "C:\\Program Files\\PostgreSQL\\16\\bin\\psql.exe" -U postgres -h localhost -p 5432`.'
+      },
+      {
         errorSignature: 'Error: bind: address already in use :::5432',
-        cause: 'Port 5432 di laptop Anda sudah dipakai oleh instalasi PostgreSQL Windows/Mac bawaan.',
-        fix: 'Ubah ports di docker-compose.yml menjadi `"5433:5432"`, lalu sesuaikan DATABASE_URL di server/.env menjadi `@localhost:5433/tokokarsa_dev`.'
+        cause: 'Port 5432 sudah dipakai oleh servis PostgreSQL Windows bawaan ketika Anda mencoba menyalakan Docker di port yang sama.',
+        fix: 'Cukup pakai salah satu saja (PostgreSQL Windows Native ATAU Docker), atau ubah ports kiri Docker menjadi `"5433:5432"`.'
       },
       {
         errorSignature: 'connect ECONNREFUSED 127.0.0.1:5432',
-        cause: 'Kontainer PostgreSQL belum menyala ketika server Express dijalankan.',
-        fix: 'Nyalakan Docker Desktop lalu jalankan `docker compose up -d` di folder induk `tokokarsa-pos/`.'
+        cause: 'Mesin PostgreSQL belum menyala ketika server Express dijalankan.',
+        fix: 'Cek `Get-Service *postgres*` (nyalakan dengan `Start-Service postgresql-x64-16`), atau jalankan `docker compose up -d` bila memakai Docker.'
       },
       {
         errorSignature: 'Blocked by CORS policy: No Access-Control-Allow-Origin',
-        cause: 'Frontend memanggil URL port berbeda yang tidak terdaftar di opsi `origin` middleware cors() Express.',
-        fix: 'Pastikan port Vite dikunci ke `3000` di `vite.config.ts` dan Express memasang `cors({ origin: "http://localhost:3000", credentials: true })`.'
+        cause: 'Frontend masih berjalan di port `:5173` sedangkan Express hanya mengizinkan `http://localhost:3000`.',
+        fix: 'Pastikan `server: { port: 3000 }` di `client/vite.config.ts` sudah disimpan lalu restart `npm run dev`.'
       }
     ]
   },
@@ -398,7 +485,7 @@ export function calculateCartSummary(cart: CartItem[], taxRate = 0.11): OrderSum
 }`
         },
         verification:
-          'Jalankan `cd client && npx tsc --noEmit` di terminal laptop Anda dan pastikan keluar tanpa satu pun pesan error!'
+          'Masuk ke folder `client` lalu jalankan `npx tsc --noEmit` di terminal laptop Anda dan pastikan keluar bersih tanpa satu pun pesan error!'
       },
       {
         id: 'p2-lab-4',
@@ -799,7 +886,7 @@ run().catch((err) => {
 });`
         },
         verification:
-          'Cek tabel nyata di dalam Postgres dengan perintah `docker exec -it tokokarsa-db psql -U tokokarsa -d tokokarsa_dev -c "SELECT sku, name, price, stock FROM products;"`!'
+          'Cek tabel nyata di dalam Postgres: pada Windows Native jalankan `& "C:\\Program Files\\PostgreSQL\\16\\bin\\psql.exe" "postgresql://tokokarsa:rahasia_lokal@localhost:5432/tokokarsa_dev" -c "SELECT sku, name, price, stock FROM products;"` (atau `docker exec -it tokokarsa-db psql -U tokokarsa -d tokokarsa_dev -c "SELECT sku, name, price, stock FROM products;"` pada Docker)!'
       },
       {
         id: 'p5-lab-3',
@@ -876,7 +963,7 @@ git commit -m "feat(db): add PostgreSQL schema migration and ACID row-locked che
       {
         errorSignature: 'error: relation "products" does not exist',
         cause: 'Skrip `migrate.ts` belum dijalankan atau `DATABASE_URL` menunjuk ke nama database yang berbeda.',
-        fix: 'Jalankan `cd server && npx tsx src/migrate.ts` dan pastikan nama database di ujung `DATABASE_URL` sama dengan `POSTGRES_DB` di `docker-compose.yml`.'
+        fix: 'Masuk ke folder `server` lalu jalankan `npx tsx src/migrate.ts`, dan pastikan nama database di ujung `DATABASE_URL` sama dengan database yang telah dibuat (`tokokarsa_dev`).'
       }
     ]
   },
@@ -1313,10 +1400,13 @@ jobs:
         title: 'Bangun Vertical Slice "Laporan Omzet Harian Owner" & Audit dengan git diff',
         goal: 'Membuat endpoint `GET /api/reports/daily` (khusus peran `OWNER`) yang menjumlahkan `COALESCE(SUM(total_amount), 0)` hari ini, lalu menampilkannya di UI.',
         terminalCommand: `git diff
-cd client && npx tsc --noEmit && npx vitest run
-cd ../server && npx tsc --noEmit`,
+cd client
+npx tsc --noEmit
+npx vitest run
+cd ../server
+npx tsc --noEmit`,
         verification:
-          'Periksa `git diff` dengan 7-Point Audit Checklist: (1) pakai `$1` parameterized query? (2) terpasang `requireRole("OWNER")`? (3) tidak dùng `WHERE DATE(created_at)` yang mematikan index, melainkan rentang `>=` dan `<`? (4) semua tes tetap hijau?'
+          'Periksa `git diff` dengan 7-Point Audit Checklist: (1) pakai `$1` parameterized query? (2) terpasang `requireRole("OWNER")`? (3) tidak memakai `WHERE DATE(created_at)` yang mematikan index, melainkan rentang `>=` dan `<`? (4) semua tes tetap hijau?'
       },
       {
         id: 'p9-lab-4',
