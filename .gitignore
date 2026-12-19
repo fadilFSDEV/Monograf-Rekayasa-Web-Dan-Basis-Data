@@ -4,6 +4,7 @@ coverage/
 .DS_Store
 .idea/
 .vscode/
+.vercel/
 *.log
 .env
 .env.*
