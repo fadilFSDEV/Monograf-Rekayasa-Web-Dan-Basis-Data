@@ -1,3 +1,4 @@
+import { HANDS_ON_LABS } from '../data/handsOnLabs';
 import type { MasteryProgressState, PhaseId, PhaseProgress, WorkspaceTab } from '../types';
 
 const STORAGE_KEY = 'web_db_mastery_tokokarsa_v2';
@@ -122,12 +123,17 @@ export function calculatePhaseScore(phase: PhaseProgress, totalLabSteps = 4): nu
 }
 
 export function calculateOverallAverage(state: MasteryProgressState): number {
-  const total = PHASE_IDS.reduce<number>((sum, id) => sum + calculatePhaseScore(state.phases[id]), 0);
+  const total = PHASE_IDS.reduce<number>(
+    (sum, id) => sum + calculatePhaseScore(state.phases[id], HANDS_ON_LABS[id].steps.length),
+    0
+  );
   return Math.round(total / PHASE_IDS.length);
 }
 
 export function countCompletedPhases(state: MasteryProgressState): number {
-  return PHASE_IDS.filter((id) => calculatePhaseScore(state.phases[id]) >= 70).length;
+  return PHASE_IDS.filter(
+    (id) => calculatePhaseScore(state.phases[id], HANDS_ON_LABS[id].steps.length) >= 70
+  ).length;
 }
 
 export function countCompletedSubmodules(state: MasteryProgressState): number {
@@ -137,9 +143,9 @@ export function countCompletedSubmodules(state: MasteryProgressState): number {
   );
 }
 
-export function countCompletedLabs(state: MasteryProgressState, requiredStepsPerPhase = 4): number {
+export function countCompletedLabs(state: MasteryProgressState): number {
   return PHASE_IDS.filter(
-    (id) => state.phases[id].completedLabSteps.length >= requiredStepsPerPhase
+    (id) => state.phases[id].completedLabSteps.length >= HANDS_ON_LABS[id].steps.length
   ).length;
 }
 

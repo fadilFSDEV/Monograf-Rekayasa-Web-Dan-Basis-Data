@@ -55,10 +55,10 @@ export const PHASE_1: RawPhaseModule = {
             whyUsed: 'Mengetahui bagian URL membuat Anda paham bagian mana yang dikirim ke server (path + query) dan bagian mana yang TIDAK PERNAH dikirim ke server (#hash hanya dibaca browser).',
           },
           {
-            code: 'curl -I -v https://pos.tokokarsa.id/api/health',
-            syntaxFocus: 'curl, flag -I (HEAD) & -v (Verbose)',
-            explanation: 'curl adalah alat baris perintah standar untuk mengirim HTTP request tanpa browser. -I meminta header saja tanpa body, sedangkan -v mencetak log lengkap DNS, TLS handshake, dan seluruh header.',
-            whyUsed: 'Saat debugging produksi, engineer mengetes endpoint dengan curl untuk membuktikan apakah masalah ada di server atau di kode browser.',
+            code: 'curl.exe -I -v https://pos.tokokarsa.id/api/health',
+            syntaxFocus: 'curl.exe, flag -I (HEAD) & -v (Verbose)',
+            explanation: 'curl.exe adalah alat baris perintah asli untuk mengirim HTTP request tanpa browser (di Windows PowerShell wajib ditulis curl.exe agar tidak tertukar dengan alias Invoke-WebRequest). -I meminta header saja, sedangkan -v mencetak log lengkap DNS, TLS handshake, dan header.',
+            whyUsed: 'Saat debugging produksi, engineer mengetes endpoint dengan curl.exe untuk membuktikan apakah masalah ada di server atau di kode browser.',
           },
           {
             code: '* Connected to pos.tokokarsa.id (104.21.48.92) port 443',

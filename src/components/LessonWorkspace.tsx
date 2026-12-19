@@ -6,10 +6,13 @@ import {
   Check,
   CheckCircle2,
   Cpu,
+  HelpCircle,
   Layers,
+  Sparkles,
   Square,
   Terminal,
 } from 'lucide-react';
+import { BEGINNER_SUBMODULE_GUIDES } from '../data/beginnerGuides';
 import { getSubmoduleById } from '../data/curriculum';
 import { PHASE_ARCHITECTURE_GUIDES } from '../data/phaseArchitectureGuides';
 import type { PhaseModule, PhaseProgress } from '../types';
@@ -51,6 +54,7 @@ export function LessonWorkspace({
   const showSimulatorHere = Boolean(activeSub.includeSimulator) || forceShowSimulator;
   const phaseGuide = PHASE_ARCHITECTURE_GUIDES[phase.id];
   const subBlueprint = activeSub.architectureBlueprint;
+  const beginnerGuide = activeSub.beginnerGuide ?? BEGINNER_SUBMODULE_GUIDES[activeSub.id];
 
   useEffect(() => {
     setForceShowSimulator(false);
@@ -247,6 +251,53 @@ export function LessonWorkspace({
               {activeSub.summary}
             </p>
           </header>
+
+          {beginnerGuide && (
+            <section className="rounded-xl border border-app-success-border bg-app-success-soft/55 p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-app-success">
+                  <Sparkles className="h-4 w-4" />
+                  <span>Pengantar Ramah Pemula Nol · Bahasa Sehari-hari</span>
+                </div>
+                <span className="font-mono text-[11px] text-app-muted">
+                  Baca ini dulu sebelum masuk istilah teknis
+                </span>
+              </div>
+
+              <p className="text-[14.5px] leading-[1.82] text-app-ink">
+                {beginnerGuide.plainExplanation}
+              </p>
+
+              {beginnerGuide.reassurance && (
+                <div className="rounded-lg border border-app-border bg-app-surface/90 p-3.5 text-xs leading-relaxed text-app-body">
+                  <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-app-brand">
+                    <HelpCircle className="h-3.5 w-3.5 text-app-accent" />
+                    Panduan Praktis &amp; Penenang Pemula
+                  </p>
+                  <p className="mt-1.5">{beginnerGuide.reassurance}</p>
+                </div>
+              )}
+
+              {beginnerGuide.glossary.length > 0 && (
+                <div className="space-y-2.5 pt-1">
+                  <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-app-brand">
+                    Kamus Mini Istilah Baru di Sub-Bab {activeSub.code} ({beginnerGuide.glossary.length} Istilah)
+                  </p>
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    {beginnerGuide.glossary.map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="rounded-lg border border-app-border bg-app-surface p-3 text-xs leading-relaxed"
+                      >
+                        <p className="font-mono font-semibold text-app-brand">{item.term}</p>
+                        <p className="mt-1 text-app-body">{item.plainMeaning}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </section>
+          )}
 
           {subBlueprint && (
             <section className="rounded-xl border border-app-brand/40 bg-app-elevated/70 p-5 space-y-4">

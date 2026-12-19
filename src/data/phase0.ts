@@ -52,7 +52,7 @@ export const PHASE_0: RawPhaseModule = {
       windowsPowerShellNote:
         'Windows PowerShell 5.1 bawaan menolak operator penggabung "&&" (muncul error: The token && is not a valid statement separator). Ketik perintah satu baris demi satu baris dengan Enter! Selain itu, saat server Vite/Express sudah menyala, terminal memang sengaja "terkunci" menjaga server—jangan di-terminate, cukup klik tombol "+" di IDE untuk membuka tab terminal baru.',
       paragraphs: [
-        'Tantangan terbesar pemula setelah menonton banyak tutorial adalah kebingungan saat berhadapan dengan folder kosong di laptop sendiri: "File apa yang harus saya buat duluan? Di mana saya menaruh kode React, dan di mana saya menaruh kode server database?" Di dunia kerja, aplikasi web modern jarang dicampur aduk dalam satu file. Kita membuat satu folder induk proyek—misalnya `tokokarsa-pos/`—lalu membaginya tegas menjadi dua ruang kerja: `client/` (berisi antarmuka React + Vite yang berjalan di browser kasir) dan `server/` (berisi API Node.js + Express yang berbicara dengan database PostgreSQL).',
+        'Tantangan terbesar pemula murni (0% pengalaman terminal) setelah membaca teori adalah kebingungan fisik saat berhadapan dengan layar kosong di laptop sendiri: "Tombol apa yang harus saya klik untuk membuka terminal? Bagaimana cara membuat folder `src/` atau file `.env`? Di mana menaruh kode tampilan dan kode database?" Pertama, bukalah folder kerja Anda di VS Code (tekan `Ctrl + \`` untuk membuka panel Terminal di bawah) atau IntelliJ / WebStorm (tekan `Alt + F12`). Perhatikan tulisan di kiri kursor seperti `PS C:\\Users\\nama\\Downloads>`—itulah alamat folder tempat Anda sedang berdiri. Untuk aplikasi web modern, kita membuat satu folder induk proyek `tokokarsa-pos/`, lalu membaginya tegas menjadi dua ruang kerja terpisah: `client/` (berisi antarmuka React + Vite yang berjalan di browser kasir) dan `server/` (berisi API Node.js + Express yang berbicara dengan database PostgreSQL).',
         'Setiap ruang kerja Node.js dikendalikan oleh satu file KTP proyek bernama `package.json`. File ini mencatat 3 hal krusial: (1) `dependencies` — pustaka yang wajib ikut berjalan saat aplikasi dipakai pengguna (seperti `react` di client, atau `express` dan `pg` di server), (2) `devDependencies` — alat bantu khusus saat ngoding/kompilasi di laptop (seperti `typescript`, `vite`, `tsx`), dan (3) `scripts` — tombol pintas perintah terminal seperti `npm run dev` atau `npm run build`.',
         'Saat Anda menjalankan `npm install`, npm mengunduh ratusan kode pustaka ke folder `node_modules/` dan mengunci nomor versi eksaknya di `package-lock.json`. Aturan suci nomor satu: `package.json` dan `package-lock.json` WAJIB disimpan ke Git agar rekan setim mendapat versi paket yang identik, sedangkan folder `node_modules/` DILARANG KERAS dimasukkan ke Git karena ukurannya ratusan megabyte dan selalu bisa dibangun ulang kapan saja lewat perintah `npm install`!'
       ],
@@ -80,10 +80,10 @@ export const PHASE_0: RawPhaseModule = {
             whyUsed: 'Ditulis terpisah per baris tanpa "&&" agar bebas error sintaks di Windows PowerShell 5.1.'
           },
           {
-            code: 'git init',
-            syntaxFocus: 'Inisialisasi Repositori Git Sejak Detik Pertama',
-            explanation: 'Membuat folder tersembunyi .git/ untuk mengaktifkan pelacakan riwayat perubahan kode sejak proyek masih kosong.',
-            whyUsed: 'Agar setiap tahap pembangunan yang sudah berhasil bisa langsung dikunci dengan git commit.'
+            code: 'git init -b main',
+            syntaxFocus: 'git init -b main (Cabang Utama "main" Konsisten)',
+            explanation: 'Membuat folder tersembunyi .git/ dengan nama cabang utama langsung disetel ke "main" (mencegah Git Windows lama memakai nama "master").',
+            whyUsed: 'Agar perintah git push origin main dan pipeline CI/CD GitHub Actions di Fase 08–09 langsung cocok tanpa bentrok nama cabang!'
           },
           {
             code: 'mkdir server\ncd server\nnpm init -y',
@@ -342,6 +342,8 @@ export const PHASE_0: RawPhaseModule = {
           },
         ],
       },
+      windowsPowerShellNote:
+        'Waspada jebakan Windows Explorer! Jangan membuat file .env lewat Klik Kanan -> New Text Document di File Explorer karena Windows sering menyembunyikan ekstensi dan diam-diam menamainya ".env.txt" sehingga gagal dibaca dotenv. Selalu klik kanan folder "server" langsung di panel kiri VS Code / IntelliJ -> pilih New File -> ketik persis ".env" (diawali titik).',
       paragraphs: [
         'Aplikasi profesional tidak pernah menanam password database atau alamat server secara permanen (*hardcoded*) di dalam kode TypeScript, melainkan membacanya dari **Environment Variables** melalui file `.env`. Namun hati-hati! Aturan `.env` di **Backend (`server/.env`)** dan di **Frontend (`client/.env`)** punya sifat keamanan yang bertolak belakang 180 derajat!',
         'Di `server/.env`, kode berjalan tertutup di mesin server—di sinilah tempat yang benar untuk menaruh `DATABASE_URL`, `SESSION_SECRET`, dan `MIDTRANS_SERVER_KEY` lalu membacanya lewat `process.env.DATABASE_URL`. Sebaliknya, di `client/.env` (Vite), semua variabel yang diawali `VITE_` (seperti `VITE_API_BASE_URL`) akan **ditempel mentah ke dalam bundel JavaScript publik yang diunduh ke browser semua pengunjung**! Karena itu, Vite sengaja mengabaikan variabel tanpa awalan `VITE_` demi mencegah Anda tak sengaja membocorkan password database ke seluruh internet.',
@@ -425,6 +427,8 @@ export const PHASE_0: RawPhaseModule = {
           },
         ],
       },
+      windowsPowerShellNote:
+        'Pada sebagian besar laptop Windows, tombol F1–F12 dikunci ke fungsi kecerahan/volume layar secara bawaan. Jika menekan F2 belum memindahkan kursor ke kotak barcode, tekan kombinasi Fn + F2.',
       paragraphs: [
         'Sebelum melompat ke React di Fase 03, seorang engineer web wajib mengerti apa yang sebenarnya hidup di dalam browser: **DOM (Document Object Model)**. Ketika browser membaca file HTML, ia mengubah setiap tag (`<form>`, `<input>`, `<button>`) menjadi pohon objek JavaScript hidup di memori. Di JavaScript murni, kita mencari elemen dengan `document.querySelector("#barcode-input")`, membaca nilainya lewat `.value`, dan mendengarkan interaksi pengguna menggunakan `.addEventListener("keydown", handler)`.',
         'Dua perilaku bawaan browser yang paling sering mengejutkan pemula adalah **Default Browser Action** dan **Event Bubbling**. Pertama: saat tombol `<button type="submit">` di dalam `<form>` ditekan (atau user menekan `Enter`), perilaku bawaan browser kuno adalah **me-reload seluruh halaman web** dan mengosongkan semua data di layar! Itulah sebabnya baik di Vanilla JS maupun di React nanti, kita wajib memanggil **`event.preventDefault()`** di awal handler submit form. Kedua: saat Anda mengklik tombol "Hapus" yang berada di dalam kartu produk, event klik tersebut **merambat naik ke atas (Bubbling)** memicu klik pada kartu induknya kecuali dihentikan dengan `event.stopPropagation()` atau ditangani lewat pola *Event Delegation*.',
@@ -520,7 +524,7 @@ export const PHASE_0: RawPhaseModule = {
       windowsPowerShellNote:
         'Jangan mengetik "npm run dev" dua kali untuk folder client/ yang sama di dua tab terminal berbeda—Vite 8 akan menolaknya dengan pesan "Plugin: vite:command-lock (Found another Vite dev process)". Cukup biarkan 1 tab menjaga Vite, 1 tab menjaga Express, dan 1 tab bebas untuk mengetik git commit.',
       paragraphs: [
-        'Saat merakit aplikasi web full-stack di laptop, ingatlah bahwa Anda sedang menjalankan **3 mesin terpisah yang harus sama-sama hidup**: (1) Mesin Database **PostgreSQL di port `5432`** (hidup di latar belakang lewat Docker/Service), (2) Terminal 1 menjalankan **Backend Express di port `4000`** (`cd server && npm run dev`), dan (3) Terminal 2 menjalankan **Frontend Vite di port `3000`** (`cd client && npm run dev`). Jika salah satu dari ketiganya mati, aplikasi tidak akan berfungsi utuh!',
+        'Saat merakit aplikasi web full-stack di laptop, ingatlah bahwa Anda sedang menjalankan **3 mesin terpisah yang harus sama-sama hidup**: (1) Mesin Database **PostgreSQL di port `5432`** (hidup di latar belakang lewat servis Windows atau Docker), (2) Tab Terminal 1 menjalankan **Backend Express di port `4000`** (masuk dulu dengan `cd server`, Enter, lalu `npm run dev`), dan (3) Tab Terminal 2 menjalankan **Frontend Vite di port `3000`** (masuk dengan `cd client`, Enter, lalu `npm run dev`). Jika salah satu dari ketiganya mati, aplikasi tidak akan berfungsi utuh!',
         'Agar tidak pusing membuka banyak tab terminal manual, Anda juga bisa membuat `package.json` kecil di akar folder `tokokarsa-pos/` menggunakan paket dev `concurrently` sehingga satu perintah `npm run dev` otomatis menyalakan server `:4000` dan client `:3000` berdampingan dengan label warna berbeda (`[SERVER]` biru, `[CLIENT]` hijau).',
         'Terakhir, jangan pernah takut melihat teks error merah! Teks error adalah sahabat terbaik yang menunjukkan lokasi masalah secara gratis. Gunakan aturan **3 Jendela Bukti**: jika layar putih/UI aneh, buka **Browser DevTools -> Console** (`F12`); jika klik tombol gagal menyimpan data, buka **DevTools -> Network** (klik baris merahnya, baca Status Code `400/401/404/500` dan tab *Response*); jika statusnya `500` atau `ERR_CONNECTION_REFUSED`, langsung lihat **Terminal Backend** karena stack trace baris file yang rusak tercetak jelas di sana!'
       ],

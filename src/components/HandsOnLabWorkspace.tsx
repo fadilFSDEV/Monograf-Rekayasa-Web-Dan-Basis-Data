@@ -5,6 +5,7 @@ import {
   Check,
   CheckCircle2,
   Copy,
+  FileCode2,
   FolderTree,
   Info,
   Laptop,
@@ -13,7 +14,13 @@ import {
   Terminal,
 } from 'lucide-react';
 import { PHASE_ARCHITECTURE_GUIDES } from '../data/phaseArchitectureGuides';
-import type { LabCommandBreakdown, PhaseModule, PhaseProgress } from '../types';
+import type {
+  LabCodeSnippet,
+  LabCommandBreakdown,
+  LabTerminalBlock,
+  PhaseModule,
+  PhaseProgress,
+} from '../types';
 import { SCORE_WEIGHTS } from '../utils/storage';
 
 interface HandsOnLabWorkspaceProps {
@@ -27,36 +34,42 @@ function parseAutoBreakdowns(terminalCommand: string): LabCommandBreakdown[] {
   const dictionary: Array<{ test: RegExp; explain: (line: string) => string }> = [
     {
       test: /^mkdir\s+/i,
-      explain: (l) => `Membuat folder/direktori baru bernama "${l.replace(/^mkdir\s+/i, '').trim()}".`,
+      explain: (l) => `Membuat folder baru bernama "${l.replace(/^mkdir\s+/i, '').trim()}".`,
     },
     {
       test: /^cd\s+\.\./i,
-      explain: () => 'Keluar / naik satu tingkat dari subfolder saat ini kembali ke folder induk di atasnya.',
+      explain: () => 'Keluar / naik satu tingkat kembali ke folder induk di atasnya.',
     },
     {
       test: /^cd\s+/i,
-      explain: (l) => `Memindahkan posisi kursor terminal masuk ke dalam folder "${l.replace(/^cd\s+/i, '').trim()}".`,
+      explain: (l) => `Masuk ke dalam folder "${l.replace(/^cd\s+/i, '').trim()}".`,
     },
     {
-      test: /^git\s+init/i,
-      explain: () => 'Mengaktifkan pelacakan riwayat perubahan Git (.git/) di dalam folder proyek sejak awal.',
+      test: /^git\s+init\s+-b\s+main/i,
+      explain: () =>
+        'Mengaktifkan Git (.git/) dan langsung menamai cabang utamanya "main" (bukan master).',
+    },
+    {
+      test: /^git\s+branch\s+-M\s+main/i,
+      explain: () => 'Memastikan nama cabang aktif adalah "main" agar konsisten sampai Fase 09.',
     },
     {
       test: /^git\s+status/i,
-      explain: () => 'Memeriksa daftar file yang baru dibuat/diubah dan memastikan file rahasia (.env) tidak ikut terlacak.',
+      explain: () =>
+        'Mengecek file yang berubah dan memastikan file rahasia (.env) tidak ikut terlacak.',
     },
     {
       test: /^git\s+add\s+/i,
-      explain: () => 'Menandai perubahan file yang sudah siap untuk dikunci ke dalam satu titik riwayat (staging).',
+      explain: () => 'Menandai perubahan file yang siap disimpan ke riwayat Git (staging).',
     },
     {
       test: /^git\s+commit\s+/i,
-      explain: () => 'Menyimpan snapshot permanen kode yang sudah berhasil ke dalam riwayat Git lokal.',
+      explain: () => 'Mengunci titik simpanan permanen (commit) ke riwayat Git lokal.',
     },
     {
       test: /^git\s+checkout\s+-b\s+/i,
       explain: (l) =>
-        `Membuat sekaligus berpindah ke cabang (branch) eksperimen terisolasi "${l.replace(/^git\s+checkout\s+-b\s+/i, '').trim()}".`,
+        `Membuat dan berpindah ke cabang eksperimen baru "${l.replace(/^git\s+checkout\s+-b\s+/i, '').trim()}".`,
     },
     {
       test: /^git\s+checkout\s+/i,
@@ -64,53 +77,65 @@ function parseAutoBreakdowns(terminalCommand: string): LabCommandBreakdown[] {
     },
     {
       test: /^git\s+merge\s+/i,
-      explain: () => 'Menggabungkan kode fitur dari branch eksperimen yang sudah lolos audit ke branch utama.',
+      explain: () => 'Menggabungkan kode fitur dari cabang eksperimen yang sudah lulus audit ke main.',
     },
     {
       test: /^git\s+diff/i,
-      explain: () => 'Menampilkan perbandingan baris-demi-baris seluruh perubahan kode untuk diaudit sebelum di-commit.',
+      explain: () => 'Menampilkan rincian setiap baris kode yang berubah untuk diaudit.',
     },
     {
       test: /^npm\s+init\s+-y/i,
-      explain: () => 'Membuat file KTP proyek Node.js (package.json) secara instan dengan jawaban standar (-y).',
+      explain: () => 'Membuat file KTP proyek Node.js (package.json) awal secara otomatis.',
     },
     {
       test: /^npm\s+install\s+-D\s+/i,
       explain: (l) =>
-        `Memasang alat bantu khusus tahap pengembangan (devDependencies: ${l.replace(/^npm\s+install\s+-D\s+/i, '').trim()}).`,
+        `Memasang perkakas pengembangan (devDependencies: ${l.replace(/^npm\s+install\s+-D\s+/i, '').trim()}).`,
     },
     {
       test: /^npm\s+install$/i,
-      explain: () => 'Mengunduh seluruh paket pustaka yang tercatat di package.json ke dalam folder node_modules/.',
+      explain: () => 'Mengunduh seluruh paket dari package.json ke dalam folder node_modules/.',
     },
     {
       test: /^npm\s+install\s+/i,
       explain: (l) =>
-        `Memasang paket utama runtime aplikasi (${l.replace(/^npm\s+install\s+/i, '').trim()}) ke dalam dependencies.`,
+        `Memasang paket utama aplikasi (${l.replace(/^npm\s+install\s+/i, '').trim()}).`,
+    },
+    {
+      test: /^npm\s+run\s+db:migrate/i,
+      explain: () => 'Menjalankan skrip migrasi untuk membangun semua tabel .sql di PostgreSQL lokal.',
+    },
+    {
+      test: /^npm\s+run\s+db:seed/i,
+      explain: () => 'Menjalankan skrip pengisi akun uji kasir & owner ber-password hash bcrypt.',
+    },
+    {
+      test: /^npm\s+run\s+dev/i,
+      explain: () =>
+        'Menyalakan server lokal dalam mode pantau otomatis (mengunci tab terminal ini selama server hidup).',
     },
     {
       test: /^npm\s+create\s+vite/i,
-      explain: () => 'Memanggil generator resmi Vite untuk merakit kerangka proyek frontend React + TypeScript di folder client/.',
+      explain: () =>
+        'Memanggil generator resmi Vite untuk membuat proyek React + TypeScript di folder client/.',
     },
     {
       test: /^npx\s+tsc\s+--noEmit/i,
-      explain: () => 'Menjalankan pemeriksa tipe TypeScript ketat untuk memastikan 0 salah tipe tanpa menghasilkan file JS.',
+      explain: () => 'Memeriksa ketepatan seluruh tipe data TypeScript (harus bersih 0 error).',
     },
     {
       test: /^npx\s+vitest\s+run/i,
-      explain: () => 'Menjalankan seluruh pengujian otomatis (unit test) satu kali sampai tuntas di terminal.',
+      explain: () => 'Menjalankan seluruh pengujian unit otomatis (Vitest) satu kali sampai selesai.',
     },
     {
-      test: /^npx\s+tsx\s+/i,
-      explain: () => 'Mengeksekusi file TypeScript (.ts) secara langsung menggunakan runner tsx di Node.js.',
-    },
-    {
-      test: /^curl\s+/i,
-      explain: () => 'Mengirim request HTTP uji langsung dari terminal untuk memeriksa status code, header, dan respons JSON API.',
+      test: /^curl\.exe\s+/i,
+      explain: () =>
+        'Memanggil program cURL asli Windows (curl.exe, bukan alias PowerShell) untuk menguji respons HTTP API.',
     },
     {
       test: /^node\s+-e\s+/i,
-      explain: () => 'Menjalankan skrip singkat Node.js satu baris untuk membangkitkan tanda tangan kriptografi HMAC uji.',
+      explain: () =>
+        'Menjalankan skrip singkat Node.js untuk menghitung tanda tangan kriptografi HMAC-SHA256.',
     },
   ];
 
@@ -124,7 +149,7 @@ function parseAutoBreakdowns(terminalCommand: string): LabCommandBreakdown[] {
         command: line,
         meaning: matched
           ? matched.explain(line)
-          : 'Menjalankan perintah langkah ini pada terminal sesuai direktori kerja aktif.',
+          : 'Menjalankan instruksi langkah ini pada terminal aktif.',
       };
     });
 }
@@ -164,7 +189,7 @@ export function HandsOnLabWorkspace({
           <div className="max-w-3xl">
             <p className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-app-accent">
               <Laptop className="h-3.5 w-3.5" />
-              Praktik Mandiri di Laptop Anda · Bobot {SCORE_WEIGHTS.lab} Poin
+              Praktik Mandiri dari Nol di Laptop Anda · Bobot {SCORE_WEIGHTS.lab} Poin
             </p>
             <h2 className="mt-1 font-serif text-2xl font-semibold text-app-ink">
               {handsOnLab.title}
@@ -198,7 +223,7 @@ export function HandsOnLabWorkspace({
               Cetak Biru Arsitektur Praktik Fase {String(phase.id).padStart(2, '0')}
             </span>
             <span className="font-mono text-[11px] text-app-muted">
-              Pahami &ldquo;Apa · Butuh Apa · Kenapa&rdquo; sebelum mengetik di terminal
+              Semua file ditulis UTUH 100% — tidak ada kode setengah-setengah
             </span>
           </div>
 
@@ -209,7 +234,7 @@ export function HandsOnLabWorkspace({
           <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 text-xs leading-relaxed">
             <div className="rounded-lg border border-app-border bg-app-elevated/55 p-3.5">
               <p className="font-mono text-[11px] font-semibold uppercase text-app-brand">
-                1. Apa yang Kita Rakit Sekarang?
+                1. Apa yang Kita Rakit di Fase Ini?
               </p>
               <p className="mt-1 text-app-body">{archOverview.whatWeBuild}</p>
             </div>
@@ -248,7 +273,7 @@ export function HandsOnLabWorkspace({
         {handsOnLab.prerequisites.length > 0 && (
           <div className="border-t border-app-border pt-3.5">
             <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-app-brand">
-              Prasyarat di Komputer Anda:
+              Prasyarat Sebelum Memulai Fase Ini:
             </p>
             <ul className="mt-1.5 flex flex-wrap gap-x-6 gap-y-1 text-xs text-app-body">
               {handsOnLab.prerequisites.map((req, idx) => (
@@ -267,7 +292,7 @@ export function HandsOnLabWorkspace({
           <div className="overflow-hidden rounded-lg border border-[#374151] bg-[#070B14]">
             <div className="flex items-center gap-2 border-b border-[#374151] bg-[#0F172A] px-4 py-2.5 font-mono text-xs text-[#E5E7EB]">
               <FolderTree className="h-3.5 w-3.5 text-[#FBBF24]" />
-              <span>Struktur Folder di Laptop</span>
+              <span>Target Struktur Folder Fase {String(phase.id).padStart(2, '0')}</span>
             </div>
             <pre className="overflow-x-auto p-4 font-mono text-xs leading-6 text-[#D1D5DB]">
               <code>{handsOnLab.folderTree}</code>
@@ -277,16 +302,21 @@ export function HandsOnLabWorkspace({
           <div className="rounded-lg border border-app-accent/40 bg-app-accent-soft p-4 text-xs leading-relaxed text-app-body">
             <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-app-accent">
               <Info className="h-3.5 w-3.5" />
-              Aturan Emas Terminal di Windows / IDE
+              3 Aturan Anti-Bingung bagi Pemula Windows
             </p>
             <ul className="mt-2 space-y-1.5">
               <li>
-                • <strong>Perintah ditulis per baris</strong> (tanpa <code>&amp;&amp;</code>) agar
-                bebas error di Windows PowerShell 5.1.
+                • <strong>Cara buka terminal di IDE:</strong> Tekan{' '}
+                <code>Ctrl + `</code> di VS Code atau <code>Alt + F12</code> di IntelliJ IDEA.
               </li>
               <li>
-                • <strong>Terminal &ldquo;terkunci&rdquo; saat server hidup:</strong> Jangan
-                dimatikan—klik tombol <strong>+</strong> (New Terminal) untuk membuka tab baru!
+                • <strong>Terminal &ldquo;terkunci&rdquo; saat server jalan:</strong> Biarkan hidup,
+                klik tombol <strong>+</strong> untuk membuka tab terminal baru.
+              </li>
+              <li>
+                • <strong>Pakai <code>curl.exe</code> (bukan <code>curl</code>):</strong> Di Windows
+                PowerShell 5.1, wajib tulis <code>curl.exe</code> agar tidak bentrok dengan alias{' '}
+                <code>Invoke-WebRequest</code>.
               </li>
             </ul>
           </div>
@@ -320,19 +350,49 @@ export function HandsOnLabWorkspace({
           {handsOnLab.steps.map((step, index) => {
             const isDone = completedSet.has(step.id);
             const selectedMode = altModeByStep[step.id] ?? 'primary';
-            const useSecondary = Boolean(step.alternativeTerminal && selectedMode === 'secondary');
-            const activeCommand = useSecondary
-              ? step.alternativeTerminal!.command
-              : step.terminalCommand;
-            const activeBreakdowns = useSecondary
-              ? (step.alternativeTerminal!.breakdowns ??
-                parseAutoBreakdowns(step.alternativeTerminal!.command))
-              : step.terminalCommand
-                ? (step.commandBreakdowns ?? parseAutoBreakdowns(step.terminalCommand))
-                : [];
 
-            const cmdCopyId = `${step.id}-cmd-${selectedMode}`;
-            const fileCopyId = `${step.id}-file`;
+            const hasAltTrack = Boolean(step.alternativeTrack);
+            const hasLegacyAlt = Boolean(step.alternativeTerminal);
+            const useSecondary = selectedMode === 'secondary' && (hasAltTrack || hasLegacyAlt);
+
+            let resolvedTerminalBlocks: LabTerminalBlock[] = [];
+            if (hasAltTrack && useSecondary) {
+              resolvedTerminalBlocks = step.alternativeTrack!.secondaryTerminalBlocks;
+            } else if (step.terminalBlocks && step.terminalBlocks.length > 0) {
+              resolvedTerminalBlocks = step.terminalBlocks;
+            } else if (hasLegacyAlt && useSecondary) {
+              resolvedTerminalBlocks = [
+                {
+                  label: step.alternativeTerminal!.secondaryLabel,
+                  shellType: 'powershell',
+                  command: step.alternativeTerminal!.command,
+                  breakdowns: step.alternativeTerminal!.breakdowns,
+                },
+              ];
+            } else if (step.terminalCommand) {
+              resolvedTerminalBlocks = [
+                {
+                  label: 'Terminal Laptop (PowerShell / Bash)',
+                  shellType: 'powershell',
+                  command: step.terminalCommand,
+                  breakdowns: step.commandBreakdowns,
+                },
+              ];
+            }
+
+            let resolvedSnippets: LabCodeSnippet[] = [];
+            if (hasAltTrack && useSecondary && step.alternativeTrack!.secondaryFileSnippets) {
+              resolvedSnippets = step.alternativeTrack!.secondaryFileSnippets;
+            } else if (step.fileSnippets && step.fileSnippets.length > 0) {
+              resolvedSnippets = step.fileSnippets;
+            } else if (step.fileSnippet) {
+              resolvedSnippets = [step.fileSnippet];
+            }
+
+            const primaryTrackLabel =
+              step.alternativeTrack?.primaryLabel ?? step.alternativeTerminal?.primaryLabel;
+            const secondaryTrackLabel =
+              step.alternativeTrack?.secondaryLabel ?? step.alternativeTerminal?.secondaryLabel;
 
             return (
               <article
@@ -386,7 +446,7 @@ export function HandsOnLabWorkspace({
                   </div>
                 )}
 
-                {step.alternativeTerminal && (
+                {primaryTrackLabel && secondaryTrackLabel && (
                   <div className="mt-4 flex flex-wrap items-center gap-2">
                     <span className="font-mono text-[11px] text-app-muted">Pilih Jalur Laptop:</span>
                     <button
@@ -400,7 +460,7 @@ export function HandsOnLabWorkspace({
                           : 'border-app-border bg-app-elevated text-app-body hover:bg-app-hover'
                       }`}
                     >
-                      {step.alternativeTerminal.primaryLabel}
+                      {primaryTrackLabel}
                     </button>
                     <button
                       type="button"
@@ -413,94 +473,154 @@ export function HandsOnLabWorkspace({
                           : 'border-app-border bg-app-elevated text-app-body hover:bg-app-hover'
                       }`}
                     >
-                      {step.alternativeTerminal.secondaryLabel}
+                      {secondaryTrackLabel}
                     </button>
                   </div>
                 )}
 
-                {activeCommand && (
-                  <div className="mt-4 overflow-hidden rounded-lg border border-[#374151] bg-[#070B14]">
-                    <div className="flex items-center justify-between border-b border-[#374151] bg-[#0F172A] px-3.5 py-2 font-mono text-[11px] text-[#D1D5DB]">
-                      <span className="inline-flex items-center gap-1.5">
-                        <Terminal className="h-3.5 w-3.5 text-[#FBBF24]" />
-                        Terminal Laptop (Aman untuk Windows PowerShell &amp; Bash)
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => copyText(cmdCopyId, activeCommand)}
-                        className="inline-flex items-center gap-1 rounded border border-[#4B5563] px-2 py-0.5 text-[11px] text-[#E5E7EB] hover:bg-[#374151]"
-                      >
-                        {copiedKey === cmdCopyId ? (
-                          <>
-                            <Check className="h-3 w-3 text-[#34D399]" />
-                            Tersalin
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="h-3 w-3" />
-                            Salin Perintah
-                          </>
-                        )}
-                      </button>
-                    </div>
-                    <pre className="overflow-x-auto p-3.5 font-mono text-xs leading-6 text-[#FDE68A]">
-                      <code>{activeCommand}</code>
-                    </pre>
+                {resolvedTerminalBlocks.map((block, blockIdx) => {
+                  const isPsql = block.shellType === 'psql-interactive';
+                  const blockCopyId = `${step.id}-term-${selectedMode}-${blockIdx}`;
+                  const breakdowns = block.breakdowns ?? parseAutoBreakdowns(block.command);
 
-                    {activeBreakdowns.length > 0 && (
-                      <div className="border-t border-[#1E293B] bg-[#0B1220] px-3.5 py-3">
-                        <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#93C5FD]">
-                          Bedah Fungsi Tiap Baris Perintah:
-                        </p>
-                        <ul className="mt-2 space-y-1.5 text-xs">
-                          {activeBreakdowns.map((item, bIdx) => (
-                            <li key={bIdx} className="flex flex-col gap-0.5 sm:flex-row sm:gap-2.5">
-                              <code className="shrink-0 font-mono text-[11px] font-semibold text-[#FDE68A]">
-                                {item.command}
-                              </code>
-                              <span className="text-[#CBD5E1] leading-relaxed">
-                                — {item.meaning}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
+                  return (
+                    <div
+                      key={blockCopyId}
+                      className={`mt-4 overflow-hidden rounded-lg border bg-[#070B14] ${
+                        isPsql ? 'border-emerald-500/60' : 'border-[#374151]'
+                      }`}
+                    >
+                      <div
+                        className={`flex flex-wrap items-center justify-between gap-2 border-b px-3.5 py-2 font-mono text-[11px] ${
+                          isPsql
+                            ? 'border-emerald-500/40 bg-emerald-950/60 text-emerald-200'
+                            : 'border-[#374151] bg-[#0F172A] text-[#D1D5DB]'
+                        }`}
+                      >
+                        <span className="inline-flex items-center gap-1.5 font-semibold">
+                          <Terminal
+                            className={`h-3.5 w-3.5 ${
+                              isPsql ? 'text-emerald-400' : 'text-[#FBBF24]'
+                            }`}
+                          />
+                          {block.label}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => copyText(blockCopyId, block.command)}
+                          className="inline-flex items-center gap-1 rounded border border-[#4B5563] bg-[#0F172A] px-2 py-0.5 text-[11px] text-[#E5E7EB] hover:bg-[#374151]"
+                        >
+                          {copiedKey === blockCopyId ? (
+                            <>
+                              <Check className="h-3 w-3 text-[#34D399]" />
+                              Tersalin
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="h-3 w-3" />
+                              Salin Perintah Ini
+                            </>
+                          )}
+                        </button>
                       </div>
-                    )}
-                  </div>
-                )}
 
-                {step.fileSnippet && (
-                  <div className="mt-4 overflow-hidden rounded-lg border border-[#374151] bg-[#070B14]">
-                    <div className="flex items-center justify-between border-b border-[#374151] bg-[#0F172A] px-3.5 py-2 font-mono text-[11px] text-[#D1D5DB]">
-                      <span>{step.fileSnippet.filePath}</span>
-                      <button
-                        type="button"
-                        onClick={() => copyText(fileCopyId, step.fileSnippet!.code)}
-                        className="inline-flex items-center gap-1 rounded border border-[#4B5563] px-2 py-0.5 text-[11px] text-[#E5E7EB] hover:bg-[#374151]"
+                      {block.warningNote && (
+                        <div className="border-b border-[#1E293B] bg-amber-950/40 px-3.5 py-2 text-xs text-amber-200">
+                          {block.warningNote}
+                        </div>
+                      )}
+
+                      <pre
+                        className={`overflow-x-auto p-3.5 font-mono text-xs leading-6 ${
+                          isPsql ? 'text-emerald-200' : 'text-[#FDE68A]'
+                        }`}
                       >
-                        {copiedKey === fileCopyId ? (
-                          <>
-                            <Check className="h-3 w-3 text-[#34D399]" />
-                            Tersalin
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="h-3 w-3" />
-                            Salin Kode
-                          </>
-                        )}
-                      </button>
+                        <code>{block.command}</code>
+                      </pre>
+
+                      {breakdowns.length > 0 && (
+                        <div className="border-t border-[#1E293B] bg-[#0B1220] px-3.5 py-3">
+                          <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#93C5FD]">
+                            Bedah Fungsi Tiap Baris Perintah:
+                          </p>
+                          <ul className="mt-2 space-y-1.5 text-xs">
+                            {breakdowns.map((item, bIdx) => (
+                              <li key={bIdx} className="flex flex-col gap-0.5 sm:flex-row sm:gap-2.5">
+                                <code className="shrink-0 font-mono text-[11px] font-semibold text-[#FDE68A]">
+                                  {item.command}
+                                </code>
+                                <span className="leading-relaxed text-[#CBD5E1]">
+                                  — {item.meaning}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
                     </div>
-                    <pre className="max-h-[380px] overflow-auto p-3.5 font-mono text-xs leading-6 text-[#E5E7EB]">
-                      <code>{step.fileSnippet.code}</code>
-                    </pre>
-                  </div>
-                )}
+                  );
+                })}
+
+                {resolvedSnippets.map((snippet, sIdx) => {
+                  const snippetCopyId = `${step.id}-file-${selectedMode}-${sIdx}`;
+                  const badge = snippet.actionLabel ?? 'ISI LENGKAP FILE';
+                  const isReplace = badge === 'TIMPA SELURUH ISI FILE';
+
+                  return (
+                    <div
+                      key={snippetCopyId}
+                      className="mt-4 overflow-hidden rounded-lg border border-[#374151] bg-[#070B14]"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#374151] bg-[#0F172A] px-3.5 py-2 font-mono text-[11px] text-[#E5E7EB]">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <FileCode2 className="h-3.5 w-3.5 text-[#60A5FA]" />
+                          <span className="font-semibold">{snippet.filePath}</span>
+                          <span
+                            className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                              isReplace
+                                ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40'
+                                : 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
+                            }`}
+                          >
+                            {badge}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => copyText(snippetCopyId, snippet.code)}
+                          className="inline-flex items-center gap-1 rounded border border-[#4B5563] px-2 py-0.5 text-[11px] text-[#E5E7EB] hover:bg-[#374151]"
+                        >
+                          {copiedKey === snippetCopyId ? (
+                            <>
+                              <Check className="h-3 w-3 text-[#34D399]" />
+                              Tersalin Utuh
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="h-3 w-3" />
+                              Salin Seluruh File
+                            </>
+                          )}
+                        </button>
+                      </div>
+
+                      {snippet.instruction && (
+                        <div className="border-b border-[#1E293B] bg-[#0B1220] px-3.5 py-2 text-xs leading-relaxed text-[#CBD5E1]">
+                          {snippet.instruction}
+                        </div>
+                      )}
+
+                      <pre className="max-h-[420px] overflow-auto p-3.5 font-mono text-xs leading-6 text-[#E5E7EB]">
+                        <code>{snippet.code}</code>
+                      </pre>
+                    </div>
+                  );
+                })}
 
                 {step.practicalTips && step.practicalTips.length > 0 && (
                   <div className="mt-4 rounded-lg border border-app-accent/40 bg-app-accent-soft p-3.5 text-xs leading-relaxed text-app-body">
                     <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-app-accent">
-                      Catatan Lapangan (Supaya Tidak Bingung):
+                      Catatan Ramah Pemula (Supaya Tidak Terjebak):
                     </p>
                     <ul className="mt-1.5 space-y-1">
                       {step.practicalTips.map((tip, tIdx) => (

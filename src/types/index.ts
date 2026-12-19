@@ -41,12 +41,24 @@ export interface SubmoduleArchitectureBlueprint {
   componentsNeeded: ArchitectureComponentItem[];
 }
 
+export interface GlossaryItem {
+  term: string;
+  plainMeaning: string;
+}
+
+export interface BeginnerSubmoduleGuide {
+  plainExplanation: string;
+  reassurance?: string;
+  glossary: GlossaryItem[];
+}
+
 export interface SubModule {
   id: string;
   code: string;
   title: string;
   summary: string;
   estimatedMinutes: number;
+  beginnerGuide?: BeginnerSubmoduleGuide;
   architectureBlueprint?: SubmoduleArchitectureBlueprint;
   windowsPowerShellNote?: string;
   paragraphs: string[];
@@ -117,6 +129,8 @@ export interface LabCodeSnippet {
   filePath: string;
   language: string;
   code: string;
+  actionLabel?: 'BUAT FILE BARU' | 'TIMPA SELURUH ISI FILE';
+  instruction?: string;
 }
 
 export interface LabCommandBreakdown {
@@ -124,11 +138,26 @@ export interface LabCommandBreakdown {
   meaning: string;
 }
 
+export interface LabTerminalBlock {
+  label: string;
+  shellType?: 'powershell' | 'psql-interactive' | 'bash';
+  command: string;
+  warningNote?: string;
+  breakdowns?: LabCommandBreakdown[];
+}
+
 export interface LabAlternativeTerminal {
   primaryLabel: string;
   secondaryLabel: string;
   command: string;
   breakdowns?: LabCommandBreakdown[];
+}
+
+export interface LabAlternativeTrack {
+  primaryLabel: string;
+  secondaryLabel: string;
+  secondaryTerminalBlocks: LabTerminalBlock[];
+  secondaryFileSnippets?: LabCodeSnippet[];
 }
 
 export interface LabArchitectureOverview {
@@ -145,8 +174,11 @@ export interface HandsOnLabStep {
   whyArchitecturally?: string;
   terminalCommand?: string;
   commandBreakdowns?: LabCommandBreakdown[];
+  terminalBlocks?: LabTerminalBlock[];
   alternativeTerminal?: LabAlternativeTerminal;
+  alternativeTrack?: LabAlternativeTrack;
   fileSnippet?: LabCodeSnippet;
+  fileSnippets?: LabCodeSnippet[];
   practicalTips?: string[];
   verification: string;
 }

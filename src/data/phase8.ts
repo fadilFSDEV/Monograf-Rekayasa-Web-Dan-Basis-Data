@@ -81,10 +81,10 @@ export const PHASE_8: RawPhaseModule = {
             whyUsed: 'Anda tetap menjadi arsitek yang memverifikasi setiap baris sebelum disahkan.'
           },
           {
-            code: 'npm test && npm run build',
-            syntaxFocus: 'Gerbang Verifikasi Otomatis',
-            explanation: 'Memastikan seluruh tes lulus dan proyek dapat dikompilasi tanpa error TypeScript sebelum di-commit.',
-            whyUsed: 'Menghindari commit kode rusak yang membuat rekan atau server deploy gagal.'
+            code: 'npm test\nnpm run build',
+            syntaxFocus: 'Gerbang Verifikasi Otomatis (Per Baris Aman PowerShell)',
+            explanation: 'Menjalankan seluruh tes otomatis lalu memastikan proyek dapat dikompilasi tanpa error TypeScript sebelum di-commit (ditulis dua baris tanpa "&&" agar jalan mulus di Windows PowerShell 5.1).',
+            whyUsed: 'Menghindari commit kode rusak yang membuat rekan setim atau server deploy gagal.'
           },
           {
             code: 'git add server/services/checkout.ts tests/checkout.test.ts',
