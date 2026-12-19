@@ -1,0 +1,153 @@
+import { useRef, useState } from 'react';
+import type { KeyboardEvent } from 'react';
+
+interface CodeEditorBoxProps {
+  value: string;
+  onChange: (nextValue: string) => void;
+  fileName: string;
+  subtitle?: string;
+  rows?: number;
+  onRunShortcut?: () => void;
+}
+
+export function CodeEditorBox({
+  value,
+  onChange,
+  fileName,
+  subtitle = 'Tab = indent · Ctrl+Enter = uji',
+  rows = 22,
+  onRunShortcut,
+}: CodeEditorBoxProps) {
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const gutterRef = useRef<HTMLDivElement | null>(null);
+  const [cursorInfo, setCursorInfo] = useState<{ line: number; col: number }>({
+    line: 1,
+    col: 1,
+  });
+
+  const lines = value.split('\n');
+
+  const updateCursorInfo = (target: HTMLTextAreaElement) => {
+    const pos = target.selectionStart ?? 0;
+    const before = target.value.slice(0, pos);
+    const split = before.split('\n');
+    setCursorInfo({
+      line: split.length,
+      col: (split[split.length - 1]?.length ?? 0) + 1,
+    });
+  };
+
+  const syncScroll = () => {
+    if (textareaRef.current && gutterRef.current) {
+      gutterRef.current.scrollTop = textareaRef.current.scrollTop;
+    }
+  };
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    const el = e.currentTarget;
+    const start = el.selectionStart;
+    const end = el.selectionEnd;
+
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && onRunShortcut) {
+      e.preventDefault();
+      onRunShortcut();
+      return;
+    }
+
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      if (e.shiftKey) {
+        const lineStart = value.lastIndexOf('\n', start - 1) + 1;
+        const linePrefix = value.slice(lineStart, start);
+        if (linePrefix.startsWith('  ')) {
+          const next = value.slice(0, lineStart) + value.slice(lineStart + 2);
+          onChange(next);
+          requestAnimationFrame(() => {
+            el.selectionStart = Math.max(lineStart, start - 2);
+            el.selectionEnd = Math.max(lineStart, end - 2);
+            updateCursorInfo(el);
+          });
+        }
+      } else {
+        const next = value.slice(0, start) + '  ' + value.slice(end);
+        onChange(next);
+        requestAnimationFrame(() => {
+          el.selectionStart = start + 2;
+          el.selectionEnd = start + 2;
+          updateCursorInfo(el);
+        });
+      }
+      return;
+    }
+
+    if (e.key === 'Enter') {
+      const lineStart = value.lastIndexOf('\n', start - 1) + 1;
+      const currentLine = value.slice(lineStart, start);
+      const indentMatch = currentLine.match(/^\s*/);
+      const baseIndent = indentMatch ? indentMatch[0] : '';
+      const trimmed = currentLine.trimEnd();
+      const extraIndent =
+        trimmed.endsWith('{') || trimmed.endsWith('[') || trimmed.endsWith('(') ? '  ' : '';
+      const insertText = `\n${baseIndent}${extraIndent}`;
+
+      e.preventDefault();
+      const next = value.slice(0, start) + insertText + value.slice(end);
+      onChange(next);
+      requestAnimationFrame(() => {
+        const nextPos = start + insertText.length;
+        el.selectionStart = nextPos;
+        el.selectionEnd = nextPos;
+        updateCursorInfo(el);
+      });
+    }
+  };
+
+  return (
+    <div className="overflow-hidden rounded-md border border-app-border">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#374151] bg-[#0F172A] px-4 py-2 font-mono text-xs text-[#D1D5DB]">
+        <span>{fileName}</span>
+        <span className="text-[11px] text-[#9CA3AF]">{subtitle}</span>
+      </div>
+
+      <div className="relative flex bg-[#070B14] font-mono text-xs leading-6">
+        <div
+          ref={gutterRef}
+          aria-hidden="true"
+          className="w-11 shrink-0 select-none overflow-hidden border-r border-[#1F2937] bg-[#0B1120] py-4 pr-2.5 text-right text-[#6B7280]"
+          style={{ maxHeight: `${rows * 1.5 + 2}rem` }}
+        >
+          {lines.map((_, idx) => (
+            <div key={idx} className="leading-6">
+              {idx + 1}
+            </div>
+          ))}
+        </div>
+
+        <textarea
+          ref={textareaRef}
+          value={value}
+          onChange={(e) => {
+            onChange(e.target.value);
+            updateCursorInfo(e.currentTarget);
+          }}
+          onKeyDown={handleKeyDown}
+          onClick={(e) => updateCursorInfo(e.currentTarget)}
+          onKeyUp={(e) => updateCursorInfo(e.currentTarget)}
+          onScroll={syncScroll}
+          spellCheck={false}
+          wrap="off"
+          rows={rows}
+          aria-label={`Editor kode ${fileName}`}
+          className="block w-full resize-y overflow-x-auto bg-transparent p-4 font-mono text-xs leading-6 text-[#E5E7EB] outline-none"
+        />
+      </div>
+
+      <div className="flex items-center justify-between border-t border-[#1F2937] bg-[#0B1120] px-4 py-1.5 font-mono text-[11px] text-[#9CA3AF]">
+        <span>
+          Baris {cursorInfo.line}, Kolom {cursorInfo.col}
+        </span>
+        <span>{lines.length} baris</span>
+      </div>
+    </div>
+  );
+}

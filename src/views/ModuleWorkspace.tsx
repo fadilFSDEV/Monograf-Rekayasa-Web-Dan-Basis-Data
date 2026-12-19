@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react';
+import { AlertCircle, ArrowLeft } from 'lucide-react';
 import { CodelabWorkspace } from '../components/CodelabWorkspace';
 import { HandsOnLabWorkspace } from '../components/HandsOnLabWorkspace';
 import { LessonWorkspace } from '../components/LessonWorkspace';
@@ -60,6 +60,14 @@ export function ModuleWorkspace({
   const breakdown = calculatePhaseBreakdown(progress, phase.handsOnLab.steps.length);
   const maxPhaseId = PHASES[PHASES.length - 1]?.id ?? 9;
   const nextPhaseId = phase.id < maxPhaseId ? ((phase.id + 1) as PhaseId) : null;
+  const prevPhaseObj = phase.id > 0 ? PHASES.find((p) => p.id === phase.id - 1) : null;
+  const prevPhaseScore = prevPhaseObj
+    ? calculatePhaseBreakdown(
+        allPhasesProgress[prevPhaseObj.id],
+        prevPhaseObj.handsOnLab.steps.length
+      ).total
+    : 100;
+  const showPrereqTip = Boolean(prevPhaseObj && prevPhaseScore < 50);
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
@@ -100,6 +108,29 @@ export function ModuleWorkspace({
           })}
         </nav>
       </div>
+
+      {showPrereqTip && prevPhaseObj && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-app-accent/40 bg-app-accent-soft px-4 py-3 text-xs">
+          <div className="flex items-start gap-2.5">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-app-accent" />
+            <p className="leading-relaxed text-app-body">
+              <strong className="text-app-ink">Tips Urutan Pemula:</strong> Penguasaan{' '}
+              <strong>
+                Fase {String(prevPhaseObj.id).padStart(2, '0')} ({prevPhaseObj.shortTitle})
+              </strong>{' '}
+              baru {prevPhaseScore}/100. Anda tetap boleh lanjut, tetapi menuntaskan fase
+              sebelumnya akan membuat materi ini jauh lebih mudah dipahami.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onSelectPhase(prevPhaseObj.id)}
+            className="shrink-0 rounded-md border border-app-accent bg-app-surface px-3 py-1.5 font-mono text-[11px] font-semibold text-app-accent hover:bg-app-hover"
+          >
+            Buka Fase {String(prevPhaseObj.id).padStart(2, '0')}
+          </button>
+        </div>
+      )}
 
       <header className="app-card-shadow mt-6 rounded-2xl border border-app-border bg-app-surface p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-4">

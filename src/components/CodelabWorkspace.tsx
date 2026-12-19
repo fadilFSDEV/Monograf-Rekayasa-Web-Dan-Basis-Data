@@ -8,8 +8,18 @@ import {
   Lightbulb,
   Play,
   RotateCcw,
+  Terminal,
 } from 'lucide-react';
 import type { PhaseModule, PhaseProgress } from '../types';
+import {
+  diagnoseChallengeMismatch,
+  isRunnableJsFile,
+  normalizeChallengeToken,
+  runJavaScriptInSandbox,
+  stripCommentsForRubric,
+  type SandboxRunResult,
+} from '../utils/codeSandbox';
+import { CodeEditorBox } from './CodeEditorBox';
 
 interface CodelabWorkspaceProps {
   mode: 'challenge' | 'scratch';
@@ -18,10 +28,6 @@ interface CodelabWorkspaceProps {
   onSaveChallenge: (answers: Record<string, string>, score: number, passed: boolean) => void;
   onSaveScratch: (code: string, score: number, passed: boolean) => void;
   onNextStep: () => void;
-}
-
-function normalizeToken(value: string): string {
-  return value.trim().replace(/\s+/g, ' ').toLowerCase();
 }
 
 export function CodelabWorkspace({
@@ -43,6 +49,10 @@ export function CodelabWorkspace({
   const [showSolution, setShowSolution] = useState(false);
   const [activeStepNumber, setActiveStepNumber] = useState<number>(1);
   const [revealedTipSteps, setRevealedTipSteps] = useState<Record<number, boolean>>({});
+  const [sandboxResult, setSandboxResult] = useState<SandboxRunResult | null>(null);
+  const [isRunningSandbox, setIsRunningSandbox] = useState(false);
+
+  const canRunInSandbox = isRunnableJsFile(phase.scratchMission.fileName);
 
   useEffect(() => {
     setAnswers(progress.challenge.answers);
@@ -53,6 +63,8 @@ export function CodelabWorkspace({
     setShowSolution(false);
     setActiveStepNumber(1);
     setRevealedTipSteps({});
+    setSandboxResult(null);
+    setIsRunningSandbox(false);
   }, [
     phase.id,
     phase.scratchMission.starterCode,
@@ -67,12 +79,27 @@ export function CodelabWorkspace({
   const blankResults = useMemo(() => {
     const map: Record<string, boolean> = {};
     for (const id of blankIds) {
-      const userVal = normalizeToken(answers[id] ?? '');
-      const accepted = phase.challenge.blanks[id].acceptedAnswers.map(normalizeToken);
+      const userVal = normalizeChallengeToken(answers[id] ?? '');
+      const accepted = phase.challenge.blanks[id].acceptedAnswers.map(normalizeChallengeToken);
       map[id] = userVal.length > 0 && accepted.includes(userVal);
     }
     return map;
   }, [answers, blankIds, phase.challenge.blanks]);
+
+  const blankDiagnostics = useMemo(() => {
+    const map: Record<string, string | null> = {};
+    for (const id of blankIds) {
+      if (blankResults[id]) {
+        map[id] = null;
+      } else {
+        map[id] = diagnoseChallengeMismatch(
+          answers[id] ?? '',
+          phase.challenge.blanks[id].acceptedAnswers
+        );
+      }
+    }
+    return map;
+  }, [answers, blankIds, blankResults, phase.challenge.blanks]);
 
   const challengeCorrectCount = blankIds.filter((id) => blankResults[id]).length;
   const challengeScore =
@@ -89,12 +116,12 @@ export function CodelabWorkspace({
     onSaveChallenge({}, 0, false);
   };
 
-  // Scratch evaluation
+  // Scratch evaluation (abaikan komentar agar komentar tidak menipu rubrik)
   const scratchRubricResults = useMemo(() => {
-    const normalized = scratchCode.toLowerCase();
+    const codeWithoutComments = stripCommentsForRubric(scratchCode).toLowerCase();
     return phase.scratchMission.rules.map((rule) => {
       const matched = rule.anyPatterns.some((pattern) =>
-        normalized.includes(pattern.toLowerCase())
+        codeWithoutComments.includes(pattern.toLowerCase())
       );
       return { ...rule, matched };
     });
@@ -122,7 +149,15 @@ export function CodelabWorkspace({
   const handleResetScratch = () => {
     setScratchCode(phase.scratchMission.starterCode);
     setCheckedScratch(false);
+    setSandboxResult(null);
     onSaveScratch(phase.scratchMission.starterCode, 0, false);
+  };
+
+  const handleRunSandbox = async () => {
+    setIsRunningSandbox(true);
+    const result = await runJavaScriptInSandbox(scratchCode);
+    setSandboxResult(result);
+    setIsRunningSandbox(false);
   };
 
   if (mode === 'challenge') {
@@ -267,11 +302,26 @@ export function CodelabWorkspace({
                 ))}
               </div>
             ) : (
-              <p className="mt-2 text-[#FCA5A5]">
-                Masih ada {blankIds.length - challengeCorrectCount} isian yang perlu diperbaiki
-                (ditandai merah pada editor di atas). Gunakan tombol &quot;Lihat Petunjuk&quot; bila
-                perlu.
-              </p>
+              <div className="mt-2 space-y-2 text-[#FCA5A5]">
+                <p>
+                  Masih ada {blankIds.length - challengeCorrectCount} isian yang perlu diperbaiki
+                  (ditandai merah pada editor di atas):
+                </p>
+                <ul className="space-y-1 text-[11px] text-[#FDE68A]">
+                  {blankIds
+                    .filter((id) => !blankResults[id])
+                    .map((id) => {
+                      const idx = blankIds.indexOf(id) + 1;
+                      const tip = blankDiagnostics[id];
+                      return (
+                        <li key={id}>
+                          • Kotak {idx} ({phase.challenge.blanks[id].placeholder}):{' '}
+                          {tip ?? 'Periksa kembali sintaks pada bagian ini.'}
+                        </li>
+                      );
+                    })}
+                </ul>
+              </div>
             )}
           </div>
         )}
@@ -448,34 +498,43 @@ export function CodelabWorkspace({
         </div>
 
         <div className="space-y-4 lg:col-span-7">
-          <div className="overflow-hidden rounded-md border border-app-border">
-            <div className="flex items-center justify-between border-b border-[#374151] bg-[#0F172A] px-4 py-2 font-mono text-xs text-[#D1D5DB]">
-              <span>{phase.scratchMission.fileName}</span>
-              <span className="text-[11px] text-[#9CA3AF]">
-                Tulis program mengikuti langkah di kiri
-              </span>
-            </div>
-            <textarea
-              value={scratchCode}
-              onChange={(e) => {
-                setScratchCode(e.target.value);
-                if (checkedScratch) setCheckedScratch(false);
-              }}
-              spellCheck={false}
-              rows={22}
-              className="block w-full resize-y bg-[#070B14] p-4 font-mono text-xs leading-relaxed text-[#E5E7EB] outline-none"
-            />
-          </div>
+          <CodeEditorBox
+            value={scratchCode}
+            onChange={(nextVal) => {
+              setScratchCode(nextVal);
+              if (checkedScratch) setCheckedScratch(false);
+            }}
+            fileName={phase.scratchMission.fileName}
+            subtitle={
+              canRunInSandbox
+                ? 'Tab = indent · Ctrl+Enter = jalankan sandbox'
+                : 'Tab = indent · ikuti langkah panduan di kiri'
+            }
+            onRunShortcut={canRunInSandbox ? handleRunSandbox : undefined}
+          />
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={handleVerifyScratch}
-              className="inline-flex items-center gap-2 rounded-md bg-app-primary px-4 py-2 text-xs font-medium text-white hover:bg-app-primary-hover"
-            >
-              <Check className="h-3.5 w-3.5" />
-              Simpan &amp; Evaluasi Milestone
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {canRunInSandbox && (
+                <button
+                  type="button"
+                  onClick={handleRunSandbox}
+                  disabled={isRunningSandbox}
+                  className="inline-flex items-center gap-2 rounded-md border border-app-accent bg-app-surface px-3.5 py-2 text-xs font-medium text-app-accent hover:bg-app-hover disabled:opacity-60"
+                >
+                  <Terminal className="h-3.5 w-3.5" />
+                  {isRunningSandbox ? 'Menjalankan...' : 'Jalankan di Sandbox'}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleVerifyScratch}
+                className="inline-flex items-center gap-2 rounded-md bg-app-primary px-4 py-2 text-xs font-medium text-white hover:bg-app-primary-hover"
+              >
+                <Check className="h-3.5 w-3.5" />
+                Simpan &amp; Evaluasi Milestone
+              </button>
+            </div>
             <button
               type="button"
               onClick={onNextStep}
@@ -485,6 +544,54 @@ export function CodelabWorkspace({
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
+
+          {sandboxResult && (
+            <div className="rounded-md border border-[#374151] bg-[#070B14] p-4 font-mono text-xs text-[#E5E7EB]">
+              <div className="flex items-center justify-between border-b border-[#374151] pb-2 text-[11px] uppercase text-[#9CA3AF]">
+                <span>Console Sandbox Browser ({sandboxResult.durationMs} ms)</span>
+                <span className={sandboxResult.ok ? 'text-[#34D399]' : 'text-[#F87171]'}>
+                  {sandboxResult.ok ? 'EKSEKUSI SUKSES' : 'ADA ERROR'}
+                </span>
+              </div>
+
+              {sandboxResult.logs.length > 0 && (
+                <div className="mt-2.5 space-y-1">
+                  {sandboxResult.logs.map((entry, idx) => (
+                    <p
+                      key={idx}
+                      className={
+                        entry.level === 'error'
+                          ? 'text-[#FCA5A5]'
+                          : entry.level === 'warn'
+                            ? 'text-[#FDE68A]'
+                            : 'text-[#A7F3D0]'
+                      }
+                    >
+                      &gt; {entry.text}
+                    </p>
+                  ))}
+                </div>
+              )}
+
+              {sandboxResult.ok && sandboxResult.logs.length === 0 && (
+                <p className="mt-2.5 text-[#9CA3AF]">
+                  Kode berjalan tanpa error. Tambahkan <code>console.log(...)</code> bila ingin
+                  melihat nilai output di sini.
+                </p>
+              )}
+
+              {sandboxResult.errorMessage && (
+                <div className="mt-2.5 space-y-1.5">
+                  <p className="text-[#FCA5A5]">{sandboxResult.errorMessage}</p>
+                  {sandboxResult.beginnerTip && (
+                    <p className="rounded bg-[#1E293B] p-2 text-[11px] text-[#FDE68A]">
+                      {sandboxResult.beginnerTip}
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
 
           {checkedScratch && (
             <div className="rounded-md bg-[#070B14] p-4 font-mono text-xs text-[#E5E7EB]">

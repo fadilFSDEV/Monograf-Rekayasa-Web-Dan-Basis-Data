@@ -1,4 +1,5 @@
-import { ArrowRight, CheckCircle2, Laptop, Sparkles } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, CheckCircle2, ChevronDown, ChevronUp, Compass, Laptop, Sparkles, Square } from 'lucide-react';
 import { PHASES } from '../data/curriculum';
 import type { MasteryProgressState, PhaseId, WorkspaceTab } from '../types';
 import {
@@ -19,6 +20,8 @@ interface HomeViewProps {
 }
 
 export function HomeView({ state, onOpenPhase, onOpenTranscript }: HomeViewProps) {
+  const [showBeginnerGuide, setShowBeginnerGuide] = useState(false);
+  const [checkedTools, setCheckedTools] = useState<Record<string, boolean>>({});
   const overallAvg = calculateOverallAverage(state);
   const completedCount = countCompletedPhases(state);
   const completedSubmodules = countCompletedSubmodules(state);
@@ -155,6 +158,112 @@ export function HomeView({ state, onOpenPhase, onOpenTranscript }: HomeViewProps
             </div>
           </div>
         </div>
+      </section>
+
+      <section className="mb-10 rounded-2xl border border-app-border-strong bg-app-surface/90 p-5">
+        <button
+          type="button"
+          onClick={() => setShowBeginnerGuide((prev) => !prev)}
+          className="flex w-full items-center justify-between gap-4 text-left"
+        >
+          <div className="flex items-start gap-3">
+            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-app-border bg-app-elevated text-app-accent">
+              <Compass className="h-4 w-4" />
+            </span>
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-wider text-app-accent">
+                Baru Pertama Kali Ngoding?
+              </p>
+              <h2 className="font-serif text-lg font-semibold text-app-ink">
+                Panduan Orientasi Pemula: Cek Prasyarat Laptop &amp; Alur 5 Tab Belajar
+              </h2>
+            </div>
+          </div>
+          <span className="shrink-0 text-app-muted">
+            {showBeginnerGuide ? (
+              <ChevronUp className="h-5 w-5" />
+            ) : (
+              <ChevronDown className="h-5 w-5" />
+            )}
+          </span>
+        </button>
+
+        {showBeginnerGuide && (
+          <div className="mt-5 grid grid-cols-1 gap-6 border-t border-app-border pt-5 md:grid-cols-2">
+            <div className="space-y-3">
+              <p className="font-mono text-xs font-semibold uppercase tracking-wider text-app-brand">
+                1. Cek Perkakas Wajib di Laptop
+              </p>
+              <p className="text-xs leading-relaxed text-app-muted">
+                Centang perkakas yang sudah terpasang di laptop Anda sebelum masuk ke tab{' '}
+                <strong className="text-app-ink">Praktik di Laptop</strong>:
+              </p>
+              <ul className="space-y-2 text-xs">
+                {[
+                  { id: 'vscode', label: 'VS Code (Editor kode utama)' },
+                  { id: 'node', label: 'Node.js LTS v20+ (Menjalankan JS/TS & npm)' },
+                  { id: 'git', label: 'Git (Simpan riwayat kode agar aman bereksperimen)' },
+                  { id: 'pg', label: 'PostgreSQL 16 / Docker (Boleh menyusul di Fase 00.2)' },
+                ].map((tool) => {
+                  const done = Boolean(checkedTools[tool.id]);
+                  return (
+                    <li key={tool.id}>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setCheckedTools((prev) => ({ ...prev, [tool.id]: !prev[tool.id] }))
+                        }
+                        className="flex items-center gap-2.5 text-left text-app-body hover:text-app-ink"
+                      >
+                        {done ? (
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-app-success" />
+                        ) : (
+                          <Square className="h-4 w-4 shrink-0 text-app-muted" />
+                        )}
+                        <span className={done ? 'line-through text-app-muted' : ''}>
+                          {tool.label}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+
+            <div className="space-y-3 text-xs leading-relaxed">
+              <p className="font-mono text-xs font-semibold uppercase tracking-wider text-app-accent">
+                2. Cara Belajar Efektif di Setiap Fase
+              </p>
+              <ol className="space-y-1.5 text-app-body">
+                <li>
+                  <strong className="text-app-ink">01 Materi &amp; Bedah Sintaks:</strong> Baca
+                  penjelasan bahasa awam lalu klik setiap baris kode untuk melihat fungsi tiap kata.
+                </li>
+                <li>
+                  <strong className="text-app-ink">02 Tantangan Kode:</strong> Lengkapi bagian kode
+                  yang kosong untuk melatih ingatan sintaks.
+                </li>
+                <li>
+                  <strong className="text-app-ink">03 Buat Dari Nol:</strong> Tulis kode mengikuti
+                  langkah bertahap, lalu uji di <em>Sandbox Browser</em> (untuk JS/TS).
+                </li>
+                <li>
+                  <strong className="text-app-ink">04 Praktik di Laptop:</strong> Terapkan langsung
+                  di folder proyek TokoKarsa POS milik Anda.
+                </li>
+                <li>
+                  <strong className="text-app-ink">05 Kuis &amp; Catatan:</strong> Uji pemahaman
+                  akhir fase sebelum lanjut ke fase berikutnya.
+                </li>
+              </ol>
+              <p className="rounded-lg border border-app-border bg-app-elevated/60 p-2.5 text-[11px] text-app-muted">
+                <strong className="text-app-ink">Tips Fase 00:</strong> Jika Docker atau PostgreSQL
+                terasa asing di hari pertama, fokus saja sampai server lokalnya menyala dulu —
+                konsep mendalamnya akan dibahas tuntas di Fase 04 &amp; Fase 05.
+              </p>
+            </div>
+          </div>
+        )}
       </section>
 
       <section className="border-t border-app-border pt-10">

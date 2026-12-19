@@ -40,6 +40,7 @@ export function LessonWorkspace({
   onGoToChallenge,
 }: LessonWorkspaceProps) {
   const [forceShowSimulator, setForceShowSimulator] = useState(false);
+  const [microChoice, setMicroChoice] = useState<'fix' | 'mistake' | null>(null);
 
   const activeSub = getSubmoduleById(phase, activeSubmoduleId);
   const currentIndex = phase.submodules.findIndex((s) => s.id === activeSub.id);
@@ -58,7 +59,12 @@ export function LessonWorkspace({
 
   useEffect(() => {
     setForceShowSimulator(false);
+    setMicroChoice(null);
   }, [phase.id, activeSub.id]);
+
+  const primaryPitfall = activeSub.pitfalls?.[0];
+  const fixFirst =
+    activeSub.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0) % 2 === 0;
 
   const handleSelectAndScroll = (subId: string) => {
     onSelectSubmodule(subId);
@@ -488,6 +494,64 @@ export function LessonWorkspace({
                 </span>
               </div>
               <PhaseSimulatorHost phaseId={phase.id} onInteract={onSimulatorInteract} />
+            </section>
+          )}
+
+          {primaryPitfall && (
+            <section className="rounded-xl border border-app-border-strong bg-app-surface p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-app-accent">
+                  <HelpCircle className="h-3.5 w-3.5" />
+                  Cek Pemahaman Cepat · Sub-Modul {activeSub.code}
+                </p>
+                {microChoice && (
+                  <span
+                    className={`font-mono text-[11px] font-semibold ${
+                      microChoice === 'fix' ? 'text-app-success' : 'text-app-danger'
+                    }`}
+                  >
+                    {microChoice === 'fix' ? 'TEPAT!' : 'KURANG TEPAT'}
+                  </span>
+                )}
+              </div>
+              <p className="mt-2 text-sm font-semibold text-app-ink">
+                Untuk kasus &quot;{primaryPitfall.title}&quot;, pendekatan mana yang benar secara
+                standar industri?
+              </p>
+              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {(fixFirst
+                  ? ([
+                      { kind: 'fix', text: primaryPitfall.industryFix },
+                      { kind: 'mistake', text: primaryPitfall.mistake },
+                    ] as const)
+                  : ([
+                      { kind: 'mistake', text: primaryPitfall.mistake },
+                      { kind: 'fix', text: primaryPitfall.industryFix },
+                    ] as const)
+                ).map((option, idx) => {
+                  const selected = microChoice === option.kind;
+                  const isCorrect = option.kind === 'fix';
+                  return (
+                    <button
+                      key={option.kind}
+                      type="button"
+                      onClick={() => setMicroChoice(option.kind)}
+                      className={`rounded-lg border p-3.5 text-left text-xs leading-relaxed transition-all ${
+                        selected
+                          ? isCorrect
+                            ? 'border-app-success-border bg-app-success-soft text-app-ink'
+                            : 'border-app-danger bg-app-danger/10 text-app-ink'
+                          : 'border-app-border bg-app-elevated/50 text-app-body hover:border-app-brand'
+                      }`}
+                    >
+                      <span className="mb-1 block font-mono text-[11px] font-semibold text-app-brand">
+                        Pilihan {idx === 0 ? 'A' : 'B'}
+                      </span>
+                      {option.text}
+                    </button>
+                  );
+                })}
+              </div>
             </section>
           )}
 
