@@ -31,7 +31,7 @@ export const PHASE_9: RawPhaseModule = {
       paragraphs: [
         'Kini Anda telah menguasai fondasi penuh dari jaringan HTTP, JavaScript/TypeScript, React, Express, PostgreSQL ACID, keamanan OWASP, hingga deployment. Di sinilah semua ilmu tersebut membuahkan hasil terbesarnya: Anda tidak lagi sekadar menjadi "pengetik prompt pasrah" yang berdoa semoga kode AI jalan—Anda kini adalah Arsitek Sistem yang memberi instruksi presisi dan mengaudit setiap baris hasil AI!',
         'Mengapa orang tanpa fondasi selalu mentok ketika memakai AI untuk membangun aplikasi bisnis nyata? Karena mereka menulis prompt samar seperti: "Buatkan aplikasi kasir dan stok lengkap dengan database." Tanpa batasan arsitektur, AI akan menebak-nebak: menaruh harga dari req.body, lupa transaksi BEGIN/FOR UPDATE, menaruh JWT di localStorage, memakai tipe FLOAT untuk uang, dan mencampur 900 baris kode di satu file! Semakin lama fitur ditambah, AI makin sering merusak fitur lama karena tidak ada kontrak yang jelas.',
-        'Teknik profesional untuk mengendalikan AI disebut Spec-First Engineering (Spesifikasi Dulu, Kode Belakangan). Sebelum meminta AI menulis satu baris kode pun, Anda menyusun kontrak tegas berisi 5 elemen: (1) Konteks & Stack Eksak (misal: TypeScript ketat, Express berlapis, PostgreSQL driver pg parameterized), (2) Skema Data & Batasan Invarian (misal: stock INTEGER >= 0, snapshot unit_price_at_sale), (3) Kontrak Input/Output & Status HTTP (201/400/403/409), (4) Syarat Non-Fungsional & Keamanan (RBAC, FOR UPDATE, Idempotency-Key), dan (5) Batasan Lingkup File (hanya ubah file yang diminta, sertakan unit test).',
+        'Teknik profesional untuk mengendalikan AI disebut Spec-First Engineering (Spesifikasi Dulu, Kode Belakangan). Sebelum meminta AI menulis satu baris kode pun, Anda menyusun kontrak tegas berisi 5 elemen: (1) Konteks & Stack Eksak (misal: TypeScript ketat, Express berlapis, PostgreSQL driver pg parameterized), (2) Skema Data & Batasan Invarian (misal: stock INTEGER >= 0, snapshot unit_price), (3) Kontrak Input/Output & Status HTTP (201/400/403/409), (4) Syarat Non-Fungsional & Keamanan (RBAC, FOR UPDATE, Idempotency-Key), dan (5) Batasan Lingkup File (hanya ubah file yang diminta, sertakan unit test).',
         'Saat AI diberi batasan arsitektur sejelas ini, kualitas keluarannya melonjak drastis—bukan karena model AI-nya berubah, melainkan karena Anda membuang 90% ruang tebakan liar AI menggunakan pengetahuan fondasi Anda dari Fase 0–8!'
       ],
       table: {
@@ -74,7 +74,7 @@ export const PHASE_9: RawPhaseModule = {
             whyUsed: 'Menjamin jejak audit kasir selalu sah dari sesi server.'
           },
           {
-            code: 'DATABASE ACID: Gunakan BEGIN, SELECT ... FOR UPDATE ORDER BY sku ASC, snapshot unit_price_at_sale, ROLLBACK on error, client.release() di finally.',
+            code: 'DATABASE ACID: Gunakan BEGIN, SELECT ... FOR UPDATE ORDER BY sku ASC, snapshot unit_price, ROLLBACK on error, client.release() di finally.',
             syntaxFocus: 'Spesifikasi Integritas PostgreSQL',
             explanation: 'Menuntut penguncian baris anti race-condition, pengurutan anti-deadlock, snapshot harga, dan pelepasan koneksi pool.',
             whyUsed: 'Menutup 4 bug database paling mahal sekaligus dalam 1 kalimat spesifikasi!'
@@ -161,7 +161,7 @@ export const PHASE_9: RawPhaseModule = {
             whyUsed: 'Melindungi reputasi dan akurasi gudang.'
           },
           {
-            code: '3) Harga pada order_items bersifat snapshot abadi (unit_price_at_sale).',
+            code: '3) Harga pada order_items bersifat snapshot abadi (unit_price).',
             syntaxFocus: 'Invarian Histori',
             explanation: 'Kenaikan harga produk masa depan tidak boleh mengubah nilai struk masa lalu.',
             whyUsed: 'Kewajiban standar sistem POS & akuntansi.'
@@ -290,10 +290,10 @@ export const PHASE_9: RawPhaseModule = {
         caption: 'Lihat bagaimana setiap baris kode produksi di bawah ini menutup celah fatal yang biasanya terlewat di prototipe AI.',
         lines: [
           {
-            code: 'export async function executeCheckoutSafe(pool: Pool, cashierId: number, items: Array<{ sku: string; qty: number }>) {',
-            syntaxFocus: 'Audit #1 & #2: cashierId dari sesi server, tanpa harga klien',
-            explanation: 'Tanda tangan fungsi secara struktural menutup manipulasi harga dan pemalsuan kasir.',
-            whyUsed: 'Pemanggil tidak punya cara untuk menyelundupkan total palsu atau cashierId palsu.'
+            code: "export async function executePosCheckout(items: Array<{ sku: string; qty: number }>, paymentMethod: 'CASH' | 'QRIS', cashierUserId: number) {",
+            syntaxFocus: 'Audit #1 & #2: cashierUserId dari sesi server, tanpa harga klien',
+            explanation: 'Tanda tangan fungsi (selaras dengan checkoutService.ts di Lab) secara struktural menutup manipulasi harga dan pemalsuan kasir.',
+            whyUsed: 'Pemanggil tidak punya cara untuk menyelundupkan total palsu atau cashierUserId palsu.'
           },
           {
             code: '  const sortedItems = [...items].sort((a, b) => a.sku.localeCompare(b.sku));',
@@ -381,7 +381,7 @@ export const PHASE_9: RawPhaseModule = {
           },
           {
             code: '}',
-            syntaxFocus: 'Penutup executeCheckoutSafe',
+            syntaxFocus: 'Penutup executePosCheckout',
             explanation: 'Layanan checkout siap melayani ratusan kasir serentak.',
             whyUsed: 'Lolos seluruh 7 poin audit produksi.'
           }
@@ -531,7 +531,7 @@ export const PHASE_9: RawPhaseModule = {
             whyUsed: 'Standar mutlak transaksi finansial dan inventaris.'
           },
           {
-            code: '    const existing = await client.query("SELECT id, invoice_no, total_amount FROM orders WHERE idempotency_key = $1", [params.idempotencyKey]);',
+            code: '    const existing = await client.query("SELECT id, invoice_number, total_amount FROM orders WHERE idempotency_key = $1", [params.idempotencyKey]);',
             syntaxFocus: 'Fase 4 & 6: Cek Idempotency-Key Parameterized ($1)',
             explanation: 'Mengecek apakah niat transaksi ini sudah pernah sukses sebelumnya (misal akibat retry jaringan putus).',
             whyUsed: 'Mencegah pelanggan ditagih dan stok dipotong dua kali.'
@@ -550,7 +550,7 @@ export const PHASE_9: RawPhaseModule = {
           },
           {
             code: '    const receipt = await persistOrderAndDeductStock(client, params.cashierId, params.idempotencyKey, sorted, locked.rows);',
-            syntaxFocus: 'Fase 5: Snapshot unit_price_at_sale + Ledger stock_movements',
+            syntaxFocus: 'Fase 5: Snapshot unit_price + Ledger stock_movements',
             explanation: 'Menyimpan header struk, rincian item dengan snapshot harga, memotong stok, dan mencatat buku besar stok.',
             whyUsed: 'Pembukuan keuangan dan audit gudang akurat 100%.'
           },

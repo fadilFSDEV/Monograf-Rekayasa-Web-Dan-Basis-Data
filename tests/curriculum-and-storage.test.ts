@@ -124,3 +124,29 @@ test('storage progress calculation handles empty and completed states', () => {
   assert.equal(fullBreakdown.total, 100);
   assert.equal(fullBreakdown.grade, 'S');
 });
+
+test('hands-on labs keep PowerShell 5.1, typecheck, and naming invariants', async () => {
+  const fs = await import('node:fs');
+  const labsSource = fs.readFileSync('src/data/handsOnLabs.ts', 'utf8');
+  assert.equal(/curl\.exe.*-d\s/.test(labsSource), false, 'Avoid inline curl.exe -d JSON in PS 5.1');
+  assert.equal(labsSource.includes('npx --prefix client'), false, 'Avoid npx --prefix client');
+  assert.equal(labsSource.includes('Bước'), false, 'No foreign typo word left in labs');
+  assert.equal(labsSource.includes('"typecheck": "tsc -b"'), true, 'Client package.json uses tsc -b');
+  assert.equal(labsSource.includes('"esbuild":'), true, 'Server package.json declares esbuild');
+  assert.equal(labsSource.includes('docker build -t tokokarsa-pos'), true, 'Phase 08 tests docker build');
+  assert.equal(labsSource.includes('docker exec -it tokokarsa-db psql'), true, 'Docker track verifies psql');
+
+  for (const file of [
+    'src/data/phase2.ts',
+    'src/data/phase5.ts',
+    'src/data/phase7.ts',
+    'src/data/phase8.ts',
+    'src/data/phase9.ts',
+    'src/data/phaseArchitectureGuides.ts',
+  ]) {
+    const content = fs.readFileSync(file, 'utf8');
+    assert.equal(content.includes('unit_price_at_sale'), false, `${file} should use unit_price`);
+    assert.equal(content.includes('invoice_no'), false, `${file} should use invoice_number`);
+    assert.equal(content.includes('executeCheckoutSafe'), false, `${file} should use executePosCheckout`);
+  }
+});

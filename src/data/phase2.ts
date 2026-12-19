@@ -308,7 +308,7 @@ export const PHASE_2: RawPhaseModule = {
           {
             code: 'export type CreateProductInput = Omit<Product, "id">;',
             syntaxFocus: 'Utility Type Omit<T, Keys>',
-            explanation: 'Menurunkan tipe baru dari Product namun membuang kolom "id" (karena id dibuat otomatis oleh PostgreSQL BIGSERIAL).',
+            explanation: 'Menurunkan tipe baru dari Product namun membuang kolom "id" (karena id dibuat otomatis oleh PostgreSQL SERIAL).',
             whyUsed: 'Menghindari duplikasi deklarasi interface sehingga jika kolom baru ditambah ke Product, form create otomatis ikut tahu.',
           },
           {

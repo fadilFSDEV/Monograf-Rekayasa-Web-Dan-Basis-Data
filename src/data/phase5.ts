@@ -12,8 +12,8 @@ export const PHASE_5: RawPhaseModule = {
     'Skema PostgreSQL TokoKarsa (Tabel products, orders, order_items, stock_movements + Transaksi Checkout ACID Anti Stok Minus)',
   objectives: [
     'Membedakan kapan wajib memakai Relasional SQL (PostgreSQL) dibanding NoSQL serta memodelkan ERD 1:N dan M:N.',
-    'Menulis DDL PostgreSQL standar industri: BIGSERIAL, INTEGER rupiah, TIMESTAMPTZ, Foreign Key, CHECK, dan UNIQUE.',
-    'Menerapkan Normalisasi 1NF–3NF dan Denormalisasi terkendali (snapshot unit_price_at_sale pada histori struk).',
+    'Menulis DDL PostgreSQL selaras proyek Lab: SERIAL, INTEGER rupiah, TIMESTAMPTZ, Foreign Key, CHECK, dan UNIQUE.',
+    'Menerapkan Normalisasi 1NF–3NF dan Denormalisasi terkendali (snapshot unit_price pada histori struk).',
     'Menyusun query pelaporan bisnis dengan INNER/LEFT JOIN, GROUP BY, HAVING, dan CTE (WITH).',
     'Membaca EXPLAIN ANALYZE untuk membedakan Seq Scan vs Index Scan, mengatasi N+1 Query, serta memahami Connection Pool.',
     'Mengamankan integritas finansial dan stok lewat BEGIN/COMMIT/ROLLBACK, Isolation Levels, dan SELECT ... FOR UPDATE.'
@@ -33,7 +33,7 @@ export const PHASE_5: RawPhaseModule = {
         'Salah satu keputusan arsitektur paling mahal yang sulit diubah di tengah jalan adalah pemilihan dan pemodelan database. Database NoSQL dokumen (seperti MongoDB/Firestore) sangat fleksibel untuk prototipe cepat, katalog konten tak terstruktur, atau feed aktivitas sosial. Namun, begitu aplikasi Anda menyentuh data yang saling terkait ketat dan menuntut akurasi mutlak—seperti transaksi kasir, saldo stok gudang, akuntansi, reservasi tiket, atau ERP—database relasional seperti PostgreSQL adalah standar emas industri.',
         'Mengapa PostgreSQL unggul untuk TokoKarsa POS? Karena PostgreSQL menegakkan integritas data langsung di tingkat mesin database (bukan hanya mengandalkan disiplin kode aplikasi): tipe kolom ketat, relasi Foreign Key (tidak mungkin ada detail struk yang menunjuk ke produk fiktif), aturan CHECK (stok mustahil turun di bawah nol bahkan jika kode backend sedang bug!), serta transaksi ACID multi-tabel yang tangguh menghadapi ratusan kasir serentak.',
         'Dalam pemodelan ERD (Entity-Relationship Diagram), pahami 3 jenis kardinalitas relasi: (1) One-to-One (1:1) — misal satu karyawan punya satu profil pajak; (2) One-to-Many (1:N) — satu kasir (users) memproses banyak transaksi (orders), di mana Foreign Key cashier_id selalu diletakkan di sisi "Banyak" (orders); (3) Many-to-Many (M:N) — satu transaksi (orders) berisi banyak produk (products), DAN satu produk muncul di banyak transaksi. Di SQL, relasi M:N WAJIB dipecah memakai Tabel Perantara (Junction Table) bernama order_items!',
-        'Tabel perantara order_items bukan sekadar jembatan ID; ia menyimpan atribut penting milik pertemuan antara struk dan produk tersebut: berapa jumlah yang dibeli (qty) dan berapa harga satuan pada saat transaksi terjadi (unit_price_at_sale).'
+        'Tabel perantara order_items bukan sekadar jembatan ID; ia menyimpan atribut penting milik pertemuan antara struk dan produk tersebut: berapa jumlah yang dibeli (qty) dan berapa harga satuan pada saat transaksi terjadi (unit_price).'
       ],
       analogy:
         'Bayangkan database relasional seperti lemari arsip bank dengan nomor referensi silang resmi dan brankas terkunci. Anda tidak boleh menulis nama barang sembarangan di kertas struk—kode barang harus cocok dengan buku induk gudang, dan setiap perubahan stok wajib tercatat sepasang dengan bukti struknya.',
@@ -43,8 +43,8 @@ export const PHASE_5: RawPhaseModule = {
         rows: [
           ['users', 'Akun kasir, staf gudang & owner', '1:N ke orders', 'id (PK), email (UNIQUE), role'],
           ['products', 'Master katalog & saldo stok saat ini', '1:N ke order_items & stock_movements', 'id (PK), sku (UNIQUE), price, stock'],
-          ['orders', 'Header struk transaksi per pembayaran', 'N:1 ke users, 1:N ke order_items', 'id (PK), invoice_no, cashier_id (FK), total_amount'],
-          ['order_items', 'Junction table rincian barang per struk', 'N:1 ke orders, N:1 ke products', 'id (PK), order_id (FK), product_id (FK), qty, unit_price_at_sale'],
+          ['orders', 'Header struk transaksi per pembayaran', 'N:1 ke users, 1:N ke order_items', 'id (PK), invoice_number, cashier_user_id (FK), total_amount'],
+          ['order_items', 'Junction table rincian barang per struk', 'N:1 ke orders, N:1 ke products', 'id (PK), order_id (FK), product_id (FK), qty, unit_price'],
           ['stock_movements', 'Buku besar audit setiap naik/turun stok', 'N:1 ke products & users', 'id (PK), product_id (FK), delta_qty, reason, created_at']
         ]
       },
@@ -66,13 +66,13 @@ export const PHASE_5: RawPhaseModule = {
             whyUsed: 'Memisahkan metadata struk (tanggal, kasir, total) dari daftar rincian barangnya.'
           },
           {
-            code: '  id BIGSERIAL PRIMARY KEY,',
-            syntaxFocus: 'BIGSERIAL PRIMARY KEY',
-            explanation: 'Menghasilkan ID bilangan bulat 64-bit otomatis menaik yang unik untuk setiap transaksi.',
-            whyUsed: 'BIGSERIAL menampung hingga 9 kuadriliun baris (jauh lebih aman dari SERIAL 32-bit yang mentok di 2,1 miliar).'
+            code: '  id SERIAL PRIMARY KEY,',
+            syntaxFocus: 'SERIAL PRIMARY KEY',
+            explanation: 'Penghitung otomatis 32-bit yang selaras dengan driver pg Node.js (dikembalikan langsung sebagai number JavaScript).',
+            whyUsed: 'Di Lab TokoKarsa kita memakai SERIAL (hingga 2,14 miliar baris) agar pg tidak mengembalikannya sebagai string; untuk skala miliaran+ baris gunakan BIGSERIAL.'
           },
           {
-            code: '  cashier_id BIGINT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,',
+            code: '  cashier_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,',
             syntaxFocus: 'REFERENCES users(id) ON DELETE RESTRICT',
             explanation: 'Menghubungkan transaksi ke kasir dan MELARANG penghapusan akun kasir jika sudah punya riwayat struk.',
             whyUsed: 'Menjaga integritas audit keuangan: riwayat transaksi tidak boleh kehilangan jejak siapa kasirnya.'
@@ -108,13 +108,13 @@ export const PHASE_5: RawPhaseModule = {
             whyUsed: 'Memudahkan analitik produk terlaris dengan query GROUP BY product_id.'
           },
           {
-            code: '  order_id BIGINT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,',
+            code: '  order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,',
             syntaxFocus: 'ON DELETE CASCADE',
             explanation: 'Mengaitkan baris item ke header struk; jika header struk draft dihapus, baris itemnya otomatis ikut bersih.',
             whyUsed: 'Mencegah terjadinya baris yatim (orphan rows) di tabel order_items.'
           },
           {
-            code: '  product_id BIGINT NOT NULL REFERENCES products(id) ON DELETE RESTRICT,',
+            code: '  product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE RESTRICT,',
             syntaxFocus: 'ON DELETE RESTRICT pada produk',
             explanation: 'Melarang penghapusan keras (hard delete) produk yang sudah pernah terjual; gunakan soft delete is_active = false.',
             whyUsed: 'Melindungi histori laporan omzet tahun lalu agar tidak rusak saat produk berhenti dijual.'
@@ -126,7 +126,7 @@ export const PHASE_5: RawPhaseModule = {
             whyUsed: 'Sekalipun ada bug di backend Node.js, PostgreSQL tetap menolak menyimpan qty = -5.'
           },
           {
-            code: '  unit_price_at_sale INTEGER NOT NULL CHECK (unit_price_at_sale >= 0),',
+            code: '  unit_price INTEGER NOT NULL CHECK (unit_price >= 0),',
             syntaxFocus: 'Snapshot Harga Saat Transaksi',
             explanation: 'Merekam salinan harga produk persis pada detik penjualan terjadi.',
             whyUsed: 'Jika bulan depan harga Kopi naik dari Rp28.000 menjadi Rp32.000, laporan omzet bulan lalu tidak ikut berubah!'
@@ -256,7 +256,7 @@ export const PHASE_5: RawPhaseModule = {
       paragraphs: [
         'Normalisasi adalah teknik menata tabel agar tidak terjadi duplikasi data yang memicu anomali (ketidakonsistenan). Bayangkan Anda menaruh kolom category_name dan supplier_phone langsung di setiap baris tabel products. Jika nomor telepon supplier berganti, Anda harus memperbarui 400 baris produk—dan jika ada 1 baris terlewat, database Anda kini memiliki 2 nomor telepon yang saling bertentangan untuk supplier yang sama! Itulah Update Anomaly.',
         'Tiga aturan emas yang cukup untuk 95% sistem bisnis: (1) 1NF (First Normal Form): setiap sel hanya berisi 1 nilai atomik (tidak boleh menyimpan daftar "Kopi, Teh, Gula" dalam satu kolom) dan tiap baris punya Primary Key unik; (2) 2NF (Second Normal Form): setiap kolom non-kunci harus bergantung penuh pada keseluruhan Primary Key (relevan untuk Composite PK—misalnya nama produk bergantung hanya pada product_id, bukan pada gabungan order_id + product_id, jadi product_name milik tabel products); (3) 3NF (Third Normal Form): tidak ada kolom non-kunci yang bergantung pada kolom non-kunci lain (misalnya alamat supplier bergantung pada supplier_id, bukan langsung pada product_id -> pisahkan ke tabel suppliers).',
-        'Namun, insinyur senior tahu bahwa normalisasi bukanlah dogma buta! Ada kasus kritis di mana kita WAJIB melakukan Denormalisasi Terkendali (Controlled Denormalization): Data Snapshot Historis dan Kolom Ringkasan Kinerja. Pada tabel order_items, kita SENGAJA menyalin unit_price_at_sale (dan kadang product_name_snapshot) padahal kolom price sudah ada di tabel products.',
+        'Namun, insinyur senior tahu bahwa normalisasi bukanlah dogma buta! Ada kasus kritis di mana kita WAJIB melakukan Denormalisasi Terkendali (Controlled Denormalization): Data Snapshot Historis dan Kolom Ringkasan Kinerja. Pada tabel order_items, kita SENGAJA menyalin unit_price (dan kadang product_name_snapshot) padahal kolom price sudah ada di tabel products.',
         'Mengapa? Karena jika tabel order_items tidak menyimpan snapshot harga dan hanya melakukan JOIN ke products.price, maka setiap kali pemilik toko menaikkan harga Kopi hari ini, seluruh laporan pendapatan 12 bulan ke belakang akan ikut berubah secara retroaktif dan laporan pajak menjadi palsu! Begitu juga orders.total_amount disimpan sebagai ringkasan agar dashboard omzet tidak perlu men-JOIN jutaan baris order_items setiap kali dibuka.'
       ],
       table: {
@@ -265,7 +265,7 @@ export const PHASE_5: RawPhaseModule = {
         rows: [
           ['Nama & alamat supplier', 'NORMALISASI (Tabel suppliers terpisah)', 'Jika alamat supplier berubah, cukup ubah di 1 baris'],
           ['Nama kategori produk', 'NORMALISASI (Tabel categories + FK)', 'Mencegah salah ketik "Minuman" vs "minuman"'],
-          ['order_items.unit_price_at_sale', 'DENORMALISASI (Snapshot wajib)', 'Harga masa lalu tidak boleh ikut berubah saat harga master naik'],
+          ['order_items.unit_price', 'DENORMALISASI (Snapshot wajib)', 'Harga masa lalu tidak boleh ikut berubah saat harga master naik'],
           ['orders.total_amount', 'DENORMALISASI (Kolom agregat terkendali)', 'Mempercepat baca daftar riwayat transaksi & laporan harian']
         ]
       },
@@ -281,7 +281,7 @@ export const PHASE_5: RawPhaseModule = {
             whyUsed: 'Mengubah nama kategori "Kopi" menjadi "Kopi & Minuman" cukup 1 UPDATE tanpa menyentuh tabel products.'
           },
           {
-            code: '  id BIGSERIAL PRIMARY KEY, name TEXT NOT NULL UNIQUE',
+            code: '  id SERIAL PRIMARY KEY, name TEXT NOT NULL UNIQUE',
             syntaxFocus: 'PK + UNIQUE kategori',
             explanation: 'Menjamin tidak ada kategori ganda dengan nama identik.',
             whyUsed: 'Menjaga konsistensi filter laporan per kategori.'
@@ -293,7 +293,7 @@ export const PHASE_5: RawPhaseModule = {
             whyUsed: 'Siap dirujuk lewat category_id di tabel products.'
           },
           {
-            code: 'ALTER TABLE products ADD COLUMN category_id BIGINT REFERENCES categories(id) ON DELETE SET NULL;',
+            code: 'ALTER TABLE products ADD COLUMN category_id INTEGER REFERENCES categories(id) ON DELETE SET NULL;',
             syntaxFocus: 'ON DELETE SET NULL',
             explanation: 'Menghubungkan produk ke kategori; jika kategori dihapus, produk tidak ikut terhapus melainkan category_id menjadi NULL.',
             whyUsed: 'Memilih perilaku penghapusan FK yang paling masuk akal secara bisnis.'
@@ -301,11 +301,11 @@ export const PHASE_5: RawPhaseModule = {
           {
             code: '-- Saat transaksi terjadi: salin harga resmi DARI tabel products ke order_items',
             syntaxFocus: 'Snapshot INSERT ... SELECT',
-            explanation: 'Alih-alih menerima harga dari frontend, SQL langsung menyalin p.price saat ini ke kolom unit_price_at_sale.',
+            explanation: 'Alih-alih menerima harga dari frontend, SQL langsung menyalin p.price saat ini ke kolom unit_price.',
             whyUsed: 'Menjamin harga pada struk 100% cocok dengan harga resmi detik itu dan terkunci permanen di masa depan.'
           },
           {
-            code: 'INSERT INTO order_items (order_id, product_id, qty, unit_price_at_sale)',
+            code: 'INSERT INTO order_items (order_id, product_id, qty, unit_price)',
             syntaxFocus: 'Target tabel snapshot',
             explanation: 'Menentukan 4 kolom yang akan diisi pada rincian struk.',
             whyUsed: 'Struktur eksplisit tahan terhadap penambahan kolom baru di masa depan.'
@@ -328,7 +328,7 @@ export const PHASE_5: RawPhaseModule = {
         {
           title: 'Tidak menyimpan snapshot harga di order_items',
           mistake: 'Mengambil harga dari products.price saat mencetak ulang struk lama membuat total struk berubah saat harga barang naik.',
-          industryFix: 'Selalu simpan unit_price_at_sale pada tabel order_items di detik transaksi dibuat.'
+          industryFix: 'Selalu simpan unit_price pada tabel order_items di detik transaksi dibuat.'
         }
       ]
     },
@@ -366,7 +366,7 @@ export const PHASE_5: RawPhaseModule = {
             whyUsed: 'Membuat query panjang jauh lebih modular, terbaca dari atas ke bawah, dan mudah didebug.'
           },
           {
-            code: '  SELECT oi.product_id, SUM(oi.qty) AS total_qty, SUM(oi.qty * oi.unit_price_at_sale) AS gross_revenue',
+            code: '  SELECT oi.product_id, SUM(oi.qty) AS total_qty, SUM(oi.qty * oi.unit_price) AS gross_revenue',
             syntaxFocus: 'Fungsi Agregat SUM() & Alias AS',
             explanation: 'Menjumlahkan total unit terjual dan total omzet menggunakan harga snapshot (bukan harga master saat ini!).',
             whyUsed: 'Menjamin angka omzet 100% akurat sesuai uang kasir yang benar-benar diterima.'
@@ -506,7 +506,7 @@ export const PHASE_5: RawPhaseModule = {
             whyUsed: 'Peringatan: jangan jalankan EXPLAIN ANALYZE pada DELETE/UPDATE di produksi tanpa membungkusnya dengan BEGIN; ... ROLLBACK;!'
           },
           {
-            code: 'SELECT id, invoice_no, total_amount FROM orders',
+            code: 'SELECT id, invoice_number, total_amount FROM orders',
             syntaxFocus: 'Pilih hanya kolom yang dibutuhkan (bukan SELECT *)',
             explanation: 'Menghindari membaca kolom catatan panjang yang tidak dipakai di tabel daftar.',
             whyUsed: 'Memungkinkan Index-Only Scan dan menghemat bandwidth jaringan.'
@@ -525,13 +525,13 @@ export const PHASE_5: RawPhaseModule = {
           },
           {
             code: '-- 3. Anti N+1 Query: Ambil banyak item sekaligus dalam 1 query',
-            syntaxFocus: 'WHERE order_id = ANY($1::bigint[])',
+            syntaxFocus: 'WHERE order_id = ANY($1::int[])',
             explanation: 'Mengirim array ID struk [101, 102, 103] sebagai satu parameter array PostgreSQL.',
             whyUsed: 'Menggantikan 20 query berulang dalam loop menjadi 1 query tunggal yang super efisien.'
           },
           {
-            code: 'SELECT order_id, product_id, qty, unit_price_at_sale FROM order_items WHERE order_id = ANY($1::bigint[]);',
-            syntaxFocus: 'Parameter Array = ANY($1::bigint[])',
+            code: 'SELECT order_id, product_id, qty, unit_price FROM order_items WHERE order_id = ANY($1::int[]);',
+            syntaxFocus: 'Parameter Array = ANY($1::int[])',
             explanation: 'Sintaks idiomatis PostgreSQL untuk melakukan batch lookup secara aman dan parameterized.',
             whyUsed: 'Mengurangi latency jaringan backend <-> database secara drastis.'
           }
@@ -611,7 +611,7 @@ export const PHASE_5: RawPhaseModule = {
             whyUsed: 'Diperlukan untuk mengisi Foreign Key order_id pada tabel order_items di baris berikutnya.'
           },
           {
-            code: 'INSERT INTO orders (invoice_no, cashier_id, total_amount) VALUES ($1, $2, $3) RETURNING id;',
+            code: 'INSERT INTO orders (invoice_number, cashier_user_id, total_amount) VALUES ($1, $2, $3) RETURNING id;',
             syntaxFocus: 'Parameterized VALUES ($1, $2, $3)',
             explanation: 'Menggunakan placeholder bernomor milik PostgreSQL untuk menutup 100% celah SQL Injection.',
             whyUsed: 'Data pengguna dipisahkan secara fisik dari struktur perintah SQL.'
@@ -623,7 +623,7 @@ export const PHASE_5: RawPhaseModule = {
             whyUsed: 'Jika suatu saat stok fisik gudang selisih, pemilik toko punya jejak audit setiap barang keluar/masuk.'
           },
           {
-            code: 'INSERT INTO order_items (order_id, product_id, qty, unit_price_at_sale) VALUES ($1, $2, $3, $4);',
+            code: 'INSERT INTO order_items (order_id, product_id, qty, unit_price) VALUES ($1, $2, $3, $4);',
             syntaxFocus: 'Persistensi rincian + snapshot harga',
             explanation: 'Mencatat hubungan M:N antara struk dan produk beserta harga sah saat detik transaksi.',
             whyUsed: 'Laporan histori keuangan menjadi kebal terhadap kenaikan harga produk di masa mendatang.'
@@ -749,12 +749,12 @@ export const PHASE_5: RawPhaseModule = {
     title: 'Tulis Skrip Migrasi Skema PostgreSQL Lengkap TokoKarsa dari Nol',
     milestoneName: 'Milestone 05 · Skema PostgreSQL & Transaksi ACID',
     scenario:
-      'Tulis file migrasi SQL migrations/001_init_tokokarsa.sql yang menciptakan tabel products, orders, dan order_items dengan tipe data tepat (INTEGER rupiah, TIMESTAMPTZ), constraint anti-bocor (UNIQUE, CHECK stock >= 0, Foreign Key REFERENCES), snapshot unit_price_at_sale, minimal 1 CREATE INDEX pada kolom Foreign Key/tanggal, serta contoh blok transaksi BEGIN ... FOR UPDATE ... COMMIT.',
+      'Tulis file migrasi SQL migrations/001_init_tokokarsa.sql yang menciptakan tabel products, orders, dan order_items dengan tipe data tepat (SERIAL, INTEGER rupiah, TIMESTAMPTZ), constraint anti-bocor (UNIQUE, CHECK stock >= 0, Foreign Key REFERENCES), snapshot unit_price, minimal 1 CREATE INDEX pada kolom Foreign Key/tanggal, serta contoh blok transaksi BEGIN ... FOR UPDATE ... COMMIT.',
     fileName: 'migrations/001_init_tokokarsa.sql',
     requirements: [
       'Buat tabel products dengan SKU UNIQUE, price INTEGER (>= 0), dan stock INTEGER CHECK (stock >= 0).',
       'Buat tabel orders dengan total_amount INTEGER dan created_at TIMESTAMPTZ.',
-      'Buat junction table order_items dengan Foreign Key REFERENCES ke orders dan products, qty CHECK (qty > 0), serta snapshot unit_price_at_sale.',
+      'Buat junction table order_items dengan Foreign Key REFERENCES ke orders dan products, qty CHECK (qty > 0), serta snapshot unit_price.',
       'Buat minimal satu CREATE INDEX untuk mempercepat query Foreign Key atau laporan rentang tanggal.',
       'Tuliskan blok transaksi checkout ACID memakai BEGIN, SELECT ... FOR UPDATE, dan COMMIT.'
     ],
@@ -763,30 +763,30 @@ export const PHASE_5: RawPhaseModule = {
         stepNumber: 1,
         title: 'Buat Tabel Master products dengan Benteng Constraint',
         instruction:
-          'Tulis CREATE TABLE products yang memiliki id BIGSERIAL PRIMARY KEY, sku TEXT NOT NULL UNIQUE, name TEXT NOT NULL, price INTEGER NOT NULL CHECK (price >= 0), dan stock INTEGER NOT NULL CHECK (stock >= 0).',
+          'Tulis CREATE TABLE products yang memiliki id SERIAL PRIMARY KEY, sku TEXT NOT NULL UNIQUE, name TEXT NOT NULL, price INTEGER NOT NULL CHECK (price >= 0), dan stock INTEGER NOT NULL CHECK (stock >= 0).',
         whyItMatters:
           'Memasang CHECK (stock >= 0) dan INTEGER rupiah langsung di database mencegah stok minus dan bug pembulatan float selamanya.',
-        syntaxTip: 'CREATE TABLE products (\n  id BIGSERIAL PRIMARY KEY,\n  sku TEXT NOT NULL UNIQUE,\n  price INTEGER NOT NULL CHECK (price >= 0),\n  stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0)\n);',
+        syntaxTip: 'CREATE TABLE products (\n  id SERIAL PRIMARY KEY,\n  sku TEXT NOT NULL UNIQUE,\n  price INTEGER NOT NULL CHECK (price >= 0),\n  stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0)\n);',
         ruleIds: ['r1', 'r2']
       },
       {
         stepNumber: 2,
         title: 'Buat Tabel Header Transaksi orders dengan TIMESTAMPTZ',
         instruction:
-          'Tulis CREATE TABLE orders berisi id BIGSERIAL PRIMARY KEY, invoice_no TEXT NOT NULL UNIQUE, total_amount INTEGER NOT NULL CHECK (total_amount >= 0), dan created_at TIMESTAMPTZ NOT NULL DEFAULT NOW().',
+          'Tulis CREATE TABLE orders berisi id SERIAL PRIMARY KEY, invoice_number TEXT NOT NULL UNIQUE, total_amount INTEGER NOT NULL CHECK (total_amount >= 0), dan created_at TIMESTAMPTZ NOT NULL DEFAULT NOW().',
         whyItMatters:
           'TIMESTAMPTZ menyimpan momen waktu mutlak bebas bentrok zona waktu server UTC vs toko lokal.',
-        syntaxTip: 'CREATE TABLE orders (\n  id BIGSERIAL PRIMARY KEY,\n  invoice_no TEXT NOT NULL UNIQUE,\n  total_amount INTEGER NOT NULL CHECK (total_amount >= 0),\n  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()\n);',
+        syntaxTip: 'CREATE TABLE orders (\n  id SERIAL PRIMARY KEY,\n  invoice_number TEXT NOT NULL UNIQUE,\n  total_amount INTEGER NOT NULL CHECK (total_amount >= 0),\n  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()\n);',
         ruleIds: ['r3']
       },
       {
         stepNumber: 3,
         title: 'Buat Junction Table order_items (Relasi M:N + Snapshot Harga)',
         instruction:
-          'Tulis CREATE TABLE order_items dengan order_id REFERENCES orders(id) ON DELETE CASCADE, product_id REFERENCES products(id) ON DELETE RESTRICT, qty INTEGER CHECK (qty > 0), dan unit_price_at_sale INTEGER NOT NULL.',
+          'Tulis CREATE TABLE order_items dengan order_id REFERENCES orders(id) ON DELETE CASCADE, product_id REFERENCES products(id) ON DELETE RESTRICT, qty INTEGER CHECK (qty > 0), dan unit_price INTEGER NOT NULL.',
         whyItMatters:
           'Memecah relasi Many-to-Many dengan Foreign Key ketat sekaligus mengunci snapshot harga masa lalu agar kebal kenaikan harga.',
-        syntaxTip: 'CREATE TABLE order_items (\n  order_id BIGINT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,\n  product_id BIGINT NOT NULL REFERENCES products(id) ON DELETE RESTRICT,\n  qty INTEGER NOT NULL CHECK (qty > 0),\n  unit_price_at_sale INTEGER NOT NULL CHECK (unit_price_at_sale >= 0)\n);',
+        syntaxTip: 'CREATE TABLE order_items (\n  order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,\n  product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE RESTRICT,\n  qty INTEGER NOT NULL CHECK (qty > 0),\n  unit_price INTEGER NOT NULL CHECK (unit_price >= 0)\n);',
         ruleIds: ['r4', 'r5']
       },
       {
@@ -816,7 +816,7 @@ export const PHASE_5: RawPhaseModule = {
 
 -- Langkah 2: Tabel orders (TIMESTAMPTZ created_at)
 
--- Langkah 3: Junction table order_items (REFERENCES & unit_price_at_sale)
+-- Langkah 3: Junction table order_items (REFERENCES & unit_price)
 
 -- Langkah 4: CREATE INDEX performa laporan & Foreign Key
 
@@ -825,7 +825,7 @@ export const PHASE_5: RawPhaseModule = {
     solutionCode: `-- Migrasi 001: Skema Inti PostgreSQL TokoKarsa POS
 
 CREATE TABLE products (
-  id BIGSERIAL PRIMARY KEY,
+  id SERIAL PRIMARY KEY,
   sku TEXT NOT NULL UNIQUE,
   name TEXT NOT NULL,
   price INTEGER NOT NULL CHECK (price >= 0),
@@ -835,17 +835,17 @@ CREATE TABLE products (
 );
 
 CREATE TABLE orders (
-  id BIGSERIAL PRIMARY KEY,
-  invoice_no TEXT NOT NULL UNIQUE,
+  id SERIAL PRIMARY KEY,
+  invoice_number TEXT NOT NULL UNIQUE,
   total_amount INTEGER NOT NULL CHECK (total_amount >= 0),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE order_items (
-  order_id BIGINT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
-  product_id BIGINT NOT NULL REFERENCES products(id) ON DELETE RESTRICT,
+  order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+  product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE RESTRICT,
   qty INTEGER NOT NULL CHECK (qty > 0),
-  unit_price_at_sale INTEGER NOT NULL CHECK (unit_price_at_sale >= 0),
+  unit_price INTEGER NOT NULL CHECK (unit_price >= 0),
   PRIMARY KEY (order_id, product_id)
 );
 
@@ -863,7 +863,7 @@ COMMIT;
       { id: 'r2', label: 'Memasang benteng constraint CHECK (stock >= 0)', anyPatterns: ['check (stock >= 0)', 'check(stock >= 0)'] },
       { id: 'r3', label: 'Menciptakan tabel orders dengan stempel waktu TIMESTAMPTZ', anyPatterns: ['create table orders', 'timestamptz'] },
       { id: 'r4', label: 'Menciptakan junction table order_items dengan Foreign Key REFERENCES', anyPatterns: ['create table order_items', 'references'] },
-      { id: 'r5', label: 'Menyimpan snapshot harga historis (unit_price_at_sale)', anyPatterns: ['unit_price_at_sale'] },
+      { id: 'r5', label: 'Menyimpan snapshot harga historis (unit_price)', anyPatterns: ['unit_price'] },
       { id: 'r6', label: 'Membuat minimal satu CREATE INDEX untuk optimasi query', anyPatterns: ['create index'] },
       { id: 'r7', label: 'Menulis blok transaksi ACID dengan BEGIN, FOR UPDATE, dan COMMIT', anyPatterns: ['for update', 'commit'] }
     ],
@@ -888,7 +888,7 @@ COMMIT;
     },
     {
       id: 'p5-q2',
-      question: 'Mengapa tabel order_items WAJIB memiliki kolom unit_price_at_sale padahal tabel products sudah memiliki kolom price?',
+      question: 'Mengapa tabel order_items WAJIB memiliki kolom unit_price padahal tabel products sudah memiliki kolom price?',
       options: [
         'Agar ukuran tabel order_items lebih besar',
         'Sebagai snapshot historis sehingga kenaikan harga produk hari ini tidak merusak akurasi laporan omzet bulan lalu',

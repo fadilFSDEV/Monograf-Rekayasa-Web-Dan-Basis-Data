@@ -304,7 +304,7 @@ export const PHASE_7: RawPhaseModule = {
         headers: ['Hukum Webhook', 'Ancaman yang Dicegah', 'Implementasi Teknis'],
         rows: [
           ['1. Verifikasi HMAC Signature', 'Penyerang memalsukan status PAID tanpa membayar uang sepeser pun', 'Hitung HMAC-SHA256 atas raw body + secret, cocokkan dengan crypto.timingSafeEqual'],
-          ['2. Pemrosesan Idempoten + Lock', 'Webhook retry dari gateway memotong stok 2-3 kali untuk 1 struk', 'Buka BEGIN -> SELECT status FROM orders WHERE invoice_no = $1 FOR UPDATE; jika sudah PAID langsung balas 200 OK'],
+          ['2. Pemrosesan Idempoten + Lock', 'Webhook retry dari gateway memotong stok 2-3 kali untuk 1 struk', 'Buka BEGIN -> SELECT status FROM orders WHERE invoice_number = $1 FOR UPDATE; jika sudah PAID langsung balas 200 OK'],
           ['3. Balas 200 OK Cepat (< 2 dtk)', 'Gateway menganggap gagal & membanjiri server dengan retry berulang', 'Catat lunas di DB secepatnya lalu balas 200; pindahkan kirim email/PDF struk ke Background Queue']
         ]
       },
@@ -326,7 +326,7 @@ export const PHASE_7: RawPhaseModule = {
             whyUsed: 'Jika tanda tangan meleset 1 bit saja (atau dikirim peretas tanpa secret), request langsung ditolak 401 Unauthorized!'
           },
           {
-            code: '// Di dalam transaksi PostgreSQL setelah tanda tangan terbukti SAH:\nconst { rows } = await client.query("SELECT id, status, total_amount FROM orders WHERE invoice_no = $1 FOR UPDATE", [payload.orderId]);',
+            code: '// Di dalam transaksi PostgreSQL setelah tanda tangan terbukti SAH:\nconst { rows } = await client.query("SELECT id, status, total_amount FROM orders WHERE invoice_number = $1 FOR UPDATE", [payload.invoiceNumber]);',
             syntaxFocus: 'Kunci Baris Order dengan FOR UPDATE',
             explanation: 'Mencegah dua kiriman webhook kembar yang tiba hampir bersamaan memproses order yang sama secara paralel.',
             whyUsed: 'Menjamin pemeriksaan status order berlangsung sekuensial dan atomik.'
@@ -515,7 +515,7 @@ export const PHASE_7: RawPhaseModule = {
     requirements: [
       'Menghitung HMAC-SHA256 atas rawBody dengan secret dan mencocokkan memakai crypto.timingSafeEqual (tolak 401 jika tidak sah)',
       'Meminjam client = await pool.connect() dan membuka transaksi BEGIN',
-      'Mengunci baris order berdasarkan invoice_no ($1) menggunakan SELECT ... FOR UPDATE',
+      'Mengunci baris order berdasarkan invoice_number ($1) menggunakan SELECT ... FOR UPDATE',
       'Menerapkan guard idempotensi: bila order sudah berstatus PAID, COMMIT dan kembalikan status 200 tanpa memproses ulang',
       'Memperbarui status menjadi PAID, menjalankan COMMIT, menangani ROLLBACK di catch, serta client.release() di finally'
     ],
@@ -534,10 +534,10 @@ export const PHASE_7: RawPhaseModule = {
         stepNumber: 2,
         title: 'Buka Transaksi BEGIN & Kunci Baris Order dengan FOR UPDATE',
         instruction:
-          'Pinjam koneksi const client = await pool.connect(), buka try { await client.query("BEGIN"); }, lalu jalankan SELECT id, status, total_amount FROM orders WHERE invoice_no = $1 FOR UPDATE.',
+          'Pinjam koneksi const client = await pool.connect(), buka try { await client.query("BEGIN"); }, lalu jalankan SELECT id, status, total_amount FROM orders WHERE invoice_number = $1 FOR UPDATE.',
         whyItMatters:
           'Mencegah dua webhook retry yang datang bersamaan memproses pelunasan nota yang sama secara paralel.',
-        syntaxTip: `const client = await pool.connect();\ntry {\n  await client.query("BEGIN");\n  const { rows } = await client.query(\n    "SELECT id, status, total_amount FROM orders WHERE invoice_no = $1 FOR UPDATE",\n    [payload.invoiceNo]\n  );`,
+        syntaxTip: `const client = await pool.connect();\ntry {\n  await client.query("BEGIN");\n  const { rows } = await client.query(\n    "SELECT id, status, total_amount FROM orders WHERE invoice_number = $1 FOR UPDATE",\n    [payload.invoiceNumber]\n  );`,
         ruleIds: ['r2', 'r3']
       },
       {
@@ -589,7 +589,7 @@ export async function handleQrisWebhook(params: {
   try {
     await client.query("BEGIN");
     const { rows } = await client.query(
-      "SELECT id, status, total_amount FROM orders WHERE invoice_no = $1 FOR UPDATE",
+      "SELECT id, status, total_amount FROM orders WHERE invoice_number = $1 FOR UPDATE",
       [payload.invoiceNo]
     );
     const order = rows[0];

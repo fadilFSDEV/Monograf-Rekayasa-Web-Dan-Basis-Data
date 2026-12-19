@@ -86,7 +86,7 @@ Test-NetConnection -ComputerName localhost -Port 5432`,
             shellType: 'powershell',
             command: `& "C:\\Program Files\\PostgreSQL\\16\\bin\\psql.exe" -U postgres -h localhost -p 5432`,
             warningNote:
-              'Saat diminta "Password for user postgres:", ketik password instalasi Anda (atau ketik postgres jika instalasi winget otomatis) lalu tekan Enter. Layar memang sengaja TIDAK menampilkan huruf atau bintang saat mengetik password! Tunggu kursor berubah menjadi postgres=# sebelum lanjut ke Blok 4.',
+              'Saat diminta "Password for user postgres:", ketik password yang Anda masukkan saat setup PostgreSQL lalu tekan Enter. Layar memang sengaja TIDAK menampilkan huruf atau bintang saat mengetik password! Jika winget selesai diam-diam dan Anda tidak tahu password postgres: (1) coba password kosong / "postgres", atau (2) buka Notepad sebagai Administrator untuk mengedit C:\\Program Files\\PostgreSQL\\16\\data\\pg_hba.conf, ubah sementara kolom method baris 127.0.0.1/32 dan ::1 dari scram-sha-256 menjadi trust, jalankan Restart-Service postgresql-x64-16, masuk psql lalu jalankan ALTER USER postgres WITH PASSWORD \'postgres_lokal\'; — setelah selesai wajib kembalikan ke scram-sha-256 dan restart servis lagi! Tunggu kursor berubah menjadi postgres=# sebelum lanjut ke Blok 4.',
           },
           {
             label:
@@ -164,6 +164,18 @@ git branch -M main
 docker compose up -d
 docker ps`,
             },
+            {
+              label: 'Blok 2 (PowerShell) — Verifikasi User & Database di Dalam Kontainer Docker',
+              shellType: 'powershell',
+              command: `docker exec -it tokokarsa-db psql -U tokokarsa -d tokokarsa_dev -c "SELECT current_user, current_database();"`,
+              breakdowns: [
+                {
+                  command: 'docker exec -it tokokarsa-db psql ...',
+                  meaning:
+                    'Menjalankan psql langsung di dalam kontainer tokokarsa-db untuk membuktikan user tokokarsa & database tokokarsa_dev aktif (tanpa perlu install psql.exe di Windows).',
+                },
+              ],
+            },
           ],
         },
         practicalTips: [
@@ -178,7 +190,7 @@ docker ps`,
           'Pasang Pengaman .gitignore & Siapkan Fondasi Folder server/ (package.json, tsconfig.json, .env)',
         goal: 'Membuat daftar larangan Git (.gitignore) di akar proyek, lalu menyiapkan folder backend server/ lengkap dengan skrip npm, aturan TypeScript, dan file konfigurasi rahasia .env.',
         whyArchitecturally:
-          'Menyiapkan tsconfig.json dan skrip "dev" / "db:migrate" / "typecheck" sejak awal memastikan backend Express bisa dijalankan live-reload dengan tsx watch sekaligus lolos pemeriksaan tipe ketat npx tsc --noEmit di setiap fase berikutnya.',
+          'Menyiapkan tsconfig.json dan skrip "dev" / "db:migrate" / "typecheck" sejak awal memastikan backend Express bisa dijalankan live-reload dengan tsx watch sekaligus lolos pemeriksaan tipe ketat npm run typecheck di setiap fase berikutnya.',
         terminalBlocks: [
           {
             label:
@@ -243,6 +255,7 @@ dist/
     "@types/express": "^5.0.2",
     "@types/node": "^22.15.0",
     "@types/pg": "^8.15.2",
+    "esbuild": "^0.25.0",
     "tsx": "^4.19.4",
     "typescript": "^5.8.3"
   }
@@ -282,7 +295,7 @@ WEBHOOK_SECRET=whsec_tokokarsa_lokal_2026`,
           },
         ],
         practicalTips: [
-          'Jika di Bước/Langkah sebelumnya Anda memakai password berbeda untuk user tokokarsa, sesuaikan kata rahasia_lokal pada baris DATABASE_URL di server/.env.',
+          'Jika di Langkah sebelumnya Anda memakai password berbeda untuk user tokokarsa, sesuaikan kata rahasia_lokal pada baris DATABASE_URL di server/.env.',
         ],
         verification:
           'Perintah `npm install` di dalam `tokokarsa-pos/server` selesai dengan `added ... packages` dan folder `server/node_modules` terbentuk.',
@@ -358,7 +371,7 @@ app.listen(PORT, () => {
             label:
               'Blok 1 (Tab Terminal 1 — Posisi di tokokarsa-pos/server) — Cek Tipe & Nyalakan Server',
             shellType: 'powershell',
-            command: `npx tsc --noEmit
+            command: `npm run typecheck
 npm run dev`,
             warningNote:
               'Setelah muncul tulisan "[SERVER] Express siap di http://localhost:4000", BIARKAN Tab Terminal 1 ini tetap menyala! Klik ikon "+" di pojok kanan atas panel terminal IDE untuk membuka Tab Terminal 2 baru.',
@@ -399,15 +412,46 @@ npm install`,
           },
           {
             label:
-              'Blok 2 (Tab Terminal 2 di tokokarsa-pos/client) — Jalankan SETELAH Menyimpan 2 File di Bawah!',
+              'Blok 2 (Tab Terminal 2 di tokokarsa-pos/client) — Jalankan SETELAH Menyimpan 3 File di Bawah!',
             shellType: 'powershell',
-            command: `npx tsc --noEmit
+            command: `npm run typecheck
 npm run dev`,
             warningNote:
               'Biarkan Tab Terminal 2 ini tetap menyala menjaga frontend Vite di http://localhost:3000!',
           },
         ],
         fileSnippets: [
+          {
+            filePath: 'tokokarsa-pos/client/package.json',
+            language: 'json',
+            actionLabel: 'TIMPA SELURUH ISI FILE',
+            instruction:
+              'PENTING: tsconfig.json bawaan Vite berisi "files": [] dengan project references, sehingga "npx tsc --noEmit" TIDAK memeriksa file src/*.tsx! Tambahkan script "typecheck": "tsc -b" (dan "test": "vitest run" yang akan dipakai di Fase 08) di client/package.json.',
+            code: `{
+  "name": "tokokarsa-client",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "typecheck": "tsc -b",
+    "test": "vitest run",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.0.0",
+    "typescript": "^5.8.3",
+    "vite": "^8.0.0"
+  }
+}`,
+          },
           {
             filePath: 'tokokarsa-pos/client/vite.config.ts',
             language: 'ts',
@@ -604,7 +648,7 @@ git commit -m "chore(phase-0): initialize full-stack workspace with express and 
               'Blok 1 (Tab Terminal 3 — Masuk ke tokokarsa-pos/client) — Instal Tailwind CSS v4',
             shellType: 'powershell',
             command: `cd client
-npm install tailwindcss@^4.1.0 @tailwindcss/vite@^4.1.0`,
+npm install tailwindcss@^4.3.0 @tailwindcss/vite@^4.3.0`,
           },
         ],
         fileSnippets: [
@@ -814,7 +858,7 @@ export default function App() {
           {
             label: 'Blok 1 (Tab Terminal 3 di tokokarsa-pos/client) — Cek Tipe & Inspeksi HTTP',
             shellType: 'powershell',
-            command: `npx tsc --noEmit
+            command: `npm run typecheck
 curl.exe -i http://localhost:4000/api/health`,
           },
           {
@@ -826,7 +870,7 @@ git commit -m "feat(phase-1): build semantic 2-column pos layout with tailwind v
           },
         ],
         verification:
-          '`npx tsc --noEmit` keluar bersih tanpa teks error merah, `curl.exe` menampilkan header `Content-Type: application/json`, dan commit Fase 01 tersimpan.',
+          '`npm run typecheck` (`tsc -b`) keluar bersih tanpa teks error merah, `curl.exe` menampilkan header `Content-Type: application/json`, dan commit Fase 01 tersimpan.',
       },
     ],
     troubleshooting: [
@@ -857,7 +901,7 @@ git commit -m "feat(phase-1): build semantic 2-column pos layout with tailwind v
 ├── components/
 │   └── PosLayout.tsx
 └── App.tsx`,
-    prerequisites: ['Fase 01 selesai dengan `npx tsc --noEmit` bersih di `client/`'],
+    prerequisites: ['Fase 01 selesai dengan `npm run typecheck` (`tsc -b`) bersih di `client/`'],
     steps: [
       {
         id: 'p2-lab-1',
@@ -1073,7 +1117,7 @@ export async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> 
             label: 'Blok 1 (Tab Terminal 3 di tokokarsa-pos/client) — Audit Ketat TypeScript',
             shellType: 'powershell',
             command: `cd client
-npx tsc --noEmit`,
+npm run typecheck`,
           },
           {
             label: 'Blok 2 (Tab Terminal 3) — Simpan Commit Fase 02',
@@ -1084,7 +1128,7 @@ git commit -m "feat(phase-2): add strict pos domain types, immutable cart math, 
           },
         ],
         verification:
-          'Perintah `npx tsc --noEmit` keluar dengan kode sukses (kosong tanpa satu pun pesan error merah).',
+          'Perintah `npm run typecheck` (`tsc -b`) keluar dengan kode sukses (kosong tanpa satu pun pesan error merah).',
       },
     ],
     troubleshooting: [
@@ -1595,7 +1639,7 @@ export default function App() {
             label: 'Blok 1 (Tab Terminal 3) — Cek Tipe TypeScript & Simpan Commit Fase 03',
             shellType: 'powershell',
             command: `cd client
-npx tsc --noEmit
+npm run typecheck
 cd ..
 git add .
 git commit -m "feat(phase-3): connect interactive react cart state, live sku filter, and f2 shortcut"`,
@@ -2002,27 +2046,31 @@ export default function App() {
         terminalBlocks: [
           {
             label:
-              'Blok 1 (Tab Terminal 3) — Simulasi Penyerang Mengirim Harga Palsu Rp 1 lewat curl.exe',
+              'Blok 1 (Tab Terminal 3) — Simulasi Penyerang Mengirim Harga Palsu Rp 1 lewat File JSON & curl.exe',
             shellType: 'powershell',
-            command: `curl.exe -i -X POST http://localhost:4000/api/orders -H "Content-Type: application/json" -d "{\\"items\\":[{\\"sku\\":\\"KOPI-001\\",\\"qty\\":1,\\"unitPrice\\":1}]}"`,
+            command: `[IO.File]::WriteAllText("$PWD\\body-price.json", '{"items":[{"sku":"KOPI-001","qty":1,"unitPrice":1}]}', [Text.UTF8Encoding]::new($false))
+curl.exe -i -X POST http://localhost:4000/api/orders -H "Content-Type: application/json" --data-binary "@body-price.json"
+Remove-Item body-price.json -ErrorAction SilentlyContinue`,
             breakdowns: [
               {
-                command: 'curl.exe -i -X POST ... -d "{\\"items\\":[...\\"unitPrice\\":1]}"',
+                command: '[IO.File]::WriteAllText(... UTF8Encoding($false)) + --data-binary "@body-price.json"',
                 meaning:
-                  'Mengirim request POST palsu dengan unitPrice Rp 1. Perhatikan balasan server: totalAmount tetap Rp 19.980 (Rp 18.000 + PPN 11%), BUKAN Rp 1!',
+                  'Menulis body JSON tanpa BOM agar aman dari bug escaping tanda kutip di Windows PowerShell 5.1, lalu mengirimkannya utuh. Perhatikan balasan server: totalAmount tetap Rp 19.980 (Rp 18.000 + PPN 11%), BUKAN Rp 1!',
               },
             ],
           },
           {
             label: 'Blok 2 (Tab Terminal 3) — Uji Penolakan Kuantitas Negatif (HTTP 400)',
             shellType: 'powershell',
-            command: `curl.exe -i -X POST http://localhost:4000/api/orders -H "Content-Type: application/json" -d "{\\"items\\":[{\\"sku\\":\\"KOPI-001\\",\\"qty\\":-3}]}"`,
+            command: `[IO.File]::WriteAllText("$PWD\\body-neg.json", '{"items":[{"sku":"KOPI-001","qty":-3}]}', [Text.UTF8Encoding]::new($false))
+curl.exe -i -X POST http://localhost:4000/api/orders -H "Content-Type: application/json" --data-binary "@body-neg.json"
+Remove-Item body-neg.json -ErrorAction SilentlyContinue`,
           },
           {
             label: 'Blok 3 (Tab Terminal 3 di akar tokokarsa-pos) — Cek Tipe Kedua Sisi & Commit',
             shellType: 'powershell',
             command: `npm --prefix server run typecheck
-npx --prefix client tsc --noEmit
+npm --prefix client run typecheck
 git add .
 git commit -m "feat(phase-4): implement express pos routes, centralized error handler, and server price calculation"`,
           },
@@ -2407,12 +2455,14 @@ posRouter.post('/orders', async (req, res) => {
               'Blok 1 (Tab Terminal 3 di tokokarsa-pos/server) — Cek Tipe & Uji Transaksi Rollback Stok Berlebih',
             shellType: 'powershell',
             command: `npm run typecheck
-curl.exe -i -X POST http://localhost:4000/api/orders -H "Content-Type: application/json" -d "{\\"items\\":[{\\"sku\\":\\"CROI-003\\",\\"qty\\":999}]}"`,
+[IO.File]::WriteAllText("$PWD\\body-overstock.json", '{"items":[{"sku":"CROI-003","qty":999}]}', [Text.UTF8Encoding]::new($false))
+curl.exe -i -X POST http://localhost:4000/api/orders -H "Content-Type: application/json" --data-binary "@body-overstock.json"
+Remove-Item body-overstock.json -ErrorAction SilentlyContinue`,
             breakdowns: [
               {
-                command: 'curl.exe ... qty: 999',
+                command: 'curl.exe --data-binary "@body-overstock.json"',
                 meaning:
-                  'Meminta 999 Croissant (melebihi stok 9). Server membalas 409 OUT_OF_STOCK dan melakukan ROLLBACK sehingga stok di PostgreSQL tetap utuh 9!',
+                  'Meminta 999 Croissant (melebihi stok 9). File JSON bebas BOM memastikan PowerShell 5.1 mengirim JSON valid. Server membalas 409 OUT_OF_STOCK dan melakukan ROLLBACK sehingga stok di PostgreSQL tetap utuh 9!',
               },
             ],
           },
@@ -3370,14 +3420,16 @@ export default function App() {
             label:
               'Blok 1 (Tab Terminal 3) — Buktikan Checkout Tanpa Login Ditolak HTTP 401',
             shellType: 'powershell',
-            command: `curl.exe -i -X POST http://localhost:4000/api/orders -H "Content-Type: application/json" -d "{\\"items\\":[{\\"sku\\":\\"KOPI-001\\",\\"qty\\":1}]}"`,
+            command: `[IO.File]::WriteAllText("$PWD\\body-unauth.json", '{"items":[{"sku":"KOPI-001","qty":1}]}', [Text.UTF8Encoding]::new($false))
+curl.exe -i -X POST http://localhost:4000/api/orders -H "Content-Type: application/json" --data-binary "@body-unauth.json"
+Remove-Item body-unauth.json -ErrorAction SilentlyContinue`,
           },
           {
             label: 'Blok 2 (Tab Terminal 3 — Kembali ke akar tokokarsa-pos) — Cek Tipe & Commit',
             shellType: 'powershell',
             command: `cd ..
 npm --prefix server run typecheck
-npx --prefix client tsc --noEmit
+npm --prefix client run typecheck
 git add .
 git commit -m "feat(phase-6): add bcrypt auth, httponly session cookie, rbac middleware, and react login ui"`,
           },
@@ -3952,22 +4004,26 @@ export default function App() {
             label:
               'Blok 1 (Tab Terminal 3) — Simulasi Peretas Menembak Webhook dengan Segel Palsu (Ditolak 401)',
             shellType: 'powershell',
-            command: `curl.exe -i -X POST http://localhost:4000/api/webhooks/qris -H "Content-Type: application/json" -H "x-qris-signature: segel_palsu_buatan_hacker" -d "{\\"invoiceNumber\\":\\"INV-UJI-001\\",\\"status\\":\\"PAID\\"}"`,
+            command: `[IO.File]::WriteAllText("$PWD\\webhook-fake.json", '{"invoiceNumber":"INV-UJI-001","status":"PAID"}', [Text.UTF8Encoding]::new($false))
+curl.exe -i -X POST http://localhost:4000/api/webhooks/qris -H "Content-Type: application/json" -H "x-qris-signature: segel_palsu_buatan_hacker" --data-binary "@webhook-fake.json"
+Remove-Item webhook-fake.json -ErrorAction SilentlyContinue`,
           },
           {
             label:
-              'Blok 2 (Tab Terminal 3) — Hitung Segel HMAC Asli & Buktikan Lolos Gerbang Kriptografi',
+              'Blok 2 (Tab Terminal 3) — Tulis File JSON Tanpa BOM, Hitung HMAC dari Byte File yang SAMA & Kirim',
             shellType: 'powershell',
-            command: `$payload = '{"invoiceNumber":"INV-TIDAK-ADA","status":"PAID"}'
+            command: `[IO.File]::WriteAllText("$PWD\\webhook-body.json", '{"invoiceNumber":"INV-TIDAK-ADA","status":"PAID"}', [Text.UTF8Encoding]::new($false))
+$bytes = [IO.File]::ReadAllBytes("$PWD\\webhook-body.json")
 $hmac = New-Object System.Security.Cryptography.HMACSHA256
 $hmac.Key = [Text.Encoding]::UTF8.GetBytes('whsec_tokokarsa_lokal_2026')
-$sig = ($hmac.ComputeHash([Text.Encoding]::UTF8.GetBytes($payload)) | ForEach-Object { $_.ToString('x2') }) -join ''
-curl.exe -i -X POST http://localhost:4000/api/webhooks/qris -H "Content-Type: application/json" -H "x-qris-signature: $sig" -d $payload`,
+$sig = ($hmac.ComputeHash($bytes) | ForEach-Object { $_.ToString('x2') }) -join ''
+curl.exe -i -X POST http://localhost:4000/api/webhooks/qris -H "Content-Type: application/json" -H "x-qris-signature: $sig" --data-binary "@webhook-body.json"
+Remove-Item webhook-body.json -ErrorAction SilentlyContinue`,
             breakdowns: [
               {
-                command: 'HMACSHA256 + curl.exe ... x-qris-signature: $sig',
+                command: '[IO.File]::ReadAllBytes + HMACSHA256 + --data-binary "@webhook-body.json"',
                 meaning:
-                  'Menghitung segel HMAC-SHA256 asli di PowerShell. Server tidak lagi menolak 401 (segel sah!), melainkan lanjut mengecek database dan membalas 404 ORDER_NOT_FOUND untuk INV-TIDAK-ADA.',
+                  'Menghitung segel HMAC-SHA256 dari byte file yang PERSIS SAMA dengan yang dikirim curl.exe (anti rusak tanda kutip PowerShell 5.1 & anti mismatch BOM/CRLF). Server memvalidasi segel sebagai sah lalu membalas 404 ORDER_NOT_FOUND untuk INV-TIDAK-ADA.',
               },
             ],
           },
@@ -3976,7 +4032,7 @@ curl.exe -i -X POST http://localhost:4000/api/webhooks/qris -H "Content-Type: ap
             shellType: 'powershell',
             command: `cd ..
 npm --prefix server run typecheck
-npx --prefix client tsc --noEmit
+npm --prefix client run typecheck
 git add .
 git commit -m "feat(phase-7): integrate zod validation, hmac qris webhook, and tanstack query"`,
           },
@@ -4028,12 +4084,14 @@ git commit -m "feat(phase-7): integrate zod validation, hmac qris webhook, and t
             shellType: 'powershell',
             command: `cd client
 npm install -D vitest@^5.1.0`,
+            warningNote:
+              'Terverifikasi kompatibel dengan Vite 8: vitest@5.1.x mendukung peer dependency vite ^6.4.0 || ^7.0.0 || ^8.0.0, dan @tailwindcss/vite@4.3.x mendukung vite ^5.2.0 || ^6 || ^7 || ^8.',
           },
           {
             label:
               'Blok 2 (Tab Terminal 3 di tokokarsa-pos/client) — Jalankan SETELAH Menyimpan cartMath.test.ts!',
             shellType: 'powershell',
-            command: `npx vitest run`,
+            command: `npm test`,
           },
         ],
         fileSnippets: [
@@ -4088,7 +4146,7 @@ describe('cartMath domain rules', () => {
           },
         ],
         verification:
-          '`npx vitest run` keluar hijau dengan `1 passed (3 tests)` dalam waktu kurang dari 2 detik!',
+          '`npm test` (`vitest run`) keluar hijau dengan `1 passed (3 tests)` dalam waktu kurang dari 2 detik!',
       },
       {
         id: 'p8-lab-2',
@@ -4205,7 +4263,7 @@ COPY server/package*.json ./
 RUN npm ci
 COPY server/ ./
 RUN npm run typecheck
-RUN npx esbuild src/index.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/index.mjs
+RUN ./node_modules/.bin/esbuild src/index.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/index.mjs
 
 # Tahap 3: Image produksi ramping & non-root
 FROM node:22-alpine AS runner
@@ -4221,7 +4279,32 @@ EXPOSE 4000
 CMD ["node", "dist/index.mjs"]`,
           },
         ],
-        verification: 'Ketiga file kesiapan kontainer produksi tersimpan rapi.',
+        terminalBlocks: [
+          {
+            label:
+              'Blok 1 (Tab Terminal 3 di akar tokokarsa-pos) — Pastikan esbuild Terdaftar & Uji Build Image Docker',
+            shellType: 'powershell',
+            command: `npm --prefix server install -D esbuild
+docker build -t tokokarsa-pos .`,
+            warningNote:
+              'Lewati perintah docker build/run hanya jika laptop Anda tidak memasang Docker Desktop (Jalur A Windows Native). Pastikan esbuild tetap terdaftar di server/package.json agar Dockerfile selalu deterministik.',
+          },
+          {
+            label:
+              'Blok 2 (PowerShell) — Jalankan Kontainer Produksi Tersambung ke PostgreSQL Lokal',
+            shellType: 'powershell',
+            command: `docker run --rm -p 4000:4000 -e DATABASE_URL=postgresql://tokokarsa:rahasia_lokal@host.docker.internal:5432/tokokarsa_dev -e WEBHOOK_SECRET=whsec_tokokarsa_lokal_2026 tokokarsa-pos`,
+            breakdowns: [
+              {
+                command: 'host.docker.internal:5432',
+                meaning:
+                  'Alamat khusus dari dalam kontainer Docker untuk menjangkau PostgreSQL yang sedang berjalan di komputer Windows host Anda. Matikan dulu Tab Terminal 1 (Express dev) agar port 4000 tidak bentrok!',
+              },
+            ],
+          },
+        ],
+        verification:
+          'Ketiga file kesiapan kontainer tersimpan rapi; jika Docker Desktop aktif, `docker build` sukses dan `http://localhost:4000/api/health` menjawab 200 OK dari dalam kontainer.',
       },
       {
         id: 'p8-lab-3',
@@ -4262,8 +4345,8 @@ jobs:
         working-directory: client
         run: |
           npm ci
-          npx tsc --noEmit
-          npx vitest run
+          npm run typecheck
+          npm test
           npm run build`,
           },
         ],
@@ -4274,15 +4357,24 @@ jobs:
             shellType: 'powershell',
             command: `cd ..
 npm --prefix server run typecheck
-npx --prefix client tsc --noEmit
-npx --prefix client vitest run
+npm --prefix client run typecheck
+npm --prefix client test
 npm --prefix client run build
 git add .
 git commit -m "chore(phase-8): add vitest domain unit tests, multi-stage dockerfile, and github actions ci"`,
           },
+          {
+            label:
+              'Blok 2 (PowerShell) — Hubungkan ke Repositori GitHub Baru & Push agar CI Benar-Benar Jalan',
+            shellType: 'powershell',
+            command: `git remote add origin https://github.com/USERNAME_ANDA/tokokarsa-pos.git
+git push -u origin main`,
+            warningNote:
+              'Buat dulu repositori kosong bernama "tokokarsa-pos" di github.com (tanpa mencentang README/.gitignore), lalu ganti USERNAME_ANDA dengan username GitHub Anda. Setelah push, buka tab Actions di GitHub untuk melihat centang hijau CI!',
+          },
         ],
         verification:
-          'Keempat gerbang (`server typecheck`, `client tsc`, `vitest run`, dan `client build`) sukses 100% tanpa error dan commit Fase 08 tercatat di cabang `main`.',
+          'Keempat gerbang (`server typecheck`, `client typecheck`, `client test`, dan `client build`) sukses 100%, commit Fase 08 tercatat, dan tab **Actions** di repositori GitHub menampilkan workflow hijau setelah `git push`.',
       },
     ],
     troubleshooting: [
@@ -4888,8 +4980,8 @@ export default function App() {
               'Blok 1 (Tab Terminal 3 di akar tokokarsa-pos) — Jalankan Seluruh Gerbang Kualitas Produksi Final',
             shellType: 'powershell',
             command: `npm --prefix server run typecheck
-npx --prefix client tsc --noEmit
-npx --prefix client vitest run
+npm --prefix client run typecheck
+npm --prefix client test
 npm --prefix client run build`,
           },
           {

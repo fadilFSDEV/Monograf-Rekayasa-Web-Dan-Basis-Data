@@ -128,7 +128,7 @@ export const PHASE_8: RawPhaseModule = {
         rows: [
           ['HTTP 400 Bad Request', 'Payload Frontend / Validator', 'Bandingkan Request Payload di Network tab dengan aturan validator backend'],
           ['HTTP 401 / 403', 'Cookie Sesi / Middleware RBAC', 'Cek apakah Cookie terkirim (credentials: "include") dan cek req.user.role'],
-          ['PG 23505 (unique_violation)', 'Database Constraint', 'Mencoba INSERT SKU atau invoice_no yang sudah ada -> ubah jadi 409 Conflict'],
+          ['PG 23505 (unique_violation)', 'Database Constraint', 'Mencoba INSERT SKU atau invoice_number yang sudah ada -> ubah jadi 409 Conflict'],
           ['PG 23514 (check_violation)', 'Database Constraint', 'Mencoba simpan qty <= 0 atau stock < 0 -> cek logika pengurangan stok'],
           ['PG 23503 (foreign_key_violation)', 'Relasi Database', 'ID produk/kasir yang dirujuk tidak ada di tabel induknya']
         ]
@@ -560,7 +560,7 @@ export const PHASE_8: RawPhaseModule = {
             whyUsed: 'CREATE INDEX biasa menahan table write lock yang bisa membekukan seluruh kasir selama beberapa menit pada tabel jutaan baris!'
           },
           {
-            code: 'CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_orders_invoice_no ON orders (invoice_no);',
+            code: 'CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_orders_invoice_number ON orders (invoice_number);',
             syntaxFocus: 'CONCURRENTLY IF NOT EXISTS',
             explanation: 'Membuat index pencarian nomor struk secara aman di jam operasional toko (catatan: harus dijalankan di luar blok BEGIN).',
             whyUsed: 'Menghindari insiden downtime tak terduga saat optimasi performa di produksi.'

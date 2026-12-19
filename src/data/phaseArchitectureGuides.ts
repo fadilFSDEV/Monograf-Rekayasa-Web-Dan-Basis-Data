@@ -128,7 +128,7 @@ export const PHASE_ARCHITECTURE_GUIDES: Record<PhaseId, LabArchitectureOverview>
         purpose: 'Benteng terakhir di tingkat database yang menolak harga pecahan float maupun stok negatif.',
       },
       {
-        component: 'Snapshot unit_price_at_sale di order_items',
+        component: 'Snapshot unit_price di order_items',
         purpose: 'Menjaga histori harga pada struk lama tetap akurat walaupun harga master produk naik besok.',
       },
       {
@@ -183,11 +183,11 @@ export const PHASE_ARCHITECTURE_GUIDES: Record<PhaseId, LabArchitectureOverview>
   },
   8: {
     whatWeBuild:
-      'Pengujian unit otomatis dengan `Vitest`, pembungkusan aplikasi ke dalam `Multi-Stage Dockerfile` ramping, pipa pemeriksaan otomatis `GitHub Actions CI`, dan konfigurasi rilis Cloud + Managed PostgreSQL.',
+      'Pengujian unit otomatis dengan `Vitest`, pembungkusan aplikasi ke dalam `Multi-Stage Dockerfile` ramping (diuji langsung dengan `docker build` + `docker run` lokal), dan pipa pemeriksaan otomatis `GitHub Actions CI` yang aktif saat `git push`.',
     whyItMatters:
-      'Mengandalkan klik manual setiap kali habis mengubah kode pasti menyisakan regresi; CI/CD dan kontainer memastikan kode yang lolos tes di laptop berjalan identik di server produksi.',
+      'Mengandalkan klik manual setiap kali habis mengubah kode pasti menyisakan regresi; CI dan kontainer memastikan kode yang lolos tes di laptop berjalan identik saat nanti dikirim ke server cloud produksi.',
     flowSummary:
-      'git push ──▶ GitHub Actions CI (tsc + vitest + build) ──▶ Multi-Stage Docker Image ──▶ Cloud Hosting + Managed Postgres (SSL)',
+      'git push ──▶ GitHub Actions CI (typecheck + test + build) ──▶ Multi-Stage Docker Image (uji lokal :4000) ──▶ Siap Deploy Cloud',
     components: [
       {
         component: 'Vitest Unit Test Suite',
