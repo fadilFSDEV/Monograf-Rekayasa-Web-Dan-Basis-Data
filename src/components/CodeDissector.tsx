@@ -56,12 +56,12 @@ export function CodeDissector({ block, resetKey }: CodeDissectorProps) {
           >
             {copied ? (
               <>
-                <Check className="h-3.5 w-3.5 text-app-success" />
+                <Check className="h-3.5 w-3.5 text-app-success" strokeWidth={1.5} />
                 Tersalin
               </>
             ) : (
               <>
-                <Copy className="h-3.5 w-3.5" />
+                <Copy className="h-3.5 w-3.5" strokeWidth={1.5} />
                 Copy Kode
               </>
             )}
@@ -74,12 +74,12 @@ export function CodeDissector({ block, resetKey }: CodeDissectorProps) {
           >
             {showAllMode ? (
               <>
-                <Code2 className="h-3.5 w-3.5" />
+                <Code2 className="h-3.5 w-3.5" strokeWidth={1.5} />
                 Mode Bedah Interaktif
               </>
             ) : (
               <>
-                <List className="h-3.5 w-3.5" />
+                <List className="h-3.5 w-3.5" strokeWidth={1.5} />
                 Lihat Semua ({totalLines})
               </>
             )}
@@ -90,9 +90,12 @@ export function CodeDissector({ block, resetKey }: CodeDissectorProps) {
       {!showAllMode ? (
         <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-12">
           <div className="overflow-hidden rounded-xl border border-app-code-border bg-app-code-bg xl:col-span-7">
-            <div className="flex items-center justify-between border-b border-app-code-border bg-app-code-bar px-3.5 py-2 font-mono text-[11px] text-app-code-muted">
-              <span>Klik baris mana pun untuk bedah</span>
-              <span className="font-medium text-app-brand">
+            <div className="flex items-center justify-between border-b border-app-code-border bg-app-code-bar px-2 pt-1.5 font-mono text-[11px] text-app-code-muted">
+              <span className="-mb-px inline-flex items-center gap-1.5 rounded-t-md border-b-2 border-sky-300 bg-app-code-bg px-3 py-1.5 text-slate-200">
+                <Code2 className="h-3.5 w-3.5 text-sky-300" strokeWidth={1.5} />
+                <span>{block.language.toLowerCase()} · klik baris</span>
+              </span>
+              <span className="mb-1 mr-2 font-medium tabular-nums text-sky-300">
                 Baris {safeIndex + 1}/{totalLines}
               </span>
             </div>
@@ -107,13 +110,13 @@ export function CodeDissector({ block, resetKey }: CodeDissectorProps) {
                     aria-current={isSelected ? 'true' : undefined}
                     className={`flex w-full items-start border-l-2 px-3 py-1 text-left transition-colors ${
                       isSelected
-                        ? 'border-sky-400 bg-sky-400/15 text-white'
+                        ? 'border-sky-300 bg-sky-300/12 text-slate-50'
                         : 'border-transparent text-app-code-ink hover:bg-app-code-bar/80'
                     }`}
                   >
                     <span
                       className={`mr-3 inline-block w-6 shrink-0 select-none text-right tabular-nums ${
-                        isSelected ? 'font-semibold text-sky-400' : 'text-slate-600'
+                        isSelected ? 'font-semibold text-sky-300' : 'text-slate-600'
                       }`}
                     >
                       {idx + 1}
@@ -140,7 +143,7 @@ export function CodeDissector({ block, resetKey }: CodeDissectorProps) {
                     aria-label="Baris sebelumnya"
                     className="inline-flex items-center gap-0.5 rounded-md border border-app-border bg-app-surface px-2 py-1 font-mono text-[11px] text-app-body transition-colors hover:border-app-brand/40 hover:text-app-ink disabled:opacity-40"
                   >
-                    <ChevronLeft className="h-3.5 w-3.5" />
+                    <ChevronLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
                     Prev
                   </button>
                   <button
@@ -151,7 +154,7 @@ export function CodeDissector({ block, resetKey }: CodeDissectorProps) {
                     className="inline-flex items-center gap-0.5 rounded-md border border-app-border bg-app-surface px-2 py-1 font-mono text-[11px] text-app-body transition-colors hover:border-app-brand/40 hover:text-app-ink disabled:opacity-40"
                   >
                     Next
-                    <ChevronRight className="h-3.5 w-3.5" />
+                    <ChevronRight className="h-3.5 w-3.5" strokeWidth={1.5} />
                   </button>
                 </div>
               </div>
@@ -203,9 +206,9 @@ export function CodeDissector({ block, resetKey }: CodeDissectorProps) {
               <div key={idx} className="grid grid-cols-1 gap-3 p-3.5 md:grid-cols-12">
                 <div className="md:col-span-5">
                   <div className="flex items-start gap-2 rounded-lg border border-app-code-border bg-app-code-bg px-2.5 py-2 font-mono text-xs text-app-code-ink">
-                    <span className="w-5 shrink-0 select-none text-right text-sky-400">
-                      {idx + 1}
-                    </span>
+                <span className="w-5 shrink-0 select-none text-right tabular-nums text-sky-300">
+                  {idx + 1}
+                </span>
                     <code className="whitespace-pre-wrap break-words">{line.code}</code>
                   </div>
                   <p className="mt-1.5 font-mono text-[11px] font-semibold text-app-brand">

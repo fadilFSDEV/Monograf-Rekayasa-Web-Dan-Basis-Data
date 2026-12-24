@@ -188,7 +188,7 @@ export function HandsOnLabWorkspace({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-3xl">
             <p className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-app-accent">
-              <Laptop className="h-3.5 w-3.5" />
+              <Laptop className="h-3.5 w-3.5" strokeWidth={1.5} />
               Praktik Mandiri dari Nol di Laptop Anda · Bobot {SCORE_WEIGHTS.lab} Poin
             </p>
             <h2 className="mt-1 text-2xl font-bold tracking-tight text-app-ink">
@@ -220,7 +220,7 @@ export function HandsOnLabWorkspace({
           <div className="rounded-xl border border-app-brand/40 bg-app-surface p-4 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-app-brand">
-                <Layers className="h-4 w-4 text-app-accent" />
+                <Layers className="h-4 w-4 text-app-brand" strokeWidth={1.5} />
                 Cetak Biru Arsitektur Praktik Fase {String(phase.id).padStart(2, '0')}
               </span>
               <span className="font-mono text-[11px] text-app-muted">
@@ -293,7 +293,7 @@ export function HandsOnLabWorkspace({
         <aside className="space-y-5 lg:sticky lg:top-24 lg:col-span-4">
           <div className="overflow-hidden rounded-lg border border-app-code-border bg-app-code-bg">
             <div className="flex items-center gap-2 border-b border-app-code-border bg-app-code-bar px-4 py-2.5 font-mono text-xs text-app-code-ink">
-              <FolderTree className="h-3.5 w-3.5 text-app-code-accent" />
+              <FolderTree className="h-3.5 w-3.5 text-app-code-accent" strokeWidth={1.5} />
               <span>Struktur Folder Fase {String(phase.id).padStart(2, '0')}</span>
             </div>
             <pre className="overflow-x-auto p-4 font-mono text-xs leading-6 text-app-code-ink">
@@ -303,7 +303,7 @@ export function HandsOnLabWorkspace({
 
           <div className="rounded-lg border border-app-accent/40 bg-app-accent-soft p-4 text-xs leading-relaxed text-app-body">
             <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-app-accent">
-              <Info className="h-3.5 w-3.5" />
+              <Info className="h-3.5 w-3.5" strokeWidth={1.5} />
               3 Aturan Anti-Bingung bagi Pemula Windows
             </p>
             {phase.id === 0 ? (
@@ -363,7 +363,7 @@ export function HandsOnLabWorkspace({
           {handsOnLab.troubleshooting.length > 0 && (
             <div className="rounded-lg border border-app-border bg-app-surface p-4">
               <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-app-danger">
-                <AlertTriangle className="h-3.5 w-3.5" />
+                <AlertTriangle className="h-3.5 w-3.5" strokeWidth={1.5} />
                 P3K Error Lokal di Laptop
               </p>
               <div className="mt-3 divide-y divide-app-border text-xs leading-relaxed">
@@ -458,20 +458,20 @@ export function HandsOnLabWorkspace({
                   <button
                     type="button"
                     onClick={() => onToggleLabStep(step.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-medium transition-colors ${
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition-colors ${
                       isDone
                         ? 'border border-app-success-border bg-app-success-soft text-app-success'
-                        : 'border border-app-brand bg-app-surface text-app-brand hover:bg-app-primary hover:text-white'
+                        : 'border border-app-brand/45 bg-app-surface text-app-brand hover:bg-app-primary hover:text-app-primary-ink'
                     }`}
                   >
                     {isDone ? (
                       <>
-                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.5} />
                         Sudah Jalan di Laptop
                       </>
                     ) : (
                       <>
-                        <Square className="h-3.5 w-3.5" />
+                        <Square className="h-3.5 w-3.5" strokeWidth={1.5} />
                         Tandai Selesai di Laptop
                       </>
                     )}
@@ -497,9 +497,9 @@ export function HandsOnLabWorkspace({
                       onClick={() =>
                         setAltModeByStep((prev) => ({ ...prev, [step.id]: 'primary' }))
                       }
-                      className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
+                      className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
                         selectedMode === 'primary'
-                          ? 'border-app-brand bg-app-primary text-white'
+                          ? 'border-app-brand bg-app-primary text-app-primary-ink'
                           : 'border-app-border bg-app-elevated text-app-body hover:bg-app-hover'
                       }`}
                     >
@@ -510,9 +510,9 @@ export function HandsOnLabWorkspace({
                       onClick={() =>
                         setAltModeByStep((prev) => ({ ...prev, [step.id]: 'secondary' }))
                       }
-                      className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
+                      className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
                         selectedMode === 'secondary'
-                          ? 'border-app-brand bg-app-primary text-white'
+                          ? 'border-app-brand bg-app-primary text-app-primary-ink'
                           : 'border-app-border bg-app-elevated text-app-body hover:bg-app-hover'
                       }`}
                     >
@@ -691,10 +691,10 @@ export function HandsOnLabWorkspace({
             <button
               type="button"
               onClick={onNextStep}
-              className="inline-flex items-center gap-2 rounded-md bg-app-primary px-5 py-2.5 text-xs font-medium text-white hover:bg-app-primary-hover"
+              className="inline-flex items-center gap-2 rounded-full bg-app-cta-bg px-5 py-2.5 text-xs font-semibold text-app-cta-ink transition-colors hover:bg-app-cta-hover"
             >
               Lanjut ke Kuis &amp; Catatan
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
             </button>
           </footer>
         </div>

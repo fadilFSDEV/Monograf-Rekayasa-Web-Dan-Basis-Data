@@ -168,12 +168,12 @@ export function SubmoduleExercises({
   };
 
   return (
-    <section className="space-y-5 rounded-xl border border-app-brand/25 bg-app-surface/90 p-5">
+    <section className="space-y-5 rounded-xl border border-app-border-strong bg-app-surface p-5">
       <div className="space-y-3 border-b border-app-border pb-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-xs font-semibold text-app-ink">
-            <span className="flex h-6 w-6 items-center justify-center rounded-md border border-app-brand/30 bg-app-brand/10 text-app-brand">
-              <Code2 className="h-3.5 w-3.5" />
+            <span className="flex h-6 w-6 items-center justify-center rounded-md border border-app-border-strong bg-app-elevated text-app-brand">
+              <Code2 className="h-3.5 w-3.5" strokeWidth={1.5} />
             </span>
             <span>Latihan Praktik · Sub-Modul {submoduleCode}</span>
           </div>
@@ -181,9 +181,9 @@ export function SubmoduleExercises({
             {passedCount}/{exercises.length} selesai ({scorePercent}%)
           </span>
         </div>
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-app-elevated">
+        <div className="h-1 w-full overflow-hidden rounded-full bg-app-border-strong/50">
           <div
-            className="h-full rounded-full bg-app-brand transition-all"
+            className="h-full rounded-full bg-app-brand transition-all duration-300"
             style={{ width: `${scorePercent}%` }}
           />
         </div>
@@ -224,9 +224,9 @@ export function SubmoduleExercises({
             >
               <span className="mt-0.5 shrink-0">
                 {exPassed ? (
-                  <CheckCircle2 className="h-4 w-4 text-app-success" />
+                  <CheckCircle2 className="h-4 w-4 text-app-success" strokeWidth={1.5} />
                 ) : (
-                  <Circle className="h-4 w-4 text-app-border-strong" />
+                  <Circle className="h-4 w-4 text-app-border-strong" strokeWidth={1.5} />
                 )}
               </span>
               <span className="min-w-0 flex-1 space-y-1">
@@ -320,9 +320,9 @@ export function SubmoduleExercises({
               type="button"
               onClick={handleRun}
               disabled={isRunning}
-              className="inline-flex items-center gap-1.5 rounded-md bg-app-primary px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-app-primary-hover disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-full bg-app-cta-bg px-4 py-2 text-xs font-semibold text-app-cta-ink transition-colors hover:bg-app-cta-hover disabled:opacity-60"
             >
-              <Play className="h-3.5 w-3.5" />
+              <Play className="h-3.5 w-3.5" strokeWidth={1.5} />
               {isRunning ? 'Menjalankan...' : 'Jalankan'}
             </button>
 
@@ -330,9 +330,9 @@ export function SubmoduleExercises({
               <button
                 type="button"
                 onClick={handleRevealHint}
-                className="inline-flex items-center gap-1.5 rounded-md border border-app-border bg-app-surface px-3 py-2 text-xs font-medium text-app-body hover:bg-app-hover"
+                className="inline-flex items-center gap-1.5 rounded-full border border-app-border-strong bg-app-surface px-3.5 py-2 text-xs font-medium text-app-body transition-colors hover:border-app-brand/45 hover:text-app-ink"
               >
-                <Lightbulb className="h-3.5 w-3.5 text-app-accent" />
+                <Lightbulb className="h-3.5 w-3.5 text-app-brand" strokeWidth={1.5} />
                 {hintButtonLabel}
               </button>
             )}
@@ -341,16 +341,16 @@ export function SubmoduleExercises({
               type="button"
               onClick={() => canRevealSolution && setShowSolution((prev) => !prev)}
               disabled={!canRevealSolution}
-              className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-medium transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors ${
                 canRevealSolution
-                  ? 'border-app-brand bg-app-surface text-app-brand hover:bg-app-hover'
+                  ? 'border-app-brand/45 bg-app-accent-soft text-app-brand hover:bg-app-hover'
                   : 'cursor-not-allowed border-app-border bg-app-elevated text-app-muted opacity-75'
               }`}
             >
               {canRevealSolution ? (
-                <Eye className="h-3.5 w-3.5" />
+                <Eye className="h-3.5 w-3.5" strokeWidth={1.5} />
               ) : (
-                <Lock className="h-3.5 w-3.5" />
+                <Lock className="h-3.5 w-3.5" strokeWidth={1.5} />
               )}
               {canRevealSolution
                 ? showSolution
@@ -363,9 +363,9 @@ export function SubmoduleExercises({
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex items-center gap-1.5 rounded-md border border-app-border bg-app-surface px-3 py-2 text-xs text-app-muted hover:bg-app-hover"
+            className="inline-flex items-center gap-1.5 rounded-full border border-app-border bg-app-surface px-3 py-2 text-xs text-app-muted transition-colors hover:border-app-border-strong hover:text-app-ink"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
+            <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
             Reset
           </button>
         </div>
@@ -391,19 +391,19 @@ export function SubmoduleExercises({
         )}
 
         {runResult && (
-          <div className="rounded-md border border-app-code-border bg-app-code-bg p-4 font-mono text-xs text-app-code-ink space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-app-code-border pb-2 text-[11px] uppercase">
-              <span className="text-app-code-muted">
-                Hasil Eksekusi ({runResult.sandbox.durationMs} ms)
+          <div className="studio-enter overflow-hidden rounded-xl border border-app-code-border bg-app-code-bg font-mono text-xs text-app-code-ink">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-app-code-border bg-app-code-bar px-4 py-2.5 text-[11px] uppercase">
+              <span className="tabular-nums text-app-code-muted">
+                Console Output · {runResult.sandbox.durationMs} ms
               </span>
               <span
-                className={
+                className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold tracking-wide ${
                   runResult.passed
-                    ? 'font-semibold text-[#34D399]'
+                    ? 'border-emerald-400/35 bg-emerald-400/10 text-emerald-300'
                     : !runResult.sandbox.ok
-                      ? 'font-semibold text-[#F87171]'
-                      : 'font-semibold text-[#FDE68A]'
-                }
+                      ? 'border-rose-400/35 bg-rose-400/10 text-rose-300'
+                      : 'border-amber-300/35 bg-amber-300/10 text-amber-200'
+                }`}
               >
                 {runResult.passed
                   ? 'COCOK & LULUS'
@@ -412,6 +412,7 @@ export function SubmoduleExercises({
                     : 'OUTPUT BELUM COCOK'}
               </span>
             </div>
+            <div className="space-y-3 p-4">
 
             {runResult.sandbox.errorMessage && (
               <div className="space-y-1.5">
@@ -490,10 +491,11 @@ export function SubmoduleExercises({
             )}
 
             {runResult.passed && (
-              <p className="text-[#34D399]">
+              <p className="text-emerald-300">
                 Bagus! Seluruh baris output sudah cocok persis dengan target latihan.
               </p>
             )}
+            </div>
           </div>
         )}
 
@@ -512,12 +514,12 @@ export function SubmoduleExercises({
                 >
                   {copiedSolution ? (
                     <>
-                      <Check className="h-3 w-3 text-app-success" />
+                      <Check className="h-3 w-3 text-app-success" strokeWidth={1.5} />
                       Tersalin
                     </>
                   ) : (
                     <>
-                      <Copy className="h-3 w-3" />
+                      <Copy className="h-3 w-3" strokeWidth={1.5} />
                       Copy
                     </>
                   )}

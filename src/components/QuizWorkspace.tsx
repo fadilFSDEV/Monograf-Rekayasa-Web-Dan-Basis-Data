@@ -86,17 +86,17 @@ export function QuizWorkspace({
                 onClick={handleRetake}
                 className="inline-flex items-center gap-1.5 rounded-md border border-app-border bg-app-surface px-3 py-2 text-xs font-medium text-app-body hover:bg-app-hover"
               >
-                <RotateCcw className="h-3.5 w-3.5" />
+                <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
                 Ulangi Kuis
               </button>
               {hasNextPhase && (
                 <button
                   type="button"
                   onClick={onGoNextPhase}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-app-primary px-4 py-2 text-xs font-medium text-white hover:bg-app-primary-hover"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-app-cta-bg px-4 py-2 text-xs font-semibold text-app-cta-ink transition-colors hover:bg-app-cta-hover"
                 >
                   Lanjut Fase Berikutnya
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
                 </button>
               )}
             </div>
@@ -125,12 +125,12 @@ export function QuizWorkspace({
                       >
                         {copiedId === q.id ? (
                           <>
-                            <Check className="h-3 w-3 text-app-success" />
+                            <Check className="h-3 w-3 text-app-success" strokeWidth={1.5} />
                             Tersalin
                           </>
                         ) : (
                           <>
-                            <Copy className="h-3 w-3" />
+                            <Copy className="h-3 w-3" strokeWidth={1.5} />
                             Copy
                           </>
                         )}
@@ -203,10 +203,10 @@ export function QuizWorkspace({
               type="button"
               disabled={answeredCount < totalQuestions}
               onClick={handleSubmit}
-              className="inline-flex items-center gap-2 rounded-md bg-app-primary px-5 py-2.5 text-xs font-medium text-white hover:bg-app-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-2 rounded-full bg-app-cta-bg px-5 py-2.5 text-xs font-semibold text-app-cta-ink transition-colors hover:bg-app-cta-hover disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <Check className="h-3.5 w-3.5" />
-              Kirim & Nilai Kuis
+              <Check className="h-3.5 w-3.5" strokeWidth={1.5} />
+              Kirim &amp; Nilai Kuis
             </button>
           </div>
         )}

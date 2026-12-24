@@ -103,13 +103,13 @@ export function CodeEditorBox({
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border border-app-code-border transition-colors focus-within:border-app-brand/60 focus-within:ring-1 focus-within:ring-app-brand/25">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-app-code-border bg-app-code-bar px-4 py-2 font-mono text-xs text-app-code-ink">
-        <span className="inline-flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-app-brand/80" />
+    <div className="overflow-hidden rounded-xl border border-app-code-border bg-app-code-bg transition-colors focus-within:border-sky-300/50">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-app-code-border bg-app-code-bar px-2 pt-1.5 font-mono text-xs text-app-code-ink">
+        <span className="-mb-px inline-flex items-center gap-2 rounded-t-md border-b-2 border-sky-300 bg-app-code-bg px-3 py-1.5 text-[11.5px] font-medium text-slate-100">
+          <span className="h-1.5 w-1.5 rounded-full bg-sky-300" />
           <span>{fileName}</span>
         </span>
-        <span className="text-[11px] text-app-code-muted">{subtitle}</span>
+        <span className="mb-1 mr-2 text-[10.5px] text-app-code-muted">{subtitle}</span>
       </div>
 
       <div className="relative flex bg-app-code-bg font-mono text-xs leading-6">

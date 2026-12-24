@@ -149,9 +149,9 @@ export function ModuleWorkspace({
             className="inline-flex items-center gap-1.5 rounded-full border border-app-border-strong bg-app-surface px-3 py-1.5 font-medium text-app-ink transition-colors hover:border-app-brand/50 lg:hidden"
           >
             {mobileSidebarOpen ? (
-              <X className="h-3.5 w-3.5 text-app-brand" />
+              <X className="h-3.5 w-3.5 text-app-brand" strokeWidth={1.5} />
             ) : (
-              <BookOpen className="h-3.5 w-3.5 text-app-brand" />
+              <BookOpen className="h-3.5 w-3.5 text-app-brand" strokeWidth={1.5} />
             )}
             Daftar Blok &amp; Materi
           </button>
@@ -168,7 +168,10 @@ export function ModuleWorkspace({
             <span className="font-mono text-app-brand">Blok {currentBlock.id}</span>
             <span className="text-app-border-strong">/</span>
             <span className="font-medium text-app-ink">
-              Fase {String(phaseId).padStart(2, '0')} · {currentMeta.shortTitle}
+              <span className="font-mono tabular-nums text-app-subtle">
+                F{String(phaseId).padStart(2, '0')}
+              </span>{' '}
+              · {currentMeta.shortTitle}
             </span>
           </nav>
         </div>
@@ -178,20 +181,20 @@ export function ModuleWorkspace({
             type="button"
             onClick={() => setFocusMode((prev) => !prev)}
             aria-pressed={focusMode}
-            className={`hidden items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all lg:inline-flex ${
+            className={`hidden items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all duration-200 lg:inline-flex ${
               focusMode
-                ? 'border-app-brand/45 bg-app-brand/15 text-app-brand'
-                : 'border-app-border-strong bg-app-surface text-app-body hover:border-app-brand/50 hover:text-app-brand'
+                ? 'border-app-brand/45 bg-app-accent-soft text-app-brand'
+                : 'border-app-border-strong bg-app-surface text-app-body hover:border-app-brand/45 hover:text-app-ink'
             }`}
           >
             {focusMode ? (
               <>
-                <PanelLeftOpen className="h-3.5 w-3.5" />
+                <PanelLeftOpen className="h-3.5 w-3.5" strokeWidth={1.5} />
                 Keluar Mode Fokus
               </>
             ) : (
               <>
-                <PanelLeftClose className="h-3.5 w-3.5" />
+                <PanelLeftClose className="h-3.5 w-3.5" strokeWidth={1.5} />
                 Mode Fokus
               </>
             )}
@@ -200,7 +203,7 @@ export function ModuleWorkspace({
       </div>
 
       {mobileSidebarOpen && (
-        <div className="mb-6 rounded-xl border border-app-border bg-app-surface/95 p-4 backdrop-blur-md lg:hidden">
+        <div className="studio-enter mb-6 rounded-xl border border-app-border bg-app-surface p-4 lg:hidden">
           <WorkspaceSidebar
             activePhaseId={phaseId}
             activeSubmoduleId={activeSubmoduleId}
@@ -212,9 +215,16 @@ export function ModuleWorkspace({
         </div>
       )}
 
-      <div className="flex items-start gap-8">
-        {!focusMode && (
-          <aside className="devdocs-scroll hidden w-72 shrink-0 lg:sticky lg:top-20 lg:block lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-2">
+      <div className="flex items-start">
+        <aside
+          aria-hidden={focusMode}
+          className={`devdocs-scroll hidden shrink-0 transition-[width,opacity,margin] duration-300 ease-out lg:sticky lg:top-20 lg:block lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto ${
+            focusMode
+              ? 'pointer-events-none mr-0 w-0 opacity-0'
+              : 'mr-8 w-72 border-r border-app-border pr-4 opacity-100'
+          }`}
+        >
+          <div className="w-[272px]">
             <WorkspaceSidebar
               activePhaseId={phaseId}
               activeSubmoduleId={activeSubmoduleId}
@@ -223,30 +233,31 @@ export function ModuleWorkspace({
               onSelectSubmoduleInPhase={handleSelectSubmoduleFromSidebar}
               onBackHome={onBackHome}
             />
-          </aside>
-        )}
+          </div>
+        </aside>
 
         <div className="min-w-0 flex-1">
-          <div className={`w-full transition-all ${contentWidthClass}`}>
+          <div className={`w-full transition-all duration-300 ease-out ${contentWidthClass}`}>
             {showPrereqTip && prevPhaseObj && (
-              <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-app-brand/30 bg-app-brand/[0.06] px-4 py-3 text-xs">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-app-border-strong bg-app-surface px-4 py-3 text-xs">
                 <div className="flex items-start gap-2.5">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-app-brand" />
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-app-brand" strokeWidth={1.5} />
                   <p className="leading-relaxed text-app-body">
                     <strong className="text-app-ink">Tips Urutan Pemula:</strong> Penguasaan{' '}
                     <strong>
-                      Fase {String(prevPhaseObj.id).padStart(2, '0')} ({prevPhaseObj.shortTitle})
+                      F{String(prevPhaseObj.id).padStart(2, '0')} ({prevPhaseObj.shortTitle})
                     </strong>{' '}
-                    baru {prevPhaseScore}/100. Kamu tetap boleh lanjut, tetapi menuntaskan fase
-                    sebelumnya akan membuat materi ini jauh lebih mudah dipahami.
+                    baru <span className="font-mono tabular-nums">{prevPhaseScore}/100</span>. Kamu
+                    tetap boleh lanjut, tetapi menuntaskan fase sebelumnya akan membuat materi ini
+                    jauh lebih mudah dipahami.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => onSelectPhase(prevPhaseObj.id)}
-                  className="shrink-0 rounded-full border border-app-brand/40 bg-app-surface px-3 py-1 font-mono text-[11px] font-semibold text-app-brand transition-colors hover:bg-app-hover"
+                  className="shrink-0 rounded-full border border-app-brand/40 bg-app-accent-soft px-3 py-1 font-mono text-[11px] font-semibold tabular-nums text-app-brand transition-colors hover:border-app-brand"
                 >
-                  Buka Fase {String(prevPhaseObj.id).padStart(2, '0')}
+                  Buka F{String(prevPhaseObj.id).padStart(2, '0')}
                 </button>
               </div>
             )}
@@ -257,10 +268,10 @@ export function ModuleWorkspace({
                 className="rounded-xl border border-app-danger-border bg-app-danger-soft p-6 text-sm"
               >
                 <div className="flex items-start gap-3">
-                  <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-app-danger" />
+                  <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-app-danger" strokeWidth={1.5} />
                   <div className="space-y-2">
-                    <h2 className="text-lg font-bold text-app-ink">
-                      Gagal memuat materi Fase {String(phaseId).padStart(2, '0')} —{' '}
+                    <h2 className="text-lg font-semibold text-app-ink">
+                      Gagal memuat materi F{String(phaseId).padStart(2, '0')} —{' '}
                       {currentMeta.shortTitle}
                     </h2>
                     <p className="text-xs leading-relaxed text-app-body">
@@ -274,9 +285,9 @@ export function ModuleWorkspace({
                       <button
                         type="button"
                         onClick={onRetryLoad}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-app-primary px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-app-primary-hover"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-app-primary px-4 py-2 text-xs font-semibold text-app-primary-ink transition-colors hover:bg-app-primary-hover"
                       >
-                        <RotateCcw className="h-3.5 w-3.5" />
+                        <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
                         Coba Muat Ulang
                       </button>
                       <button
@@ -297,13 +308,13 @@ export function ModuleWorkspace({
                 className="rounded-xl border border-app-border bg-app-surface p-6 sm:p-8"
               >
                 <div className="flex items-center gap-3">
-                  <Loader2 className="h-5 w-5 animate-spin text-app-brand" />
+                  <Loader2 className="h-5 w-5 animate-spin text-app-brand" strokeWidth={1.5} />
                   <div>
-                    <p className="font-mono text-xs text-app-brand">
-                      Blok {currentBlock.id} · Fase {String(phaseId).padStart(2, '0')}
+                    <p className="font-mono text-xs tabular-nums text-app-brand">
+                      Blok {currentBlock.id} · F{String(phaseId).padStart(2, '0')}
                     </p>
-                    <h2 className="mt-1 text-xl font-bold text-app-ink">
-                      Memuat materi Fase {String(phaseId).padStart(2, '0')} —{' '}
+                    <h2 className="mt-1 text-xl font-semibold text-app-ink">
+                      Memuat materi F{String(phaseId).padStart(2, '0')} —{' '}
                       {currentMeta.shortTitle}...
                     </h2>
                   </div>
@@ -316,13 +327,13 @@ export function ModuleWorkspace({
               </section>
             ) : (
               <>
-                <header className="rounded-xl border border-app-border bg-app-surface/80 p-5 sm:p-6">
+                <header className="rounded-xl border border-app-border bg-app-surface p-5 sm:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <p className="font-mono text-xs font-medium uppercase tracking-wider text-app-brand">
-                      Blok {currentBlock.id} · Fase {String(phase.id).padStart(2, '0')} ·{' '}
+                    <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-app-brand">
+                      Blok {currentBlock.id} · F{String(phase.id).padStart(2, '0')} ·{' '}
                       {phase.layer}
                     </p>
-                    <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-app-muted">
+                    <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] tabular-nums text-app-muted">
                       <span>
                         Materi {breakdown.completedSubmoduleCount}/{phase.submodules.length}
                       </span>
@@ -330,18 +341,18 @@ export function ModuleWorkspace({
                         Laptop {breakdown.completedLabStepCount}/{phase.handsOnLab.steps.length}
                       </span>
                       <span>~{phase.estimatedMinutes}m</span>
-                      <span className="font-semibold tabular-nums text-app-brand">
+                      <span className="font-semibold text-app-brand">
                         {breakdown.total}/100 ({breakdown.grade})
                       </span>
                     </div>
                   </div>
-                  <h1 className="mt-2 text-2xl font-bold tracking-tight text-app-ink sm:text-3xl">
+                  <h1 className="mt-2.5 text-2xl font-semibold tracking-tight text-app-ink sm:text-3xl">
                     {phase.title}
                   </h1>
-                  <p className="mt-2.5 text-sm leading-relaxed text-app-body">{phase.subtitle}</p>
-                  <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-app-elevated">
+                  <p className="mt-2.5 text-sm leading-7 text-app-body">{phase.subtitle}</p>
+                  <div className="mt-4 h-1 w-full overflow-hidden rounded-full bg-app-border-strong/50">
                     <div
-                      className="h-full rounded-full bg-app-brand transition-all"
+                      className="h-full rounded-full bg-app-brand transition-all duration-300"
                       style={{ width: `${breakdown.total}%` }}
                     />
                   </div>
@@ -352,8 +363,8 @@ export function ModuleWorkspace({
                 </header>
 
                 {phase.status === 'draft' && (
-                  <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-app-brand/30 bg-app-brand/[0.06] px-4 py-3 text-xs leading-relaxed text-app-body">
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-app-brand" />
+                  <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-app-border-strong bg-app-surface px-4 py-3 text-xs leading-relaxed text-app-body">
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-app-brand" strokeWidth={1.5} />
                     <p>
                       <strong className="text-app-ink">Segera hadir:</strong> Fase ini masih berupa
                       placeholder sementara sambil menunggu penulisan materi barunya dari nol.
@@ -363,7 +374,7 @@ export function ModuleWorkspace({
                         onClick={() => onSelectPhase(5)}
                         className="font-mono font-semibold text-app-brand underline hover:text-app-ink"
                       >
-                        Fase 05 (Logika JS I)
+                        F05 (Logika JS I)
                       </button>
                       ,{' '}
                       <button
@@ -371,7 +382,7 @@ export function ModuleWorkspace({
                         onClick={() => onSelectPhase(4)}
                         className="font-mono font-semibold text-app-brand underline hover:text-app-ink"
                       >
-                        Fase 04
+                        F04
                       </button>
                       ,{' '}
                       <button
@@ -379,7 +390,7 @@ export function ModuleWorkspace({
                         onClick={() => onSelectPhase(9)}
                         className="font-mono font-semibold text-app-brand underline hover:text-app-ink"
                       >
-                        Fase 09
+                        F09
                       </button>
                       , atau{' '}
                       <button
@@ -387,7 +398,7 @@ export function ModuleWorkspace({
                         onClick={() => onSelectPhase(11)}
                         className="font-mono font-semibold text-app-brand underline hover:text-app-ink"
                       >
-                        Fase 11
+                        F11
                       </button>
                       .
                     </p>
@@ -395,8 +406,8 @@ export function ModuleWorkspace({
                 )}
 
                 {phase.status === 'ready' && currentMeta.edition === 'migrated' && (
-                  <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-app-border-strong bg-app-elevated/50 px-4 py-3 text-xs leading-relaxed text-app-body">
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-app-muted" />
+                  <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-app-border bg-app-elevated/60 px-4 py-3 text-xs leading-relaxed text-app-body">
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-app-muted" strokeWidth={1.5} />
                     <p>
                       <strong className="text-app-ink">Materi pindahan:</strong> Fase ini berisi
                       materi inti yang dipindahkan dari kurikulum lama (lengkap dengan simulator,
@@ -406,8 +417,8 @@ export function ModuleWorkspace({
                 )}
 
                 {phase.status === 'partial' && (
-                  <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-app-border-strong bg-app-elevated/60 px-4 py-3 text-xs leading-relaxed text-app-body">
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-app-muted" />
+                  <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-app-border bg-app-elevated/60 px-4 py-3 text-xs leading-relaxed text-app-body">
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-app-muted" strokeWidth={1.5} />
                     <p>
                       <strong className="text-app-ink">Materi awal tersedia:</strong> Sub-modul
                       dari kurikulum lama yang relevan sudah dipindahkan ke fase ini. Sub-modul
@@ -430,20 +441,26 @@ export function ModuleWorkspace({
                         role="tab"
                         aria-selected={isActive}
                         onClick={() => onSelectTab(tab.id)}
-                        className={`-mb-px border-b-2 px-3.5 py-2.5 text-xs font-medium transition-colors sm:text-sm ${
+                        className={`-mb-px border-b-2 px-3.5 py-2.5 text-xs font-medium transition-colors duration-200 sm:text-sm ${
                           isActive
-                            ? 'border-app-brand text-app-brand'
+                            ? 'border-app-brand text-app-ink'
                             : 'border-transparent text-app-muted hover:text-app-ink'
                         }`}
                       >
-                        <span className="mr-1.5 font-mono text-[11px] opacity-75">{tab.index}</span>
+                        <span
+                          className={`mr-1.5 font-mono text-[11px] tabular-nums ${
+                            isActive ? 'text-app-brand' : 'opacity-70'
+                          }`}
+                        >
+                          {tab.index}
+                        </span>
                         {tab.label}
                       </button>
                     );
                   })}
                 </div>
 
-                <div className="pt-7">
+                <div key={`${phaseId}-${activeTab}`} className="studio-enter pt-7">
                   {activeTab === 'lesson' && (
                     <LessonWorkspace
                       phase={phase}

@@ -87,7 +87,7 @@ export function GradebookView({
           onClick={onBackHome}
           className="inline-flex items-center gap-1.5 text-xs font-medium text-app-muted transition-colors hover:text-app-brand"
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
+          <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
           Kembali ke Beranda
         </button>
         <span className="font-mono text-xs text-app-muted">
@@ -364,17 +364,17 @@ export function GradebookView({
             <button
               type="button"
               onClick={handleExport}
-              className="inline-flex items-center gap-2 rounded-lg bg-app-primary px-4 py-2 text-xs font-semibold text-white hover:bg-app-primary-hover"
+              className="inline-flex items-center gap-2 rounded-full bg-app-cta-bg px-4 py-2 text-xs font-semibold text-app-cta-ink transition-colors hover:bg-app-cta-hover"
             >
-              <Download className="h-3.5 w-3.5" />
+              <Download className="h-3.5 w-3.5" strokeWidth={1.5} />
               Ekspor JSON
             </button>
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-2 rounded-lg border border-app-border-strong bg-app-elevated px-4 py-2 text-xs font-medium text-app-ink hover:border-app-brand"
+              className="inline-flex items-center gap-2 rounded-full border border-app-border-strong bg-app-elevated px-4 py-2 text-xs font-medium text-app-ink transition-colors hover:border-app-brand/50"
             >
-              <Upload className="h-3.5 w-3.5" />
+              <Upload className="h-3.5 w-3.5" strokeWidth={1.5} />
               Impor JSON
             </button>
             <input
@@ -404,7 +404,7 @@ export function GradebookView({
               onClick={() => setConfirmReset(true)}
               className="inline-flex items-center gap-1.5 rounded-lg border border-app-danger-border bg-app-danger-soft px-3 py-1.5 text-xs font-medium text-app-danger hover:brightness-110"
             >
-              <RotateCcw className="h-3.5 w-3.5" />
+              <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
               Reset Semua Progres
             </button>
           ) : (

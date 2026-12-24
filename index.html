@@ -3,23 +3,28 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TokoKarsa POS — Modern Dev-Docs Rekayasa Web &amp; Basis Data</title>
+    <title>TokoKarsa POS — Studio Rekayasa Web &amp; Basis Data</title>
     <meta
       name="description"
       content="Modul belajar mandiri rekayasa aplikasi web full-stack dan PostgreSQL dari nol dalam 6 blok, 24 fase, dan panduan praktik merakit TokoKarsa POS di laptop."
     />
     <script>
       try {
-        var t = localStorage.getItem('tokokarsa_ui_theme_v4');
-        if (t === 'midnight' || t === 'forest' || t === 'sepia') {
-          document.documentElement.setAttribute('data-theme', t);
+        var t5 = localStorage.getItem('tokokarsa_ui_theme_v5');
+        var t4 = localStorage.getItem('tokokarsa_ui_theme_v4');
+        var resolved = 'midnight';
+        if (t5 === 'midnight' || t5 === 'ice-light') {
+          resolved = t5;
+        } else if (t4 === 'sepia') {
+          resolved = 'ice-light';
         }
+        document.documentElement.setAttribute('data-theme', resolved);
       } catch (e) {}
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
   </head>

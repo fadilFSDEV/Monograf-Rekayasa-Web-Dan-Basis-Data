@@ -195,7 +195,7 @@ export function CodelabWorkspace({
               onClick={() => setShowHints((prev) => !prev)}
               className="inline-flex items-center gap-1.5 rounded-md border border-app-border bg-app-surface px-3 py-1.5 text-xs font-medium text-app-body hover:bg-app-hover"
             >
-              <Lightbulb className="h-3.5 w-3.5 text-app-accent" />
+              <Lightbulb className="h-3.5 w-3.5 text-app-brand" strokeWidth={1.5} />
               {showHints ? 'Tutup Petunjuk' : 'Lihat Petunjuk'}
             </button>
             <button
@@ -203,16 +203,20 @@ export function CodelabWorkspace({
               onClick={handleResetChallenge}
               className="inline-flex items-center gap-1.5 rounded-md border border-app-border bg-app-surface px-3 py-1.5 text-xs text-app-muted hover:bg-app-hover"
             >
-              <RotateCcw className="h-3.5 w-3.5" />
+              <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
               Reset
             </button>
           </div>
         </div>
 
         <div className="overflow-hidden rounded-xl border border-app-code-border">
-          <div className="flex items-center justify-between border-b border-app-code-border bg-app-code-bar px-4 py-2.5 font-mono text-xs text-app-code-ink">
-            <span>{phase.challenge.fileName}</span>
-            <span className="uppercase text-app-code-muted">{phase.challenge.language}</span>
+          <div className="flex items-center justify-between border-b border-app-code-border bg-app-code-bar px-2 pt-1.5 font-mono text-xs text-app-code-ink">
+            <span className="-mb-px rounded-t-md border-b-2 border-sky-300 bg-app-code-bg px-3 py-1.5 text-[11.5px] font-medium text-slate-100">
+              {phase.challenge.fileName}
+            </span>
+            <span className="mb-1 mr-2 uppercase text-[10.5px] text-app-code-muted">
+              {phase.challenge.language}
+            </span>
           </div>
           <div className="overflow-x-auto bg-app-code-bg p-4 font-mono text-xs leading-7 text-app-code-ink">
             {phase.challenge.lines.map((line) => (
@@ -277,9 +281,9 @@ export function CodelabWorkspace({
           <button
             type="button"
             onClick={handleVerifyChallenge}
-            className="inline-flex items-center gap-2 rounded-md bg-app-primary px-4 py-2 text-xs font-medium text-white hover:bg-app-primary-hover"
+            className="inline-flex items-center gap-2 rounded-full bg-app-cta-bg px-5 py-2 text-xs font-semibold text-app-cta-ink transition-colors hover:bg-app-cta-hover"
           >
-            <Play className="h-3.5 w-3.5" />
+            <Play className="h-3.5 w-3.5" strokeWidth={1.5} />
             Periksa &amp; Jalankan Verifikasi
           </button>
 
@@ -298,7 +302,7 @@ export function CodelabWorkspace({
                 className="inline-flex items-center gap-1.5 rounded-md border border-app-brand px-3 py-1.5 text-xs font-medium text-app-brand hover:bg-app-hover"
               >
                 Lanjut ke Misi Buat Dari Nol
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
               </button>
             </div>
           )}
@@ -368,7 +372,7 @@ export function CodelabWorkspace({
             onClick={() => setShowSolution((prev) => !prev)}
             className="inline-flex items-center gap-1.5 rounded-md border border-app-border bg-app-surface px-3 py-1.5 text-xs font-medium text-app-body hover:bg-app-hover"
           >
-            <Eye className="h-3.5 w-3.5 text-app-brand" />
+            <Eye className="h-3.5 w-3.5 text-app-brand" strokeWidth={1.5} />
             {showSolution ? 'Sembunyikan Referensi' : 'Bandingkan Solusi Referensi'}
           </button>
           <button
@@ -376,7 +380,7 @@ export function CodelabWorkspace({
             onClick={handleResetScratch}
             className="inline-flex items-center gap-1.5 rounded-md border border-app-border bg-app-surface px-3 py-1.5 text-xs text-app-muted hover:bg-app-hover"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
+            <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
             Reset Starter
           </button>
         </div>
@@ -536,16 +540,16 @@ export function CodelabWorkspace({
                   disabled={isRunningSandbox}
                   className="inline-flex items-center gap-2 rounded-md border border-app-accent bg-app-surface px-3.5 py-2 text-xs font-medium text-app-accent hover:bg-app-hover disabled:opacity-60"
                 >
-                  <Terminal className="h-3.5 w-3.5" />
+                  <Terminal className="h-3.5 w-3.5" strokeWidth={1.5} />
                   {isRunningSandbox ? 'Menjalankan...' : 'Jalankan di Sandbox'}
                 </button>
               )}
               <button
                 type="button"
                 onClick={handleVerifyScratch}
-                className="inline-flex items-center gap-2 rounded-md bg-app-primary px-4 py-2 text-xs font-medium text-white hover:bg-app-primary-hover"
+                className="inline-flex items-center gap-2 rounded-full bg-app-cta-bg px-5 py-2 text-xs font-semibold text-app-cta-ink transition-colors hover:bg-app-cta-hover"
               >
-                <Check className="h-3.5 w-3.5" />
+                <Check className="h-3.5 w-3.5" strokeWidth={1.5} />
                 Simpan &amp; Evaluasi Milestone
               </button>
             </div>
@@ -555,7 +559,7 @@ export function CodelabWorkspace({
               className="inline-flex items-center gap-1.5 rounded-md border border-app-brand px-3 py-2 text-xs font-medium text-app-brand hover:bg-app-hover"
             >
               Lanjut ke Praktik di Laptop
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
             </button>
           </div>
 
@@ -639,12 +643,12 @@ export function CodelabWorkspace({
                   >
                     {copiedSolution ? (
                       <>
-                        <Check className="h-3 w-3 text-app-success" />
+                        <Check className="h-3 w-3 text-app-success" strokeWidth={1.5} />
                         Tersalin
                       </>
                     ) : (
                       <>
-                        <Copy className="h-3 w-3" />
+                        <Copy className="h-3 w-3" strokeWidth={1.5} />
                         Copy
                       </>
                     )}

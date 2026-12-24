@@ -1,4 +1,4 @@
-export type UiThemeId = 'midnight' | 'forest' | 'sepia';
+export type UiThemeId = 'midnight' | 'ice-light';
 
 export interface UiThemeOption {
   id: UiThemeId;
@@ -6,20 +6,24 @@ export interface UiThemeOption {
   swatch: string;
 }
 
-const THEME_STORAGE_KEY = 'tokokarsa_ui_theme_v4';
+const THEME_STORAGE_KEY = 'tokokarsa_ui_theme_v5';
+const LEGACY_THEME_STORAGE_KEY = 'tokokarsa_ui_theme_v4';
 
 export const UI_THEMES: UiThemeOption[] = [
-  { id: 'midnight', label: 'Malam', swatch: '#38BDF8' },
-  { id: 'forest', label: 'Zamrud', swatch: '#34D399' },
-  { id: 'sepia', label: 'Sepia', swatch: '#D97706' },
+  { id: 'midnight', label: 'Midnight', swatch: '#070B12' },
+  { id: 'ice-light', label: 'Ice Light', swatch: '#F8FAFC' },
 ];
 
 export function loadUiTheme(): UiThemeId {
   if (typeof window === 'undefined') return 'midnight';
   try {
     const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved === 'midnight' || saved === 'forest' || saved === 'sepia') {
+    if (saved === 'midnight' || saved === 'ice-light') {
       return saved;
+    }
+    const legacy = window.localStorage.getItem(LEGACY_THEME_STORAGE_KEY);
+    if (legacy === 'sepia') {
+      return 'ice-light';
     }
   } catch {
     // Default to midnight

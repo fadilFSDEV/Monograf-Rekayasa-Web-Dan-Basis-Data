@@ -11,7 +11,7 @@ import {
   HelpCircle,
   Layers,
   Lightbulb,
-  Sparkles,
+  ListChecks,
   Terminal,
 } from 'lucide-react';
 import { BEGINNER_SUBMODULE_GUIDES } from '../data/beginnerGuides';
@@ -84,8 +84,8 @@ export function LessonWorkspace({
         <details className="group rounded-xl border border-app-border bg-app-surface/75 px-5 py-3.5 text-xs">
           <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-2 font-semibold text-app-ink">
-              <Layers className="h-3.5 w-3.5 text-app-brand" />
-              Gambaran singkat Fase {String(phase.id).padStart(2, '0')} &amp; target belajar (
+              <Layers className="h-3.5 w-3.5 text-app-brand" strokeWidth={1.5} />
+              Gambaran singkat F{String(phase.id).padStart(2, '0')} &amp; target belajar (
               {phase.objectives.length} poin)
             </span>
             <span className="font-mono text-[11px] text-app-muted group-open:text-app-brand">
@@ -137,30 +137,30 @@ export function LessonWorkspace({
         </details>
       )}
 
-      <article className="space-y-7">
+      <article key={activeSub.id} className="studio-enter space-y-7">
         <header className="border-b border-app-border pb-6">
           <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-            <span className="font-medium uppercase tracking-wider text-app-brand">
+            <span className="font-medium uppercase tracking-[0.12em] text-app-brand tabular-nums">
               Sub-Modul {activeSub.code} · ~{activeSub.estimatedMinutes} Menit
             </span>
             <span
               className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10.5px] font-semibold ${
                 isCurrentDone
                   ? 'border-app-success-border bg-app-success-soft text-app-success'
-                  : 'border-app-brand/30 bg-app-brand/10 text-app-brand'
+                  : 'border-app-brand/30 bg-app-accent-soft text-app-brand'
               }`}
             >
               {isCurrentDone ? 'SELESAI DIBACA' : 'SEDANG DIPELAJARI'}
             </span>
           </div>
 
-          <h2 className="mt-2.5 text-2xl font-bold leading-snug tracking-tight text-app-ink sm:text-3xl">
+          <h2 className="mt-2.5 text-2xl font-semibold leading-snug tracking-tight text-app-ink sm:text-3xl">
             {activeSub.title}
           </h2>
 
-          <div className="mt-4 flex items-start gap-3 rounded-xl border border-app-brand/25 bg-app-brand/[0.06] p-4">
-            <Compass className="mt-0.5 h-4 w-4 shrink-0 text-app-brand" />
-            <p className="text-sm leading-relaxed text-app-body">
+          <div className="mt-4 flex items-start gap-3 rounded-xl border border-app-border bg-app-surface p-4">
+            <Compass className="mt-0.5 h-4 w-4 shrink-0 text-app-brand" strokeWidth={1.5} />
+            <p className="text-sm leading-7 text-app-body">
               <span className="font-semibold text-app-brand">Ringkasan Inti: </span>
               {activeSub.summary}
             </p>
@@ -171,7 +171,7 @@ export function LessonWorkspace({
           <section className="space-y-4 rounded-xl border border-app-border bg-app-surface/90 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-app-border pb-3">
               <div className="flex items-center gap-2 text-xs font-semibold text-app-brand">
-                <BookOpen className="h-4 w-4" />
+                <BookOpen className="h-4 w-4" strokeWidth={1.5} />
                 <span>Pengantar Singkat</span>
               </div>
               <span className="text-[11px] text-app-muted">
@@ -193,7 +193,7 @@ export function LessonWorkspace({
             {beginnerGuide.glossary.length > 0 && (
               <div className="space-y-2.5 pt-1">
                 <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-app-brand">
-                  <BookMarked className="h-3.5 w-3.5" />
+                  <BookMarked className="h-3.5 w-3.5" strokeWidth={1.5} />
                   Glosarium Istilah ({beginnerGuide.glossary.length} istilah)
                 </p>
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -215,7 +215,7 @@ export function LessonWorkspace({
         {subBlueprint && (
           <section className="space-y-4 rounded-xl border border-app-border bg-app-surface/80 p-5">
             <div className="flex items-center gap-2 text-xs font-semibold text-app-brand">
-              <Layers className="h-4 w-4" />
+              <Layers className="h-4 w-4" strokeWidth={1.5} />
               <span>Ringkasan Rancangan Sub-Bab {activeSub.code}</span>
             </div>
 
@@ -259,7 +259,7 @@ export function LessonWorkspace({
 
         {activeSub.windowsPowerShellNote && (
           <div className="flex items-start gap-3 rounded-xl border border-app-border-strong bg-app-elevated/55 p-4 text-xs leading-relaxed text-app-body">
-            <Terminal className="mt-0.5 h-4 w-4 shrink-0 text-app-brand" />
+            <Terminal className="mt-0.5 h-4 w-4 shrink-0 text-app-brand" strokeWidth={1.5} />
             <div>
               <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-app-brand">
                 Catatan Pengguna Windows PowerShell &amp; Terminal IDE
@@ -271,33 +271,33 @@ export function LessonWorkspace({
 
         <div className="space-y-4">
           {activeSub.paragraphs.map((paragraph, idx) => (
-            <p key={idx} className="text-[15.5px] leading-[1.85] text-app-body">
+            <p key={idx} className="text-[15.5px] leading-7 text-app-body">
               {paragraph}
             </p>
           ))}
         </div>
 
         {activeSub.analogy && (
-          <div className="flex items-start gap-3.5 rounded-xl border border-app-brand/25 bg-app-brand/[0.06] p-4 sm:p-5">
-            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-app-brand/30 bg-app-brand/10 text-app-brand">
-              <Lightbulb className="h-4 w-4" />
+          <div className="flex items-start gap-3.5 rounded-xl border border-app-border bg-app-surface p-4 sm:p-5">
+            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-app-border-strong bg-app-elevated text-app-brand">
+              <Lightbulb className="h-4 w-4" strokeWidth={1.5} />
             </span>
             <div>
               <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-app-brand">
                 Analogi Awam
               </p>
-              <p className="mt-1.5 text-sm leading-relaxed text-app-body">{activeSub.analogy}</p>
+              <p className="mt-1.5 text-sm leading-7 text-app-body">{activeSub.analogy}</p>
             </div>
           </div>
         )}
 
         {activeSub.bullets && activeSub.bullets.length > 0 && (
-          <div className="rounded-xl border border-app-border bg-app-surface/80 p-5">
+          <div className="rounded-xl border border-app-border bg-app-surface p-5">
             <p className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-app-brand">
-              <Sparkles className="h-3.5 w-3.5" />
+              <ListChecks className="h-3.5 w-3.5" strokeWidth={1.5} />
               Aturan Teknis &amp; Poin Wajib Ingat
             </p>
-            <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-app-body">
+            <ul className="mt-3 space-y-2.5 text-sm leading-7 text-app-body">
               {activeSub.bullets.map((bullet, idx) => (
                 <li key={idx} className="flex items-start gap-2.5">
                   <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-app-brand" />
@@ -362,7 +362,7 @@ export function LessonWorkspace({
         {activeSub.pitfalls && activeSub.pitfalls.length > 0 && (
           <section className="space-y-3">
             <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-app-danger">
-              <AlertTriangle className="h-4 w-4" />
+              <AlertTriangle className="h-4 w-4" strokeWidth={1.5} />
               Kesalahan Umum yang Sering Terjadi
             </p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -372,7 +372,7 @@ export function LessonWorkspace({
                   className="rounded-xl border border-app-danger-border/60 bg-app-danger-soft/60 p-4 text-xs leading-relaxed"
                 >
                   <h4 className="flex items-start gap-2 text-sm font-semibold text-app-ink">
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-app-danger" />
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-app-danger" strokeWidth={1.5} />
                     <span>{pitfall.title}</span>
                   </h4>
                   <p className="mt-2.5 text-app-body">
@@ -393,7 +393,7 @@ export function LessonWorkspace({
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-app-brand/30 bg-app-surface/85 p-4">
             <div className="flex items-start gap-3">
               <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-app-brand/30 bg-app-brand/10 text-app-brand">
-                <Cpu className="h-4 w-4" />
+                <Cpu className="h-4 w-4" strokeWidth={1.5} />
               </span>
               <div>
                 <p className="text-xs font-semibold text-app-ink">
@@ -414,7 +414,7 @@ export function LessonWorkspace({
             <button
               type="button"
               onClick={() => setForceShowSimulator(true)}
-              className="rounded-full border border-app-brand/45 bg-app-brand/10 px-4 py-1.5 text-xs font-semibold text-app-brand transition-colors hover:bg-app-primary hover:text-white"
+              className="rounded-full border border-app-brand/40 bg-app-accent-soft px-4 py-1.5 text-xs font-semibold text-app-brand transition-colors hover:bg-app-primary hover:text-app-primary-ink"
             >
               Buka Simulator
             </button>
@@ -460,7 +460,7 @@ export function LessonWorkspace({
           <section className="rounded-xl border border-app-border bg-app-surface/90 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="inline-flex items-center gap-2 text-xs font-semibold text-app-ink">
-                <HelpCircle className="h-4 w-4 text-app-brand" />
+                <HelpCircle className="h-4 w-4 text-app-brand" strokeWidth={1.5} />
                 Cek cepat · {activeSub.code}
               </p>
               {microChoice && (
@@ -521,11 +521,13 @@ export function LessonWorkspace({
                 onClick={() => handleSelectAndScroll(prevSub.id)}
                 className="inline-flex items-center gap-1.5 rounded-full border border-app-border-strong bg-app-surface px-4 py-2 text-xs font-medium text-app-body transition-colors hover:border-app-brand/50 hover:text-app-ink"
               >
-                <ArrowLeft className="h-3.5 w-3.5" />
+                <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
                 Sub-Modul {prevSub.code}
               </button>
             ) : (
-              <span className="font-mono text-xs text-app-muted">Awal Fase {phase.id}</span>
+              <span className="font-mono text-xs tabular-nums text-app-muted">
+                Awal F{String(phase.id).padStart(2, '0')}
+              </span>
             )}
           </div>
 
@@ -533,13 +535,13 @@ export function LessonWorkspace({
             <button
               type="button"
               onClick={() => onToggleSubmoduleComplete(activeSub.id)}
-              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-all duration-200 ${
                 isCurrentDone
                   ? 'border border-app-success-border bg-app-success-soft text-app-success hover:brightness-110'
-                  : 'bg-app-primary text-white hover:bg-app-primary-hover'
+                  : 'bg-app-primary text-app-primary-ink hover:bg-app-primary-hover'
               }`}
             >
-              <Check className="h-3.5 w-3.5" />
+              <Check className="h-3.5 w-3.5" strokeWidth={1.5} />
               {isCurrentDone
                 ? `Sub-Modul ${activeSub.code} Tuntas`
                 : `Tandai ${activeSub.code} Selesai`}
@@ -552,10 +554,10 @@ export function LessonWorkspace({
                   if (!isCurrentDone) onToggleSubmoduleComplete(activeSub.id);
                   handleSelectAndScroll(nextSub.id);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-app-brand/45 bg-app-brand/10 px-4 py-2 text-xs font-semibold text-app-brand transition-colors hover:bg-app-primary hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-full border border-app-brand/40 bg-app-accent-soft px-4 py-2 text-xs font-semibold text-app-brand transition-colors hover:bg-app-primary hover:text-app-primary-ink"
               >
                 Lanjut {nextSub.code}
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
               </button>
             ) : (
               <button
@@ -564,10 +566,10 @@ export function LessonWorkspace({
                   if (!isCurrentDone) onToggleSubmoduleComplete(activeSub.id);
                   onGoToChallenge();
                 }}
-                className="devdocs-cta-pill inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-all"
+                className="inline-flex items-center gap-1.5 rounded-full bg-app-cta-bg px-4 py-2 text-xs font-semibold text-app-cta-ink transition-colors hover:bg-app-cta-hover"
               >
                 Lanjut ke Latihan Kode
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
               </button>
             )}
           </div>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Palette, Terminal } from 'lucide-react';
+import { Moon, Sun, Terminal } from 'lucide-react';
+import { ReadingProgressBar } from './components/ReadingProgressBar';
 import {
   getCachedPhase,
   getDefaultSubmoduleId,
@@ -22,7 +23,7 @@ import {
   TOTAL_PHASES,
   TOTAL_SUBMODULES,
 } from './utils/storage';
-import { applyUiTheme, loadUiTheme, UI_THEMES, type UiThemeId } from './utils/theme';
+import { applyUiTheme, loadUiTheme, type UiThemeId } from './utils/theme';
 import { GradebookView } from './views/GradebookView';
 import { HomeView } from './views/HomeView';
 import { ModuleWorkspace } from './views/ModuleWorkspace';
@@ -176,34 +177,35 @@ export function App() {
     }));
   };
 
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'midnight' ? 'ice-light' : 'midnight'));
+  };
+
+  const activePhaseCode = String(state.activePhaseId).padStart(2, '0');
+
   return (
     <div className="relative min-h-screen overflow-x-clip bg-app-canvas text-app-ink antialiased">
-      <div
-        aria-hidden="true"
-        className="devdocs-backdrop-glow pointer-events-none fixed inset-x-0 top-0 z-0 h-[560px]"
-      />
-
-      <header className="sticky top-0 z-40 border-b border-app-border bg-app-canvas/80 backdrop-blur-md">
-        <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-40 border-b border-app-border bg-app-canvas/75 backdrop-blur-md">
+        <div className="mx-auto flex min-h-14 max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
           <button
             type="button"
             onClick={() => setView('home')}
             className="group flex items-center gap-2.5 text-left"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-app-brand/30 bg-app-brand/10 text-app-brand transition-all group-hover:border-app-brand/60 group-hover:bg-app-brand/15">
-              <Terminal className="h-4 w-4" />
+            <span className="flex h-7 w-7 items-center justify-center rounded-md border border-app-border-strong bg-app-surface text-app-ink transition-colors duration-200 group-hover:border-app-brand/60 group-hover:text-app-brand">
+              <Terminal className="h-3.5 w-3.5" strokeWidth={1.5} />
             </span>
             <span className="flex items-center gap-2">
-              <span className="text-sm font-bold tracking-tight text-app-ink transition-colors group-hover:text-app-brand sm:text-base">
+              <span className="text-sm font-semibold tracking-tight text-app-ink transition-colors group-hover:text-app-brand">
                 TokoKarsa POS
               </span>
-              <span className="hidden rounded-full border border-app-border bg-app-surface px-2 py-0.5 font-mono text-[10px] font-medium text-app-brand sm:inline-flex">
-                Dev-Docs
+              <span className="hidden rounded-full border border-app-border bg-app-surface px-2 py-0.5 font-mono text-[10px] font-medium tabular-nums text-app-muted sm:inline-flex">
+                F00–F23
               </span>
             </span>
           </button>
 
-          <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+          <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-2.5">
             <nav aria-label="Navigasi Utama" className="flex items-center gap-1">
               {(
                 [
@@ -218,10 +220,10 @@ export function App() {
                     key={id}
                     type="button"
                     onClick={() => setView(id)}
-                    className={`rounded-full px-3 py-1.5 text-xs font-medium transition-all sm:text-sm ${
+                    className={`rounded-full px-3 py-1.5 text-xs font-medium transition-all duration-200 sm:text-[13px] ${
                       active
-                        ? 'bg-app-brand/12 text-app-brand ring-1 ring-app-brand/30'
-                        : 'text-app-muted hover:bg-app-hover/70 hover:text-app-ink'
+                        ? 'border border-app-border-strong bg-app-surface text-app-ink'
+                        : 'border border-transparent text-app-subtle hover:text-app-ink'
                     }`}
                   >
                     {label}
@@ -230,55 +232,54 @@ export function App() {
               })}
             </nav>
 
-            <div className="hidden h-5 w-px bg-app-border md:block" />
+            <div className="hidden h-4 w-px bg-app-border md:block" />
 
-            <div
-              role="group"
-              aria-label="Pilih Tema Tampilan"
-              className="flex items-center gap-0.5 rounded-full border border-app-border bg-app-surface/90 p-1"
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={
+                theme === 'midnight' ? 'Beralih ke mode Ice Light' : 'Beralih ke mode Midnight'
+              }
+              title={theme === 'midnight' ? 'Mode Ice Light' : 'Mode Midnight'}
+              className="inline-flex items-center gap-1.5 rounded-full border border-app-border bg-app-surface px-2.5 py-1.5 font-mono text-[11px] font-medium text-app-subtle transition-all duration-200 hover:border-app-brand/45 hover:text-app-ink"
             >
-              <Palette className="ml-1.5 hidden h-3.5 w-3.5 text-app-muted sm:inline" />
-              {UI_THEMES.map((option) => {
-                const isSelected = theme === option.id;
-                return (
-                  <button
-                    key={option.id}
-                    type="button"
-                    onClick={() => setTheme(option.id)}
-                    title={`Tema ${option.label}`}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 font-mono text-[10px] transition-all ${
-                      isSelected
-                        ? 'bg-app-elevated font-semibold text-app-ink ring-1 ring-app-border-strong'
-                        : 'text-app-muted hover:text-app-ink'
-                    }`}
-                  >
-                    <span
-                      className="h-2 w-2 rounded-full"
-                      style={{ backgroundColor: option.swatch }}
-                    />
-                    <span className="hidden sm:inline">{option.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+              {theme === 'midnight' ? (
+                <>
+                  <Sun className="h-3.5 w-3.5 text-app-brand" strokeWidth={1.5} />
+                  <span className="hidden sm:inline">Ice Light</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="h-3.5 w-3.5 text-app-brand" strokeWidth={1.5} />
+                  <span className="hidden sm:inline">Midnight</span>
+                </>
+              )}
+            </button>
 
             <button
               type="button"
               onClick={() =>
                 openPhase(state.activePhaseId, state.activeTab, state.activeSubmoduleId)
               }
-              className="hidden rounded-full border border-app-brand/35 bg-app-brand/10 px-3 py-1.5 font-mono text-xs font-semibold text-app-brand transition-all hover:bg-app-brand/20 lg:inline-flex"
+              className="hidden rounded-full border border-app-border-strong bg-app-surface px-3 py-1.5 font-mono text-[11px] font-medium tabular-nums text-app-brand transition-all duration-200 hover:border-app-brand/60 hover:bg-app-accent-soft lg:inline-flex"
             >
-              Fase {String(state.activePhaseId).padStart(2, '0')}
+              F{activePhaseCode}
             </button>
           </div>
         </div>
+
+        {view === 'workspace' && (
+          <ReadingProgressBar
+            resetKey={`${state.activePhaseId}-${state.activeSubmoduleId}-${state.activeTab}`}
+          />
+        )}
       </header>
 
       <main className="relative z-10">
         {view === 'home' && (
           <HomeView
             state={state}
+            theme={theme}
             onOpenPhase={(id, subId, tab = 'lesson') => openPhase(id, tab, subId)}
             onOpenTranscript={() => {
               setView('transcript');
@@ -358,8 +359,8 @@ export function App() {
       <footer className="relative z-10 mt-20 border-t border-app-border">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-xs text-app-muted sm:px-6 lg:px-8">
           <p>
-            TokoKarsa POS Dev-Docs · {TOTAL_PHASES} fase, {TOTAL_SUBMODULES} sub-modul · Rekayasa
-            Web &amp; PostgreSQL
+            TokoKarsa POS · {TOTAL_PHASES} fase, {TOTAL_SUBMODULES} sub-modul · Rekayasa Web &amp;
+            PostgreSQL
           </p>
           <p className="font-mono text-[11px]">Progres tersimpan otomatis di browser ini</p>
         </div>
