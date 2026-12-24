@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Moon, Sun, Terminal } from 'lucide-react';
+import { Moon, Snowflake, Terminal } from 'lucide-react';
 import { ReadingProgressBar } from './components/ReadingProgressBar';
 import {
   getCachedPhase,
@@ -177,10 +177,6 @@ export function App() {
     }));
   };
 
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'midnight' ? 'ice-light' : 'midnight'));
-  };
-
   const activePhaseCode = String(state.activePhaseId).padStart(2, '0');
 
   return (
@@ -234,27 +230,40 @@ export function App() {
 
             <div className="hidden h-4 w-px bg-app-border md:block" />
 
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={
-                theme === 'midnight' ? 'Beralih ke mode Ice Light' : 'Beralih ke mode Midnight'
-              }
-              title={theme === 'midnight' ? 'Mode Ice Light' : 'Mode Midnight'}
-              className="inline-flex items-center gap-1.5 rounded-full border border-app-border bg-app-surface px-2.5 py-1.5 font-mono text-[11px] font-medium text-app-subtle transition-all duration-200 hover:border-app-brand/45 hover:text-app-ink"
+            <div
+              role="group"
+              aria-label="Pilih mode tampilan"
+              className="inline-flex items-center rounded-full border border-app-border bg-app-surface p-0.5"
             >
-              {theme === 'midnight' ? (
-                <>
-                  <Sun className="h-3.5 w-3.5 text-app-brand" strokeWidth={1.5} />
-                  <span className="hidden sm:inline">Ice Light</span>
-                </>
-              ) : (
-                <>
-                  <Moon className="h-3.5 w-3.5 text-app-brand" strokeWidth={1.5} />
-                  <span className="hidden sm:inline">Midnight</span>
-                </>
-              )}
-            </button>
+              <button
+                type="button"
+                onClick={() => setTheme('midnight')}
+                aria-pressed={theme === 'midnight'}
+                title="Mode gelap Midnight"
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[11px] font-medium transition-all duration-200 ${
+                  theme === 'midnight'
+                    ? 'bg-app-accent-soft text-app-ink ring-1 ring-app-brand/40'
+                    : 'text-app-muted hover:text-app-ink'
+                }`}
+              >
+                <Moon className="h-3.5 w-3.5" strokeWidth={1.5} />
+                <span className="hidden sm:inline">Midnight</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setTheme('ice-light')}
+                aria-pressed={theme === 'ice-light'}
+                title="Mode terang Arctic Ice"
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[11px] font-medium transition-all duration-200 ${
+                  theme === 'ice-light'
+                    ? 'bg-app-accent-soft text-app-brand ring-1 ring-app-brand/40'
+                    : 'text-app-muted hover:text-app-ink'
+                }`}
+              >
+                <Snowflake className="h-3.5 w-3.5" strokeWidth={1.5} />
+                <span className="hidden sm:inline">Arctic</span>
+              </button>
+            </div>
 
             <button
               type="button"

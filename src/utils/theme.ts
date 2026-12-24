@@ -11,7 +11,7 @@ const LEGACY_THEME_STORAGE_KEY = 'tokokarsa_ui_theme_v4';
 
 export const UI_THEMES: UiThemeOption[] = [
   { id: 'midnight', label: 'Midnight', swatch: '#070B12' },
-  { id: 'ice-light', label: 'Ice Light', swatch: '#F8FAFC' },
+  { id: 'ice-light', label: 'Arctic', swatch: '#EAF0F6' },
 ];
 
 export function loadUiTheme(): UiThemeId {

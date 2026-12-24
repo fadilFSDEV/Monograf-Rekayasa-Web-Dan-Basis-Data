@@ -103,6 +103,14 @@ export function AmbientHeroCanvas({
 
       ctx.clearRect(0, 0, width, height);
 
+      if (isLight) {
+        const sky = ctx.createLinearGradient(0, 0, 0, height);
+        sky.addColorStop(0, '#E6EEF8');
+        sky.addColorStop(1, '#F4F8FC');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, width, height);
+      }
+
       // Subtle monochrome steel-blue atmospheric mist (no purple/pink/neon)
       const ox = (smoothPx - 0.5) * 44;
       const oy = (smoothPy - 0.5) * 28;
@@ -116,8 +124,9 @@ export function AmbientHeroCanvas({
         Math.max(width * 0.42, 340)
       );
       if (isLight) {
-        mistA.addColorStop(0, 'rgba(2, 132, 199, 0.06)');
-        mistA.addColorStop(1, 'rgba(2, 132, 199, 0)');
+        mistA.addColorStop(0, 'rgba(2, 132, 199, 0.075)');
+        mistA.addColorStop(0.5, 'rgba(186, 230, 253, 0.09)');
+        mistA.addColorStop(1, 'rgba(230, 238, 248, 0)');
       } else {
         mistA.addColorStop(0, 'rgba(22, 50, 82, 0.32)');
         mistA.addColorStop(0.5, 'rgba(15, 33, 56, 0.14)');
@@ -135,8 +144,9 @@ export function AmbientHeroCanvas({
         Math.max(width * 0.38, 300)
       );
       if (isLight) {
-        mistB.addColorStop(0, 'rgba(203, 213, 225, 0.36)');
-        mistB.addColorStop(1, 'rgba(203, 213, 225, 0)');
+        mistB.addColorStop(0, 'rgba(148, 163, 184, 0.14)');
+        mistB.addColorStop(0.55, 'rgba(224, 242, 254, 0.14)');
+        mistB.addColorStop(1, 'rgba(244, 248, 252, 0)');
       } else {
         mistB.addColorStop(0, 'rgba(56, 189, 248, 0.065)');
         mistB.addColorStop(0.55, 'rgba(15, 33, 56, 0.12)');
@@ -196,7 +206,7 @@ export function AmbientHeroCanvas({
             const strength = 1 - Math.sqrt(dSq) / LINK_DISTANCE;
             const alpha = strength * (isLight ? 0.08 : 0.09);
             ctx.strokeStyle = isLight
-              ? `rgba(2, 132, 199, ${alpha.toFixed(3)})`
+              ? `rgba(51, 108, 158, ${(strength * 0.11).toFixed(3)})`
               : `rgba(125, 211, 252, ${alpha.toFixed(3)})`;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
@@ -211,7 +221,7 @@ export function AmbientHeroCanvas({
         const p = particles[i];
         const pos = renderedPositions[i];
         ctx.fillStyle = isLight
-          ? `rgba(3, 105, 161, ${(pos.alpha * 0.48).toFixed(3)})`
+          ? `rgba(59, 118, 166, ${(pos.alpha * 0.56).toFixed(3)})`
           : `rgba(186, 230, 253, ${pos.alpha.toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(pos.x, pos.y, p.size, 0, Math.PI * 2);

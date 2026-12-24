@@ -330,8 +330,8 @@ export function ModuleWorkspace({
                 <header className="rounded-xl border border-app-border bg-app-surface p-5 sm:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-app-brand">
-                      Blok {currentBlock.id} · F{String(phase.id).padStart(2, '0')} ·{' '}
-                      {phase.layer}
+                      Blok {currentBlock.id} · {currentBlock.title} · F
+                      {String(phase.id).padStart(2, '0')}
                     </p>
                     <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] tabular-nums text-app-muted">
                       <span>
