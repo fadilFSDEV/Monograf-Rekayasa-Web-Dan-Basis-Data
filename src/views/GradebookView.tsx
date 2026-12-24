@@ -1,17 +1,20 @@
-import { type ChangeEvent, useRef, useState } from 'react';
+import { type ChangeEvent, Fragment, useRef, useState } from 'react';
 import { ArrowLeft, Download, RotateCcw, Upload } from 'lucide-react';
-import { PHASES } from '../data/curriculum';
+import { CURRICULUM_BLOCKS } from '../data/curriculum';
 import type { MasteryProgressState, PhaseId } from '../types';
 import {
+  calculateBlockProgressSummaries,
   calculateOverallAverage,
   calculatePhaseBreakdown,
+  countCompletedLabs,
   countCompletedPhases,
   countCompletedSubmodules,
   exportProgressJson,
+  getMasteryTier,
+  getPhaseProgress,
   MASTERY_SCALE,
   parseImportedProgress,
   SCORE_WEIGHTS,
-  SUBMODULES_PER_PHASE,
   TOTAL_PHASES,
   TOTAL_SUBMODULES,
 } from '../utils/storage';
@@ -38,9 +41,8 @@ export function GradebookView({
   const overallAvg = calculateOverallAverage(state);
   const completedPhases = countCompletedPhases(state);
   const completedSubmodules = countCompletedSubmodules(state);
-  const completedLabs = PHASES.filter(
-    (p) => state.phases[p.id].completedLabSteps.length >= p.handsOnLab.steps.length
-  ).length;
+  const completedLabs = countCompletedLabs(state);
+  const blockSummaries = calculateBlockProgressSummaries(state);
 
   const handleExport = () => {
     const json = exportProgressJson(state);
@@ -52,7 +54,7 @@ export function GradebookView({
     anchor.click();
     URL.revokeObjectURL(url);
     setStatusMessage(
-      'Cadangan progres 10 fase, checklist praktik laptop, kode jawaban, dan catatan berhasil diekspor ke JSON.'
+      `Cadangan progres ${TOTAL_PHASES} fase, checklist praktik laptop, kode jawaban, dan catatan berhasil diekspor ke JSON.`
     );
   };
 
@@ -95,7 +97,7 @@ export function GradebookView({
 
       <header className="mt-8 pb-6">
         <p className="font-mono text-xs uppercase tracking-wider text-app-accent">
-          Transkrip Penguasaan · TokoKarsa POS Curriculum
+          Transkrip Penguasaan · {CURRICULUM_BLOCKS.length} Blok Kurikulum TokoKarsa POS
         </p>
         <h1 className="mt-2 font-serif text-3xl font-semibold text-app-ink sm:text-4xl">
           Laporan Progres {TOTAL_PHASES} Fase ({TOTAL_SUBMODULES} Sub-Modul) &amp; Praktik Laptop
@@ -143,7 +145,53 @@ export function GradebookView({
 
       <section className="mt-10">
         <h2 className="font-serif text-xl font-semibold text-app-ink">
-          Rincian Skor, Sub-Modul &amp; Praktik Laptop per Fase
+          Ringkasan Progres per Blok
+        </h2>
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {blockSummaries.map((summary) => {
+            const tier = getMasteryTier(summary.averageScore);
+            return (
+              <div
+                key={summary.block.id}
+                className="rounded-xl border border-app-border bg-app-surface p-4"
+              >
+                <div className="flex items-baseline justify-between gap-2 font-mono">
+                  <span className="text-[11px] text-app-accent">
+                    Blok {summary.block.id} · {summary.phaseRangeLabel}
+                  </span>
+                  <span className="text-xs font-semibold tabular-nums text-app-brand">
+                    {summary.averageScore}/100 ({tier.code})
+                  </span>
+                </div>
+                <p className="mt-1 font-serif text-base font-semibold text-app-ink">
+                  {summary.block.title}
+                </p>
+                <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-app-elevated">
+                  <div
+                    className="h-full rounded-full bg-app-primary transition-all"
+                    style={{ width: `${summary.averageScore}%` }}
+                  />
+                </div>
+                <div className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] tabular-nums text-app-muted">
+                  <span>
+                    Materi {summary.completedSubmodules}/{summary.totalSubmodules}
+                  </span>
+                  <span>
+                    Laptop {summary.completedLabs}/{summary.phaseCount}
+                  </span>
+                  <span>
+                    Lulus {summary.completedPhases}/{summary.phaseCount}
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="mt-10">
+        <h2 className="font-serif text-xl font-semibold text-app-ink">
+          Rincian Skor, Sub-Modul &amp; Praktik Laptop per Blok &amp; Fase
         </h2>
         <div className="app-card-shadow mt-4 overflow-x-auto rounded-xl border border-app-border bg-app-surface">
           <table className="w-full text-left text-xs">
@@ -151,7 +199,9 @@ export function GradebookView({
               <tr>
                 <th className="px-4 py-3.5">Fase</th>
                 <th className="px-3 py-3.5 text-right">Sub-Modul</th>
-                <th className="px-3 py-3.5 text-right">Materi ({SCORE_WEIGHTS.lesson})</th>
+                <th className="px-3 py-3.5 text-right">
+                  Materi ({SCORE_WEIGHTS.lesson}/{SCORE_WEIGHTS.lesson + SCORE_WEIGHTS.simulator}*)
+                </th>
                 <th className="px-3 py-3.5 text-right">Sim ({SCORE_WEIGHTS.simulator})</th>
                 <th className="px-3 py-3.5 text-right">Tantangan ({SCORE_WEIGHTS.challenge})</th>
                 <th className="px-3 py-3.5 text-right">Dari Nol ({SCORE_WEIGHTS.scratch})</th>
@@ -162,46 +212,121 @@ export function GradebookView({
               </tr>
             </thead>
             <tbody className="divide-y divide-app-border font-mono tabular-nums">
-              {PHASES.map((phase) => {
-                const b = calculatePhaseBreakdown(
-                  state.phases[phase.id],
-                  phase.handsOnLab.steps.length
-                );
+              {blockSummaries.map((summary) => {
+                const blockTier = getMasteryTier(summary.averageScore);
                 return (
-                  <tr key={phase.id} className="transition-colors hover:bg-app-elevated/60">
-                    <td className="px-4 py-3 font-sans">
-                      <span className="mr-2 font-mono font-semibold text-app-accent">
-                        {String(phase.id).padStart(2, '0')}
-                      </span>
-                      <span className="font-medium text-app-ink">{phase.shortTitle}</span>
-                    </td>
-                    <td className="px-3 py-3 text-right text-app-body">
-                      {b.completedSubmoduleCount}/{SUBMODULES_PER_PHASE}
-                    </td>
-                    <td className="px-3 py-3 text-right text-app-body">{b.lesson}</td>
-                    <td className="px-3 py-3 text-right text-app-body">{b.simulator}</td>
-                    <td className="px-3 py-3 text-right text-app-body">{b.challenge}</td>
-                    <td className="px-3 py-3 text-right text-app-body">{b.scratch}</td>
-                    <td className="px-3 py-3 text-right text-app-success">{b.lab}</td>
-                    <td className="px-3 py-3 text-right text-app-body">{b.quiz}</td>
-                    <td className="px-3 py-3 text-right font-semibold text-app-brand">
-                      {b.total} ({b.grade})
-                    </td>
-                    <td className="px-4 py-3 text-right font-sans">
-                      <button
-                        type="button"
-                        onClick={() => onOpenPhase(phase.id)}
-                        className="text-xs font-medium text-app-brand underline hover:text-app-accent"
+                  <Fragment key={summary.block.id}>
+                    <tr className="border-t border-app-border-strong bg-app-elevated/80">
+                      <td className="px-4 py-2.5 font-sans">
+                        <span className="mr-2 font-mono text-[11px] font-semibold text-app-accent">
+                          Blok {summary.block.id}
+                        </span>
+                        <span className="font-semibold text-app-ink">{summary.block.title}</span>
+                        <span className="ml-2 font-mono text-[11px] text-app-muted">
+                          ({summary.phaseRangeLabel})
+                        </span>
+                      </td>
+                      <td className="px-3 py-2.5 text-right font-semibold text-app-ink">
+                        {summary.completedSubmodules}/{summary.totalSubmodules}
+                      </td>
+                      <td
+                        colSpan={6}
+                        className="px-3 py-2.5 text-right font-sans text-[11px] text-app-muted"
                       >
-                        Buka
-                      </button>
-                    </td>
-                  </tr>
+                        Fase lulus {summary.completedPhases}/{summary.phaseCount} · Praktik laptop{' '}
+                        {summary.completedLabs}/{summary.phaseCount}
+                      </td>
+                      <td className="px-3 py-2.5 text-right font-semibold text-app-accent">
+                        {summary.averageScore} ({blockTier.code})
+                      </td>
+                      <td className="px-4 py-2.5 text-right text-app-muted">—</td>
+                    </tr>
+                    {summary.phases.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={10}
+                          className="px-4 py-3 font-sans text-xs text-app-muted"
+                        >
+                          Belum ada fase pada blok ini.
+                        </td>
+                      </tr>
+                    ) : (
+                      summary.phases.map((phase) => {
+                        const b = calculatePhaseBreakdown(getPhaseProgress(state, phase.id), {
+                          totalLabSteps: phase.labStepCount,
+                          totalSubmodules: phase.submoduleCount,
+                          hasSimulator: phase.hasSimulator,
+                          validSubmoduleIds: phase.submodules.map((s) => s.id),
+                        });
+                        return (
+                          <tr
+                            key={phase.id}
+                            className="transition-colors hover:bg-app-elevated/60"
+                          >
+                            <td className="px-4 py-3 font-sans">
+                              <span className="mr-2 font-mono font-semibold text-app-accent">
+                                {String(phase.id).padStart(2, '0')}
+                              </span>
+                              <span className="font-medium text-app-ink">{phase.shortTitle}</span>
+                              {phase.status === 'draft' && (
+                                <span className="ml-2 rounded border border-app-accent/40 bg-app-accent-soft px-1.5 py-0.5 font-mono text-[10px] text-app-accent">
+                                  Segera hadir
+                                </span>
+                              )}
+                              {phase.status === 'partial' && (
+                                <span className="ml-2 rounded border border-app-border-strong bg-app-elevated px-1.5 py-0.5 font-mono text-[10px] text-app-muted">
+                                  Sebagian
+                                </span>
+                              )}
+                              {phase.status === 'ready' && phase.edition === 'new' && (
+                                <span className="ml-2 rounded border border-app-success-border bg-app-success-soft px-1.5 py-0.5 font-mono text-[10px] text-app-success">
+                                  Kurikulum baru
+                                </span>
+                              )}
+                              {phase.status === 'ready' && phase.edition === 'migrated' && (
+                                <span className="ml-2 rounded border border-app-border bg-app-elevated/70 px-1.5 py-0.5 font-mono text-[10px] text-app-muted">
+                                  Materi pindahan
+                                </span>
+                              )}
+                            </td>
+                            <td className="px-3 py-3 text-right text-app-body">
+                              {b.completedSubmoduleCount}/{phase.submoduleCount}
+                            </td>
+                            <td className="px-3 py-3 text-right text-app-body">{b.lesson}</td>
+                            <td className="px-3 py-3 text-right text-app-body">
+                              {phase.hasSimulator ? b.simulator : '—'}
+                            </td>
+                            <td className="px-3 py-3 text-right text-app-body">{b.challenge}</td>
+                            <td className="px-3 py-3 text-right text-app-body">{b.scratch}</td>
+                            <td className="px-3 py-3 text-right text-app-success">{b.lab}</td>
+                            <td className="px-3 py-3 text-right text-app-body">{b.quiz}</td>
+                            <td className="px-3 py-3 text-right font-semibold text-app-brand">
+                              {b.total} ({b.grade})
+                            </td>
+                            <td className="px-4 py-3 text-right font-sans">
+                              <button
+                                type="button"
+                                onClick={() => onOpenPhase(phase.id)}
+                                className="text-xs font-medium text-app-brand underline hover:text-app-accent"
+                              >
+                                Buka
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </Fragment>
                 );
               })}
             </tbody>
           </table>
         </div>
+        <p className="mt-2.5 text-[11px] leading-relaxed text-app-muted">
+          *Untuk fase tanpa simulator (kolom Sim bertanda &mdash;), bobot {SCORE_WEIGHTS.simulator}{' '}
+          poin simulator dialihkan ke Materi sehingga nilai maksimal Materi menjadi{' '}
+          {SCORE_WEIGHTS.lesson + SCORE_WEIGHTS.simulator} poin dan total tetap 100.
+        </p>
       </section>
 
       <section className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">

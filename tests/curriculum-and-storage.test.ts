@@ -1,36 +1,167 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { PHASES } from '../src/data/curriculum';
+import vm from 'node:vm';
+import { BEGINNER_SUBMODULE_GUIDES } from '../src/data/beginnerGuides';
 import {
+  CURRICULUM_BLOCKS,
+  getCachedPhase,
+  getDefaultSubmoduleId,
+  loadAllPhases,
+  loadPhase,
+  PHASE_META,
+} from '../src/data/curriculum';
+import { HANDS_ON_LABS } from '../src/data/handsOnLabs';
+import {
+  ALL_NEW_PHASE_IDS,
+  LEGACY_PHASE_PRIMARY_MAP,
+  LEGACY_PRIMARY_SUBMODULE_MAP,
+  LEGACY_SUBMODULE_MAP,
+  NEW_PHASE_SIMULATOR_MAP,
+} from '../src/data/legacyIdMap';
+import { PHASE_ARCHITECTURE_GUIDES } from '../src/data/phaseArchitectureGuides';
+import {
+  formatLegacyQuizId,
+  formatLegacySubmoduleId,
+  formatPhaseCode,
+  formatPhaseId,
+  formatQuizId,
+  formatSubmoduleId,
+  isLegacyQuizId,
+  isLegacySubmoduleId,
+  isNewQuizId,
+  isNewSubmoduleId,
+  isValidQuizId,
+  isValidSubmoduleId,
+  parseQuizId,
+  parseSubmoduleId,
+} from '../src/utils/curriculumIds';
+import {
+  compareExpectedOutput,
   diagnoseChallengeMismatch,
+  evaluateScratchRule,
+  extractConsoleOutputLines,
   isRunnableJsFile,
   normalizeChallengeToken,
+  stripBasicTypeScript,
   stripCommentsForRubric,
 } from '../src/utils/codeSandbox';
 import {
+  calculateBlockProgressSummaries,
   calculatePhaseBreakdown,
   createDefaultProgress,
   createEmptyPhaseProgress,
-  SUBMODULES_PER_PHASE,
+  CURRENT_STORAGE_VERSION,
+  formatBlockPhaseRange,
+  migrateProgress,
   TOTAL_PHASES,
+  TOTAL_SUBMODULES,
 } from '../src/utils/storage';
 
-test('curriculum has all 10 phases and 6 submodules per phase', () => {
-  assert.equal(PHASES.length, TOTAL_PHASES);
-  for (let i = 0; i < TOTAL_PHASES; i++) {
-    const phase = PHASES[i];
-    assert.equal(phase.id, i);
-    assert.equal(
-      phase.submodules.length,
-      SUBMODULES_PER_PHASE,
-      `Phase ${i} should have ${SUBMODULES_PER_PHASE} submodules`
-    );
-    assert.ok(phase.handsOnLab.steps.length > 0, `Phase ${i} should have lab steps`);
+test('curriculum phases load dynamically matching PHASE_META counts and lab steps', async () => {
+  const phases = await loadAllPhases();
+  assert.equal(phases.length, PHASE_META.length);
+  assert.equal(PHASE_META.length, TOTAL_PHASES);
+  assert.ok(phases.length >= 10, `Expected at least 10 phases, got ${phases.length}`);
+  assert.equal(
+    TOTAL_SUBMODULES,
+    phases.reduce((sum, phase) => sum + phase.submodules.length, 0)
+  );
+
+  for (let i = 0; i < phases.length; i++) {
+    const phase = phases[i];
+    const meta = PHASE_META[i];
+    assert.equal(phase.id, meta.id);
+    assert.equal(phase.submodules.length, meta.submoduleCount);
+    assert.ok(phase.submodules.length > 0, `Phase ${phase.id} must have submodules`);
+    assert.equal(phase.handsOnLab.steps.length, meta.labStepCount);
+    assert.ok(phase.handsOnLab.steps.length > 0, `Phase ${phase.id} should have lab steps`);
   }
 });
 
-test('all challenge blanks, scratch rules, and quiz answers are valid', () => {
-  for (const phase of PHASES) {
+test('PHASE_META matches dynamically loaded phase modules and loadPhase caches results', async () => {
+  const phases = await loadAllPhases();
+  assert.equal(PHASE_META.length, TOTAL_PHASES);
+  assert.equal(phases.length, PHASE_META.length);
+
+  for (let i = 0; i < TOTAL_PHASES; i++) {
+    const meta = PHASE_META[i];
+    const phase = phases[i];
+    assert.equal(meta.id, phase.id);
+    assert.equal(meta.status, phase.status);
+    assert.equal(meta.layer, phase.layer);
+    assert.equal(meta.title, phase.title);
+    assert.equal(meta.shortTitle, phase.shortTitle);
+    assert.equal(meta.subtitle, phase.subtitle);
+    assert.equal(meta.estimatedMinutes, phase.estimatedMinutes);
+    assert.equal(meta.posMilestone, phase.posMilestone);
+    assert.equal(meta.submoduleCount, phase.submodules.length);
+    assert.equal(meta.labStepCount, phase.handsOnLab.steps.length);
+    assert.equal(meta.quizCount, phase.quiz.length);
+    assert.deepEqual(
+      meta.submodules,
+      phase.submodules.map((sub) => ({ id: sub.id, code: sub.code, title: sub.title }))
+    );
+  }
+
+  const firstLoaded = await loadPhase(0);
+  const cached = getCachedPhase(0);
+  assert.equal(firstLoaded, cached);
+  assert.equal(await loadPhase(0), firstLoaded);
+});
+
+test('curriculum ID helpers format and validate new and legacy IDs', () => {
+  assert.equal(formatPhaseCode(5), '05');
+  assert.equal(formatPhaseCode(12), '12');
+  assert.equal(formatPhaseId(5), 'f05');
+  assert.equal(formatSubmoduleId(5, 3), 'f05-m3');
+  assert.equal(formatQuizId(5, 1), 'f05-q1');
+  assert.equal(formatLegacySubmoduleId(0, 1), 'p0-m1');
+  assert.equal(formatLegacyQuizId(2, 4), 'p2-q4');
+
+  assert.equal(isNewSubmoduleId('f05-m3'), true);
+  assert.equal(isNewSubmoduleId('p0-m1'), false);
+  assert.equal(isLegacySubmoduleId('p0-m1'), true);
+  assert.equal(isLegacySubmoduleId('f05-m3'), false);
+  assert.equal(isValidSubmoduleId('f05-m3'), true);
+  assert.equal(isValidSubmoduleId('p0-m1'), true);
+  assert.equal(isValidSubmoduleId('invalid'), false);
+
+  assert.equal(isNewQuizId('f05-q1'), true);
+  assert.equal(isLegacyQuizId('p0-q1'), true);
+  assert.equal(isValidQuizId('f05-q1'), true);
+  assert.equal(isValidQuizId('p0-q1'), true);
+  assert.equal(isValidQuizId('f5-q1'), false);
+
+  assert.deepEqual(parseSubmoduleId('f05-m3'), {
+    format: 'new',
+    phaseId: 5,
+    submoduleNumber: 3,
+  });
+  assert.deepEqual(parseSubmoduleId('p0-m1'), {
+    format: 'legacy',
+    phaseId: 0,
+    submoduleNumber: 1,
+  });
+  assert.equal(parseSubmoduleId('bad-id'), null);
+
+  assert.deepEqual(parseQuizId('f12-q8'), {
+    format: 'new',
+    phaseId: 12,
+    questionNumber: 8,
+  });
+  assert.deepEqual(parseQuizId('p9-q2'), {
+    format: 'legacy',
+    phaseId: 9,
+    questionNumber: 2,
+  });
+  assert.equal(parseQuizId('bad-id'), null);
+
+  assert.equal(getDefaultSubmoduleId(0), 'f00-m1');
+});
+
+test('all challenge blanks, scratch rules, and quiz answers are valid', async () => {
+  const phases = await loadAllPhases();
+  for (const phase of phases) {
     const blankIds = Object.keys(phase.challenge.blanks);
     assert.ok(blankIds.length > 0, `Phase ${phase.id} challenge must have blanks`);
 
@@ -136,17 +267,2162 @@ test('hands-on labs keep PowerShell 5.1, typecheck, and naming invariants', asyn
   assert.equal(labsSource.includes('docker build -t tokokarsa-pos'), true, 'Phase 08 tests docker build');
   assert.equal(labsSource.includes('docker exec -it tokokarsa-db psql'), true, 'Docker track verifies psql');
 
+  const phaseFiles = fs
+    .readdirSync('src/data/phases')
+    .filter((name) => /^f\d{2}\.ts$/.test(name))
+    .map((name) => `src/data/phases/${name}`);
+  assert.equal(phaseFiles.length, 24, 'Expected 24 phase files f00.ts..f23.ts');
+
   for (const file of [
-    'src/data/phase2.ts',
-    'src/data/phase5.ts',
-    'src/data/phase7.ts',
-    'src/data/phase8.ts',
-    'src/data/phase9.ts',
+    ...phaseFiles,
     'src/data/phaseArchitectureGuides.ts',
+    'src/data/handsOnLabs.ts',
   ]) {
     const content = fs.readFileSync(file, 'utf8');
     assert.equal(content.includes('unit_price_at_sale'), false, `${file} should use unit_price`);
     assert.equal(content.includes('invoice_no'), false, `${file} should use invoice_number`);
     assert.equal(content.includes('executeCheckoutSafe'), false, `${file} should use executePosCheckout`);
+  }
+});
+
+test('all phases have valid blockId and simulator metadata matching PHASE_META', async () => {
+  assert.deepEqual(
+    CURRICULUM_BLOCKS.map((b) => b.id),
+    ['A', 'B', 'C', 'D', 'E', 'F']
+  );
+  const validBlocks = new Set(CURRICULUM_BLOCKS.map((b) => b.id));
+  const phases = await loadAllPhases();
+
+  for (let i = 0; i < phases.length; i++) {
+    const phase = phases[i];
+    const meta = PHASE_META[i];
+    assert.ok(validBlocks.has(meta.blockId), `PHASE_META[${i}] must have valid blockId`);
+    assert.equal(meta.blockId, phase.blockId);
+    assert.equal(meta.simulatorId, phase.simulatorId);
+    assert.equal(meta.hasSimulator, Boolean(phase.simulatorId));
+  }
+});
+
+test('LEGACY_SUBMODULE_MAP covers all 60 legacy submodules with valid new IDs', () => {
+  const expectedLegacyIds: string[] = [];
+  for (let p = 0; p <= 9; p++) {
+    for (let m = 1; m <= 6; m++) {
+      expectedLegacyIds.push(formatLegacySubmoduleId(p, m));
+    }
+  }
+
+  assert.equal(Object.keys(LEGACY_SUBMODULE_MAP).length, 60);
+  for (const legacyId of expectedLegacyIds) {
+    const targets = LEGACY_SUBMODULE_MAP[legacyId];
+    assert.ok(
+      Array.isArray(targets) && targets.length > 0,
+      `Missing mapping for legacy submodule ${legacyId}`
+    );
+    for (const target of targets) {
+      assert.equal(
+        isNewSubmoduleId(target),
+        true,
+        `Target ${target} for ${legacyId} must match new ID format`
+      );
+      const parsed = parseSubmoduleId(target);
+      assert.ok(
+        parsed && parsed.phaseId >= 0 && parsed.phaseId <= 23,
+        `Target ${target} phaseId out of range 0..23`
+      );
+    }
+  }
+
+  for (let p = 0; p <= 9; p++) {
+    const primary = LEGACY_PHASE_PRIMARY_MAP[p];
+    assert.ok(primary >= 0 && primary <= 23);
+    assert.ok(NEW_PHASE_SIMULATOR_MAP[primary], `Primary target ${primary} should have simulator`);
+  }
+});
+
+test('migrateProgress maps legacy v3 (10-phase) progress into 24-phase schema losslessly', () => {
+  const legacyV3 = {
+    version: 3,
+    activePhaseId: 2,
+    activeSubmoduleId: 'p2-m3',
+    activeTab: 'scratch',
+    phases: {
+      0: {
+        lessonRead: false,
+        completedSubmodules: ['p0-m1', 'p0-m2'],
+        simulatorExplored: true,
+        challenge: { answers: { b1: 'const' }, score: 80, passed: true },
+        scratch: { code: 'console.log(1)', score: 90, passed: true },
+        completedLabSteps: ['p0-lab-1', 'p0-lab-2'],
+        quiz: { bestScore: 75, completed: true, lastAnswers: { 'p0-q1': 2 } },
+        notes: 'Catatan fase 0',
+      },
+      1: {
+        lessonRead: true,
+        completedSubmodules: ['p1-m5'],
+        simulatorExplored: true,
+        challenge: { answers: {}, score: 100, passed: true },
+        scratch: { code: '', score: 0, passed: false },
+        completedLabSteps: ['p1-lab-1'],
+        quiz: { bestScore: 88, completed: true, lastAnswers: { 'p1-q2': 1 } },
+        notes: '',
+      },
+      2: {
+        lessonRead: false,
+        completedSubmodules: ['p2-m3'],
+        simulatorExplored: false,
+        challenge: { answers: {}, score: 50, passed: false },
+        scratch: { code: 'const total = 10000;', score: 70, passed: true },
+        completedLabSteps: [],
+        quiz: { bestScore: 60, completed: true, lastAnswers: {} },
+        notes: '',
+      },
+      5: {
+        lessonRead: false,
+        completedSubmodules: ['p5-m6'],
+        simulatorExplored: true,
+        challenge: { answers: { lock: 'FOR UPDATE' }, score: 95, passed: true },
+        scratch: { code: 'BEGIN; COMMIT;', score: 85, passed: true },
+        completedLabSteps: ['p5-lab-1', 'p5-lab-2', 'p5-lab-3'],
+        quiz: { bestScore: 92, completed: true, lastAnswers: { 'p5-q4': 3 } },
+        notes: 'ACID penting',
+      },
+      6: {
+        lessonRead: false,
+        completedSubmodules: ['p6-m1'],
+        simulatorExplored: true,
+        challenge: { answers: {}, score: 100, passed: true },
+        scratch: { code: 'bcrypt.hash', score: 100, passed: true },
+        completedLabSteps: ['p6-lab-1'],
+        quiz: { bestScore: 100, completed: true, lastAnswers: {} },
+        notes: 'Catatan keamanan',
+      },
+    },
+  };
+
+  const migrated = migrateProgress(legacyV3, { targetSchema: 'curriculum-24' });
+  assert.ok(migrated);
+  assert.equal(migrated.version, CURRENT_STORAGE_VERSION);
+  assert.equal(CURRENT_STORAGE_VERSION, 5);
+  assert.equal(Object.keys(migrated.phases).length, ALL_NEW_PHASE_IDS.length);
+
+  // p0-m1 -> f00-m5, f09-m4, f16-m1
+  assert.ok(migrated.phases[0].completedSubmodules.includes('f00-m5'));
+  assert.ok(migrated.phases[9].completedSubmodules.includes('f09-m4'));
+  assert.ok(migrated.phases[16].completedSubmodules.includes('f16-m1'));
+  // p0-m2 -> f14-m2
+  assert.ok(migrated.phases[14].completedSubmodules.includes('f14-m2'));
+  // p1-m5 -> f04-m1..m6
+  assert.deepEqual(migrated.phases[4].completedSubmodules, [
+    'f04-m1',
+    'f04-m2',
+    'f04-m3',
+    'f04-m4',
+    'f04-m5',
+    'f04-m6',
+  ]);
+  // p2-m3 -> f06-m6, f06-m7, f09-m3
+  assert.ok(migrated.phases[6].completedSubmodules.includes('f06-m6'));
+  assert.ok(migrated.phases[6].completedSubmodules.includes('f06-m7'));
+  assert.ok(migrated.phases[9].completedSubmodules.includes('f09-m3'));
+  // p6-m1 -> f17-m1
+  assert.ok(migrated.phases[17].completedSubmodules.includes('f17-m1'));
+
+  // No duplicate submodule IDs anywhere
+  for (const id of ALL_NEW_PHASE_IDS) {
+    const subs = migrated.phases[id].completedSubmodules;
+    assert.equal(new Set(subs).size, subs.length, `Duplicate submodules in phase ${id}`);
+  }
+
+  // Phase-level progress preserved at primary target phases (including lab steps & exercise keys)
+  assert.equal(migrated.phases[16].simulatorExplored, true);
+  assert.equal(migrated.phases[16].challenge.score, 80);
+  assert.equal(migrated.phases[16].scratch.score, 90);
+  assert.deepEqual(migrated.phases[16].completedLabSteps, ['f16-lab-1', 'f16-lab-2']);
+  assert.equal(migrated.phases[16].quiz.bestScore, 75);
+  assert.equal(migrated.phases[16].quiz.lastAnswers['f16-q1'], 2);
+  assert.equal(migrated.phases[16].notes, 'Catatan fase 0');
+
+  assert.equal(migrated.phases[15].challenge.score, 95);
+  assert.equal(migrated.phases[15].quiz.bestScore, 92);
+  assert.equal(migrated.phases[15].quiz.lastAnswers['f15-q4'], 3);
+  assert.equal(migrated.phases[15].notes, 'ACID penting');
+
+  assert.equal(migrated.phases[17].quiz.bestScore, 100);
+  assert.equal(migrated.phases[17].notes, 'Catatan keamanan');
+
+  // Active pointer mapped cleanly to primary submodule ID (p2-m3 -> f09-m3)
+  assert.equal(migrated.activePhaseId, 9);
+  assert.equal(migrated.activeSubmoduleId, 'f09-m3');
+  assert.equal(migrated.activeTab, 'scratch');
+
+  // Idempotency: migrating v4 output again preserves exact state
+  const remigrated = migrateProgress(migrated, { targetSchema: 'curriculum-24' });
+  assert.deepEqual(remigrated, migrated);
+});
+
+test('migrateProgress supports legacy v2 (8-phase) and rejects invalid payloads', () => {
+  assert.equal(migrateProgress(null), null);
+  assert.equal(migrateProgress({}), null);
+
+  const legacyV2 = {
+    version: 2,
+    activePhaseId: 8,
+    activeSubmoduleId: 'p8-m1',
+    activeTab: 'quiz',
+    phases: {
+      1: { lessonRead: true, completedSubmodules: [], quiz: { bestScore: 80, completed: true, lastAnswers: {} } },
+      7: { lessonRead: false, completedSubmodules: ['p8-m1'], quiz: { bestScore: 70, completed: true, lastAnswers: {} } },
+      8: { lessonRead: false, completedSubmodules: ['p9-m1'], notes: 'AI notes' },
+    },
+  };
+
+  const toLegacy10 = migrateProgress(legacyV2, { targetSchema: 'legacy-10' });
+  assert.ok(toLegacy10);
+  assert.equal(toLegacy10.version, CURRENT_STORAGE_VERSION);
+  assert.equal(toLegacy10.activePhaseId, 9);
+  assert.equal(toLegacy10.phases[1].completedSubmodules.length, 6);
+  assert.equal(toLegacy10.phases[8].quiz.bestScore, 70);
+  assert.equal(toLegacy10.phases[9].notes, 'AI notes');
+
+  const toNew24 = migrateProgress(legacyV2, { targetSchema: 'curriculum-24' });
+  assert.ok(toNew24);
+  assert.equal(toNew24.phases[21].quiz.bestScore, 70);
+  assert.equal(toNew24.phases[22].notes, 'AI notes');
+  assert.ok(toNew24.phases[8].completedSubmodules.includes('f08-m1'));
+  assert.ok(toNew24.phases[22].completedSubmodules.includes('f22-m1'));
+});
+
+test('calculatePhaseBreakdown allows phases without simulator to reach 100/100', () => {
+  const fullNoSim = {
+    lessonRead: true,
+    completedSubmodules: ['f02-m1', 'f02-m2', 'f02-m3', 'f02-m4', 'f02-m5', 'f02-m6'],
+    simulatorExplored: false,
+    challenge: { answers: {}, score: 100, passed: true },
+    scratch: { code: 'ok', score: 100, passed: true },
+    completedLabSteps: ['s1', 's2', 's3'],
+    quiz: { bestScore: 100, completed: true, lastAnswers: {} },
+    notes: '',
+  };
+
+  const breakdown = calculatePhaseBreakdown(fullNoSim, {
+    totalLabSteps: 3,
+    totalSubmodules: 6,
+    hasSimulator: false,
+  });
+  assert.equal(breakdown.simulator, 0);
+  assert.equal(breakdown.lesson, 20);
+  assert.equal(breakdown.total, 100);
+  assert.equal(breakdown.grade, 'S');
+});
+
+test('extractConsoleOutputLines and compareExpectedOutput validate exercise output accurately', () => {
+  const logs = [
+    { level: 'warn' as const, text: 'abaikan warning' },
+    { level: 'log' as const, text: 'Harga asli: 45000\r\nHarga promo: 39000  ' },
+    { level: 'error' as const, text: 'abaikan error' },
+  ];
+
+  assert.deepEqual(extractConsoleOutputLines(logs), ['Harga asli: 45000', 'Harga promo: 39000']);
+
+  const okResult = compareExpectedOutput(logs, ['Harga asli: 45000', 'Harga promo: 39000']);
+  assert.equal(okResult.passed, true);
+  assert.equal(okResult.mismatchSummary, undefined);
+
+  const emptyResult = compareExpectedOutput([], ['Baris 1']);
+  assert.equal(emptyResult.passed, false);
+  assert.equal(emptyResult.firstMismatchIndex, 0);
+  assert.ok(emptyResult.mismatchSummary?.includes('console.log'));
+
+  const mismatchResult = compareExpectedOutput(
+    [
+      { level: 'log', text: 'Harga asli: 39000' },
+      { level: 'log', text: 'Harga promo: 39000' },
+    ],
+    ['Harga asli: 45000', 'Harga promo: 39000']
+  );
+  assert.equal(mismatchResult.passed, false);
+  assert.equal(mismatchResult.firstMismatchIndex, 0);
+  assert.ok(mismatchResult.mismatchSummary?.includes('Baris 1'));
+
+  const tooFewResult = compareExpectedOutput(
+    [{ level: 'log', text: 'Harga asli: 45000' }],
+    ['Harga asli: 45000', 'Harga promo: 39000']
+  );
+  assert.equal(tooFewResult.passed, false);
+  assert.equal(tooFewResult.firstMismatchIndex, 1);
+  assert.ok(tooFewResult.mismatchSummary?.includes('kurang'));
+
+  const tooManyResult = compareExpectedOutput(
+    [
+      { level: 'log', text: 'Harga asli: 45000' },
+      { level: 'log', text: 'Harga promo: 39000' },
+      { level: 'log', text: 'Tambahan' },
+    ],
+    ['Harga asli: 45000', 'Harga promo: 39000']
+  );
+  assert.equal(tooManyResult.passed, false);
+  assert.equal(tooManyResult.firstMismatchIndex, 2);
+  assert.ok(tooManyResult.mismatchSummary?.includes('kelebihan'));
+});
+
+test('stripBasicTypeScript preserves plain JS object literals and strips TS parameter types', () => {
+  const objCode = 'const kopi = { name: "Arabika", price: 45000 };';
+  const strippedObj = stripBasicTypeScript(objCode);
+  assert.equal(strippedObj.includes('name: "Arabika"'), true);
+  assert.equal(strippedObj.includes('price: 45000'), true);
+
+  const fnCode = 'function calc(price: number, qty: number): number { return price * qty; }';
+  const strippedFn = stripBasicTypeScript(fnCode);
+  assert.equal(strippedFn.includes(': number'), false);
+  assert.equal(strippedFn.includes('function calc(price, qty) {'), true);
+
+  const arrowCode = 'const add = (a: number, b: number): number => a + b;';
+  const strippedArrow = stripBasicTypeScript(arrowCode);
+  assert.equal(strippedArrow.includes(': number'), false);
+  assert.equal(strippedArrow.includes('(a, b)'), true);
+
+  const destructuredCode = 'const read = ({ name, price }) => name + price;';
+  const strippedDestructured = stripBasicTypeScript(destructuredCode);
+  assert.equal(strippedDestructured.includes('{ name, price }'), true);
+});
+
+function executeInTestVm(code: string): Array<{ level: 'log' | 'warn' | 'error'; text: string }> {
+  const logs: Array<{ level: 'log' | 'warn' | 'error'; text: string }> = [];
+  const formatArg = (arg: unknown): string => {
+    if (typeof arg === 'string') return arg;
+    if (arg === undefined) return 'undefined';
+    if (typeof arg === 'number' && Number.isNaN(arg)) return 'NaN';
+    try {
+      return JSON.stringify(arg);
+    } catch {
+      return String(arg);
+    }
+  };
+  const sandboxConsole = {
+    log: (...args: unknown[]) => logs.push({ level: 'log', text: args.map(formatArg).join(' ') }),
+    info: (...args: unknown[]) => logs.push({ level: 'log', text: args.map(formatArg).join(' ') }),
+    warn: (...args: unknown[]) => logs.push({ level: 'warn', text: args.map(formatArg).join(' ') }),
+    error: (...args: unknown[]) => logs.push({ level: 'error', text: args.map(formatArg).join(' ') }),
+  };
+
+  vm.runInNewContext(code, { console: sandboxConsole, Math, JSON, Number, String, Array, Object }, { timeout: 2000 });
+  return logs;
+}
+
+test('all PracticeExercise solutions execute cleanly and match expectedOutput while starterCode does not pass', async () => {
+  const phases = await loadAllPhases();
+  const seenIds = new Set<string>();
+  let totalExercises = 0;
+
+  for (const phase of phases) {
+    for (const sub of phase.submodules) {
+      for (const ex of sub.exercises ?? []) {
+        totalExercises++;
+        assert.equal(seenIds.has(ex.id), false, `Duplicate exercise ID: ${ex.id}`);
+        seenIds.add(ex.id);
+        assert.ok([1, 2, 3].includes(ex.difficulty), `${ex.id} difficulty must be 1, 2, or 3`);
+        assert.ok(ex.hints.length >= 1, `${ex.id} must have at least 1 hint`);
+        assert.ok(ex.expectedOutput.length >= 1, `${ex.id} must have expectedOutput`);
+
+        const solutionLogs = executeInTestVm(ex.solution);
+        const solutionCmp = compareExpectedOutput(solutionLogs, ex.expectedOutput);
+        assert.equal(
+          solutionCmp.passed,
+          true,
+          `${ex.id} solution output mismatch: ${solutionCmp.mismatchSummary ?? 'unknown'}`
+        );
+
+        const starterLogs = executeInTestVm(ex.starterCode);
+        const starterCmp = compareExpectedOutput(starterLogs, ex.expectedOutput);
+        assert.equal(
+          starterCmp.passed,
+          false,
+          `${ex.id} starterCode should not already pass expectedOutput`
+        );
+      }
+    }
+  }
+
+  assert.ok(totalExercises >= 2, `Expected at least 2 exercises, got ${totalExercises}`);
+});
+
+test('migrateProgress preserves and sanitizes exercise progress across schemas', () => {
+  const payload = {
+    version: 4,
+    activePhaseId: 2,
+    activeSubmoduleId: 'p2-m1',
+    activeTab: 'lesson',
+    phases: {
+      2: {
+        completedSubmodules: ['p2-m1'],
+        exercises: {
+          'p2-m1-ex1': {
+            code: 'const x = 1;',
+            attempts: 2.9,
+            passed: true,
+            lastOutput: ['Harga asli: 45000', 123 as unknown as string, 'Harga promo: 39000'],
+          },
+          'p2-m1-ex2': {
+            code: 'const y = 2;',
+            attempts: -5,
+            passed: false,
+          },
+          badEntry: 'not-an-object',
+        },
+      },
+    },
+  };
+
+  const legacy = migrateProgress(payload, { targetSchema: 'legacy-10' });
+  assert.ok(legacy);
+  assert.deepEqual(legacy.phases[2].exercises, {
+    'p2-m1-ex1': {
+      code: 'const x = 1;',
+      attempts: 2,
+      passed: true,
+      lastOutput: ['Harga asli: 45000', 'Harga promo: 39000'],
+    },
+    'p2-m1-ex2': {
+      code: 'const y = 2;',
+      attempts: 0,
+      passed: false,
+    },
+  });
+
+  const newSchema = migrateProgress(payload, { targetSchema: 'curriculum-24' });
+  assert.ok(newSchema);
+  assert.deepEqual(newSchema.phases[9].exercises, {
+    'f09-m1-ex1': legacy.phases[2].exercises!['p2-m1-ex1'],
+    'f09-m1-ex2': legacy.phases[2].exercises!['p2-m1-ex2'],
+  });
+});
+
+test('all phase, submodule, quiz, lab step, and exercise IDs are globally unique and valid', async () => {
+  const phases = await loadAllPhases();
+  const phaseIds = new Set<number>();
+  const submoduleIds = new Set<string>();
+  const quizIds = new Set<string>();
+  const labStepIds = new Set<string>();
+  const exerciseIds = new Set<string>();
+
+  for (const phase of phases) {
+    assert.equal(phaseIds.has(phase.id), false, `Duplicate phase ID: ${phase.id}`);
+    phaseIds.add(phase.id);
+
+    for (const sub of phase.submodules) {
+      assert.equal(isValidSubmoduleId(sub.id), true, `Invalid submodule ID: ${sub.id}`);
+      assert.equal(submoduleIds.has(sub.id), false, `Duplicate submodule ID: ${sub.id}`);
+      submoduleIds.add(sub.id);
+
+      for (const ex of sub.exercises ?? []) {
+        assert.equal(exerciseIds.has(ex.id), false, `Duplicate exercise ID: ${ex.id}`);
+        exerciseIds.add(ex.id);
+      }
+    }
+
+    for (const q of phase.quiz) {
+      assert.equal(isValidQuizId(q.id), true, `Invalid quiz ID: ${q.id}`);
+      assert.equal(quizIds.has(q.id), false, `Duplicate quiz ID: ${q.id}`);
+      quizIds.add(q.id);
+    }
+
+    for (const step of phase.handsOnLab.steps) {
+      assert.equal(labStepIds.has(step.id), false, `Duplicate lab step ID: ${step.id}`);
+      labStepIds.add(step.id);
+    }
+  }
+
+  assert.equal(phaseIds.size, phases.length);
+  assert.equal(submoduleIds.size, TOTAL_SUBMODULES);
+});
+
+test('every phase belongs to a valid block A-F in monotonic block order', async () => {
+  const blockOrder = new Map(CURRICULUM_BLOCKS.map((block, idx) => [block.id, idx]));
+  const phases = await loadAllPhases();
+  let prevOrder = -1;
+
+  for (let i = 0; i < phases.length; i++) {
+    const phase = phases[i];
+    const meta = PHASE_META[i];
+    assert.equal(phase.blockId, meta.blockId);
+    const currentOrder = blockOrder.get(phase.blockId);
+    assert.notEqual(currentOrder, undefined, `Phase ${phase.id} has unknown blockId ${phase.blockId}`);
+    assert.ok(
+      (currentOrder as number) >= prevOrder,
+      `Phase ${phase.id} (block ${phase.blockId}) appears out of block order`
+    );
+    prevOrder = currentOrder as number;
+  }
+
+  const summaries = calculateBlockProgressSummaries(createDefaultProgress());
+  assert.equal(
+    summaries.reduce((sum, s) => sum + s.phaseCount, 0),
+    TOTAL_PHASES
+  );
+  assert.equal(
+    summaries.reduce((sum, s) => sum + s.totalSubmodules, 0),
+    TOTAL_SUBMODULES
+  );
+});
+
+test('calculateBlockProgressSummaries aggregates block scores, submodules, labs, and handles empty blocks', () => {
+  const state = createDefaultProgress();
+  const emptySummaries = calculateBlockProgressSummaries(state);
+  assert.equal(emptySummaries.length, CURRICULUM_BLOCKS.length);
+  for (const s of emptySummaries) {
+    assert.equal(s.averageScore, 0);
+    assert.equal(s.completedPhases, 0);
+    assert.equal(s.completedSubmodules, 0);
+    assert.equal(s.completedLabs, 0);
+    assert.ok(s.phaseRangeLabel.length > 0);
+  }
+
+  const phase9Meta = PHASE_META.find((m) => m.id === 9)!;
+  const phase10Meta = PHASE_META.find((m) => m.id === 10)!;
+  const phase11Meta = PHASE_META.find((m) => m.id === 11)!;
+  const phase12Meta = PHASE_META.find((m) => m.id === 12)!;
+  state.phases[9] = {
+    lessonRead: true,
+    completedSubmodules: phase9Meta.submodules.map((s) => s.id),
+    simulatorExplored: phase9Meta.hasSimulator,
+    challenge: { answers: {}, score: 100, passed: true },
+    scratch: { code: 'done', score: 100, passed: true },
+    completedLabSteps: Array.from({ length: phase9Meta.labStepCount }, (_, idx) => `lab-${idx}`),
+    quiz: { bestScore: 100, completed: true, lastAnswers: {} },
+    notes: '',
+  };
+
+  const updatedSummaries = calculateBlockProgressSummaries(state);
+  const blockC = updatedSummaries.find((s) => s.block.id === 'C')!;
+  assert.equal(blockC.phaseCount, 4);
+  assert.equal(blockC.completedPhases, 1);
+  assert.equal(blockC.completedSubmodules, phase9Meta.submoduleCount);
+  assert.equal(
+    blockC.totalSubmodules,
+    phase9Meta.submoduleCount +
+      phase10Meta.submoduleCount +
+      phase11Meta.submoduleCount +
+      phase12Meta.submoduleCount
+  );
+  assert.equal(blockC.completedLabs, 1);
+  assert.equal(blockC.averageScore, 25);
+  assert.equal(blockC.phaseRangeLabel, 'Fase 09–12');
+
+  const syntheticEmpty = calculateBlockProgressSummaries(state, CURRICULUM_BLOCKS, []);
+  for (const s of syntheticEmpty) {
+    assert.equal(s.phaseCount, 0);
+    assert.equal(s.averageScore, 0);
+    assert.equal(s.phaseRangeLabel, 'Segera hadir');
+  }
+
+  assert.equal(formatBlockPhaseRange([]), 'Segera hadir');
+  assert.equal(formatBlockPhaseRange([phase9Meta]), 'Fase 09');
+  assert.equal(formatBlockPhaseRange([phase9Meta, phase12Meta]), 'Fase 09–12');
+});
+
+test('S05 renumbering yields 24 phases with all new IDs, 60 mapped submodules, guides, labs, and simulators', async () => {
+  const phases = await loadAllPhases();
+  assert.equal(phases.length, 24);
+  assert.deepEqual(
+    phases.map((p) => p.id),
+    Array.from({ length: 24 }, (_, idx) => idx)
+  );
+
+  const allSubIds = new Set<string>();
+  let readyCount = 0;
+  let partialCount = 0;
+  let draftCount = 0;
+
+  for (const phase of phases) {
+    if (phase.status === 'ready') {
+      readyCount++;
+      if (NEW_PHASE_SIMULATOR_MAP[phase.id]) {
+        assert.ok(phase.simulatorId, `Ready phase ${phase.id} must have simulatorId`);
+      }
+      assert.ok(HANDS_ON_LABS[phase.id], `Ready phase ${phase.id} must exist in HANDS_ON_LABS`);
+      assert.ok(
+        PHASE_ARCHITECTURE_GUIDES[phase.id],
+        `Ready phase ${phase.id} must exist in PHASE_ARCHITECTURE_GUIDES`
+      );
+      assert.ok(phase.quiz.length >= 8, `Ready phase ${phase.id} must have at least 8 quiz questions`);
+    } else {
+      if (phase.status === 'partial') partialCount++;
+      if (phase.status === 'draft') draftCount++;
+      assert.equal(phase.simulatorId, undefined, `Non-ready phase ${phase.id} should not have simulatorId`);
+    }
+
+    for (const sub of phase.submodules) {
+      assert.equal(isNewSubmoduleId(sub.id), true, `Submodule ${sub.id} must use new fXX-mY format`);
+      allSubIds.add(sub.id);
+    }
+    for (const q of phase.quiz) {
+      assert.equal(isNewQuizId(q.id), true, `Quiz ${q.id} must use new fXX-qN format`);
+    }
+  }
+
+  assert.equal(readyCount, 16);
+  assert.equal(partialCount, 8);
+  assert.equal(draftCount, 0);
+
+  const primaryTargets = Object.values(LEGACY_PRIMARY_SUBMODULE_MAP);
+  assert.equal(primaryTargets.length, 60);
+  for (const targetSubId of primaryTargets) {
+    assert.equal(allSubIds.has(targetSubId), true, `Missing migrated submodule ${targetSubId}`);
+    assert.ok(
+      BEGINNER_SUBMODULE_GUIDES[targetSubId],
+      `Missing beginner guide for migrated submodule ${targetSubId}`
+    );
+  }
+});
+
+test('F05 (S06) meets Definition of Done: 7 submodules, 30 runnable exercises, beginner guides, lab, scratch mission, and 10 quiz questions', async () => {
+  const phase5 = await loadPhase(5);
+  assert.equal(phase5.status, 'ready');
+  assert.equal(phase5.blockId, 'B');
+  assert.equal(phase5.submodules.length, 7);
+  assert.equal(phase5.handsOnLab.steps.length, 4);
+  assert.equal(phase5.quiz.length, 10);
+  assert.ok(PHASE_ARCHITECTURE_GUIDES[5]);
+
+  let f05ExerciseCount = 0;
+  const forbiddenPatterns = [/\bfunction\s+/, /=>/, /\bdocument\./, /\bfetch\s*\(/, /\basync\s+/];
+
+  for (const sub of phase5.submodules) {
+    assert.ok(
+      BEGINNER_SUBMODULE_GUIDES[sub.id],
+      `Missing beginner guide for F05 submodule ${sub.id}`
+    );
+    assert.ok(
+      (sub.pitfalls?.length ?? 0) >= 2,
+      `F05 submodule ${sub.id} must have at least 2 pitfalls`
+    );
+    assert.ok(
+      (sub.exercises?.length ?? 0) >= 3,
+      `F05 submodule ${sub.id} must have at least 3 exercises`
+    );
+
+    const snippet = sub.dissectedCode.lines.map((line) => line.code).join('\n');
+    for (const pattern of forbiddenPatterns) {
+      assert.equal(
+        pattern.test(snippet),
+        false,
+        `F05 ${sub.id} dissectedCode should not use advanced syntax ${pattern}`
+      );
+    }
+    const dissectedLogs = executeInTestVm(snippet);
+    assert.ok(dissectedLogs.length >= 1, `F05 ${sub.id} dissectedCode should produce console output`);
+
+    for (const ex of sub.exercises ?? []) {
+      f05ExerciseCount++;
+      for (const pattern of forbiddenPatterns) {
+        assert.equal(
+          pattern.test(ex.solution),
+          false,
+          `F05 ${ex.id} solution should not use advanced syntax ${pattern}`
+        );
+        assert.equal(
+          pattern.test(ex.starterCode),
+          false,
+          `F05 ${ex.id} starterCode should not use advanced syntax ${pattern}`
+        );
+      }
+    }
+  }
+
+  assert.equal(f05ExerciseCount, 30);
+
+  for (const pattern of forbiddenPatterns) {
+    assert.equal(
+      pattern.test(phase5.scratchMission.solutionCode),
+      false,
+      `F05 scratchMission solution should not use advanced syntax ${pattern}`
+    );
+  }
+  const scratchLogs = executeInTestVm(phase5.scratchMission.solutionCode);
+  const scratchCmp = compareExpectedOutput(scratchLogs, phase5.scratchMission.expectedOutput);
+  assert.equal(
+    scratchCmp.passed,
+    true,
+    `F05 scratchMission output mismatch: ${scratchCmp.mismatchSummary ?? 'unknown'}`
+  );
+
+  const strippedScratch = stripCommentsForRubric(phase5.scratchMission.solutionCode).toLowerCase();
+  for (const rule of phase5.scratchMission.rules) {
+    assert.equal(
+      rule.anyPatterns.some((pat) => strippedScratch.includes(pat.toLowerCase())),
+      true,
+      `F05 scratchMission solution must satisfy rule ${rule.id} (${rule.label})`
+    );
+  }
+
+  const labSnippet2 = phase5.handsOnLab.steps[1].fileSnippets?.[0]?.code ?? '';
+  const labSnippet3 = phase5.handsOnLab.steps[2].fileSnippets?.[0]?.code ?? '';
+  assert.ok(executeInTestVm(labSnippet2).length >= 6);
+  assert.ok(executeInTestVm(labSnippet3).some((entry) => entry.text.includes('Rp 99900')));
+
+  // Anti-cheat: f05-m4-ex3 must FAIL if Math.round() is removed
+  const ex43 = phase5.submodules[3].exercises?.find((e) => e.id === 'f05-m4-ex3');
+  assert.ok(ex43);
+  const withoutRound = ex43.solution.replace('Math.round(harga * 0.11)', 'harga * 0.11');
+  const withoutRoundLogs = executeInTestVm(withoutRound);
+  assert.equal(
+    compareExpectedOutput(withoutRoundLogs, ex43.expectedOutput).passed,
+    false,
+    'f05-m4-ex3 must fail without Math.round()'
+  );
+  // Anti-cheat: scratchMission r5 must not pass on subtotal >= 100000 alone, and r6 requires backtick
+  const r5 = phase5.scratchMission.rules.find((r) => r.id === 'r5');
+  const r6 = phase5.scratchMission.rules.find((r) => r.id === 'r6');
+  assert.ok(r5 && r6);
+  assert.equal(
+    r5.anyPatterns.some((pat) => 'if (subtotal >= 100000) {}'.includes(pat.toLowerCase())),
+    false,
+    'r5 must not falsely match subtotal >= 100000'
+  );
+  assert.equal(
+    r6.anyPatterns.some((pat) => 'console.log("Total: Rp ${total}");'.includes(pat.toLowerCase())),
+    false,
+    'r6 must not falsely match plain double-quoted string with ${...}'
+  );
+});
+
+test('S06-fix: legacy v4 (10-phase) progress without completedSubmodules migrates cleanly and filters phantom submodule counts', () => {
+  const legacyV4NoSubs = {
+    version: 4,
+    activePhaseId: 2,
+    activeSubmoduleId: 'p2-m1',
+    activeTab: 'quiz',
+    phases: {
+      2: {
+        lessonRead: false,
+        completedSubmodules: [],
+        simulatorExplored: true,
+        challenge: { answers: {}, score: 100, passed: true },
+        scratch: { code: 'const x = 1;', score: 100, passed: true },
+        exercises: { 'p2-m1-ex1': { code: 'sol', attempts: 1, passed: true } },
+        completedLabSteps: ['p2-lab-1'],
+        quiz: { bestScore: 100, completed: true, lastAnswers: { 'p2-q1': 0 } },
+        notes: 'Catatan JS lama',
+      },
+    },
+  };
+
+  const mig = migrateProgress(legacyV4NoSubs, { targetSchema: 'curriculum-24' });
+  assert.ok(mig);
+  assert.equal(mig.version, 5);
+  assert.equal(mig.activePhaseId, 9);
+  assert.equal(mig.activeSubmoduleId, 'f09-m1');
+  assert.equal(mig.phases[2].quiz.bestScore, 0);
+  assert.equal(mig.phases[9].quiz.bestScore, 100);
+  assert.equal(mig.phases[9].quiz.lastAnswers['f09-q1'], 0);
+  assert.deepEqual(mig.phases[9].completedLabSteps, ['f09-lab-1']);
+  assert.deepEqual(mig.phases[2].exercises, {});
+  assert.ok(mig.phases[9].exercises?.['f09-m1-ex1']);
+
+  // Fallback activeSubmoduleId for phases whose first submodule isn't m1 (or invalid ID)
+  const fallbackF02 = migrateProgress(
+    { version: 5, activePhaseId: 2, activeSubmoduleId: 'f02-m99', phases: {} },
+    { targetSchema: 'curriculum-24' }
+  );
+  assert.equal(fallbackF02?.activeSubmoduleId, 'f02-m1');
+  const fallbackF03 = migrateProgress(
+    { version: 5, activePhaseId: 3, activeSubmoduleId: 'f03-m99', phases: {} },
+    { targetSchema: 'curriculum-24' }
+  );
+  assert.equal(fallbackF03?.activeSubmoduleId, 'f03-m1');
+  const fallbackF04 = migrateProgress(
+    { version: 5, activePhaseId: 4, activeSubmoduleId: 'f04-m99', phases: {} },
+    { targetSchema: 'curriculum-24' }
+  );
+  assert.equal(fallbackF04?.activeSubmoduleId, 'f04-m1');
+  const fallbackF10 = migrateProgress(
+    { version: 5, activePhaseId: 10, activeSubmoduleId: 'f10-m1', phases: {} },
+    { targetSchema: 'curriculum-24' }
+  );
+  assert.equal(fallbackF10?.activeSubmoduleId, 'f10-m3');
+
+  // calculatePhaseBreakdown ignores phantom migrated submodule IDs not in phase metadata
+  const f00Meta = PHASE_META.find((m) => m.id === 0)!;
+  const phantomProgress = {
+    ...createEmptyPhaseProgress(),
+    completedSubmodules: ['f00-m99'],
+  };
+  const breakdown = calculatePhaseBreakdown(phantomProgress, {
+    totalLabSteps: f00Meta.labStepCount,
+    totalSubmodules: f00Meta.submoduleCount,
+    hasSimulator: f00Meta.hasSimulator,
+    validSubmoduleIds: f00Meta.submodules.map((s) => s.id),
+  });
+  assert.equal(breakdown.completedSubmoduleCount, 0);
+  assert.equal(breakdown.lesson, 0);
+});
+
+test('F06 (S07) meets Definition of Done: 8 submodules, 32 runnable exercises, beginner guides, lab, challenge, scratch mission, and 10 quiz questions', async () => {
+  const phase6 = await loadPhase(6);
+  assert.equal(phase6.status, 'ready');
+  assert.equal(phase6.blockId, 'B');
+  assert.equal(phase6.submodules.length, 8);
+  assert.equal(phase6.handsOnLab.steps.length, 4);
+  assert.equal(phase6.quiz.length, 10);
+  assert.ok(PHASE_ARCHITECTURE_GUIDES[6]);
+
+  const forbiddenGlobalPatterns = [
+    /\bdocument\./,
+    /\bwindow\./,
+    /\blocalStorage\b/,
+    /\bJSON\.stringify\b/,
+    /\bJSON\.parse\b/,
+    /\bfetch\s*\(/,
+    /\basync\s+/,
+    /\bawait\s+/,
+    /\bimport\s+/,
+    /\bexport\s+/,
+    /\?\./,
+    /\?\?/,
+    /\[\s*\.\.\./,
+    /\{\s*\.\.\./,
+    /\(\s*\.\.\./,
+    /\bMath\.max\s*\(\s*\.\.\./,
+    /\bconst\s*\{/,
+    /\bconst\s*\[/,
+  ];
+  const arrayCallbackMethodPattern = /\.(map|filter|reduce|find|forEach|some|every)\s*\(/;
+
+  let f06ExerciseCount = 0;
+
+  for (let idx = 0; idx < phase6.submodules.length; idx++) {
+    const sub = phase6.submodules[idx];
+    assert.ok(
+      BEGINNER_SUBMODULE_GUIDES[sub.id],
+      `Missing beginner guide for F06 submodule ${sub.id}`
+    );
+    assert.ok(
+      (sub.pitfalls?.length ?? 0) >= 2,
+      `F06 submodule ${sub.id} must have at least 2 pitfalls`
+    );
+    assert.ok(
+      (sub.exercises?.length ?? 0) >= 3,
+      `F06 submodule ${sub.id} must have at least 3 exercises`
+    );
+
+    const snippet = sub.dissectedCode.lines.map((line) => line.code).join('\n');
+    const codeOnlySnippet = stripCommentsForRubric(snippet);
+    for (const pattern of forbiddenGlobalPatterns) {
+      assert.equal(
+        pattern.test(codeOnlySnippet),
+        false,
+        `F06 ${sub.id} dissectedCode should not use forbidden syntax ${pattern}`
+      );
+    }
+    if (idx === 0) {
+      assert.equal(/=>/.test(codeOnlySnippet), false, 'f06-m1 dissectedCode must not use arrow =>');
+      assert.equal(/\[/.test(codeOnlySnippet), false, 'f06-m1 dissectedCode must not use arrays');
+    }
+    if (idx <= 4) {
+      assert.equal(
+        arrayCallbackMethodPattern.test(codeOnlySnippet),
+        false,
+        `F06 ${sub.id} dissectedCode must not use array callback methods before 06.6`
+      );
+    }
+
+    const dissectedLogs = executeInTestVm(snippet);
+    assert.ok(dissectedLogs.length >= 1, `F06 ${sub.id} dissectedCode should produce console output`);
+
+    for (const ex of sub.exercises ?? []) {
+      f06ExerciseCount++;
+      const solOnly = stripCommentsForRubric(ex.solution);
+      const startOnly = stripCommentsForRubric(ex.starterCode);
+
+      for (const pattern of forbiddenGlobalPatterns) {
+        assert.equal(
+          pattern.test(solOnly),
+          false,
+          `F06 ${ex.id} solution should not use forbidden syntax ${pattern}`
+        );
+        assert.equal(
+          pattern.test(startOnly),
+          false,
+          `F06 ${ex.id} starterCode should not use forbidden syntax ${pattern}`
+        );
+      }
+
+      if (idx === 0) {
+        assert.equal(/=>/.test(solOnly), false, `F06 ${ex.id} must not use arrow =>`);
+        assert.equal(/\[/.test(solOnly), false, `F06 ${ex.id} must not use arrays`);
+      }
+      if (idx <= 4) {
+        assert.equal(
+          arrayCallbackMethodPattern.test(solOnly),
+          false,
+          `F06 ${ex.id} must not use array callback methods before 06.6`
+        );
+      }
+
+      // Ensure stripBasicTypeScript (used in browser sandbox) keeps solution working
+      const strippedLogs = executeInTestVm(stripBasicTypeScript(ex.solution));
+      const strippedCmp = compareExpectedOutput(strippedLogs, ex.expectedOutput);
+      assert.equal(
+        strippedCmp.passed,
+        true,
+        `F06 ${ex.id} failed after stripBasicTypeScript: ${strippedCmp.mismatchSummary ?? 'unknown'}`
+      );
+    }
+  }
+
+  assert.equal(f06ExerciseCount, 32);
+
+  // Verify challenge assembly executes and matches expectedOutput
+  const assembledChallenge = phase6.challenge.lines
+    .map((line) =>
+      line.parts
+        .map((part) =>
+          part.type === 'text'
+            ? part.value
+            : phase6.challenge.blanks[part.blankId].acceptedAnswers[0]
+        )
+        .join('')
+    )
+    .join('\n');
+  const challengeOnly = stripCommentsForRubric(assembledChallenge);
+  for (const pattern of forbiddenGlobalPatterns) {
+    assert.equal(
+      pattern.test(challengeOnly),
+      false,
+      `F06 challenge should not use forbidden syntax ${pattern}`
+    );
+  }
+  const challengeCmp = compareExpectedOutput(
+    executeInTestVm(assembledChallenge),
+    phase6.challenge.expectedOutput
+  );
+  assert.equal(
+    challengeCmp.passed,
+    true,
+    `F06 challenge output mismatch: ${challengeCmp.mismatchSummary ?? 'unknown'}`
+  );
+
+  // Verify scratchMission solution, forbidden syntax, and rubric rules
+  const scratchOnly = stripCommentsForRubric(phase6.scratchMission.solutionCode);
+  for (const pattern of forbiddenGlobalPatterns) {
+    assert.equal(
+      pattern.test(scratchOnly),
+      false,
+      `F06 scratchMission should not use forbidden syntax ${pattern}`
+    );
+  }
+  const scratchLogs = executeInTestVm(phase6.scratchMission.solutionCode);
+  const scratchCmp = compareExpectedOutput(scratchLogs, phase6.scratchMission.expectedOutput);
+  assert.equal(
+    scratchCmp.passed,
+    true,
+    `F06 scratchMission output mismatch: ${scratchCmp.mismatchSummary ?? 'unknown'}`
+  );
+  const lowerScratch = scratchOnly.toLowerCase();
+  for (const rule of phase6.scratchMission.rules) {
+    assert.equal(
+      evaluateScratchRule(lowerScratch, rule),
+      true,
+      `F06 scratchMission solution must satisfy rule ${rule.id} (${rule.label})`
+    );
+  }
+
+  // Verify lab snippets (steps 1, 2, 3) run cleanly and contain no forbidden syntax
+  for (const stepIdx of [0, 1, 2]) {
+    const labCode = phase6.handsOnLab.steps[stepIdx].fileSnippets?.[0]?.code ?? '';
+    const labOnly = stripCommentsForRubric(labCode);
+    for (const pattern of forbiddenGlobalPatterns) {
+      assert.equal(
+        pattern.test(labOnly),
+        false,
+        `F06 lab step ${stepIdx + 1} should not use forbidden syntax ${pattern}`
+      );
+    }
+  }
+  const lab1Logs = executeInTestVm(phase6.handsOnLab.steps[0].fileSnippets?.[0]?.code ?? '');
+  const lab2Logs = executeInTestVm(phase6.handsOnLab.steps[1].fileSnippets?.[0]?.code ?? '');
+  const lab3Logs = executeInTestVm(phase6.handsOnLab.steps[2].fileSnippets?.[0]?.code ?? '');
+  assert.equal(lab1Logs.length, 4);
+  assert.ok(lab2Logs.some((e) => e.text.includes('Total stok toko: 34')));
+  assert.ok(lab3Logs.some((e) => e.text.includes('Total stok: 34')));
+  assert.ok(lab3Logs.some((e) => e.text.includes('Terlaris: Teh Melati')));
+  assert.ok(lab3Logs.some((e) => e.text.includes('Perlu restock: Roti Gandum')));
+  assert.ok(lab3Logs.some((e) => e.text.includes('Total keranjang: Rp 68000')));
+  assert.ok(lab3Logs.some((e) => e.text.includes('Urutan asli indeks 0 tetap: Kopi Arabika')));
+
+  // Verify quiz code snippets contain no forbidden syntax
+  for (const q of phase6.quiz) {
+    if (q.codeSnippet) {
+      const qOnly = stripCommentsForRubric(q.codeSnippet);
+      for (const pattern of forbiddenGlobalPatterns) {
+        assert.equal(
+          pattern.test(qOnly),
+          false,
+          `F06 quiz ${q.id} codeSnippet should not use forbidden syntax ${pattern}`
+        );
+      }
+    }
+  }
+
+  // Anti-cheat checks: mutating sort without slice fails f06-m7-ex2 & f06-m7-ex4
+  const ex72 = phase6.submodules[6].exercises?.find((e) => e.id === 'f06-m7-ex2');
+  const ex74 = phase6.submodules[6].exercises?.find((e) => e.id === 'f06-m7-ex4');
+  assert.ok(ex72 && ex74);
+  const ex72Mutate = ex72.solution.replace('harga.slice().sort', 'harga.sort');
+  assert.equal(
+    compareExpectedOutput(executeInTestVm(ex72Mutate), ex72.expectedOutput).passed,
+    false,
+    'f06-m7-ex2 must fail if .slice() is removed (original array mutated)'
+  );
+  const ex74Mutate = ex74.solution.replace('daftar.slice().sort', 'daftar.sort');
+  assert.equal(
+    compareExpectedOutput(executeInTestVm(ex74Mutate), ex74.expectedOutput).passed,
+    false,
+    'f06-m7-ex4 must fail if .slice() is removed (original array mutated)'
+  );
+
+  // Anti-cheat: scratchMission r5 accepts single-line, multi-line, and 2-step .slice() + .sort(), but rejects .sort() without .slice()
+  const r5 = phase6.scratchMission.rules.find((r) => r.id === 'r5');
+  assert.ok(r5);
+  assert.equal(
+    evaluateScratchRule('daftar.sort((a, b) => b.terjual - a.terjual)', r5),
+    false,
+    'r5 must reject .sort() without .slice()'
+  );
+  assert.equal(
+    evaluateScratchRule('daftar.slice().sort((a, b) => b.terjual - a.terjual)', r5),
+    true,
+    'r5 must accept single-line .slice().sort('
+  );
+  assert.equal(
+    evaluateScratchRule('daftar\n  .slice()\n  .sort((a, b) => b.terjual - a.terjual)', r5),
+    true,
+    'r5 must accept multi-line .slice() and .sort('
+  );
+  assert.equal(
+    evaluateScratchRule('const salin = daftar.slice(); salin.sort((a, b) => b.terjual - a.terjual);', r5),
+    true,
+    'r5 must accept 2-step .slice() then .sort('
+  );
+
+  // Anti-cheat: f06-m1-ex3 and f06-m3-ex4 require Math.round(); f06-m8-ex2 requires guard for unknown SKU
+  const ex13 = phase6.submodules[0].exercises?.find((e) => e.id === 'f06-m1-ex3');
+  const ex34 = phase6.submodules[2].exercises?.find((e) => e.id === 'f06-m3-ex4');
+  const ex82 = phase6.submodules[7].exercises?.find((e) => e.id === 'f06-m8-ex2');
+  assert.ok(ex13 && ex34 && ex82);
+  assert.equal(
+    compareExpectedOutput(
+      executeInTestVm(ex13.solution.replace('Math.round(nominal * (pajakPersen / 100))', 'nominal * (pajakPersen / 100)')),
+      ex13.expectedOutput
+    ).passed,
+    false,
+    'f06-m1-ex3 must fail without Math.round()'
+  );
+  assert.equal(
+    compareExpectedOutput(
+      executeInTestVm(ex34.solution.replace('Math.round(total / hargaItem.length)', 'total / hargaItem.length')),
+      ex34.expectedOutput
+    ).passed,
+    false,
+    'f06-m3-ex4 must fail without Math.round()'
+  );
+  assert.throws(
+    () => executeInTestVm(ex82.solution.replace('if (!produk) {\n      return acc;\n    }', '')),
+    /TypeError/,
+    'f06-m8-ex2 must throw TypeError without unknown SKU guard'
+  );
+
+  // Anti-cheat: verify reduce without initial value throws TypeError on empty array
+  assert.throws(
+    () => executeInTestVm('[].reduce((acc, n) => acc + n);'),
+    /TypeError/,
+    'reduce without initial value must throw TypeError on empty array'
+  );
+  // Verify numeric sort trap explanation is accurate
+  const lexSort = executeInTestVm('console.log([10, 2, 100].sort().join(", "));');
+  assert.equal(lexSort[0].text, '10, 100, 2');
+});
+
+test('F00 (S08) meets Definition of Done: 6 submodules, 18 beginner-safe exercises, beginner guides, Node.js LTS setup, lab, challenge, scratch mission, and 10 quiz questions', async () => {
+  const phase0 = await loadPhase(0);
+  const meta0 = PHASE_META.find((m) => m.id === 0)!;
+  assert.equal(phase0.status, 'ready');
+  assert.equal(meta0.edition, 'new');
+  assert.equal(phase0.blockId, 'A');
+  assert.equal(phase0.submodules.length, 6);
+  assert.equal(phase0.handsOnLab.steps.length, 4);
+  assert.equal(phase0.quiz.length, 10);
+  assert.equal(phase0.simulatorId, undefined);
+  assert.ok(PHASE_ARCHITECTURE_GUIDES[0]);
+  assert.ok(HANDS_ON_LABS[0]);
+
+  // No programming syntax should appear in F00 exercises (only comments + console.log)
+  const forbiddenJsSyntax = [
+    /\bconst\s+/,
+    /\blet\s+/,
+    /\bvar\s+/,
+    /\bfunction\s+/,
+    /=>/,
+    /\bif\s*\(/,
+    /\bfor\s*\(/,
+    /\bwhile\s*\(/,
+    /\bdocument\./,
+    /\bfetch\s*\(/,
+  ];
+
+  let f00ExerciseCount = 0;
+  for (const sub of phase0.submodules) {
+    const guide = BEGINNER_SUBMODULE_GUIDES[sub.id];
+    assert.ok(guide, `Missing beginner guide for F00 submodule ${sub.id}`);
+    assert.ok(guide.glossary.length >= 4, `F00 ${sub.id} glossary should have >= 4 entries`);
+    assert.ok((sub.pitfalls?.length ?? 0) >= 2, `F00 ${sub.id} must have >= 2 pitfalls`);
+    assert.ok((sub.exercises?.length ?? 0) >= 3, `F00 ${sub.id} must have >= 3 exercises`);
+
+    for (const ex of sub.exercises ?? []) {
+      f00ExerciseCount++;
+      const solOnly = stripCommentsForRubric(ex.solution);
+      const startOnly = stripCommentsForRubric(ex.starterCode);
+      for (const pattern of forbiddenJsSyntax) {
+        assert.equal(
+          pattern.test(solOnly),
+          false,
+          `F00 ${ex.id} solution should not use programming syntax ${pattern}`
+        );
+        assert.equal(
+          pattern.test(startOnly),
+          false,
+          `F00 ${ex.id} starterCode should not use programming syntax ${pattern}`
+        );
+      }
+    }
+  }
+  assert.equal(f00ExerciseCount, 18);
+
+  // S08 requirement: submodule 00.4 and F00 lab must teach Node.js LTS & node -v
+  const sub04Text = [
+    phase0.submodules[3].summary,
+    ...phase0.submodules[3].paragraphs,
+    phase0.submodules[3].dissectedCode.lines.map((l) => l.code).join('\n'),
+  ].join('\n');
+  assert.ok(sub04Text.includes('LTS'), 'Submodule 00.4 must mention Node.js LTS');
+  assert.ok(sub04Text.includes('node -v'), 'Submodule 00.4 must verify with node -v');
+
+  const labAllCommands = phase0.handsOnLab.steps
+    .flatMap((step) => step.terminalBlocks ?? [])
+    .map((block) => block.command)
+    .join('\n');
+  assert.ok(labAllCommands.includes('node -v'), 'F00 lab must include node -v verification');
+  assert.equal(
+    labAllCommands.includes('&&'),
+    false,
+    'F00 PowerShell lab terminalBlocks must not chain commands with &&'
+  );
+
+  // Challenge validation: >= 5 blanks, all referenced and acceptedAnswers normalized cleanly
+  const blankIds = Object.keys(phase0.challenge.blanks);
+  assert.ok(blankIds.length >= 5, 'F00 challenge must have >= 5 blanks');
+  for (const id of blankIds) {
+    const first = phase0.challenge.blanks[id].acceptedAnswers[0];
+    assert.ok(normalizeChallengeToken(first).length > 0);
+  }
+
+  // Scratch mission validation: non-JS file, starter satisfies 0 rules, solution satisfies 100%
+  assert.equal(isRunnableJsFile(phase0.scratchMission.fileName), false);
+  const starterLower = phase0.scratchMission.starterCode.toLowerCase();
+  const solutionLower = phase0.scratchMission.solutionCode.toLowerCase();
+  for (const rule of phase0.scratchMission.rules) {
+    assert.equal(
+      rule.anyPatterns.some((pat) => starterLower.includes(pat.toLowerCase())),
+      false,
+      `F00 scratch starterCode must not prematurely match rule ${rule.id} (${rule.label})`
+    );
+    assert.equal(
+      rule.anyPatterns.some((pat) => solutionLower.includes(pat.toLowerCase())),
+      true,
+      `F00 scratch solutionCode must match rule ${rule.id} (${rule.label})`
+    );
+  }
+});
+
+test('F01 (S09) meets Definition of Done: 5 submodules, 18 beginner-safe exercises, beginner guides, DevTools mini-project lab, challenge, scratch mission, and 10 quiz questions', async () => {
+  const phase1 = await loadPhase(1);
+  const meta1 = PHASE_META.find((m) => m.id === 1)!;
+  assert.equal(phase1.status, 'ready');
+  assert.equal(meta1.edition, 'new');
+  assert.equal(phase1.blockId, 'A');
+  assert.equal(phase1.submodules.length, 5);
+  assert.equal(phase1.handsOnLab.steps.length, 4);
+  assert.equal(phase1.quiz.length, 10);
+  assert.equal(phase1.simulatorId, undefined);
+  assert.ok(PHASE_ARCHITECTURE_GUIDES[1]);
+  assert.ok(HANDS_ON_LABS[1]);
+
+  // No programming syntax should appear in F01 exercises (only comments + console.log)
+  const forbiddenJsSyntax = [
+    /\bconst\s+/,
+    /\blet\s+/,
+    /\bvar\s+/,
+    /\bfunction\s+/,
+    /=>/,
+    /\bif\s*\(/,
+    /\bfor\s*\(/,
+    /\bwhile\s*\(/,
+    /\bdocument\./,
+    /\bfetch\s*\(/,
+  ];
+
+  // No premature backend/DB/security jargon in F01 submodules or quiz
+  const forbiddenJargon = [
+    /\bPostgreSQL\b/i,
+    /\bExpress\b/i,
+    /\bconcurrently\b/i,
+    /\bdocker compose\b/i,
+    /\breq\.query\b/i,
+    /\bexpress\.json\b/i,
+    /\bHttpOnly\b/i,
+    /\bBearer\b/i,
+    /\bJWT\b/i,
+    /\bidempoten\b/i,
+    /\bCORS\b/i,
+    /\bTLS_AES_256_GCM_SHA384\b/i,
+    /\bSYN-ACK\b/i,
+    /\bA\s*\/\s*AAAA\s*\/\s*CNAME\b/i,
+    /\b(401|403|409)\b/,
+    /\b(PUT|PATCH|DELETE)\b/,
+  ];
+
+  let f01ExerciseCount = 0;
+  for (const sub of phase1.submodules) {
+    const guide = BEGINNER_SUBMODULE_GUIDES[sub.id];
+    assert.ok(guide, `Missing beginner guide for F01 submodule ${sub.id}`);
+    assert.ok(guide.glossary.length >= 4, `F01 ${sub.id} glossary should have >= 4 entries`);
+    assert.ok((sub.pitfalls?.length ?? 0) >= 2, `F01 ${sub.id} must have >= 2 pitfalls`);
+    assert.ok((sub.exercises?.length ?? 0) >= 3, `F01 ${sub.id} must have >= 3 exercises`);
+
+    const subText = [
+      sub.title,
+      sub.summary,
+      ...sub.paragraphs,
+      sub.analogy ?? '',
+      ...(sub.bullets ?? []),
+      sub.dissectedCode.lines.map((l) => `${l.code} ${l.explanation} ${l.whyUsed}`).join('\n'),
+      ...(sub.pitfalls ?? []).map((p) => `${p.title} ${p.mistake} ${p.industryFix}`),
+    ].join('\n');
+    for (const pattern of forbiddenJargon) {
+      assert.equal(
+        pattern.test(subText),
+        false,
+        `F01 ${sub.id} should not leak premature jargon ${pattern}`
+      );
+    }
+
+    for (const ex of sub.exercises ?? []) {
+      f01ExerciseCount++;
+      const solOnly = stripCommentsForRubric(ex.solution);
+      const startOnly = stripCommentsForRubric(ex.starterCode);
+      for (const pattern of forbiddenJsSyntax) {
+        assert.equal(
+          pattern.test(solOnly),
+          false,
+          `F01 ${ex.id} solution should not use programming syntax ${pattern}`
+        );
+        assert.equal(
+          pattern.test(startOnly),
+          false,
+          `F01 ${ex.id} starterCode should not use programming syntax ${pattern}`
+        );
+      }
+      const strippedCmp = compareExpectedOutput(
+        executeInTestVm(stripBasicTypeScript(ex.solution)),
+        ex.expectedOutput
+      );
+      assert.equal(
+        strippedCmp.passed,
+        true,
+        `F01 ${ex.id} failed after stripBasicTypeScript: ${strippedCmp.mismatchSummary ?? 'unknown'}`
+      );
+    }
+  }
+  assert.equal(f01ExerciseCount, 18);
+
+  for (const q of phase1.quiz) {
+    const qText = [q.question, q.codeSnippet ?? '', ...q.options, q.explanation].join('\n');
+    for (const pattern of forbiddenJargon) {
+      assert.equal(
+        pattern.test(qText),
+        false,
+        `F01 quiz ${q.id} should not leak premature jargon ${pattern}`
+      );
+    }
+  }
+
+  // Lab invariants: mentions DevTools, Network, 404, no && in PowerShell commands
+  const labAllText = JSON.stringify(phase1.handsOnLab);
+  assert.ok(labAllText.includes('DevTools'), 'F01 lab must mention DevTools');
+  assert.ok(labAllText.includes('Network'), 'F01 lab must mention Network');
+  assert.ok(labAllText.includes('404'), 'F01 lab must include 404 check');
+  const labAllCommands = phase1.handsOnLab.steps
+    .flatMap((step) => step.terminalBlocks ?? [])
+    .map((block) => block.command)
+    .join('\n');
+  assert.equal(
+    labAllCommands.includes('&&'),
+    false,
+    'F01 PowerShell lab terminalBlocks must not chain commands with &&'
+  );
+
+  // Challenge validation: >= 5 blanks, all normalized cleanly
+  const blankIds = Object.keys(phase1.challenge.blanks);
+  assert.ok(blankIds.length >= 5, 'F01 challenge must have >= 5 blanks');
+  for (const id of blankIds) {
+    const first = phase1.challenge.blanks[id].acceptedAnswers[0];
+    assert.ok(normalizeChallengeToken(first).length > 0);
+  }
+
+  // Scratch mission validation: non-JS file, starter satisfies 0 rules, solution satisfies 100% raw & stripped
+  assert.equal(isRunnableJsFile(phase1.scratchMission.fileName), false);
+  const starterLower = phase1.scratchMission.starterCode.toLowerCase();
+  const solutionRawLower = phase1.scratchMission.solutionCode.toLowerCase();
+  const solutionStrippedLower = stripCommentsForRubric(
+    phase1.scratchMission.solutionCode
+  ).toLowerCase();
+  for (const rule of phase1.scratchMission.rules) {
+    assert.equal(
+      rule.anyPatterns.some((pat) => starterLower.includes(pat.toLowerCase())),
+      false,
+      `F01 scratch starterCode must not prematurely match rule ${rule.id} (${rule.label})`
+    );
+    assert.equal(
+      rule.anyPatterns.some((pat) => solutionRawLower.includes(pat.toLowerCase())),
+      true,
+      `F01 scratch solutionCode (raw) must match rule ${rule.id} (${rule.label})`
+    );
+    assert.equal(
+      rule.anyPatterns.some((pat) => solutionStrippedLower.includes(pat.toLowerCase())),
+      true,
+      `F01 scratch solutionCode (stripped) must match rule ${rule.id} (${rule.label})`
+    );
+  }
+});
+
+test('F02 (S10) meets Definition of Done: 6 submodules, 18 beginner-safe exercises, beginner guides, Toko Karsa static site lab, challenge, scratch mission, and 10 quiz questions', async () => {
+  const phase2 = await loadPhase(2);
+  const meta2 = PHASE_META.find((m) => m.id === 2)!;
+  assert.equal(phase2.status, 'ready');
+  assert.equal(meta2.edition, 'new');
+  assert.equal(phase2.blockId, 'B');
+  assert.equal(phase2.submodules.length, 6);
+  assert.equal(phase2.handsOnLab.steps.length, 4);
+  assert.equal(phase2.quiz.length, 10);
+  assert.equal(phase2.simulatorId, undefined);
+  assert.ok(PHASE_ARCHITECTURE_GUIDES[2]);
+  assert.ok(HANDS_ON_LABS[2]);
+
+  // No programming syntax should appear in F02 exercises (only comments + console.log)
+  const forbiddenJsSyntax = [
+    /\bconst\s+/,
+    /\blet\s+/,
+    /\bvar\s+/,
+    /\bfunction\s+/,
+    /=>/,
+    /\bif\s*\(/,
+    /\bfor\s*\(/,
+    /\bwhile\s*\(/,
+    /\bdocument\./,
+    /\bfetch\s*\(/,
+  ];
+
+  // No premature CSS/React/JS/Backend jargon in F02 submodules, quiz, or scratch solution
+  const forbiddenJargon = [
+    /\bhtmlFor\b/,
+    /\bclassName\b/,
+    /\bonClick\b/,
+    /\bonSubmit\b/,
+    /\buseState\b/,
+    /\bbox-sizing\b/,
+    /display:\s*(grid|flex)/i,
+    /\bTailwind\b/i,
+    /\bPostgreSQL\b/i,
+    /\bExpress\b/i,
+    /\blocalStorage\b/,
+    /\baddEventListener\b/,
+    /<style\b/i,
+    /<script\b/i,
+  ];
+
+  let f02ExerciseCount = 0;
+  for (const sub of phase2.submodules) {
+    const guide = BEGINNER_SUBMODULE_GUIDES[sub.id];
+    assert.ok(guide, `Missing beginner guide for F02 submodule ${sub.id}`);
+    assert.ok(guide.glossary.length >= 4, `F02 ${sub.id} glossary should have >= 4 entries`);
+    assert.ok((sub.pitfalls?.length ?? 0) >= 2, `F02 ${sub.id} must have >= 2 pitfalls`);
+    assert.ok((sub.exercises?.length ?? 0) >= 3, `F02 ${sub.id} must have >= 3 exercises`);
+
+    const subText = [
+      sub.title,
+      sub.summary,
+      ...sub.paragraphs,
+      sub.analogy ?? '',
+      ...(sub.bullets ?? []),
+      sub.dissectedCode.lines.map((l) => `${l.code} ${l.explanation} ${l.whyUsed}`).join('\n'),
+      ...(sub.pitfalls ?? []).map((p) => `${p.title} ${p.mistake} ${p.industryFix}`),
+    ].join('\n');
+    for (const pattern of forbiddenJargon) {
+      assert.equal(
+        pattern.test(subText),
+        false,
+        `F02 ${sub.id} should not leak premature jargon ${pattern}`
+      );
+    }
+
+    for (const ex of sub.exercises ?? []) {
+      f02ExerciseCount++;
+      const solOnly = stripCommentsForRubric(ex.solution);
+      const startOnly = stripCommentsForRubric(ex.starterCode);
+      for (const pattern of forbiddenJsSyntax) {
+        assert.equal(
+          pattern.test(solOnly),
+          false,
+          `F02 ${ex.id} solution should not use programming syntax ${pattern}`
+        );
+        assert.equal(
+          pattern.test(startOnly),
+          false,
+          `F02 ${ex.id} starterCode should not use programming syntax ${pattern}`
+        );
+      }
+      const strippedCmp = compareExpectedOutput(
+        executeInTestVm(stripBasicTypeScript(ex.solution)),
+        ex.expectedOutput
+      );
+      assert.equal(
+        strippedCmp.passed,
+        true,
+        `F02 ${ex.id} failed after stripBasicTypeScript: ${strippedCmp.mismatchSummary ?? 'unknown'}`
+      );
+    }
+  }
+  assert.equal(f02ExerciseCount, 18);
+
+  for (const q of phase2.quiz) {
+    const qText = [q.question, q.codeSnippet ?? '', ...q.options, q.explanation].join('\n');
+    for (const pattern of forbiddenJargon) {
+      assert.equal(
+        pattern.test(qText),
+        false,
+        `F02 quiz ${q.id} should not leak premature jargon ${pattern}`
+      );
+    }
+  }
+
+  for (const pattern of forbiddenJargon) {
+    assert.equal(
+      pattern.test(phase2.scratchMission.solutionCode),
+      false,
+      `F02 scratchMission solutionCode should not leak premature jargon ${pattern}`
+    );
+  }
+
+  // Lab invariants: mentions Live Server, DevTools, toko-karsa, ./gambar/, colspan, required, no &&
+  const labAllText = JSON.stringify(phase2.handsOnLab);
+  assert.ok(labAllText.includes('Live Server'), 'F02 lab must mention Live Server');
+  assert.ok(labAllText.includes('DevTools'), 'F02 lab must mention DevTools');
+  assert.ok(labAllText.includes('toko-karsa'), 'F02 lab must mention toko-karsa');
+  assert.ok(labAllText.includes('./gambar/'), 'F02 lab must use relative path ./gambar/');
+  assert.ok(labAllText.includes('colspan'), 'F02 lab must demonstrate colspan');
+  assert.ok(labAllText.includes('required'), 'F02 lab must demonstrate required');
+  const labAllCommands = phase2.handsOnLab.steps
+    .flatMap((step) => step.terminalBlocks ?? [])
+    .map((block) => block.command)
+    .join('\n');
+  assert.equal(
+    labAllCommands.includes('&&'),
+    false,
+    'F02 PowerShell lab terminalBlocks must not chain commands with &&'
+  );
+
+  // Challenge validation: >= 5 blanks, all referenced in lines and normalized cleanly
+  const blankIds = Object.keys(phase2.challenge.blanks);
+  assert.ok(blankIds.length >= 5, 'F02 challenge must have >= 5 blanks');
+  const referencedBlankIds = new Set(
+    phase2.challenge.lines.flatMap((line) =>
+      line.parts.filter((p) => p.type === 'blank').map((p) => p.blankId)
+    )
+  );
+  for (const id of blankIds) {
+    assert.equal(referencedBlankIds.has(id), true, `F02 challenge blank ${id} is not referenced in lines`);
+    const first = phase2.challenge.blanks[id].acceptedAnswers[0];
+    assert.ok(normalizeChallengeToken(first).length > 0);
+  }
+
+  // Scratch mission validation: non-JS file, starter satisfies 0 rules, solution satisfies 100% raw & stripped
+  assert.equal(isRunnableJsFile(phase2.scratchMission.fileName), false);
+  const starterLower = phase2.scratchMission.starterCode.toLowerCase();
+  const solutionRawLower = phase2.scratchMission.solutionCode.toLowerCase();
+  const solutionStrippedLower = stripCommentsForRubric(
+    phase2.scratchMission.solutionCode
+  ).toLowerCase();
+  for (const rule of phase2.scratchMission.rules) {
+    assert.equal(
+      rule.anyPatterns.some((pat) => starterLower.includes(pat.toLowerCase())),
+      false,
+      `F02 scratch starterCode must not prematurely match rule ${rule.id} (${rule.label})`
+    );
+    assert.equal(
+      rule.anyPatterns.some((pat) => solutionRawLower.includes(pat.toLowerCase())),
+      true,
+      `F02 scratch solutionCode (raw) must match rule ${rule.id} (${rule.label})`
+    );
+    assert.equal(
+      rule.anyPatterns.some((pat) => solutionStrippedLower.includes(pat.toLowerCase())),
+      true,
+      `F02 scratch solutionCode (stripped) must match rule ${rule.id} (${rule.label})`
+    );
+  }
+});
+
+test('F03 (S11) meets Definition of Done: 7 submodules, 21 beginner-safe exercises, beginner guides, Toko Karsa CSS lab, challenge, scratch mission, and 10 quiz questions', async () => {
+  const phase3 = await loadPhase(3);
+  const meta3 = PHASE_META.find((m) => m.id === 3)!;
+  assert.equal(phase3.status, 'ready');
+  assert.equal(meta3.edition, 'new');
+  assert.equal(phase3.blockId, 'B');
+  assert.equal(phase3.submodules.length, 7);
+  assert.equal(phase3.handsOnLab.steps.length, 4);
+  assert.equal(phase3.quiz.length, 10);
+  assert.equal(phase3.simulatorId, undefined);
+  assert.ok(PHASE_ARCHITECTURE_GUIDES[3]);
+  assert.ok(HANDS_ON_LABS[3]);
+
+  // No programming syntax should appear in F03 exercises (only comments + console.log)
+  const forbiddenJsSyntax = [
+    /\bconst\s+/,
+    /\blet\s+/,
+    /\bvar\s+/,
+    /\bfunction\s+/,
+    /=>/,
+    /\bif\s*\(/,
+    /\bfor\s*\(/,
+    /\bwhile\s*\(/,
+    /\bdocument\./,
+    /\bfetch\s*\(/,
+  ];
+
+  // No Flexbox/Grid/Media Query/Tailwind/React/Backend/JS DOM script concepts in F03
+  const forbiddenJargon = [
+    /display:\s*(flex|grid)/i,
+    /\bjustify-content\b/i,
+    /\balign-items\b/i,
+    /\bgrid-template\b/i,
+    /@media\b/i,
+    /\bTailwind\b/i,
+    /\bhtmlFor\b/,
+    /\bclassName\b/,
+    /\bonClick\b/,
+    /\bonSubmit\b/,
+    /\buseState\b/,
+    /\bPostgreSQL\b/,
+    /\bExpress\b/,
+    /\blocalStorage\b/,
+    /\baddEventListener\b/,
+    /<script\b/i,
+  ];
+
+  let f03ExerciseCount = 0;
+  for (const sub of phase3.submodules) {
+    const guide = BEGINNER_SUBMODULE_GUIDES[sub.id];
+    assert.ok(guide, `Missing beginner guide for F03 submodule ${sub.id}`);
+    assert.ok(guide.glossary.length >= 4, `F03 ${sub.id} glossary should have >= 4 entries`);
+    assert.ok((sub.pitfalls?.length ?? 0) >= 2, `F03 ${sub.id} must have >= 2 pitfalls`);
+    assert.ok((sub.exercises?.length ?? 0) >= 3, `F03 ${sub.id} must have >= 3 exercises`);
+
+    const subText = [
+      sub.title,
+      sub.summary,
+      ...sub.paragraphs,
+      sub.analogy ?? '',
+      ...(sub.bullets ?? []),
+      sub.dissectedCode.lines.map((l) => `${l.code} ${l.explanation} ${l.whyUsed}`).join('\n'),
+      ...(sub.pitfalls ?? []).map((p) => `${p.title} ${p.mistake} ${p.industryFix}`),
+    ].join('\n');
+    for (const pattern of forbiddenJargon) {
+      assert.equal(
+        pattern.test(subText),
+        false,
+        `F03 ${sub.id} should not leak premature concept ${pattern}`
+      );
+    }
+
+    for (const ex of sub.exercises ?? []) {
+      f03ExerciseCount++;
+      const solOnly = stripCommentsForRubric(ex.solution);
+      const startOnly = stripCommentsForRubric(ex.starterCode);
+      for (const pattern of forbiddenJsSyntax) {
+        assert.equal(
+          pattern.test(solOnly),
+          false,
+          `F03 ${ex.id} solution should not use programming syntax ${pattern}`
+        );
+        assert.equal(
+          pattern.test(startOnly),
+          false,
+          `F03 ${ex.id} starterCode should not use programming syntax ${pattern}`
+        );
+      }
+      const strippedCmp = compareExpectedOutput(
+        executeInTestVm(stripBasicTypeScript(ex.solution)),
+        ex.expectedOutput
+      );
+      assert.equal(
+        strippedCmp.passed,
+        true,
+        `F03 ${ex.id} failed after stripBasicTypeScript: ${strippedCmp.mismatchSummary ?? 'unknown'}`
+      );
+    }
+  }
+  assert.equal(f03ExerciseCount, 21);
+
+  for (const q of phase3.quiz) {
+    const qText = [q.question, q.codeSnippet ?? '', ...q.options, q.explanation].join('\n');
+    for (const pattern of forbiddenJargon) {
+      assert.equal(
+        pattern.test(qText),
+        false,
+        `F03 quiz ${q.id} should not leak premature concept ${pattern}`
+      );
+    }
+  }
+
+  for (const pattern of forbiddenJargon) {
+    assert.equal(
+      pattern.test(phase3.scratchMission.solutionCode),
+      false,
+      `F03 scratchMission solutionCode should not leak premature concept ${pattern}`
+    );
+  }
+
+  // Verify lab CSS/HTML snippets contain no forbidden concepts
+  for (const step of phase3.handsOnLab.steps) {
+    for (const snippet of step.fileSnippets ?? []) {
+      for (const pattern of forbiddenJargon) {
+        assert.equal(
+          pattern.test(snippet.code),
+          false,
+          `F03 lab ${step.id} (${snippet.filePath}) should not leak premature concept ${pattern}`
+        );
+      }
+    }
+  }
+
+  // Lab invariants: Live Server, DevTools, toko-karsa, styles.css, border-box, :root, sticky, :focus-visible, no &&
+  const labAllText = JSON.stringify(phase3.handsOnLab);
+  for (const keyword of [
+    'Live Server',
+    'DevTools',
+    'toko-karsa',
+    'styles.css',
+    'border-box',
+    ':root',
+    'sticky',
+    ':focus-visible',
+  ]) {
+    assert.ok(labAllText.includes(keyword), `F03 lab must mention ${keyword}`);
+  }
+  const labAllCommands = phase3.handsOnLab.steps
+    .flatMap((step) => step.terminalBlocks ?? [])
+    .map((block) => block.command)
+    .join('\n');
+  assert.equal(
+    labAllCommands.includes('&&'),
+    false,
+    'F03 PowerShell lab terminalBlocks must not chain commands with &&'
+  );
+
+  // Challenge validation: >= 5 blanks, all referenced in lines and normalized cleanly
+  const blankIds = Object.keys(phase3.challenge.blanks);
+  assert.ok(blankIds.length >= 5, 'F03 challenge must have >= 5 blanks');
+  const referencedBlankIds = new Set(
+    phase3.challenge.lines.flatMap((line) =>
+      line.parts.filter((p) => p.type === 'blank').map((p) => p.blankId)
+    )
+  );
+  for (const id of blankIds) {
+    assert.equal(referencedBlankIds.has(id), true, `F03 challenge blank ${id} is not referenced in lines`);
+    const first = phase3.challenge.blanks[id].acceptedAnswers[0];
+    assert.ok(normalizeChallengeToken(first).length > 0);
+  }
+
+  // Scratch mission validation: non-JS file, starter satisfies 0 rules, solution satisfies 100% raw & stripped
+  assert.equal(isRunnableJsFile(phase3.scratchMission.fileName), false);
+  const starterLower = phase3.scratchMission.starterCode.toLowerCase();
+  const solutionRawLower = phase3.scratchMission.solutionCode.toLowerCase();
+  const solutionStrippedLower = stripCommentsForRubric(
+    phase3.scratchMission.solutionCode
+  ).toLowerCase();
+  for (const rule of phase3.scratchMission.rules) {
+    assert.equal(
+      rule.anyPatterns.some((pat) => starterLower.includes(pat.toLowerCase())),
+      false,
+      `F03 scratch starterCode must not prematurely match rule ${rule.id} (${rule.label})`
+    );
+    assert.equal(
+      rule.anyPatterns.some((pat) => solutionRawLower.includes(pat.toLowerCase())),
+      true,
+      `F03 scratch solutionCode (raw) must match rule ${rule.id} (${rule.label})`
+    );
+    assert.equal(
+      rule.anyPatterns.some((pat) => solutionStrippedLower.includes(pat.toLowerCase())),
+      true,
+      `F03 scratch solutionCode (stripped) must match rule ${rule.id} (${rule.label})`
+    );
+  }
+});
+
+test('F04 (S12) meets Definition of Done: 6 submodules, 18 beginner-safe exercises, beginner guides, responsive Toko Karsa lab, challenge, scratch mission, simulator on 04.6, and 10 quiz questions', async () => {
+  const phase4 = await loadPhase(4);
+  const meta4 = PHASE_META.find((m) => m.id === 4)!;
+  assert.equal(phase4.status, 'ready');
+  assert.equal(meta4.edition, 'new');
+  assert.equal(phase4.blockId, 'B');
+  assert.equal(phase4.submodules.length, 6);
+  assert.equal(phase4.handsOnLab.steps.length, 4);
+  assert.equal(phase4.quiz.length, 10);
+  assert.equal(phase4.simulatorId, 'http-layout');
+  assert.equal(phase4.submodules[5].includeSimulator, true);
+  for (let i = 0; i < 5; i++) {
+    assert.equal(Boolean(phase4.submodules[i].includeSimulator), false);
+  }
+  assert.ok(PHASE_ARCHITECTURE_GUIDES[4]);
+  assert.ok(HANDS_ON_LABS[4]);
+
+  // No programming syntax should appear in F04 exercises (only comments + console.log)
+  const forbiddenJsSyntax = [
+    /\bconst\s+/,
+    /\blet\s+/,
+    /\bvar\s+/,
+    /\bfunction\s+/,
+    /=>/,
+    /\bif\s*\(/,
+    /\bfor\s*\(/,
+    /\bwhile\s*\(/,
+    /\bdocument\./,
+    /\bfetch\s*\(/,
+  ];
+
+  // No premature frameworks/backend/JS concepts in F04
+  const forbiddenJargon = [
+    /\bTailwind\b/i,
+    /\bhtmlFor\b/,
+    /\bclassName\b/,
+    /\bonClick\b/,
+    /\bonSubmit\b/,
+    /\buseState\b/,
+    /\bPostgreSQL\b/i,
+    /\bExpress\b/i,
+    /\blocalStorage\b/,
+    /\baddEventListener\b/,
+    /<script\b/i,
+    /POST\s+\/api/i,
+    /\b(401|403|409)\b/,
+    /\bBearer\b/i,
+    /\bJWT\b/i,
+  ];
+
+  let f04ExerciseCount = 0;
+  for (let idx = 0; idx < phase4.submodules.length; idx++) {
+    const sub = phase4.submodules[idx];
+    const guide = BEGINNER_SUBMODULE_GUIDES[sub.id];
+    assert.ok(guide, `Missing beginner guide for F04 submodule ${sub.id}`);
+    assert.ok(guide.glossary.length >= 4, `F04 ${sub.id} glossary should have >= 4 entries`);
+    assert.ok((sub.pitfalls?.length ?? 0) >= 2, `F04 ${sub.id} must have >= 2 pitfalls`);
+    assert.ok((sub.exercises?.length ?? 0) >= 3, `F04 ${sub.id} must have >= 3 exercises`);
+
+    const subText = [
+      sub.title,
+      sub.summary,
+      ...sub.paragraphs,
+      sub.analogy ?? '',
+      ...(sub.bullets ?? []),
+      sub.dissectedCode.lines.map((l) => `${l.code} ${l.explanation} ${l.whyUsed}`).join('\n'),
+      ...(sub.pitfalls ?? []).map((p) => `${p.title} ${p.mistake} ${p.industryFix}`),
+    ].join('\n');
+    for (const pattern of forbiddenJargon) {
+      assert.equal(
+        pattern.test(subText),
+        false,
+        `F04 ${sub.id} should not leak premature concept ${pattern}`
+      );
+    }
+
+    // Internal progression checks
+    if (idx <= 1) {
+      assert.equal(
+        /display:\s*grid|grid-template/i.test(subText),
+        false,
+        `F04 ${sub.id} should not introduce CSS Grid before 04.3`
+      );
+    }
+    if (idx === 0) {
+      assert.equal(
+        /flex-wrap|flex-grow|flex-shrink|flex-basis/i.test(subText),
+        false,
+        `F04 ${sub.id} should not introduce Flexbox II properties before 04.2`
+      );
+    }
+    if (idx === 2) {
+      assert.equal(
+        /grid-template-areas|auto-fit|auto-fill/i.test(subText),
+        false,
+        `F04 ${sub.id} should not introduce CSS Grid II properties before 04.4`
+      );
+    }
+    if (idx <= 3) {
+      assert.equal(
+        /@media\b/i.test(subText),
+        false,
+        `F04 ${sub.id} should not introduce @media before 04.5`
+      );
+    }
+
+    for (const ex of sub.exercises ?? []) {
+      f04ExerciseCount++;
+      const solOnly = stripCommentsForRubric(ex.solution);
+      const startOnly = stripCommentsForRubric(ex.starterCode);
+      for (const pattern of forbiddenJsSyntax) {
+        assert.equal(
+          pattern.test(solOnly),
+          false,
+          `F04 ${ex.id} solution should not use programming syntax ${pattern}`
+        );
+        assert.equal(
+          pattern.test(startOnly),
+          false,
+          `F04 ${ex.id} starterCode should not use programming syntax ${pattern}`
+        );
+      }
+      const strippedCmp = compareExpectedOutput(
+        executeInTestVm(stripBasicTypeScript(ex.solution)),
+        ex.expectedOutput
+      );
+      assert.equal(
+        strippedCmp.passed,
+        true,
+        `F04 ${ex.id} failed after stripBasicTypeScript: ${strippedCmp.mismatchSummary ?? 'unknown'}`
+      );
+    }
+  }
+  assert.equal(f04ExerciseCount, 18);
+
+  for (const q of phase4.quiz) {
+    const qText = [q.question, q.codeSnippet ?? '', ...q.options, q.explanation].join('\n');
+    for (const pattern of forbiddenJargon) {
+      assert.equal(
+        pattern.test(qText),
+        false,
+        `F04 quiz ${q.id} should not leak premature concept ${pattern}`
+      );
+    }
+  }
+
+  for (const pattern of forbiddenJargon) {
+    assert.equal(
+      pattern.test(phase4.scratchMission.solutionCode),
+      false,
+      `F04 scratchMission solutionCode should not leak premature concept ${pattern}`
+    );
+  }
+
+  // Verify lab CSS/HTML snippets contain no forbidden concepts
+  for (const step of phase4.handsOnLab.steps) {
+    for (const snippet of step.fileSnippets ?? []) {
+      for (const pattern of forbiddenJargon) {
+        assert.equal(
+          pattern.test(snippet.code),
+          false,
+          `F04 lab ${step.id} (${snippet.filePath}) should not leak premature concept ${pattern}`
+        );
+      }
+    }
+  }
+
+  // Lab invariants
+  const labAllText = JSON.stringify(phase4.handsOnLab);
+  for (const keyword of [
+    'Live Server',
+    'DevTools',
+    'toko-karsa',
+    'styles.css',
+    'kasir.html',
+    'display: flex',
+    'display: grid',
+    'auto-fit',
+    'grid-template-areas',
+    '@media',
+    'minmax(0, 1fr)',
+  ]) {
+    assert.ok(labAllText.includes(keyword), `F04 lab must mention ${keyword}`);
+  }
+  const labAllCommands = phase4.handsOnLab.steps
+    .flatMap((step) => step.terminalBlocks ?? [])
+    .map((block) => block.command)
+    .join('\n');
+  assert.equal(
+    labAllCommands.includes('&&'),
+    false,
+    'F04 PowerShell lab terminalBlocks must not chain commands with &&'
+  );
+
+  // Challenge validation: >= 5 blanks, all referenced in lines and normalized cleanly
+  const blankIds = Object.keys(phase4.challenge.blanks);
+  assert.ok(blankIds.length >= 5, 'F04 challenge must have >= 5 blanks');
+  const referencedBlankIds = new Set(
+    phase4.challenge.lines.flatMap((line) =>
+      line.parts.filter((p) => p.type === 'blank').map((p) => p.blankId)
+    )
+  );
+  for (const id of blankIds) {
+    assert.equal(referencedBlankIds.has(id), true, `F04 challenge blank ${id} is not referenced in lines`);
+    const first = phase4.challenge.blanks[id].acceptedAnswers[0];
+    assert.ok(normalizeChallengeToken(first).length > 0);
+  }
+
+  // Scratch mission validation: non-JS file, starter satisfies 0 rules, solution satisfies 100% raw & stripped
+  assert.equal(isRunnableJsFile(phase4.scratchMission.fileName), false);
+  const starterLower = phase4.scratchMission.starterCode.toLowerCase();
+  const solutionRawLower = phase4.scratchMission.solutionCode.toLowerCase();
+  const solutionStrippedLower = stripCommentsForRubric(
+    phase4.scratchMission.solutionCode
+  ).toLowerCase();
+  for (const rule of phase4.scratchMission.rules) {
+    assert.equal(
+      rule.anyPatterns.some((pat) => starterLower.includes(pat.toLowerCase())),
+      false,
+      `F04 scratch starterCode must not prematurely match rule ${rule.id} (${rule.label})`
+    );
+    assert.equal(
+      rule.anyPatterns.some((pat) => solutionRawLower.includes(pat.toLowerCase())),
+      true,
+      `F04 scratch solutionCode (raw) must match rule ${rule.id} (${rule.label})`
+    );
+    assert.equal(
+      rule.anyPatterns.some((pat) => solutionStrippedLower.includes(pat.toLowerCase())),
+      true,
+      `F04 scratch solutionCode (stripped) must match rule ${rule.id} (${rule.label})`
+    );
+  }
+});
+
+test('S12-fix-A: stripCommentsForRubric preserves URLs and strips HTML/Shell comments accurately', () => {
+  const txtSample = 'URL: https://tokokarsa.id/katalog?kategori=kopi | Metode: GET | Status: 200\n# Heading tetap ada';
+  const txtStripped = stripCommentsForRubric(txtSample, 'laporan-investigasi-devtools.txt');
+  assert.equal(txtStripped.includes('https://tokokarsa.id/katalog?kategori=kopi'), true);
+  assert.equal(txtStripped.includes('Metode: GET | Status: 200'), true);
+  assert.equal(txtStripped.includes('# Heading tetap ada'), true);
+
+  const jsSample = 'const url = "https://example.com";\nconst unquoted = https://tokokarsa.id // komentar asli';
+  const jsStripped = stripCommentsForRubric(jsSample, 'app.js');
+  assert.equal(jsStripped.includes('https://example.com'), true);
+  assert.equal(jsStripped.includes('https://tokokarsa.id'), true);
+  assert.equal(jsStripped.includes('komentar asli'), false);
+
+  const psSample = '# mkdir belajar-web\n<# komentar blok\ncd belajar-web\n#>\nmkdir catatan\nnode -v';
+  const psStripped = stripCommentsForRubric(psSample, 'setup-belajar-web.ps1');
+  assert.equal(psStripped.includes('mkdir belajar-web'), false);
+  assert.equal(psStripped.includes('cd belajar-web'), false);
+  assert.equal(psStripped.includes('mkdir catatan'), true);
+  assert.equal(psStripped.includes('node -v'), true);
+
+  const htmlSample = '<!-- <thead><tr><th>Palsu</th></tr></thead> -->\n<a href="https://tokokarsa.id">Toko</a>';
+  const htmlStripped = stripCommentsForRubric(htmlSample, 'index.html');
+  assert.equal(htmlStripped.includes('<thead>'), false);
+  assert.equal(htmlStripped.includes('https://tokokarsa.id'), true);
+
+  const cssSample = '/* warna utama */\n#header { color: #0F2942; }';
+  const cssStripped = stripCommentsForRubric(cssSample, 'styles.css');
+  assert.equal(cssStripped.includes('warna utama'), false);
+  assert.equal(cssStripped.includes('#header'), true);
+  assert.equal(cssStripped.includes('#0F2942'), true);
+});
+
+test('S12-fix-A: normalizeChallengeToken preserves terminal spaces and normalizes JS/CSS spacing', () => {
+  assert.notEqual(normalizeChallengeToken('cd..'), normalizeChallengeToken('cd ..'));
+  assert.notEqual(normalizeChallengeToken('code.'), normalizeChallengeToken('code .'));
+  assert.notEqual(normalizeChallengeToken('node -v'), normalizeChallengeToken('node-v'));
+  assert.equal(
+    normalizeChallengeToken('a.harga-b.harga'),
+    normalizeChallengeToken('a.harga - b.harga')
+  );
+  assert.equal(
+    normalizeChallengeToken('box-sizing:border-box'),
+    normalizeChallengeToken('box-sizing: border-box')
+  );
+  assert.equal(normalizeChallengeToken('a . harga'), normalizeChallengeToken('a.harga'));
+});
+
+test('S12-fix-A: F00/F01/F06 quiz distributions are balanced, F01 covers 500, and F00/F01 scratch rubrics reject shortcuts', async () => {
+  for (const pid of [0, 1, 6]) {
+    const phase = await loadPhase(pid);
+    const counts = [0, 0, 0, 0];
+    for (const q of phase.quiz) counts[q.correctIndex]++;
+    for (let idx = 0; idx < 4; idx++) {
+      assert.ok(counts[idx] >= 2, `F0${pid} quiz option ${idx} should appear >= 2 times, got ${JSON.stringify(counts)}`);
+      assert.ok(counts[idx] <= 4, `F0${pid} quiz option ${idx} should appear <= 4 times, got ${JSON.stringify(counts)}`);
+    }
+  }
+
+  const phase1 = await loadPhase(1);
+  assert.ok(
+    phase1.quiz.some((q) => q.question.includes('500') || q.options[q.correctIndex].includes('500')),
+    'F01 quiz must explicitly cover status 500'
+  );
+
+  // F00 scratch rubric rejects PowerShell comments and checks dir/ls
+  const phase0 = await loadPhase(0);
+  const f00Fake = stripCommentsForRubric('# mkdir belajar-web\n# cd belajar-web', 'setup-belajar-web.ps1').toLowerCase();
+  const f00r1 = phase0.scratchMission.rules.find((r) => r.id === 'r1')!;
+  const f00r8 = phase0.scratchMission.rules.find((r) => r.id === 'r8')!;
+  assert.equal(evaluateScratchRule(f00Fake, f00r1), false);
+  assert.equal(evaluateScratchRule('dir\ncd ..', f00r8), true);
+  assert.equal(evaluateScratchRule('ls\ncd ..', f00r8), true);
+
+  // F01 scratch rubric: r3 accepts natural GET lines, r8 requires full flow (not just DNS)
+  const f01r3 = phase1.scratchMission.rules.find((r) => r.id === 'r3')!;
+  const f01r8 = phase1.scratchMission.rules.find((r) => r.id === 'r8')!;
+  assert.equal(evaluateScratchRule('1. get index.html -> 200', f01r3), true);
+  assert.equal(evaluateScratchRule('url: https://tokokarsa.id\ndns menerjemahkan domain ke ip', f01r8), false);
+  assert.equal(
+    evaluateScratchRule(
+      stripCommentsForRubric(phase1.scratchMission.solutionCode, phase1.scratchMission.fileName).toLowerCase(),
+      f01r8
+    ),
+    true
+  );
+  // Step 1 URL without quotes must not strip text after //
+  const f01Unquoted = stripCommentsForRubric(
+    'URL: https://tokokarsa.id/katalog | GET /katalog -> 200 | DNS ok',
+    'laporan-investigasi-devtools.txt'
+  ).toLowerCase();
+  assert.equal(evaluateScratchRule(f01Unquoted, phase1.scratchMission.rules.find((r) => r.id === 'r2')!), true);
+  assert.equal(evaluateScratchRule(f01Unquoted, f01r3), true);
+
+  // F00 challenge blanks are wide enough for placeholders
+  for (const blank of Object.values(phase0.challenge.blanks)) {
+    assert.ok(
+      (blank.widthCh ?? 0) >= blank.placeholder.length + 2,
+      `F00 blank ${blank.id} widthCh (${blank.widthCh}) too narrow for placeholder "${blank.placeholder}"`
+    );
+  }
+});
+
+test('S12-fix-B: F02/F03/F04 exercise fixes, alternative outputs, challenge ordering, lab visuals, rubrics, and balanced quizzes', async () => {
+  const [phase2, phase3, phase4] = await Promise.all([loadPhase(2), loadPhase(3), loadPhase(4)]);
+
+  // 1. F02 quote-safe exercises accept raw honest HTML attributes inside single quotes without \"
+  const f02m4e2 = phase2.submodules[3].exercises!.find((e) => e.id === 'f02-m4-ex2')!;
+  const f02m5e1 = phase2.submodules[4].exercises!.find((e) => e.id === 'f02-m5-ex1')!;
+  const f02m6e2 = phase2.submodules[5].exercises!.find((e) => e.id === 'f02-m6-ex2')!;
+  for (const ex of [f02m4e2, f02m5e1, f02m6e2]) {
+    assert.equal(ex.starterCode.includes("'???'"), true, `${ex.id} must wrap placeholder in single quotes`);
+    assert.equal(ex.solution.includes('\\"'), false, `${ex.id} solution must not require backslash escaping`);
+  }
+
+  // 2. Alternative expected outputs (f02-m2-ex2 without ./, f03-m4-ex3 with semicolon)
+  const f02m2e2 = phase2.submodules[1].exercises!.find((e) => e.id === 'f02-m2-ex2')!;
+  const altPathCode = f02m2e2.solution.replace('./gambar/kopi.svg', 'gambar/kopi.svg').replace('./halaman/kontak.html', 'halaman/kontak.html');
+  assert.equal(
+    compareExpectedOutput(executeInTestVm(altPathCode), f02m2e2.expectedOutput, f02m2e2.alternativeExpectedOutputs).passed,
+    true,
+    'f02-m2-ex2 must accept valid relative paths without leading ./'
+  );
+  const f03m4e3 = phase3.submodules[3].exercises!.find((e) => e.id === 'f03-m4-ex3')!;
+  const semiCode = f03m4e3.solution.replace('margin: 0 auto', 'margin: 0 auto;');
+  assert.equal(
+    compareExpectedOutput(executeInTestVm(semiCode), f03m4e3.expectedOutput, f03m4e3.alternativeExpectedOutputs).passed,
+    true,
+    'f03-m4-ex3 must accept margin: 0 auto; with trailing semicolon'
+  );
+
+  // 3. F02 challenge blank order b1..b6 monotonic, full HTML5 shell, and wide placeholders across F02/F03/F04
+  const seenBlankOrder = phase2.challenge.lines.flatMap((l) =>
+    l.parts.filter((p) => p.type === 'blank').map((p) => p.blankId)
+  );
+  assert.deepEqual(seenBlankOrder, ['b1', 'b2', 'b3', 'b4', 'b5', 'b6']);
+  const f02ChText = phase2.challenge.lines
+    .map((l) => l.parts.map((p) => (p.type === 'text' ? p.value : '')).join(''))
+    .join('\n');
+  assert.ok(f02ChText.includes('<!DOCTYPE html>') && f02ChText.includes('<head>') && f02ChText.includes('<body>'));
+  for (const [label, ph] of [
+    ['F02', phase2],
+    ['F03', phase3],
+    ['F04', phase4],
+  ] as const) {
+    for (const blank of Object.values(ph.challenge.blanks)) {
+      assert.ok(
+        (blank.widthCh ?? 0) >= blank.placeholder.length + 2,
+        `${label} blank ${blank.id} widthCh (${blank.widthCh}) too narrow for "${blank.placeholder}"`
+      );
+    }
+  }
+
+  // 4. F04 no double ??? traps in f04-m3-ex3 / f04-m5-ex1 & ascending difficulty in f04-m4
+  for (const ex of [
+    phase4.submodules[2].exercises!.find((e) => e.id === 'f04-m3-ex3')!,
+    phase4.submodules[4].exercises!.find((e) => e.id === 'f04-m5-ex1')!,
+  ]) {
+    for (const line of ex.starterCode.split('\n')) {
+      assert.ok((line.match(/\?\?\?/g) ?? []).length <= 1, `${ex.id} must not have multiple ??? in one line: ${line}`);
+    }
+    for (const eo of ex.expectedOutput) {
+      assert.equal(eo.includes('???'), false, `${ex.id} expectedOutput must not contain literal ???`);
+    }
+  }
+  const m4Diffs = (phase4.submodules[3].exercises ?? []).map((e) => e.difficulty);
+  for (let i = 1; i < m4Diffs.length; i++) {
+    assert.ok(m4Diffs[i] >= m4Diffs[i - 1], `f04-m4 difficulties must be non-decreasing: ${JSON.stringify(m4Diffs)}`);
+  }
+
+  // 5. Lab F04 keeps .header-toko h1 readable white & puts <main before <aside
+  const f04LabIndex = phase4.handsOnLab.steps[0].fileSnippets![0].code;
+  const f04LabCss = phase4.handsOnLab.steps[1].fileSnippets![0].code;
+  assert.ok(/\.header-toko\s+h1\s*\{[^}]*color:\s*#ffffff/i.test(f04LabCss), 'F04 styles.css must keep .header-toko h1 white');
+  assert.ok(f04LabIndex.indexOf('<main') < f04LabIndex.indexOf('<aside'), 'F04 index.html must place <main> before <aside>');
+
+  // 6. Rubrics F02/F03/F04 strictly verify requirements with comment stripping
+  const f02Stripped = stripCommentsForRubric(phase2.scratchMission.solutionCode, phase2.scratchMission.fileName).toLowerCase();
+  for (const rule of phase2.scratchMission.rules) {
+    assert.equal(evaluateScratchRule(f02Stripped, rule), true, `F02 scratch solution must satisfy ${rule.id}`);
+  }
+  const f02CommentOnly = stripCommentsForRubric('<!-- <thead><tbody><tfoot> colspan="3" -->', 'toko-karsa.html').toLowerCase();
+  assert.equal(evaluateScratchRule(f02CommentOnly, phase2.scratchMission.rules.find((r) => r.id === 'r6')!), false);
+
+  const f03r2 = phase3.scratchMission.rules.find((r) => r.id === 'r2')!;
+  const f03r9 = phase3.scratchMission.rules.find((r) => r.id === 'r9')!;
+  assert.equal(evaluateScratchRule('*{box-sizing:border-box;}', f03r2), true);
+  assert.equal(evaluateScratchRule('.wadah{margin:0 auto;}', f03r9), true);
+  const f03Stripped = stripCommentsForRubric(phase3.scratchMission.solutionCode, phase3.scratchMission.fileName).toLowerCase();
+  for (const rule of phase3.scratchMission.rules) {
+    assert.equal(evaluateScratchRule(f03Stripped, rule), true, `F03 scratch solution must satisfy ${rule.id}`);
+  }
+
+  const f04r7 = phase4.scratchMission.rules.find((r) => r.id === 'r7')!;
+  const f04r9 = phase4.scratchMission.rules.find((r) => r.id === 'r9')!;
+  assert.equal(evaluateScratchRule('@media screen and (min-width: 1024px) {}', f04r7), true);
+  assert.equal(evaluateScratchRule('.navbar { display: flex; gap: 1rem; }', f04r9), true);
+  const f04Stripped = stripCommentsForRubric(phase4.scratchMission.solutionCode, phase4.scratchMission.fileName).toLowerCase();
+  for (const rule of phase4.scratchMission.rules) {
+    assert.equal(evaluateScratchRule(f04Stripped, rule), true, `F04 scratch solution must satisfy ${rule.id}`);
+  }
+
+  // 7. Quiz distributions balanced for F02, F03, F04
+  for (const [label, ph] of [
+    ['F02', phase2],
+    ['F03', phase3],
+    ['F04', phase4],
+  ] as const) {
+    const counts = [0, 0, 0, 0];
+    for (const q of ph.quiz) counts[q.correctIndex]++;
+    for (let idx = 0; idx < 4; idx++) {
+      assert.ok(counts[idx] >= 2 && counts[idx] <= 4, `${label} quiz distribution unbalanced: ${JSON.stringify(counts)}`);
+    }
   }
 });

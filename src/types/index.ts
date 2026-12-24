@@ -1,4 +1,29 @@
-export type PhaseId = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+export type PhaseId = number;
+
+export type PhaseStatus = 'ready' | 'partial' | 'draft';
+
+export type PhaseEdition = 'new' | 'migrated';
+
+export type BlockId = 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
+
+export type SimulatorId =
+  | 'local-setup'
+  | 'http-layout'
+  | 'async-ts'
+  | 'react-state'
+  | 'rest-api'
+  | 'postgres-acid'
+  | 'auth-security'
+  | 'ecosystem-webhook'
+  | 'debug-deploy'
+  | 'ai-audit';
+
+export interface CurriculumBlockMeta {
+  id: BlockId;
+  title: string;
+  subtitle: string;
+  phaseRangeLabel: string;
+}
 
 export type WorkspaceTab = 'lesson' | 'challenge' | 'scratch' | 'lab' | 'quiz';
 
@@ -52,6 +77,21 @@ export interface BeginnerSubmoduleGuide {
   glossary: GlossaryItem[];
 }
 
+export type PracticeDifficulty = 1 | 2 | 3;
+
+export interface PracticeExercise {
+  id: string;
+  title: string;
+  instruction: string;
+  difficulty: PracticeDifficulty;
+  starterCode: string;
+  expectedOutput: string[];
+  alternativeExpectedOutputs?: string[][];
+  hideExpectedOutput?: boolean;
+  hints: string[];
+  solution: string;
+}
+
 export interface SubModule {
   id: string;
   code: string;
@@ -66,6 +106,7 @@ export interface SubModule {
   bullets?: string[];
   table?: LessonTable;
   dissectedCode: DissectedCodeBlock;
+  exercises?: PracticeExercise[];
   pitfalls?: PitfallItem[];
   includeSimulator?: boolean;
 }
@@ -101,6 +142,7 @@ export interface ScratchRubricRule {
   id: string;
   label: string;
   anyPatterns: string[];
+  allPatterns?: string[];
 }
 
 export interface GuidedScratchStep {
@@ -209,8 +251,35 @@ export interface QuizQuestion {
   explanation: string;
 }
 
+export interface SubModuleMeta {
+  id: string;
+  code: string;
+  title: string;
+}
+
+export interface PhaseMeta {
+  id: PhaseId;
+  blockId: BlockId;
+  status: PhaseStatus;
+  edition?: PhaseEdition;
+  layer: string;
+  title: string;
+  shortTitle: string;
+  subtitle: string;
+  estimatedMinutes: number;
+  posMilestone: string;
+  hasSimulator: boolean;
+  simulatorId?: SimulatorId;
+  submoduleCount: number;
+  labStepCount: number;
+  quizCount: number;
+  submodules: SubModuleMeta[];
+}
+
 export interface PhaseModule {
   id: PhaseId;
+  blockId: BlockId;
+  status: PhaseStatus;
   layer: string;
   title: string;
   shortTitle: string;
@@ -218,8 +287,9 @@ export interface PhaseModule {
   estimatedMinutes: number;
   posMilestone: string;
   objectives: string[];
-  simulatorTitle: string;
-  simulatorSubtitle: string;
+  simulatorId?: SimulatorId;
+  simulatorTitle?: string;
+  simulatorSubtitle?: string;
   submodules: SubModule[];
   challenge: CodeChallenge;
   scratchMission: ScratchMission;
@@ -227,7 +297,8 @@ export interface PhaseModule {
   quiz: QuizQuestion[];
 }
 
-export interface RawPhaseModule extends Omit<PhaseModule, 'handsOnLab'> {
+export interface RawPhaseModule extends Omit<PhaseModule, 'handsOnLab' | 'status'> {
+  status?: PhaseStatus;
   handsOnLab?: HandsOnLab;
 }
 
@@ -249,12 +320,20 @@ export interface QuizProgress {
   lastAnswers: Record<string, number>;
 }
 
+export interface PracticeExerciseProgress {
+  code: string;
+  attempts: number;
+  passed: boolean;
+  lastOutput?: string[];
+}
+
 export interface PhaseProgress {
   lessonRead: boolean;
   completedSubmodules: string[];
   simulatorExplored: boolean;
   challenge: ChallengeProgress;
   scratch: ScratchProgress;
+  exercises?: Record<string, PracticeExerciseProgress>;
   completedLabSteps: string[];
   quiz: QuizProgress;
   notes: string;

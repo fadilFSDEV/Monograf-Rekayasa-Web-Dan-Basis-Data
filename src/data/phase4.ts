@@ -2,6 +2,7 @@ import type { RawPhaseModule } from '../types';
 
 export const PHASE_4: RawPhaseModule = {
   id: 4,
+  blockId: 'D',
   layer: 'Backend & Kontrak API · Node.js + Express',
   title: 'Backend Engineering: Node.js, REST API, Middleware & Validasi',
   shortTitle: 'Backend & REST API',
@@ -17,6 +18,7 @@ export const PHASE_4: RawPhaseModule = {
     'Menerapkan validasi input runtime yang tegas (schema validation) serta pemisahan lapisan Route -> Controller -> Service -> Repository.',
     'Mengelola variabel lingkungan (.env), konfigurasi CORS produksi, dan structured logging.'
   ],
+  simulatorId: 'rest-api',
   simulatorTitle: 'Simulator Pipa Middleware Express & Trust Boundary',
   simulatorSubtitle:
     'Amati bagaimana setiap request melewati Auth, Validasi Input, dan Handler Transaksi — uji apa yang terjadi saat klien mencoba memanipulasi harga barang.',

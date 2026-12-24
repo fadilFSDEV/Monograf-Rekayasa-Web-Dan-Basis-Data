@@ -2,6 +2,7 @@ import type { RawPhaseModule } from '../types';
 
 export const PHASE_6: RawPhaseModule = {
   id: 6,
+  blockId: 'D',
   layer: 'Keamanan Aplikasi & Otorisasi · Auth, RBAC & OWASP',
   title: 'Keamanan Produksi: Hashing, Sesi/JWT, OAuth, RBAC & Anti OWASP',
   shortTitle: 'Auth & Keamanan',
@@ -17,6 +18,7 @@ export const PHASE_6: RawPhaseModule = {
     'Menerapkan middleware RBAC multi-peran dan menutup celah IDOR (Broken Object Level Authorization).',
     'Menutup celah OWASP kritis: SQL Injection (Parameterized Query), XSS, CSRF, Mass Assignment, dan Rate Limiting.'
   ],
+  simulatorId: 'auth-security',
   simulatorTitle: 'Simulator Serangan SQL Injection, XSS & RBAC TokoKarsa',
   simulatorSubtitle:
     'Uji langsung payload serangan umum terhadap query rentan vs Parameterized Query ($1) serta uji pembatasan peran Kasir vs Owner.',

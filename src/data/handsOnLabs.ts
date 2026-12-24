@@ -1,10 +1,2233 @@
 import type { HandsOnLab, PhaseId } from '../types';
 
-export const HANDS_ON_LABS: Record<PhaseId, HandsOnLab> = {
+export const HANDS_ON_LABS: Partial<Record<PhaseId, HandsOnLab>> = {
+  // ============================================================================
+  // FASE 00 — ORIENTASI, KOMPUTER & ALAT KERJA (PROYEK MINI belajar-web/)
+  // ============================================================================
+  0: {
+    title: 'Siapkan VS Code, Node.js LTS & Bangun Folder belajar-web/ lewat Terminal',
+    subtitle:
+      'Praktik mandiri pertama di laptopmu: memasang dua alat kerja utama (VS Code dan Node.js LTS), mengatur Windows File Explorer, membuat struktur folder belajar-web/ hanya lewat terminal PowerShell, serta berlatih membaca pesan error dengan tenang.',
+    projectFolderStatus:
+      'Tahap 00 · Persiapan Alat Kerja & Proyek Mini Folder belajar-web/ (belum menulis kode web)',
+    folderTree: `belajar-web/
+├── catatan/
+│   └── rencana-belajar.txt   # Catatan target belajar pertamamu
+├── gambar/                   # Wadah aset gambar untuk latihan Fase 02+
+└── latihan/                  # Wadah file percobaan HTML/CSS/JS nanti`,
+    prerequisites: [
+      'Laptop Windows 10/11 (atau macOS/Linux) dengan koneksi internet untuk mengunduh VS Code dan Node.js LTS',
+      'Ruang kosong penyimpanan minimal 1 GB dan akses memasang aplikasi',
+    ],
+    steps: [
+      {
+        id: 'f00-lab-1',
+        title: 'Instal VS Code & Node.js LTS, lalu Verifikasi di Terminal',
+        goal: 'Memasang VS Code dari code.visualstudio.com dan Node.js versi LTS dari nodejs.org, lalu memastikan keduanya terbaca oleh terminal (termasuk node -v sebagai syarat sebelum Fase 05).',
+        whyArchitecturally:
+          'Memverifikasi alat kerja sejak Fase 00 mencegah hambatan teknis mendadak saat mulai menulis halaman HTML di Fase 02 maupun proyek mini Kasir Console Node.js di Fase 05.',
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (PowerShell Baru) — Verifikasi Node.js LTS, npm & VS Code',
+            shellType: 'powershell',
+            command: `node -v
+npm.cmd -v
+code -v`,
+            warningNote:
+              'Unduh dan pasang dulu: (1) VS Code dari code.visualstudio.com (centang "Add to PATH" dan "Add Open with Code"), dan (2) Node.js versi LTS dari nodejs.org. Setelah selesai, TUTUP semua jendela PowerShell lama lalu buka yang baru sebelum mengetik perintah di atas.',
+            breakdowns: [
+              {
+                command: 'node -v',
+                meaning: 'Mengecek apakah Node.js LTS sudah terpasang (akan mencetak v20.x atau v22.x).',
+              },
+              {
+                command: 'npm.cmd -v',
+                meaning: 'Mengecek versi pengelola paket npm secara aman di Windows PowerShell tanpa terkena blokir npm.ps1.',
+              },
+              {
+                command: 'code -v',
+                meaning: 'Memastikan VS Code dikenali oleh terminal (opsi Add to PATH berhasil aktif).',
+              },
+            ],
+          },
+        ],
+        alternativeTerminal: {
+          primaryLabel: 'Windows PowerShell',
+          secondaryLabel: 'macOS / Linux',
+          command: `node -v
+npm -v
+code -v`,
+          breakdowns: [
+            {
+              command: 'npm -v',
+              meaning: 'Di macOS dan Linux tidak ada blokir ExecutionPolicy sehingga npm -v langsung berjalan.',
+            },
+          ],
+        },
+        practicalTips: [
+          'Jika muncul pesan "node is not recognized", kemungkinan besar jendela terminal dibuka sebelum instalasi Node.js selesai — tutup lalu buka ulang terminal (atau restart laptop bila perlu).',
+          'Nomor versi yang tampil tidak harus sama persis; selama diawali huruf v (contoh v22.14.0) dan bukan teks merah error, instalasi sudah berhasil.',
+        ],
+        verification:
+          'Ketiga perintah mencetak nomor versi tanpa pesan merah (node -v menampilkan v20/v22 LTS, npm.cmd -v menampilkan angka versi, dan code -v menampilkan versi VS Code).',
+      },
+      {
+        id: 'f00-lab-2',
+        title: 'Atur VS Code (Ekstensi Wajib & Format on Save) serta Ekstensi File Windows',
+        goal: 'Memasang 3 ekstensi pemula (Prettier, Live Server, ESLint), mengaktifkan Format on Save, dan menampilkan ekstensi asli file di Windows File Explorer.',
+        whyArchitecturally:
+          'Menyalakan "File name extensions" melindungi pemula dari ekstensi ganda tersembunyi (kasir.js.txt), sedangkan Format on Save membuat setiap file rapi otomatis sejak hari pertama.',
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (Opsional PowerShell) — Pasang 3 Ekstensi Wajib via Perintah',
+            shellType: 'powershell',
+            command: `code --install-extension esbenp.prettier-vscode
+code --install-extension ritwickdey.LiveServer
+code --install-extension dbaeumer.vscode-eslint`,
+            warningNote:
+              'Kamu juga boleh memasangnya manual lewat panel Extensions di VS Code (tekan Ctrl + Shift + X lalu ketik Prettier, Live Server, dan ESLint). Setelah itu buka Settings (Ctrl + ,), atur "Default Formatter" ke "Prettier - Code formatter", lalu cari "Format On Save" dan centang kotaknya.',
+            breakdowns: [
+              {
+                command: 'esbenp.prettier-vscode',
+                meaning: 'Ekstensi Prettier untuk merapikan format kode otomatis.',
+              },
+              {
+                command: 'ritwickdey.LiveServer',
+                meaning: 'Ekstensi Live Server untuk pratinjau halaman HTML (dipakai mulai Fase 02).',
+              },
+              {
+                command: 'dbaeumer.vscode-eslint',
+                meaning: 'Ekstensi ESLint untuk membantu menandai potensi salah penulisan kode.',
+              },
+            ],
+          },
+        ],
+        practicalTips: [
+          'Di Windows 10 File Explorer: buka tab View lalu centang "File name extensions". Di Windows 11: klik menu View -> Show -> centang "File name extensions".',
+          'Pastikan juga kamu tahu cara membuka terminal bawaan VS Code dengan menekan Ctrl + ` (tombol di bawah Esc, sebelah kiri angka 1).',
+        ],
+        verification:
+          'Tiga ekstensi (Prettier, Live Server, ESLint) terpasang di panel Extensions VS Code, Format On Save tercentang, dan ekstensi seperti .txt/.png terlihat jelas di File Explorer.',
+      },
+      {
+        id: 'f00-lab-3',
+        title: 'Bangun Proyek Mini Folder belajar-web/ Sepenuhnya lewat Terminal',
+        goal: 'Membuat folder induk belajar-web beserta 3 subfolder rapi (catatan, latihan, gambar) hanya memakai perintah terminal baris demi baris tanpa mouse dan tanpa &&.',
+        whyArchitecturally:
+          'Membiasakan navigasi terminal (pwd, mkdir, cd, dir, cd ..) membangun rasa percaya diri fisik sebelum mulai menjalankan server maupun Git di fase berikutnya.',
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (PowerShell) — Ketik Satu Baris per Enter',
+            shellType: 'powershell',
+            command: `pwd
+mkdir belajar-web
+cd belajar-web
+mkdir catatan
+mkdir latihan
+mkdir gambar
+dir
+cd ..
+cd belajar-web`,
+            warningNote:
+              'Jangan menyalin sekaligus lalu digabung dengan && karena PowerShell 5.1 bawaan Windows menolaknya. Ketik atau jalankan satu per satu.',
+            breakdowns: [
+              {
+                command: 'pwd',
+                meaning: 'Memeriksa posisi awal folder agar kamu tahu di mana belajar-web/ akan dibuat.',
+              },
+              {
+                command: 'mkdir belajar-web',
+                meaning: 'Membuat folder induk belajar-web.',
+              },
+              {
+                command: 'cd belajar-web',
+                meaning: 'Masuk ke dalam folder belajar-web.',
+              },
+              {
+                command: 'mkdir catatan / latihan / gambar',
+                meaning: 'Membuat tiga subfolder rapi masing-masing pada satu perintah terpisah.',
+              },
+              {
+                command: 'dir',
+                meaning: 'Memverifikasi ketiga subfolder sudah muncul di dalam belajar-web.',
+              },
+              {
+                command: 'cd ..',
+                meaning: 'Berlatih naik satu tingkat kembali ke folder induk.',
+              },
+              {
+                command: 'cd belajar-web',
+                meaning: 'Masuk kembali ke belajar-web (coba ketik "cd bel" lalu tekan tombol Tab!).',
+              },
+            ],
+          },
+        ],
+        practicalTips: [
+          'Saat kembali masuk di baris terakhir, coba ketik "cd bel" lalu tekan tombol Tab — biarkan terminal melengkapi namanya secara otomatis.',
+        ],
+        verification:
+          'Perintah dir menampilkan tepat 3 subfolder: catatan, gambar, dan latihan di dalam belajar-web/.',
+      },
+      {
+        id: 'f00-lab-4',
+        title: 'Buka di VS Code, Buat Catatan Belajar & Latih Membaca 1 Error Terminal',
+        goal: 'Membuka belajar-web/ langsung di VS Code dengan perintah code ., menyimpan satu file catatan tanpa ekstensi ganda, dan sengaja memicu satu error ringan agar terbiasa membacanya tanpa panik.',
+        whyArchitecturally:
+          'Tujuan terakhir Fase 00 adalah memutus rasa takut terhadap layar teks merah di terminal. Begitu kamu tahu cara membaca Cannot find path, error berikutnya tidak lagi terasa menakutkan.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/catatan/rencana-belajar.txt',
+            language: 'text',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Setelah perintah code . membuka folder belajar-web di VS Code, buat file baru rencana-belajar.txt di dalam folder catatan/, salin teks di bawah (boleh ubah sesuai targetmu), lalu simpan dengan Ctrl + S.',
+            code: `Rencana Belajar Web TokoKarsa POS
+=================================
+Target harian : 1 jam belajar + praktik sendiri
+Status alat   : VS Code & Node.js LTS sudah terpasang
+Langkah lanjut: Masuk Fase 01 (Cara Kerja Internet & Browser)`,
+          },
+        ],
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (PowerShell) — Buka Folder di VS Code',
+            shellType: 'powershell',
+            command: `code .`,
+            breakdowns: [
+              {
+                command: 'code .',
+                meaning: 'Membuka folder aktif (belajar-web/) langsung di dalam jendela VS Code.',
+              },
+            ],
+          },
+          {
+            label: 'Blok 2 (PowerShell) — Sengaja Latih Membaca 1 Pesan Error Aman',
+            shellType: 'powershell',
+            command: `cd folder-khayalan
+dir`,
+            warningNote:
+              'Perintah cd folder-khayalan memang sengaja akan memunculkan tulisan merah "Cannot find path ... because it does not exist". Tidak ada yang rusak — baca kalimat intinya, lalu ketik dir untuk memeriksa folder apa saja yang benar-benar ada.',
+            breakdowns: [
+              {
+                command: 'cd folder-khayalan',
+                meaning: 'Memicu error PathNotFound yang aman agar kamu terbiasa membaca teks merah tanpa panik.',
+              },
+              {
+                command: 'dir',
+                meaning: 'Langkah pemeriksaan pertama untuk melihat nama subfolder yang benar-benar tersedia.',
+              },
+            ],
+          },
+        ],
+        verification:
+          'File belajar-web/catatan/rencana-belajar.txt tersimpan rapi (tidak ada titik putih di tab VS Code, dan ekstensinya .txt bukan .txt.txt), serta kamu bisa menjelaskan arti pesan Cannot find path dengan kata-katamu sendiri.',
+      },
+    ],
+    troubleshooting: [
+      {
+        errorSignature: "node : The term 'node' is not recognized",
+        cause: 'Node.js LTS belum terpasang atau terminal masih memakai jendela lama sebelum instalasi selesai.',
+        fix: 'Pasang Node.js versi LTS dari nodejs.org, tutup semua jendela PowerShell dan VS Code, lalu buka kembali dan ketik node -v.',
+      },
+      {
+        errorSignature: 'npm.ps1 cannot be loaded because running scripts is disabled',
+        cause: 'Aturan keamanan bawaan Windows PowerShell (ExecutionPolicy) memblokir skrip .ps1.',
+        fix: 'Gunakan npm.cmd -v (atau npm.cmd run dev saat di proyek web nanti). Cara ini 100% aman tanpa mengubah kebijakan keamanan Windows.',
+      },
+      {
+        errorSignature: "The token '&&' is not a valid statement separator",
+        cause: 'Menggabungkan dua perintah memakai && di Windows PowerShell 5.1 bawaan.',
+        fix: 'Pisahkan menjadi baris terpisah lalu tekan Enter satu per satu (contoh: mkdir belajar-web [Enter], lalu cd belajar-web [Enter]).',
+      },
+      {
+        errorSignature: "code : The term 'code' is not recognized",
+        cause: 'Opsi "Add to PATH" tidak tercentang saat memasang VS Code di Windows, atau VS Code belum dibuka ulang.',
+        fix: 'Buka folder belajar-web secara manual lewat menu File -> Open Folder di VS Code, atau jalankan ulang installer VS Code dan pastikan "Add to PATH" dicentang.',
+      },
+    ],
+  },
+  // ============================================================================
+  // FASE 01 — CARA KERJA INTERNET & BROWSER (INVESTIGASI DEVTOOLS)
+  // ============================================================================
+  1: {
+    title: 'Investigasi 1 Situs Nyata di DevTools & Catat 5 Request Pertama',
+    subtitle:
+      'Proyek mini Fase 01: membuktikan sendiri teori Client–Server, URL, DNS, dan HTTP (200/404) langsung pada situs nyata menggunakan Browser DevTools (Elements, Console, Network), lalu mencatat minimal 5 request di dalam folder belajar-web/.',
+    projectFolderStatus:
+      'Tahap 01 · Melanjutkan folder belajar-web/ dari Fase 00 (menambah file catatan investigasi DevTools)',
+    folderTree: `belajar-web/
+├── catatan/
+│   ├── rencana-belajar.txt       # Dari Fase 00
+│   └── investigasi-devtools.txt  # File baru proyek mini Fase 01
+├── gambar/
+└── latihan/`,
+    prerequisites: [
+      'Folder belajar-web/ dan VS Code sudah siap dari Fase 00',
+      'Browser modern (Google Chrome, Microsoft Edge, atau Firefox) dan koneksi internet aktif',
+    ],
+    steps: [
+      {
+        id: 'f01-lab-1',
+        title: 'Siapkan File Laporan investigasi-devtools.txt di belajar-web/',
+        goal: 'Membuka folder belajar-web/ lewat terminal PowerShell dan menyiapkan file catatan baru di subfolder catatan/ untuk menampung hasil pengamatan DevTools.',
+        whyArchitecturally:
+          'Mencatat hasil pengamatan nyata (URL, request, tipe file, dan status code) melatih kebiasaan engineer mengumpulkan bukti objektif sebelum menebak penyebab error.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/catatan/investigasi-devtools.txt',
+            language: 'text',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat file investigasi-devtools.txt di dalam folder belajar-web/catatan/ lewat VS Code, tempel templat berikut, lalu simpan dengan Ctrl + S.',
+            code: `Laporan Investigasi DevTools — Fase 01
+======================================
+URL target : https://developer.mozilla.org/id/
+Protokol   : https://
+Domain     : developer.mozilla.org
+Path       : /id/
+
+Catatan 5 Request (isi dari tab Network DevTools):
+1. Nama: _________ | Method: GET | Tipe: document   | Status: ___
+2. Nama: _________ | Method: GET | Tipe: stylesheet | Status: ___
+3. Nama: _________ | Method: GET | Tipe: script     | Status: ___
+4. Nama: _________ | Method: GET | Tipe: _________  | Status: ___
+5. Nama: _________ | Method: GET | Tipe: _________  | Status: ___
+
+Uji halaman tidak ada (status 404):
+URL uji    : https://example.com/halaman-tidak-ada-123
+Status     : ___`,
+          },
+        ],
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (PowerShell) — Masuk ke belajar-web & Buka VS Code',
+            shellType: 'powershell',
+            command: `cd belajar-web
+dir
+code .`,
+            warningNote:
+              'Jalankan satu baris per Enter tanpa &&. Jika kamu menyimpan belajar-web di folder lain (misal Documents), masuk ke folder induknya terlebih dahulu.',
+            breakdowns: [
+              {
+                command: 'cd belajar-web',
+                meaning: 'Masuk ke folder proyek yang sudah dibuat pada Fase 00.',
+              },
+              {
+                command: 'dir',
+                meaning: 'Memastikan subfolder catatan, gambar, dan latihan ada di sana.',
+              },
+              {
+                command: 'code .',
+                meaning: 'Membuka folder aktif belajar-web/ di dalam jendela VS Code.',
+              },
+            ],
+          },
+        ],
+        verification:
+          'File belajar-web/catatan/investigasi-devtools.txt tersimpan rapi di VS Code (titik putih di tab hilang) dan ekstensinya .txt.',
+      },
+      {
+        id: 'f01-lab-2',
+        title: 'Buka Situs Nyata & Jelajahi Tab Elements serta Console',
+        goal: 'Membuka situs dokumentasi resmi ramah pemula di browser, menyalakan DevTools, lalu mencoba tab Elements dan tab Console dengan aman.',
+        whyArchitecturally:
+          'Membiasakan tangan membuka DevTools sejak Fase 01 membuatmu tidak canggung saat mulai memeriksa HTML/CSS di Fase 02–04 maupun error JavaScript di Fase 05.',
+        practicalTips: [
+          'Buka https://developer.mozilla.org/id/ (atau web belajar ini) di Chrome atau Edge.',
+          'Tekan F12 atau Ctrl + Shift + I (atau klik kanan pada halaman -> pilih Inspect) untuk membuka panel DevTools.',
+          'Pada tab Elements (di Firefox bernama Inspector), klik ikon panah kecil di pojok kiri atas DevTools (Select an element), lalu arahkan ke judul utama halaman untuk melihat struktur HTML-nya.',
+          'Pindah ke tab Console: amati apakah ada teks merah, lalu ketik 1 + 1 dan tekan Enter untuk melihat jawaban 2.',
+        ],
+        verification:
+          'Kamu berhasil membuka DevTools, menyorot satu judul di tab Elements, dan melihat hasil angka 2 di tab Console.',
+      },
+      {
+        id: 'f01-lab-3',
+        title: 'Rekam & Catat 5 Request Nyata pada Tab Network',
+        goal: 'Merekam lalu lintas HTTP nyata di tab Network DevTools dengan Disable cache aktif dan mencatat minimal 5 request beserta status code-nya.',
+        whyArchitecturally:
+          'Melihat langsung puluhan baris request dari satu alamat URL membuktikan konsep bahwa browser memuat dokumen HTML terlebih dahulu lalu mengambil file CSS, JS, dan gambar.',
+        practicalTips: [
+          'Klik tab Network di panel DevTools, lalu centang kotak "Disable cache" di baris atas agar browser tidak memakai salinan lama.',
+          'Tekan Ctrl + R atau F5 untuk memuat ulang halaman sambil merekam request.',
+          'Klik salah satu baris untuk melihat panel detail di kanan: pastikan kamu melihat "Request Method: GET" dan "Status Code: 200" (atau 2xx lainnya).',
+          'Pilih 5 baris berbeda (usahakan mencakup document, stylesheet, script, dan satu gambar/font/png), lalu salin nama file, tipe, dan angka statusnya ke investigasi-devtools.txt.',
+        ],
+        verification:
+          'File investigasi-devtools.txt sudah berisi catatan 5 request nyata lengkap dengan Method, Tipe file, dan Status Code (seperti 200).',
+      },
+      {
+        id: 'f01-lab-4',
+        title: 'Buktikan Sendiri Status 404 & Coba 1 Pengecekan HTTP di Terminal',
+        goal: 'Melihat langsung status 404 pada halaman yang tidak tersedia di tab Network, lalu mencoba perintah curl.exe -I di PowerShell untuk melihat status 200 tanpa browser.',
+        whyArchitecturally:
+          'Membedakan respons 200 dan 404 secara langsung di DevTools serta terminal menanamkan pemahaman nyata bahwa HTTP bukan sesuatu yang abstrak.',
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (Opsional PowerShell) — Lihat Header & Status 200 dari Terminal',
+            shellType: 'powershell',
+            command: `curl.exe -I https://example.com`,
+            warningNote:
+              'Di Windows PowerShell wajib ditulis curl.exe (pakai .exe) agar memakai alat asli dan tidak tertukar dengan alias bawaan PowerShell. Pastikan koneksi internet aktif.',
+            breakdowns: [
+              {
+                command: 'curl.exe',
+                meaning: 'Alat baris perintah bawaan Windows 10/11 untuk mengirim permintaan HTTP langsung tanpa browser.',
+              },
+              {
+                command: '-I',
+                meaning: 'Meminta informasi header (label/catatan ringkas seperti metode, alamat, dan status di atas pesan HTTP) tanpa mencetak seluruh isi halaman HTML.',
+              },
+              {
+                command: 'https://example.com',
+                meaning: 'Situs contoh resmi yang ringan dan aman untuk latihan pengecekan HTTP.',
+              },
+            ],
+          },
+        ],
+        practicalTips: [
+          'Di tab browser yang tab Network-nya masih terbuka, kunjungi alamat https://example.com/halaman-tidak-ada-123.',
+          'Amati baris paling atas di tab Network berubah menjadi berwarna merah dengan angka status 404. Catat hasilnya ke file investigasi-devtools.txt lalu tekan Ctrl + S.',
+        ],
+        verification:
+          'Kamu melihat langsung baris merah berstatus 404 di tab Network, hasil curl.exe -I menampilkan status 200, dan file investigasi-devtools.txt tersimpan rapi.',
+      },
+    ],
+    troubleshooting: [
+      {
+        errorSignature: 'Tab Network terlihat kosong tidak ada satu pun baris',
+        cause: 'Tab Network baru dibuka setelah halaman selesai dimuat sehingga belum sempat merekam.',
+        fix: 'Biarkan panel DevTools terbuka pada tab Network, centang "Disable cache", lalu tekan Ctrl + R atau F5 untuk memuat ulang halaman.',
+      },
+      {
+        errorSignature: 'Status 304 di kolom Status atau "(disk cache)" di kolom Size',
+        cause: 'Browser memakai salinan file lama yang tersimpan di komputer agar lebih cepat (saat diambil dari cache, kolom Status tetap 200 atau 304 dan kolom Size tertulis disk cache).',
+        fix: 'Centang kotak "Disable cache" di bagian atas tab Network lalu tekan Ctrl + R lagi agar semua request diambil penuh dari server.',
+      },
+      {
+        errorSignature: 'Tombol F12 malah mengatur kecerahan layar atau volume',
+        cause: 'Beberapa laptop mengatur baris tombol F1–F12 sebagai tombol pintasan media secara bawaan.',
+        fix: 'Tekan Fn + F12, atau gunakan kombinasi Ctrl + Shift + I, atau klik kanan pada halaman lalu pilih menu Inspect.',
+      },
+      {
+        errorSignature: 'Perintah curl -I di PowerShell meminta parameter aneh atau error',
+        cause: 'Di Windows PowerShell 5.1, nama "curl" tanpa .exe adalah alias untuk perintah lain (Invoke-WebRequest).',
+        fix: 'Tambahkan ekstensi .exe sehingga menjadi: curl.exe -I https://example.com',
+      },
+    ],
+  },
+  // ============================================================================
+  // FASE 02 — HTML DARI NOL (PROYEK MINI HALAMAN STATIS TOKO KARSA)
+  // ============================================================================
+  2: {
+    title: 'Bangun Halaman Statis "Toko Karsa" (Profil, Tabel Katalog & Form Kontak)',
+    subtitle:
+      'Proyek mini Fase 02: menyusun website statis pertama dengan HTML5 semantik murni di dalam folder belajar-web/toko-karsa/, lengkap dengan gambar lokal via path relatif, tabel katalog produk, tautan antar-halaman, dan form kontak aksesibel yang diuji memakai Live Server dan DevTools.',
+    projectFolderStatus:
+      'Tahap 02 · Melanjutkan folder belajar-web/ dari Fase 00–01 (menambah subfolder proyek toko-karsa/)',
+    folderTree: `belajar-web/
+├── catatan/
+│   ├── rencana-belajar.txt       # Dari Fase 00
+│   └── investigasi-devtools.txt  # Dari Fase 01
+├── gambar/                       # Dari Fase 00 (folder latihan umum)
+├── latihan/                      # Dari Fase 00 (folder latihan umum)
+└── toko-karsa/                   # Subfolder proyek mini Fase 02
+    ├── index.html                # Halaman utama Toko Karsa
+    ├── tentang.html              # Halaman profil lanjutan
+    └── gambar/
+        └── kopi-arabika.svg      # Ilustrasi vektor lokal offline`,
+    prerequisites: [
+      'VS Code dengan ekstensi Live Server & Prettier sudah terpasang dari Fase 00',
+      'Folder belajar-web/ dan kemampuan navigasi dasar PowerShell sudah siap',
+      'Pemahaman dasar membuka DevTools (Elements & Network) dari Fase 01',
+    ],
+    steps: [
+      {
+        id: 'f02-lab-1',
+        title: 'Siapkan Folder toko-karsa/, Gambar Lokal SVG & Nyalakan Live Server',
+        goal: 'Membuat subfolder proyek toko-karsa/ beserta folder gambar/ lewat terminal PowerShell, menyimpan file ilustrasi lokal kopi-arabika.svg, lalu membuat dokumen index.html pertama.',
+        whyArchitecturally:
+          'Menempatkan gambar di dalam folder proyek (bukan di Desktop atau path C:\\Users\\...) memastikan path relatif ./gambar/kopi-arabika.svg tetap berjalan di perangkat mana pun.',
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (PowerShell) — Buat Folder toko-karsa & Buka VS Code',
+            shellType: 'powershell',
+            command: `cd belajar-web
+mkdir toko-karsa
+cd toko-karsa
+mkdir gambar
+code .`,
+            warningNote:
+              'Jalankan satu baris per Enter tanpa &&. Jika kamu belum berada di folder induk belajar-web/, sesuaikan dulu posisinya.',
+            breakdowns: [
+              {
+                command: 'cd belajar-web',
+                meaning: 'Masuk ke folder belajar utama dari Fase 00.',
+              },
+              {
+                command: 'mkdir toko-karsa',
+                meaning: 'Membuat folder khusus untuk proyek mini HTML Toko Karsa.',
+              },
+              {
+                command: 'cd toko-karsa',
+                meaning: 'Pindah masuk ke dalam folder toko-karsa.',
+              },
+              {
+                command: 'mkdir gambar',
+                meaning: 'Membuat subfolder untuk menyimpan gambar lokal.',
+              },
+              {
+                command: 'code .',
+                meaning: 'Membuka folder toko-karsa/ sebagai ruang kerja aktif di VS Code (wajib agar Live Server bekerja).',
+              },
+            ],
+          },
+        ],
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/toko-karsa/gambar/kopi-arabika.svg',
+            language: 'xml',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat file kopi-arabika.svg di dalam folder gambar/ lewat panel Explorer VS Code. SVG adalah file gambar vektor berbasis teks XML yang bisa diketik langsung tanpa perlu mengunduh gambar dari internet.',
+            code: `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120" viewBox="0 0 160 120" role="img" aria-label="Ilustrasi cangkir kopi Toko Karsa">
+  <rect width="160" height="120" rx="12" fill="#f3eadf" />
+  <rect x="44" y="48" width="58" height="44" rx="8" fill="#5c3a21" />
+  <path d="M102 58 h10 a10 10 0 0 1 0 20 h-10" fill="none" stroke="#5c3a21" stroke-width="6" />
+  <rect x="34" y="92" width="78" height="8" rx="4" fill="#8b6240" />
+  <text x="80" y="28" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#4a2e1a">Toko Karsa</text>
+</svg>`,
+          },
+          {
+            filePath: 'belajar-web/toko-karsa/index.html',
+            language: 'html',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat index.html di root folder toko-karsa/, tempel kerangka awal ini, tekan Ctrl + S, lalu klik kanan index.html dan pilih "Open with Live Server".',
+            code: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Profil, katalog produk, dan formulir kontak resmi Toko Karsa." />
+    <title>Toko Karsa — Kopi, Teh &amp; Roti</title>
+  </head>
+  <body>
+    <h1>Toko Karsa</h1>
+    <p>Halaman HTML5 pertama berhasil berjalan lewat Live Server.</p>
+  </body>
+</html>`,
+          },
+        ],
+        verification:
+          'Browser terbuka otomatis lewat Live Server dan menampilkan judul "Toko Karsa" serta teks tab "Toko Karsa — Kopi, Teh & Roti".',
+      },
+      {
+        id: 'f02-lab-2',
+        title: 'Susun Struktur Semantik, Profil, Gambar Relatif & Halaman tentang.html',
+        goal: 'Melengkapi index.html dengan landmark semantik (<header>, <nav>, <main>, <section>, <aside>, <footer>), menampilkan ilustrasi lewat path relatif ./gambar/kopi-arabika.svg, dan menautkannya ke file tentang.html.',
+        whyArchitecturally:
+          'Memecah isi menjadi landmark semantik dan halaman terhubung membuktikan cara kerja tautan internal ./tentang.html dan jangkar #profil/#katalog/#kontak.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/toko-karsa/tentang.html',
+            language: 'html',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat file kedua bernama tentang.html sejajar dengan index.html untuk menguji navigasi bolak-balik antar-halaman.',
+            code: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tentang Kami — Toko Karsa</title>
+  </head>
+  <body>
+    <header>
+      <h1>Tentang Toko Karsa</h1>
+      <nav aria-label="Navigasi utama">
+        <a href="./index.html">Kembali ke Beranda</a>
+      </nav>
+    </header>
+    <main>
+      <section>
+        <h2>Cerita Singkat</h2>
+        <p>Toko Karsa berdiri sejak 2020 untuk menghadirkan kopi sangrai segar, teh melati, dan roti gandum lokal.</p>
+      </section>
+    </main>
+    <footer>
+      <p>&copy; 2026 Toko Karsa — Bandung</p>
+    </footer>
+  </body>
+</html>`,
+          },
+          {
+            filePath: 'belajar-web/toko-karsa/index.html',
+            language: 'html',
+            actionLabel: 'TIMPA SELURUH ISI FILE',
+            instruction:
+              'Perbarui index.html dengan struktur semantik lengkap, gambar lokal ./gambar/kopi-arabika.svg, serta tautan ke tentang.html.',
+            code: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Profil, katalog produk, dan formulir kontak resmi Toko Karsa." />
+    <title>Toko Karsa — Kopi, Teh &amp; Roti</title>
+  </head>
+  <body>
+    <header>
+      <h1>Toko Karsa</h1>
+      <nav aria-label="Navigasi utama">
+        <a href="#profil">Profil</a>
+        <a href="#katalog">Katalog</a>
+        <a href="#kontak">Kontak</a>
+        <a href="./tentang.html">Tentang Kami</a>
+      </nav>
+    </header>
+    <main>
+      <section id="profil">
+        <h2>Profil Toko</h2>
+        <p>Menyajikan <strong>kopi pilihan</strong>, teh hangat, dan roti segar setiap hari.</p>
+        <img
+          src="./gambar/kopi-arabika.svg"
+          alt="Ilustrasi cangkir kopi arabika hangat Toko Karsa"
+          width="160"
+          height="120"
+        />
+      </section>
+      <section id="katalog">
+        <h2>Katalog Produk</h2>
+        <p>Tabel katalog akan ditambahkan pada langkah berikutnya.</p>
+      </section>
+      <section id="kontak">
+        <h2>Hubungi Kami</h2>
+        <p>Form kontak akan ditambahkan pada langkah terakhir.</p>
+      </section>
+      <aside>
+        <h2>Jam Operasional</h2>
+        <p>Senin–Sabtu, pukul 08.00–20.00 WIB.</p>
+      </aside>
+    </main>
+    <footer>
+      <p>&copy; 2026 Toko Karsa — Bandung</p>
+    </footer>
+  </body>
+</html>`,
+          },
+        ],
+        verification:
+          'Gambar ilustrasi cangkir kopi muncul jelas di browser, tautan "Tentang Kami" membuka halaman tentang.html, dan tautan "Kembali ke Beranda" membawa kamu balik ke index.html.',
+      },
+      {
+        id: 'f02-lab-3',
+        title: 'Tambahkan Tabel Katalog Produk dengan caption, thead, tbody, tfoot & colspan',
+        goal: 'Mengisi bagian Katalog Produk di index.html memakai tabel data lengkap yang seimbang kolomnya dan memiliki baris total stok dengan colspan="3".',
+        whyArchitecturally:
+          'Memisahkan kepala, isi, dan ringkasan tabel serta memberi scope="col" dan scope="row" memastikan data harga dan stok tetap jelas bahkan bagi pembaca layar.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/toko-karsa/index.html',
+            language: 'html',
+            actionLabel: 'TIMPA SELURUH ISI FILE',
+            instruction:
+              'Ganti seluruh isi index.html agar bagian #katalog sudah memuat tabel produk Toko Karsa lengkap dengan colspan.',
+            code: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Profil, katalog produk, dan formulir kontak resmi Toko Karsa." />
+    <title>Toko Karsa — Kopi, Teh &amp; Roti</title>
+  </head>
+  <body>
+    <header>
+      <h1>Toko Karsa</h1>
+      <nav aria-label="Navigasi utama">
+        <a href="#profil">Profil</a>
+        <a href="#katalog">Katalog</a>
+        <a href="#kontak">Kontak</a>
+        <a href="./tentang.html">Tentang Kami</a>
+      </nav>
+    </header>
+    <main>
+      <section id="profil">
+        <h2>Profil Toko</h2>
+        <p>Menyajikan <strong>kopi pilihan</strong>, teh hangat, dan roti segar setiap hari.</p>
+        <img
+          src="./gambar/kopi-arabika.svg"
+          alt="Ilustrasi cangkir kopi arabika hangat Toko Karsa"
+          width="160"
+          height="120"
+        />
+      </section>
+      <section id="katalog">
+        <h2>Katalog Produk</h2>
+        <table>
+          <caption>Daftar Harga &amp; Stok Toko Karsa</caption>
+          <thead>
+            <tr>
+              <th scope="col">Kode</th>
+              <th scope="col">Produk</th>
+              <th scope="col">Harga</th>
+              <th scope="col">Stok</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">TK-01</th>
+              <td>Kopi Arabika Gayo</td>
+              <td>Rp 45.000</td>
+              <td>18</td>
+            </tr>
+            <tr>
+              <th scope="row">TK-02</th>
+              <td>Teh Melati</td>
+              <td>Rp 25.000</td>
+              <td>24</td>
+            </tr>
+            <tr>
+              <th scope="row">TK-03</th>
+              <td>Roti Gandum</td>
+              <td>Rp 18.000</td>
+              <td>12</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row" colspan="3">Total Stok Tersedia</th>
+              <td>54</td>
+            </tr>
+          </tfoot>
+        </table>
+      </section>
+      <section id="kontak">
+        <h2>Hubungi Kami</h2>
+        <p>Form kontak akan ditambahkan pada langkah terakhir.</p>
+      </section>
+      <aside>
+        <h2>Jam Operasional</h2>
+        <p>Senin–Sabtu, pukul 08.00–20.00 WIB.</p>
+      </aside>
+    </main>
+    <footer>
+      <p>&copy; 2026 Toko Karsa — Bandung</p>
+    </footer>
+  </body>
+</html>`,
+          },
+        ],
+        verification:
+          'Tabel tampil dengan 4 kolom rapi (Kode, Produk, Harga, Stok) dan baris "Total Stok Tersedia" melebar 3 kolom di samping angka 54.',
+      },
+      {
+        id: 'f02-lab-4',
+        title: 'Lengkapi Form Kontak Aksesibel & Audit di DevTools',
+        goal: 'Menambahkan form kontak lengkap (<label for>, <input>, <select>, <textarea>, required, dan tombol submit/reset) lalu menguji keyboard Tab, validasi kosong, serta tab Elements & Network di DevTools.',
+        whyArchitecturally:
+          'Uji langsung di browser dan DevTools memastikan tidak ada path gambar yang menghasilkan 404, seluruh label terikat erat, dan urutan fokus keyboard terasa alami.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/toko-karsa/index.html',
+            language: 'html',
+            actionLabel: 'TIMPA SELURUH ISI FILE',
+            instruction:
+              'Perbarui index.html dengan formulir kontak lengkap pada bagian #kontak, lalu simpan dengan Ctrl + S.',
+            code: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Profil, katalog produk, dan formulir kontak resmi Toko Karsa." />
+    <title>Toko Karsa — Kopi, Teh &amp; Roti</title>
+  </head>
+  <body>
+    <header>
+      <h1>Toko Karsa</h1>
+      <nav aria-label="Navigasi utama">
+        <a href="#profil">Profil</a>
+        <a href="#katalog">Katalog</a>
+        <a href="#kontak">Kontak</a>
+        <a href="./tentang.html">Tentang Kami</a>
+      </nav>
+    </header>
+    <main>
+      <section id="profil">
+        <h2>Profil Toko</h2>
+        <p>Menyajikan <strong>kopi pilihan</strong>, teh hangat, dan roti segar setiap hari.</p>
+        <img
+          src="./gambar/kopi-arabika.svg"
+          alt="Ilustrasi cangkir kopi arabika hangat Toko Karsa"
+          width="160"
+          height="120"
+        />
+      </section>
+      <section id="katalog">
+        <h2>Katalog Produk</h2>
+        <table>
+          <caption>Daftar Harga &amp; Stok Toko Karsa</caption>
+          <thead>
+            <tr>
+              <th scope="col">Kode</th>
+              <th scope="col">Produk</th>
+              <th scope="col">Harga</th>
+              <th scope="col">Stok</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">TK-01</th>
+              <td>Kopi Arabika Gayo</td>
+              <td>Rp 45.000</td>
+              <td>18</td>
+            </tr>
+            <tr>
+              <th scope="row">TK-02</th>
+              <td>Teh Melati</td>
+              <td>Rp 25.000</td>
+              <td>24</td>
+            </tr>
+            <tr>
+              <th scope="row">TK-03</th>
+              <td>Roti Gandum</td>
+              <td>Rp 18.000</td>
+              <td>12</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row" colspan="3">Total Stok Tersedia</th>
+              <td>54</td>
+            </tr>
+          </tfoot>
+        </table>
+      </section>
+      <section id="kontak">
+        <h2>Hubungi Kami</h2>
+        <form action="#kontak" method="get">
+          <p>
+            <label for="nama-lengkap">Nama Lengkap</label><br />
+            <input id="nama-lengkap" name="nama" type="text" placeholder="Contoh: Siti Aminah" required />
+          </p>
+          <p>
+            <label for="email-pelanggan">Alamat Email</label><br />
+            <input id="email-pelanggan" name="email" type="email" placeholder="siti@contoh.id" required />
+          </p>
+          <p>
+            <label for="jumlah-paket">Jumlah Paket (1–50)</label><br />
+            <input id="jumlah-paket" name="jumlah" type="number" min="1" max="50" required />
+          </p>
+          <p>
+            <label for="topik-pesan">Topik Pertanyaan</label><br />
+            <select id="topik-pesan" name="topik">
+              <option value="katalog">Tanya Katalog</option>
+              <option value="pesanan">Pesanan Besar</option>
+              <option value="lainnya">Lainnya</option>
+            </select>
+          </p>
+          <p>
+            <label for="isi-pesan">Pesan</label><br />
+            <textarea id="isi-pesan" name="pesan" rows="4" required></textarea>
+          </p>
+          <p>
+            <button type="submit">Kirim Pesan</button>
+            <button type="reset">Kosongkan Form</button>
+          </p>
+        </form>
+      </section>
+      <aside>
+        <h2>Jam Operasional</h2>
+        <p>Senin–Sabtu, pukul 08.00–20.00 WIB.</p>
+      </aside>
+    </main>
+    <footer>
+      <p>&copy; 2026 Toko Karsa — Bandung</p>
+    </footer>
+  </body>
+</html>`,
+          },
+        ],
+        practicalTips: [
+          'Klik tulisan "Nama Lengkap" di browser: kursor harus langsung melompat masuk ke kotak isian di bawahnya.',
+          'Tekan tombol "Kirim Pesan" saat kolom masih kosong: browser harus menolak dan meminta kolom wajib diisi.',
+          'Tekan F12 (DevTools) -> buka tab Network -> tekan Ctrl + R: pastikan index.html dan kopi-arabika.svg tampil berstatus 200 (tidak ada baris merah 404).',
+          'Buka tab Elements di DevTools: periksa pohon tag <header>, <nav>, <main>, <section>, <table>, <form>, dan <footer> tampil utuh dan rapi.',
+          'Coba isi form lalu klik "Kirim Pesan" dengan method="get": perhatikan isian muncul sebagai query string di bilah alamat browser. Di sini kita sengaja memakai method="get" sementara karena Live Server hanya server statis (belum ada backend sampai Fase 13) yang akan menolak method="post" dengan error 405.',
+        ],
+        verification:
+          'Seluruh bagian halaman Toko Karsa tampil lengkap, label terhubung ke input, validasi required berjalan, dan tab Network DevTools tidak menunjukkan error 404.',
+      },
+    ],
+    troubleshooting: [
+      {
+        errorSignature: 'Gambar kopi-arabika.svg tidak tampil (ikon pecah / 404)',
+        cause: 'Lokasi folder atau ejaan nama file berbeda dari atribut src="./gambar/kopi-arabika.svg".',
+        fix: 'Pastikan struktur folder tepat: toko-karsa/gambar/kopi-arabika.svg (semua huruf kecil tanpa spasi), lalu cek statusnya di tab Network DevTools.',
+      },
+      {
+        errorSignature: 'Menu "Open with Live Server" atau tombol "Go Live" tidak muncul di VS Code',
+        cause: 'Kamu membuka file tunggal saja, bukan membuka folder toko-karsa/ sebagai workspace VS Code, atau ekstensi Live Server belum terpasang.',
+        fix: 'Buka folder toko-karsa/ lewat terminal dengan perintah "code ." (atau File -> Open Folder), lalu pastikan ekstensi Live Server aktif.',
+      },
+      {
+        errorSignature: 'Mengklik tulisan label tidak memindahkan kursor ke kotak input',
+        cause: 'Nilai atribut for pada <label> berbeda satu huruf atau tanda hubung dengan atribut id pada <input>.',
+        fix: 'Cocokkan persis keduanya, misalnya for="nama-lengkap" dengan id="nama-lengkap".',
+      },
+      {
+        errorSignature: 'Tombol "Kirim Pesan" tidak mengecek kolom required',
+        cause: 'Tombol berada di luar tag penutup </form>, atau tombol memakai type="button" alih-alih type="submit".',
+        fix: 'Pastikan seluruh kolom isian dan <button type="submit"> berada di dalam pasangan <form> ... </form> yang sama.',
+      },
+    ],
+  },
+  // ============================================================================
+  // FASE 03 — CSS DASAR (GAYA EKSTERNAL HALAMAN TOKO KARSA)
+  // ============================================================================
+  3: {
+    title: 'Beri Gaya CSS Eksternal pada Halaman "Toko Karsa" (F02 → F03)',
+    subtitle:
+      'Proyek mini Fase 03: menghias halaman statis Toko Karsa dari Fase 02 memakai file styles.css eksternal terpusat, lengkap dengan variabel :root, tipografi, reset border-box, header sticky, badge promo relative/absolute, tabel & form rapi, serta audit Box Model dan Specificity di DevTools.',
+    projectFolderStatus:
+      'Tahap 03 · Melanjutkan folder belajar-web/toko-karsa/ dari Fase 02 (menambah styles.css)',
+    folderTree: `belajar-web/
+├── catatan/
+│   ├── rencana-belajar.txt       # Dari Fase 00
+│   └── investigasi-devtools.txt  # Dari Fase 01
+└── toko-karsa/
+    ├── index.html                # Diperbarui: link ke styles.css + class helper
+    ├── tentang.html              # Diperbarui: link ke styles.css yang sama
+    ├── styles.css                # BARU: aturan CSS eksternal Toko Karsa
+    └── gambar/
+        └── kopi-arabika.svg      # Ilustrasi lokal offline`,
+    prerequisites: [
+      'Folder belajar-web/toko-karsa/ hasil proyek mini Fase 02 sudah lengkap dan berjalan',
+      'VS Code dengan ekstensi Live Server & Prettier aktif',
+      'Pemahaman dasar membuka DevTools tab Elements dan Network dari Fase 01',
+    ],
+    steps: [
+      {
+        id: 'f03-lab-1',
+        title: 'Buat File styles.css & Hubungkan ke index.html dan tentang.html',
+        goal: 'Menambahkan file eksternal styles.css di folder toko-karsa/, menambahkan atribut class pembantu yang rapi pada HTML hasil F02, lalu menautkannya dari <head> kedua halaman.',
+        whyArchitecturally:
+          'Satu file styles.css eksternal memastikan index.html dan tentang.html memiliki identitas visual seragam tanpa mengulang aturan gaya di setiap halaman.',
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (PowerShell) — Masuk ke Folder toko-karsa & Buka VS Code',
+            shellType: 'powershell',
+            command: `cd belajar-web/toko-karsa
+dir
+code .`,
+            warningNote:
+              'Jalankan satu baris per Enter tanpa &&. Pastikan file index.html, tentang.html, dan folder gambar terlihat saat menjalankan dir.',
+            breakdowns: [
+              {
+                command: 'cd belajar-web/toko-karsa',
+                meaning: 'Masuk ke folder proyek Toko Karsa hasil Fase 02.',
+              },
+              {
+                command: 'dir',
+                meaning: 'Memastikan file index.html, tentang.html, dan folder gambar tersedia.',
+              },
+              {
+                command: 'code .',
+                meaning: 'Membuka folder toko-karsa sebagai ruang kerja aktif di VS Code.',
+              },
+            ],
+          },
+        ],
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/toko-karsa/styles.css',
+            language: 'css',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat file styles.css sejajar dengan index.html lalu isi aturan uji sambungan sederhana ini untuk membuktikan CSS berhasil dimuat.',
+            code: `/* Stylesheet eksternal resmi Toko Karsa — Fase 03 */
+body {
+  background-color: #f8fafc;
+  color: #1e293b;
+}
+
+h1 {
+  color: #0f2942;
+}`,
+          },
+          {
+            filePath: 'belajar-web/toko-karsa/tentang.html',
+            language: 'html',
+            actionLabel: 'TIMPA SELURUH ISI FILE',
+            instruction:
+              'Pasang <link rel="stylesheet" href="./styles.css" /> di dalam <head> serta tambahkan class pembantu yang sama agar desain seragam.',
+            code: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tentang Kami — Toko Karsa</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="header-toko">
+      <div class="wadah">
+        <h1>Tentang Toko Karsa</h1>
+        <nav class="nav-utama" aria-label="Navigasi utama">
+          <a href="./index.html">Kembali ke Beranda</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wadah">
+      <section class="kartu-bagian">
+        <h2>Cerita Singkat</h2>
+        <p>Toko Karsa berdiri sejak 2020 untuk menghadirkan kopi sangrai segar, teh melati, dan roti gandum lokal.</p>
+      </section>
+    </main>
+    <footer class="footer-toko">
+      <div class="wadah">
+        <p>&copy; 2026 Toko Karsa — Bandung</p>
+      </div>
+    </footer>
+  </body>
+</html>`,
+          },
+          {
+            filePath: 'belajar-web/toko-karsa/index.html',
+            language: 'html',
+            actionLabel: 'TIMPA SELURUH ISI FILE',
+            instruction:
+              'Perbarui index.html agar terhubung ke ./styles.css dan memakai class rapi (.header-toko, .wadah, .nav-utama, .kartu-bagian, .kartu-promo, .badge-promo, .btn-utama, .btn-sekunder).',
+            code: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Profil, katalog produk, dan formulir kontak resmi Toko Karsa." />
+    <title>Toko Karsa — Kopi, Teh &amp; Roti</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="header-toko">
+      <div class="wadah">
+        <h1>Toko Karsa</h1>
+        <nav class="nav-utama" aria-label="Navigasi utama">
+          <a href="#profil">Profil</a>
+          <a href="#katalog">Katalog</a>
+          <a href="#kontak">Kontak</a>
+          <a href="./tentang.html">Tentang Kami</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wadah">
+      <section id="profil" class="kartu-bagian">
+        <h2>Profil Toko</h2>
+        <p>Menyajikan <strong>kopi pilihan</strong>, teh hangat, dan roti segar setiap hari.</p>
+        <img
+          src="./gambar/kopi-arabika.svg"
+          alt="Ilustrasi cangkir kopi arabika hangat Toko Karsa"
+          width="160"
+          height="120"
+        />
+      </section>
+      <article class="kartu-bagian kartu-promo">
+        <span class="badge-promo">Promo</span>
+        <h2>Paket Pagi: Arabika Gayo + Roti Gandum</h2>
+        <p>Harga khusus setiap Senin sampai Kamis pukul 08.00–11.00 WIB.</p>
+      </article>
+      <section id="katalog" class="kartu-bagian">
+        <h2>Katalog Produk</h2>
+        <table class="tabel-katalog">
+          <caption>Daftar Harga &amp; Stok Toko Karsa</caption>
+          <thead>
+            <tr>
+              <th scope="col">Kode</th>
+              <th scope="col">Produk</th>
+              <th scope="col">Harga</th>
+              <th scope="col">Stok</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">TK-01</th>
+              <td>Kopi Arabika Gayo</td>
+              <td>Rp 45.000</td>
+              <td>18</td>
+            </tr>
+            <tr>
+              <th scope="row">TK-02</th>
+              <td>Teh Melati</td>
+              <td>Rp 25.000</td>
+              <td>24</td>
+            </tr>
+            <tr>
+              <th scope="row">TK-03</th>
+              <td>Roti Gandum</td>
+              <td>Rp 18.000</td>
+              <td>12</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row" colspan="3">Total Stok Tersedia</th>
+              <td>54</td>
+            </tr>
+          </tfoot>
+        </table>
+      </section>
+      <section id="kontak" class="kartu-bagian">
+        <h2>Hubungi Kami</h2>
+        <form class="form-kontak" action="#kontak" method="get">
+          <div class="grup-input">
+            <label for="nama-lengkap">Nama Lengkap</label>
+            <input id="nama-lengkap" name="nama" type="text" placeholder="Contoh: Siti Aminah" required />
+          </div>
+          <div class="grup-input">
+            <label for="email-pelanggan">Alamat Email</label>
+            <input id="email-pelanggan" name="email" type="email" placeholder="siti@contoh.id" required />
+          </div>
+          <div class="grup-input">
+            <label for="jumlah-paket">Jumlah Paket (1–50)</label>
+            <input id="jumlah-paket" name="jumlah" type="number" min="1" max="50" required />
+          </div>
+          <div class="grup-input">
+            <label for="topik-pesan">Topik Pertanyaan</label>
+            <select id="topik-pesan" name="topik">
+              <option value="katalog">Tanya Katalog</option>
+              <option value="pesanan">Pesanan Besar</option>
+              <option value="lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div class="grup-input">
+            <label for="isi-pesan">Pesan</label>
+            <textarea id="isi-pesan" name="pesan" rows="4" required></textarea>
+          </div>
+          <div class="baris-tombol">
+            <button class="btn-utama" type="submit">Kirim Pesan</button>
+            <button class="btn-sekunder" type="reset">Kosongkan Form</button>
+          </div>
+        </form>
+      </section>
+      <aside class="kartu-bagian catatan-toko">
+        <h2>Jam Operasional</h2>
+        <p>Senin–Sabtu, pukul 08.00–20.00 WIB.</p>
+      </aside>
+    </main>
+    <footer class="footer-toko">
+      <div class="wadah">
+        <p>&copy; 2026 Toko Karsa — Bandung</p>
+      </div>
+    </footer>
+  </body>
+</html>`,
+          },
+        ],
+        verification:
+          'Buka index.html lewat Live Server: latar halaman berubah lembut (#f8fafc) dan di DevTools tab Network file styles.css tampil dengan status 200.',
+      },
+      {
+        id: 'f03-lab-2',
+        title: 'Pasang Variabel :root, Reset border-box, Tipografi & Header Sticky',
+        goal: 'Mengisi pondasi styles.css memakai token warna :root, reset box-sizing: border-box, unit rem/px/%/dvh yang tepat, wadah max-width terpusat, header sticky, dan navigasi inline-block.',
+        whyArchitecturally:
+          'Menerapkan reset border-box dan token :root di bagian teratas menjaga seluruh elemen kartu konsisten, tidak pernah meluber ke samping, dan mudah diganti temanya dari satu tempat.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/toko-karsa/styles.css',
+            language: 'css',
+            actionLabel: 'TIMPA SELURUH ISI FILE',
+            instruction:
+              'Perbarui styles.css dengan fondasi token, tipografi, Box Model, header sticky, dan navigasi inline-block, lalu simpan dengan Ctrl + S.',
+            code: `:root {
+  --warna-utama: #0f2942;
+  --warna-utama-hover: #1b4268;
+  --warna-aksen: #b45309;
+  --latar: #f8fafc;
+  --permukaan: #ffffff;
+  --permukaan-lembut: #f1f5f9;
+  --teks: #1e293b;
+  --teks-redup: #475569;
+  --garis: #e2e8f0;
+  --radius: 8px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: "Segoe UI", system-ui, Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--teks);
+  background-color: var(--latar);
+}
+
+h1,
+h2,
+h3 {
+  margin-top: 0;
+  color: var(--warna-utama);
+  line-height: 1.25;
+}
+
+p {
+  margin-top: 0;
+  margin-bottom: 0.875rem;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.wadah {
+  width: 100%;
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.header-toko {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: var(--warna-utama);
+  color: #ffffff;
+  padding: 0.875rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.header-toko h1 {
+  color: #ffffff;
+  font-size: 1.5rem;
+  margin-bottom: 0.375rem;
+}
+
+.nav-utama a {
+  display: inline-block;
+  color: #e2e8f0;
+  text-decoration: none;
+  padding: 0.35rem 0.7rem;
+  margin-right: 0.25rem;
+  border-radius: 6px;
+  font-size: 0.9375rem;
+}
+
+.kartu-bagian {
+  background-color: var(--permukaan);
+  border: 1px solid var(--garis);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  margin: 1.25rem 0;
+  /* Agar judul #profil/#katalog/#kontak tidak tertutup header sticky saat diklik */
+  scroll-margin-top: 6rem;
+  box-shadow: 0 2px 6px rgba(15, 41, 66, 0.04);
+}
+
+.catatan-toko {
+  background-color: var(--permukaan-lembut);
+}
+
+.footer-toko {
+  margin-top: 2rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--garis);
+  color: var(--teks-redup);
+  font-size: 0.875rem;
+}`,
+          },
+        ],
+        verification:
+          'Konten berada rapi di tengah layar (tidak melebar penuh), kartu-kartu memiliki ruang bernapas nyaman, tautan menu berjajar dengan padding, dan header menempel di atas saat halaman digulir.',
+      },
+      {
+        id: 'f03-lab-3',
+        title: 'Rapikan Gaya Tabel Katalog & Formulir Kontak',
+        goal: 'Menambahkan aturan CSS untuk tabel katalog produk (border-collapse, padding sel, warna thead/tfoot) dan kontrol formulir (display: block, width: 100%, serta tombol .btn-utama dan .btn-sekunder).',
+        whyArchitecturally:
+          'Memberi gaya block penuh dan ruang klik lega pada label, input, serta tombol membuat formulir nyaman dioperasikan baik di layar laptop maupun ponsel.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/toko-karsa/styles.css',
+            language: 'css',
+            actionLabel: 'TIMPA SELURUH ISI FILE',
+            instruction:
+              'Perbarui styles.css dengan gaya tabel katalog dan formulir kontak yang rapi.',
+            code: `:root {
+  --warna-utama: #0f2942;
+  --warna-utama-hover: #1b4268;
+  --warna-aksen: #b45309;
+  --latar: #f8fafc;
+  --permukaan: #ffffff;
+  --permukaan-lembut: #f1f5f9;
+  --teks: #1e293b;
+  --teks-redup: #475569;
+  --garis: #e2e8f0;
+  --radius: 8px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: "Segoe UI", system-ui, Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--teks);
+  background-color: var(--latar);
+}
+
+h1,
+h2,
+h3 {
+  margin-top: 0;
+  color: var(--warna-utama);
+  line-height: 1.25;
+}
+
+p {
+  margin-top: 0;
+  margin-bottom: 0.875rem;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.wadah {
+  width: 100%;
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.header-toko {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: var(--warna-utama);
+  color: #ffffff;
+  padding: 0.875rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.header-toko h1 {
+  color: #ffffff;
+  font-size: 1.5rem;
+  margin-bottom: 0.375rem;
+}
+
+.nav-utama a {
+  display: inline-block;
+  color: #e2e8f0;
+  text-decoration: none;
+  padding: 0.35rem 0.7rem;
+  margin-right: 0.25rem;
+  border-radius: 6px;
+  font-size: 0.9375rem;
+}
+
+.kartu-bagian {
+  background-color: var(--permukaan);
+  border: 1px solid var(--garis);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  margin: 1.25rem 0;
+  /* Agar judul #profil/#katalog/#kontak tidak tertutup header sticky saat diklik */
+  scroll-margin-top: 6rem;
+  box-shadow: 0 2px 6px rgba(15, 41, 66, 0.04);
+}
+
+.catatan-toko {
+  background-color: var(--permukaan-lembut);
+}
+
+/* Tabel Katalog */
+.tabel-katalog {
+  width: 100%;
+  /* Menggabungkan garis tepi sel bersebelahan menjadi satu garis rapi */
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.tabel-katalog caption {
+  text-align: left;
+  font-weight: 600;
+  color: var(--teks-redup);
+  margin-bottom: 0.625rem;
+}
+
+.tabel-katalog th,
+.tabel-katalog td {
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--garis);
+  text-align: left;
+}
+
+.tabel-katalog thead th {
+  background-color: var(--warna-utama);
+  color: #ffffff;
+}
+
+.tabel-katalog tfoot th,
+.tabel-katalog tfoot td {
+  background-color: var(--permukaan-lembut);
+  font-weight: 700;
+}
+
+/* Formulir Kontak */
+.grup-input {
+  margin-bottom: 1rem;
+}
+
+.form-kontak label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+.form-kontak input,
+.form-kontak select,
+.form-kontak textarea {
+  display: block;
+  width: 100%;
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--teks);
+  background-color: var(--permukaan);
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+
+.baris-tombol {
+  margin-top: 1.25rem;
+}
+
+.btn-utama,
+.btn-sekunder {
+  display: inline-block;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  padding: 0.625rem 1.25rem;
+  border-radius: 6px;
+  /* Mengubah ikon panah mouse menjadi tangan klik */
+  cursor: pointer;
+  margin-right: 0.5rem;
+}
+
+.btn-utama {
+  background-color: var(--warna-utama);
+  color: #ffffff;
+  border: 1px solid var(--warna-utama);
+}
+
+.btn-sekunder {
+  background-color: var(--permukaan);
+  color: var(--warna-utama);
+  border: 1px solid #cbd5e1;
+}
+
+.footer-toko {
+  margin-top: 2rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--garis);
+  color: var(--teks-redup);
+  font-size: 0.875rem;
+}`,
+          },
+        ],
+        verification:
+          'Tabel katalog memiliki garis tipis seragam dengan kepala biru tua dan baris total berwarna abu-abu lembut; setiap kolom input formulir tersusun vertikal rapi dengan tombol "Kirim Pesan" yang menonjol.',
+      },
+      {
+        id: 'f03-lab-4',
+        title: 'Tambahkan Badge Promo (relative/absolute), Hover, Focus-Visible & Audit DevTools',
+        goal: 'Melengkapi styles.css dengan posisi badge promo, efek :hover/:active/:focus-visible, transition spesifik, lalu mengaudit Box Model dan Cascade langsung di DevTools.',
+        whyArchitecturally:
+          'Uji interaksi visual, keyboard Tab, dan inspeksi diagram Box Model di DevTools memastikan tampilan tidak hanya bagus dilihat, tetapi juga aksesibel dan bebas konflik aturan CSS.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/toko-karsa/styles.css',
+            language: 'css',
+            actionLabel: 'TIMPA SELURUH ISI FILE',
+            instruction:
+              'Perbarui styles.css untuk versi akhir proyek mini Fase 03, simpan dengan Ctrl + S, lalu jalankan audit di browser dan DevTools.',
+            code: `:root {
+  --warna-utama: #0f2942;
+  --warna-utama-hover: #1b4268;
+  --warna-aksen: #b45309;
+  --latar: #f8fafc;
+  --permukaan: #ffffff;
+  --permukaan-lembut: #f1f5f9;
+  --teks: #1e293b;
+  --teks-redup: #475569;
+  --garis: #e2e8f0;
+  --radius: 8px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: "Segoe UI", system-ui, Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--teks);
+  background-color: var(--latar);
+}
+
+h1,
+h2,
+h3 {
+  margin-top: 0;
+  color: var(--warna-utama);
+  line-height: 1.25;
+}
+
+p {
+  margin-top: 0;
+  margin-bottom: 0.875rem;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.wadah {
+  width: 100%;
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.header-toko {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: var(--warna-utama);
+  color: #ffffff;
+  padding: 0.875rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.header-toko h1 {
+  color: #ffffff;
+  font-size: 1.5rem;
+  margin-bottom: 0.375rem;
+}
+
+.nav-utama a {
+  display: inline-block;
+  color: #e2e8f0;
+  text-decoration: none;
+  padding: 0.35rem 0.7rem;
+  margin-right: 0.25rem;
+  border-radius: 6px;
+  font-size: 0.9375rem;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.nav-utama a:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.nav-utama a:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.kartu-bagian {
+  background-color: var(--permukaan);
+  border: 1px solid var(--garis);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  margin: 1.25rem 0;
+  /* Agar judul #profil/#katalog/#kontak tidak tertutup header sticky saat diklik */
+  scroll-margin-top: 6rem;
+  box-shadow: 0 2px 6px rgba(15, 41, 66, 0.04);
+}
+
+/* Jangkar relative untuk badge absolute */
+.kartu-promo {
+  position: relative;
+  padding-right: 5.5rem;
+  border-left: 4px solid var(--warna-aksen);
+}
+
+.badge-promo {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 2;
+  background-color: var(--warna-aksen);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+}
+
+.catatan-toko {
+  background-color: var(--permukaan-lembut);
+}
+
+/* Tabel Katalog */
+.tabel-katalog {
+  width: 100%;
+  /* Menggabungkan garis tepi sel bersebelahan menjadi satu garis rapi */
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.tabel-katalog caption {
+  text-align: left;
+  font-weight: 600;
+  color: var(--teks-redup);
+  margin-bottom: 0.625rem;
+}
+
+.tabel-katalog th,
+.tabel-katalog td {
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--garis);
+  text-align: left;
+}
+
+.tabel-katalog thead th {
+  background-color: var(--warna-utama);
+  color: #ffffff;
+}
+
+.tabel-katalog tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+.tabel-katalog tfoot th,
+.tabel-katalog tfoot td {
+  background-color: var(--permukaan-lembut);
+  font-weight: 700;
+}
+
+/* Formulir Kontak */
+.grup-input {
+  margin-bottom: 1rem;
+}
+
+.form-kontak label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+.form-kontak input,
+.form-kontak select,
+.form-kontak textarea {
+  display: block;
+  width: 100%;
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--teks);
+  background-color: var(--permukaan);
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  transition: border-color 180ms ease;
+}
+
+.form-kontak input:focus-visible,
+.form-kontak select:focus-visible,
+.form-kontak textarea:focus-visible {
+  outline: 2px solid var(--warna-utama);
+  outline-offset: 2px;
+  border-color: var(--warna-utama);
+}
+
+.baris-tombol {
+  margin-top: 1.25rem;
+}
+
+.btn-utama,
+.btn-sekunder {
+  display: inline-block;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  padding: 0.625rem 1.25rem;
+  border-radius: 6px;
+  /* Mengubah ikon panah mouse menjadi tangan klik */
+  cursor: pointer;
+  margin-right: 0.5rem;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.btn-utama {
+  background-color: var(--warna-utama);
+  color: #ffffff;
+  border: 1px solid var(--warna-utama);
+}
+
+.btn-utama:hover {
+  background-color: var(--warna-utama-hover);
+  border-color: var(--warna-utama-hover);
+}
+
+.btn-utama:active {
+  background-color: #091b2c;
+}
+
+.btn-sekunder {
+  background-color: var(--permukaan);
+  color: var(--warna-utama);
+  border: 1px solid #cbd5e1;
+}
+
+.btn-sekunder:hover {
+  background-color: var(--permukaan-lembut);
+}
+
+.btn-utama:focus-visible,
+.btn-sekunder:focus-visible {
+  outline: 2px solid var(--warna-utama);
+  outline-offset: 2px;
+}
+
+.footer-toko {
+  margin-top: 2rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--garis);
+  color: var(--teks-redup);
+  font-size: 0.875rem;
+}`,
+          },
+        ],
+        practicalTips: [
+          'Amati label oranye "Promo": karena .kartu-promo memakai position: relative, badge menempel rapi di pojok kanan atas kartu — coba hapus sementara baris position: relative di DevTools untuk melihat badge meloncat keluar kartu.',
+          'Tekan F12 (DevTools) -> tab Elements -> pilih <section id="profil"> -> buka panel Computed untuk melihat diagram Box Model 4 lapis (margin, border, padding, content).',
+          'Klik menu "Tentang Kami": pastikan halaman tentang.html langsung tampil dengan warna header, font, dan kartu yang seragam dari file styles.css yang sama.',
+          'Arahkan kursor mouse ke tautan menu dan tombol "Kirim Pesan", lalu uji navigasi dengan tombol Tab keyboard untuk memastikan cincin fokus :focus-visible tampil jelas.',
+          'Coba ubah nilai --warna-utama di :root menjadi #166534 (hijau tua), simpan, dan lihat seluruh header, judul, kepala tabel, serta tombol berubah serentak.',
+        ],
+        verification:
+          'Header tetap menempel saat halaman digulir, badge "Promo" menempel di pojok kanan atas kartu promo, efek hover & fokus keyboard Tab terlihat jelas, dan halaman tentang.html berbagi desain identik dengan index.html.',
+      },
+    ],
+    troubleshooting: [
+      {
+        errorSignature: 'Halaman masih terlihat hitam-putih seperti Fase 02 (CSS tidak bekerja)',
+        cause: 'Nama file atau path pada <link rel="stylesheet" href="./styles.css" /> tidak cocok (misalnya tertulis style.css tanpa huruf s).',
+        fix: 'Buka DevTools tab Network lalu muat ulang halaman. Pastikan baris styles.css muncul dengan status 200 (bukan merah 404).',
+      },
+      {
+        errorSignature: 'Satu bagian CSS tiba-tiba tidak berlaku semua setelah baris tertentu',
+        cause: 'Lupa menutup kurung kurawal } atau lupa menulis titik koma (;) di akhir deklarasi sebelumnya.',
+        fix: 'Jalankan Format Document di VS Code (Shift + Alt + F) dan periksa apakah VS Code menandai garis merah di panel Problems.',
+      },
+      {
+        errorSignature: 'Sudah mengubah warna pada class tertentu tetapi tampilan tidak berubah',
+        cause: 'Aturan lain memiliki skor Specificity lebih tinggi, ditulis lebih bawah (Cascade), atau ada salah ketik huruf besar-kecil nama class.',
+        fix: 'Inspect elemen tersebut di DevTools tab Elements -> panel Styles untuk melihat aturan mana yang tercoret dan siapa pemenangnya.',
+      },
+      {
+        errorSignature: 'Badge "Promo" meloncat ke pojok kanan atas layar browser',
+        cause: 'Kartu pembungkus .kartu-promo belum diberi position: relative; atau class-nya tidak terpasang di HTML.',
+        fix: 'Pastikan elemen pembungkus memiliki class="kartu-bagian kartu-promo" dan aturan .kartu-promo memuat position: relative;.',
+      },
+    ],
+  },
+  // ============================================================================
+  // FASE 05 — LOGIKA PEMROGRAMAN I: PROYEK MINI KASIR CONSOLE (NODE.JS)
+  // ============================================================================
+  5: {
+    title: 'Bangun Proyek Mini "Kasir Console TokoKarsa" di Laptop Anda',
+    subtitle:
+      'Praktik mandiri menjalankan file JavaScript memakai Node.js di terminal PowerShell Windows: dari folder kosong sampai struk lengkap dengan total, diskon member, PPN 11%, dan kembalian.',
+    projectFolderStatus:
+      'Tahap 05 · Skrip JavaScript Mandiri (Node.js di terminal, belum memakai browser/HTML)',
+    folderTree: `belajar-js-f05/
+└── kasir.js          # Program Kasir Console TokoKarsa (total, diskon, PPN, kembalian)`,
+    prerequisites: [
+      'Node.js v20 atau v22+ sudah terpasang (cek di terminal dengan perintah: node -v)',
+      'Editor kode VS Code (buka terminal dengan tombol Ctrl + tombol backtick di sebelah kiri angka 1) atau terminal Windows PowerShell biasa',
+    ],
+    steps: [
+      {
+        id: 'f05-lab-1',
+        title: 'Buat Folder Latihan & File Pertama kasir.js',
+        goal: 'Membuat folder kerja khusus latihan JavaScript Fase 05 dan memastikan perintah node dapat menjalankan file .js pertama Anda.',
+        whyArchitecturally:
+          'Memisahkan file latihan di folder sendiri menjaga file rapi dan membiasakan alur kerja dasar programmer: buat folder -> simpan file -> jalankan di terminal.',
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (PowerShell) — Buat Folder belajar-js-f05 & Masuk ke Dalamnya',
+            shellType: 'powershell',
+            command: `mkdir belajar-js-f05
+cd belajar-js-f05
+node -v`,
+            breakdowns: [
+              {
+                command: 'mkdir belajar-js-f05',
+                meaning: 'Membuat folder baru bernama belajar-js-f05 di lokasi saat ini.',
+              },
+              {
+                command: 'cd belajar-js-f05',
+                meaning: 'Pindah masuk ke dalam folder belajar-js-f05.',
+              },
+              {
+                command: 'node -v',
+                meaning: 'Memastikan Node.js sudah terpasang dan siap menjalankan file .js.',
+              },
+            ],
+          },
+          {
+            label: 'Blok 2 (PowerShell) — Jalankan File kasir.js Setelah Disimpan',
+            shellType: 'powershell',
+            command: `node kasir.js`,
+            warningNote:
+              'Pastikan file kasir.js sudah dibuat dan disimpan (Ctrl + S) di dalam folder belajar-js-f05 sebelum menjalankan perintah ini.',
+            breakdowns: [
+              {
+                command: 'node kasir.js',
+                meaning: 'Menjalankan seluruh instruksi JavaScript di dalam file kasir.js dari atas ke bawah.',
+              },
+            ],
+          },
+        ],
+        fileSnippets: [
+          {
+            filePath: 'belajar-js-f05/kasir.js',
+            language: 'javascript',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat file baru bernama kasir.js di dalam folder belajar-js-f05, salin kode di bawah, lalu simpan (Ctrl + S).',
+            code: `// Kasir Console TokoKarsa - Langkah 1
+console.log("=== TOKOKARSA POS ===");
+console.log("Program kasir console siap dijalankan!");`,
+          },
+        ],
+        practicalTips: [
+          'Kalau muncul error "Cannot find module", periksa apakah terminal sedang berada di dalam folder belajar-js-f05 dan nama file sudah persis kasir.js (bukan kasir.js.txt).',
+        ],
+        verification:
+          'Terminal mencetak dua baris: === TOKOKARSA POS === dan Program kasir console siap dijalankan!.',
+      },
+      {
+        id: 'f05-lab-2',
+        title: 'Tambahkan Variabel Produk & Hitung Subtotal dengan Loop for',
+        goal: 'Menyimpan data transaksi memakai const/let, merapikan kode SKU dengan method string, lalu menghitung subtotal bertahap memakai perulangan for.',
+        whyArchitecturally:
+          'Menaruh variabel let subtotal = 0 di luar loop dan mengisinya dengan const untuk data tetap mencegah kesalahan perubahan nilai yang tidak disengaja.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-js-f05/kasir.js',
+            language: 'javascript',
+            actionLabel: 'TIMPA SELURUH ISI FILE',
+            instruction: 'Perbarui isi kasir.js dengan kode di bawah, lalu jalankan ulang perintah: node kasir.js',
+            code: `// Kasir Console TokoKarsa - Langkah 2
+const rawSku = "  kpi-01  ";
+const skuBersih = rawSku.trim().toUpperCase();
+const namaProduk = "Kopi Arabika";
+const hargaSatuan = 20000;
+const jumlahBeli = 5;
+
+let subtotal = 0;
+for (let i = 1; i <= jumlahBeli; i++) {
+  subtotal = subtotal + hargaSatuan;
+  console.log(\`Pindai #\${i}: \${skuBersih} -> Rp \${subtotal}\`);
+}
+
+console.log(\`Subtotal \${namaProduk}: Rp \${subtotal}\`);`,
+          },
+        ],
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (PowerShell) — Jalankan Ulang untuk Cek Subtotal',
+            shellType: 'powershell',
+            command: `node kasir.js`,
+          },
+        ],
+        verification:
+          'Terminal menampilkan 5 baris pindai (Pindai #1 sampai Pindai #5) dan berakhir dengan Subtotal Kopi Arabika: Rp 100000.',
+      },
+      {
+        id: 'f05-lab-3',
+        title: 'Tambahkan Diskon Member, PPN 11% Bulat & Cek Uang Bayar',
+        goal: 'Melengkapi kasir.js dengan percabangan diskon member (&&), pembulatan Math.round(), switch metode bayar, dan pengecekan uang kembalian.',
+        whyArchitecturally:
+          'Membulatkan hasil persen dengan Math.round() menjaga semua nominal Rupiah tetap bilangan bulat, sedangkan pengecekan eksplisit mencegah status Lunas palsu saat uang pelanggan kurang.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-js-f05/kasir.js',
+            language: 'javascript',
+            actionLabel: 'TIMPA SELURUH ISI FILE',
+            instruction: 'Ganti seluruh isi kasir.js dengan versi lengkap ini, simpan (Ctrl + S), lalu jalankan.',
+            code: `// Kasir Console TokoKarsa - Versi Lengkap
+const rawSku = "  kpi-01  ";
+const skuBersih = rawSku.trim().toUpperCase();
+const namaProduk = "Kopi Arabika";
+const hargaSatuan = 20000;
+const jumlahBeli = 5;
+const isMember = true;
+const metodeBayar = "TUNAI";
+const uangBayar = 120000;
+
+let subtotal = 0;
+for (let i = 1; i <= jumlahBeli; i++) {
+  subtotal = subtotal + hargaSatuan;
+}
+
+let persenDiskon = 0;
+if (isMember && subtotal >= 200000) {
+  persenDiskon = 15;
+} else if (isMember && subtotal >= 100000) {
+  persenDiskon = 10;
+} else {
+  persenDiskon = 0;
+}
+
+const potongan = Math.round(subtotal * (persenDiskon / 100));
+const setelahDiskon = subtotal - potongan;
+const ppn = Math.round(setelahDiskon * 0.11);
+const totalAkhir = setelahDiskon + ppn;
+
+console.log("=== STRUK TOKOKARSA ===");
+console.log(\`Produk: \${skuBersih} - \${namaProduk} x\${jumlahBeli}\`);
+console.log(\`Subtotal: Rp \${subtotal}\`);
+console.log(\`Diskon (\${persenDiskon}%): Rp \${potongan}\`);
+console.log(\`PPN 11%: Rp \${ppn}\`);
+console.log(\`Total akhir: Rp \${totalAkhir}\`);
+
+switch (metodeBayar) {
+  case "TUNAI":
+    console.log("Metode: Pembayaran Tunai");
+    break;
+  case "QRIS":
+    console.log("Metode: Pembayaran QRIS");
+    break;
+  default:
+    console.log("Metode: Belum dikenal");
+}
+
+if (uangBayar >= totalAkhir) {
+  console.log("Status: Lunas");
+  console.log(\`Kembalian: Rp \${uangBayar - totalAkhir}\`);
+} else {
+  console.log("Status: Uang kurang");
+  console.log(\`Kekurangan: Rp \${totalAkhir - uangBayar}\`);
+}`,
+          },
+        ],
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (PowerShell) — Cetak Struk Lengkap di Terminal',
+            shellType: 'powershell',
+            command: `node kasir.js`,
+          },
+        ],
+        verification:
+          'Output mencetak Total akhir: Rp 99900, Metode: Pembayaran Tunai, Status: Lunas, dan Kembalian: Rp 20100.',
+      },
+      {
+        id: 'f05-lab-4',
+        title: 'Uji 3 Skenario Berbeda & Latih Debugging Mandiri',
+        goal: 'Menguji apakah logika percabangan dan hitungan kasir.js benar pada skenario non-member, belanja besar, dan uang kurang.',
+        whyArchitecturally:
+          'Kode yang berjalan benar untuk satu contoh belum tentu bebas bug. Menguji beberapa skenario tepi (edge case — skenario pinggiran seperti bukan member, batas diskon pas, atau uang kurang) adalah kebiasaan wajib sebelum melanjutkan ke fase berikutnya.',
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (PowerShell) — Jalankan Setelah Setiap Perubahan Skenario',
+            shellType: 'powershell',
+            command: `node kasir.js`,
+            warningNote:
+              'Uji 3 perubahan satu per satu: (1) ubah isMember menjadi false -> Diskon harus 0%; (2) ubah jumlahBeli menjadi 10 dan isMember true -> Diskon harus 15%; (3) ubah uangBayar menjadi 50000 -> Status harus Uang kurang.',
+          },
+        ],
+        practicalTips: [
+          'Kalau hasil tidak sesuai perkiraan, tambahkan console.log("DEBUG:", subtotal, typeof subtotal) tepat sebelum perhitungan diskon untuk melihat nilai aslinya.',
+          'Setelah selesai bereksperimen, hapus baris DEBUG sementara dan kembalikan nilai awal bila ingin menyimpannya sebagai contoh rapi.',
+        ],
+        verification:
+          'Ketiga skenario menghasilkan diskon dan status pembayaran yang tepat tanpa error merah di terminal.',
+      },
+    ],
+    troubleshooting: [
+      {
+        errorSignature: 'node : The term \'node\' is not recognized',
+        cause: 'Node.js belum terpasang atau terminal dibuka sebelum instalasi selesai.',
+        fix: 'Instal Node.js LTS dari situs resmi nodejs.org, tutup lalu buka kembali VS Code / PowerShell, kemudian cek ulang dengan perintah node -v.',
+      },
+      {
+        errorSignature: 'Cannot find module ...\\kasir.js',
+        cause: 'Posisi terminal belum berada di dalam folder belajar-js-f05, atau file masih bernama kasir.js.txt.',
+        fix: 'Jalankan perintah dir di PowerShell untuk memastikan kasir.js benar-benar ada di folder aktif. Jika belum, buat/simpan ulang dari VS Code dengan nama tepat kasir.js.',
+      },
+      {
+        errorSignature: 'TypeError: Assignment to constant variable',
+        cause: 'Mencoba mengubah nilai variabel yang dideklarasikan dengan const (misalnya subtotal).',
+        fix: 'Ubah deklarasi variabel yang memang berubah nilainya dari const menjadi let.',
+      },
+    ],
+  },
+  // ============================================================================
+  // FASE 06 — LOGIKA PEMROGRAMAN II: MODUL DATA TOKO (NODE.JS)
+  // ============================================================================
+  6: {
+    title: 'Bangun Proyek Mini "Modul Data Toko" di Laptop Anda',
+    subtitle:
+      'Praktik mandiri menulis file JavaScript modul-toko.js memakai Node.js di PowerShell Windows: mengelola array of objects katalog serta fungsi cari produk, total stok, produk terlaris tanpa mutasi, dan total keranjang.',
+    projectFolderStatus:
+      'Tahap 06 · Modul Logika JavaScript Murni (Node.js di terminal, belum memakai browser/HTML)',
+    folderTree: `belajar-js-f06/
+└── modul-toko.js     # Katalog TokoKarsa + 4 fungsi utama (cari, stok, terlaris, keranjang)`,
+    prerequisites: [
+      'Node.js v20 atau v22+ sudah terpasang (cek di terminal dengan perintah: node -v)',
+      'Sudah menyelesaikan Fase 05 atau memahami variabel, percabangan if, loop for, dan console.log',
+      'Editor kode VS Code atau terminal Windows PowerShell biasa',
+    ],
+    steps: [
+      {
+        id: 'f06-lab-1',
+        title: 'Buat Folder Latihan & Siapkan Data Katalog (Array of Objects)',
+        goal: 'Membuat folder belajar-js-f06 dan menulis file modul-toko.js berisi struktur array of objects katalog produk yang seragam.',
+        whyArchitecturally:
+          'Memisahkan data katalog dari logika perhitungan memastikan seluruh fungsi (pencarian, stok, terlaris, keranjang) membaca satu sumber data yang konsisten.',
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (PowerShell) — Buat Folder belajar-js-f06 & Masuk ke Dalamnya',
+            shellType: 'powershell',
+            command: `mkdir belajar-js-f06
+cd belajar-js-f06
+node -v`,
+            breakdowns: [
+              {
+                command: 'mkdir belajar-js-f06',
+                meaning: 'Membuat folder khusus proyek mini Fase 06.',
+              },
+              {
+                command: 'cd belajar-js-f06',
+                meaning: 'Masuk ke dalam folder belajar-js-f06.',
+              },
+              {
+                command: 'node -v',
+                meaning: 'Memastikan Node.js siap digunakan.',
+              },
+            ],
+          },
+          {
+            label: 'Blok 2 (PowerShell) — Jalankan modul-toko.js',
+            shellType: 'powershell',
+            command: `node modul-toko.js`,
+            warningNote:
+              'Buat dan simpan dulu isi file modul-toko.js di kotak kode bagian bawah (Ctrl + S), baru jalankan perintah ini di PowerShell.',
+          },
+        ],
+        fileSnippets: [
+          {
+            filePath: 'belajar-js-f06/modul-toko.js',
+            language: 'javascript',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat file baru modul-toko.js di dalam folder belajar-js-f06, salin kode di bawah, lalu simpan (Ctrl + S).',
+            code: `// Modul Data Toko TokoKarsa - Langkah 1
+const katalog = [
+  { sku: "KPI-01", nama: "Kopi Arabika", harga: 25000, stok: 10, terjual: 28 },
+  { sku: "TEH-01", nama: "Teh Melati", harga: 12000, stok: 20, terjual: 42 },
+  { sku: "ROT-01", nama: "Roti Gandum", harga: 18000, stok: 4, terjual: 19 },
+];
+
+console.log("=== KATALOG TOKOKARSA ===");
+katalog.forEach((item) => {
+  console.log(\`\${item.sku} | \${item.nama} | Rp \${item.harga} | Stok: \${item.stok}\`);
+});`,
+          },
+        ],
+        verification:
+          'Terminal mencetak header === KATALOG TOKOKARSA === diikuti 3 baris produk lengkap dengan SKU, nama, harga, dan stok.',
+      },
+      {
+        id: 'f06-lab-2',
+        title: 'Tambahkan Fungsi cariProduk (find) & hitungTotalStok (reduce)',
+        goal: 'Membuat dua fungsi yang bisa dipakai ulang untuk mencari satu barang berdasarkan SKU dan menghitung total stok seluruh barang dengan nilai awal 0.',
+        whyArchitecturally:
+          'Membungkus method find() dan reduce() ke dalam fungsi bernama jelas membuat kode mudah dibaca ulang serta aman saat dipanggil pada array kosong.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-js-f06/modul-toko.js',
+            language: 'javascript',
+            actionLabel: 'TIMPA SELURUH ISI FILE',
+            instruction: 'Perbarui modul-toko.js dengan kode di bawah, simpan, lalu jalankan node modul-toko.js.',
+            code: `// Modul Data Toko TokoKarsa - Langkah 2
+const katalog = [
+  { sku: "KPI-01", nama: "Kopi Arabika", harga: 25000, stok: 10, terjual: 28 },
+  { sku: "TEH-01", nama: "Teh Melati", harga: 12000, stok: 20, terjual: 42 },
+  { sku: "ROT-01", nama: "Roti Gandum", harga: 18000, stok: 4, terjual: 19 },
+];
+
+function cariProduk(daftar, sku) {
+  return daftar.find((item) => item.sku === sku);
+}
+
+function hitungTotalStok(daftar) {
+  return daftar.reduce((acc, item) => acc + item.stok, 0);
+}
+
+const hasil = cariProduk(katalog, "TEH-01");
+console.log(\`Cari TEH-01: \${hasil ? hasil.nama : "Tidak ditemukan"}\`);
+console.log(\`Total stok toko: \${hitungTotalStok(katalog)}\`);`,
+          },
+        ],
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (PowerShell) — Jalankan Ulang modul-toko.js',
+            shellType: 'powershell',
+            command: `node modul-toko.js`,
+            warningNote:
+              'Simpan dulu pembaruan file modul-toko.js di kotak kode bagian bawah (Ctrl + S), baru jalankan perintah ini di PowerShell.',
+          },
+        ],
+        verification:
+          'Terminal menampilkan Cari TEH-01: Teh Melati dan Total stok toko: 34.',
+      },
+      {
+        id: 'f06-lab-3',
+        title: 'Lengkapi Produk Terlaris (slice().sort) & Total Keranjang',
+        goal: 'Menambahkan fungsi cariProdukTerlaris() tanpa memutasi katalog asli dan fungsi hitungTotalKeranjang() yang menggabungkan reduce() dengan lookup cariProduk().',
+        whyArchitecturally:
+          'Salinan array lewat slice() menjaga katalog asli tetap rapi untuk bagian program lain, sedangkan guard if (!produk) mencegah error ketika ada SKU asing di keranjang.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-js-f06/modul-toko.js',
+            language: 'javascript',
+            actionLabel: 'TIMPA SELURUH ISI FILE',
+            instruction: 'Ganti seluruh isi modul-toko.js dengan versi lengkap ini, simpan, lalu jalankan.',
+            code: `// Modul Data Toko TokoKarsa - Versi Lengkap
+const katalog = [
+  { sku: "KPI-01", nama: "Kopi Arabika", harga: 25000, stok: 10, terjual: 28 },
+  { sku: "TEH-01", nama: "Teh Melati", harga: 12000, stok: 20, terjual: 42 },
+  { sku: "ROT-01", nama: "Roti Gandum", harga: 18000, stok: 4, terjual: 19 },
+];
+
+const keranjang = [
+  { sku: "KPI-01", qty: 2 },
+  { sku: "ROT-01", qty: 1 },
+];
+
+function cariProduk(daftar, sku) {
+  return daftar.find((item) => item.sku === sku);
+}
+
+function hitungTotalStok(daftar) {
+  return daftar.reduce((acc, item) => acc + item.stok, 0);
+}
+
+function cariProdukTerlaris(daftar) {
+  if (daftar.length === 0) {
+    return null;
+  }
+  const urut = daftar.slice().sort((a, b) => b.terjual - a.terjual);
+  return urut[0];
+}
+
+function hitungTotalKeranjang(isi, daftar) {
+  return isi.reduce((acc, item) => {
+    const produk = cariProduk(daftar, item.sku);
+    if (!produk) {
+      return acc;
+    }
+    return acc + produk.harga * item.qty;
+  }, 0);
+}
+
+const ditemukan = cariProduk(katalog, "TEH-01");
+const terlaris = cariProdukTerlaris(katalog);
+const perluRestock = katalog.filter((item) => item.stok <= 5).map((item) => item.nama);
+
+console.log("=== RINGKASAN TOKOKARSA ===");
+console.log(\`Cari TEH-01: \${ditemukan ? ditemukan.nama : "Tidak ditemukan"}\`);
+console.log(\`Total stok: \${hitungTotalStok(katalog)}\`);
+console.log(\`Terlaris: \${terlaris ? terlaris.nama : "Tidak ada"}\`);
+console.log(\`Perlu restock: \${perluRestock.join(", ")}\`);
+console.log(\`Total keranjang: Rp \${hitungTotalKeranjang(keranjang, katalog)}\`);
+console.log(\`Urutan asli indeks 0 tetap: \${katalog[0].nama}\`);`,
+          },
+        ],
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (PowerShell) — Cetak Ringkasan Lengkap Toko',
+            shellType: 'powershell',
+            command: `node modul-toko.js`,
+            warningNote:
+              'Simpan dulu seluruh isi modul-toko.js versi lengkap di kotak kode bagian bawah (Ctrl + S), baru jalankan perintah ini di PowerShell.',
+          },
+        ],
+        verification:
+          'Output menampilkan Total stok: 34, Terlaris: Teh Melati, Perlu restock: Roti Gandum, Total keranjang: Rp 68000, dan Urutan asli indeks 0 tetap: Kopi Arabika.',
+      },
+      {
+        id: 'f06-lab-4',
+        title: 'Uji 3 Kasus Pinggiran (Edge Case) Secara Mandiri',
+        goal: 'Memastikan modul-toko.js tidak error saat menerima SKU yang tidak dikenal, keranjang kosong [], atau katalog kosong [].',
+        whyArchitecturally:
+          'Pengujian edge case membuktikan fungsi benar-benar tangguh, misalnya membuktikan reduce() dengan nilai awal 0 dan null guard bekerja sebagaimana mestinya.',
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (PowerShell) — Jalankan Ulang Setelah Menguji Skenario',
+            shellType: 'powershell',
+            command: `node modul-toko.js`,
+            warningNote:
+              'Uji 3 hal satu per satu: (1) cari SKU "ZZZ-99" -> harus mencetak Tidak ditemukan (bukan error); (2) ubah keranjang menjadi [] -> Total keranjang harus Rp 0; (3) panggil cariProdukTerlaris([]) -> harus mencetak Tidak ada.',
+          },
+        ],
+        practicalTips: [
+          'Kalau muncul error saat mencoba SKU tidak ditemukan, pastikan kamu mengecek kondisi (ditemukan ? ditemukan.nama : "Tidak ditemukan") sebelum membaca .nama.',
+        ],
+        verification:
+          'Ketiga skenario edge case berjalan mulus tanpa satu pun pesan error merah di terminal.',
+      },
+    ],
+    troubleshooting: [
+      {
+        errorSignature: 'TypeError: Cannot read properties of undefined (reading ...)',
+        cause: 'Membaca properti seperti hasil.nama dari hasil find() padahal barang tidak ditemukan (hasil bernilai undefined).',
+        fix: 'Selalu cek if (hasil) atau gunakan ternary (hasil ? hasil.nama : "Tidak ditemukan") sebelum membaca propertinya.',
+      },
+      {
+        errorSignature: 'TypeError: Reduce of empty array with no initial value',
+        cause: 'Memanggil .reduce(...) pada array kosong [] tanpa menulis nilai awal di argumen kedua.',
+        fix: 'Tambahkan nilai awal seperti , 0 setelah callback: daftar.reduce((acc, item) => acc + item.stok, 0).',
+      },
+      {
+        errorSignature: 'Output fungsi tercetak undefined',
+        cause: 'Lupa menulis kata kunci return di dalam fungsi biasa atau di dalam arrow function yang memakai kurung kurawal {}.',
+        fix: 'Tambahkan return di depan nilai hasil yang ingin dikembalikan oleh fungsi.',
+      },
+    ],
+  },
   // ============================================================================
   // FASE 00 — INISIALISASI WORKSPACE LOKAL (POSTGRES :5432 + EXPRESS :4000 + VITE :3000)
   // ============================================================================
-  0: {
+  16: {
     title: 'Rakit Proyek tokokarsa-pos dari Folder Kosong & Sambungkan 3 Proses Lokal',
     subtitle:
       'Ikuti langkah demi langkah dari nol di laptop Anda (VS Code / IntelliJ + PowerShell). Setiap file dan setiap kotak terminal sudah dipisah rapi—tidak ada langkah yang disembunyikan.',
@@ -32,7 +2255,7 @@ export const HANDS_ON_LABS: Record<PhaseId, HandsOnLab> = {
     ],
     steps: [
       {
-        id: 'p0-lab-1',
+        id: 'f16-lab-1',
         title:
           'Buat Folder Induk, Cabang Git "main" & Siapkan Gudang PostgreSQL 16 (User tokokarsa + DB tokokarsa_dev)',
         goal: 'Membuat folder induk proyek dengan cabang Git bernama "main", menyalakan mesin PostgreSQL 16 di port 5432, serta membuat akun khusus aplikasi (tokokarsa) dan ruang database (tokokarsa_dev).',
@@ -185,7 +2408,7 @@ docker ps`,
           'Blok 5 mencetak tabel kecil bertuliskan `current_user: tokokarsa` dan `current_database: tokokarsa_dev` tanpa pesan error autentikasi.',
       },
       {
-        id: 'p0-lab-2',
+        id: 'f16-lab-2',
         title:
           'Pasang Pengaman .gitignore & Siapkan Fondasi Folder server/ (package.json, tsconfig.json, .env)',
         goal: 'Membuat daftar larangan Git (.gitignore) di akar proyek, lalu menyiapkan folder backend server/ lengkap dengan skrip npm, aturan TypeScript, dan file konfigurasi rahasia .env.',
@@ -301,7 +2524,7 @@ WEBHOOK_SECRET=whsec_tokokarsa_lokal_2026`,
           'Perintah `npm install` di dalam `tokokarsa-pos/server` selesai dengan `added ... packages` dan folder `server/node_modules` terbentuk.',
       },
       {
-        id: 'p0-lab-3',
+        id: 'f16-lab-3',
         title:
           'Buat Modul Koneksi Database (src/db.ts) & Nyalakan Server Express Pertama (src/index.ts)',
         goal: 'Membuat folder server/src/, memisahkan kolam koneksi PostgreSQL ke modul db.ts, lalu menyalakan server Express di port 4000 dengan endpoint pemeriksa kesehatan GET /api/health.',
@@ -393,7 +2616,7 @@ npm run dev`,
           'Tab Terminal 2 menampilkan `HTTP/1.1 200 OK` beserta JSON `{"status":"ok","service":"tokokarsa-api","database":"connected"}`.',
       },
       {
-        id: 'p0-lab-4',
+        id: 'f16-lab-4',
         title:
           'Rakit Frontend client/ (React + Vite + TypeScript) & Sambungkan Port 3000 ke Port 4000',
         goal: 'Membuat ruang kerja frontend client/, mengatur vite.config.ts agar berjalan di port 3000 dengan proxy /api ke port 4000, dan merender layar pemantau koneksi 3-proses di browser.',
@@ -576,7 +2799,7 @@ export default function App() {
           'Buka `http://localhost:3000` di browser: muncul kotak hijau **"3 Proses Lokal Tersambung Utuh! API Status: ok · Database: connected"**, tombol `F2` langsung memindahkan kursor ke kotak input, dan menekan `Enter` tidak me-reload halaman.',
       },
       {
-        id: 'p0-lab-5',
+        id: 'f16-lab-5',
         title: 'Kunci Checkpoint Fase 00 ke Git di Tab Terminal 3',
         goal: 'Memastikan node_modules dan server/.env tidak bocor ke Git, lalu menyimpan titik aman pertama proyek Anda.',
         whyArchitecturally:
@@ -617,267 +2840,646 @@ git commit -m "chore(phase-0): initialize full-stack workspace with express and 
   },
 
   // ============================================================================
-  // FASE 01 — TATA LETAK SEMANTIK KASIR 2-KOLOM & TAILWIND CSS V4
+  // FASE 04 — LANDING PAGE TOKO KARSA RESPONSIF & PRATINJAU KASIR 2 KOLOM
   // ============================================================================
-  1: {
-    title: 'Bangun Antarmuka Semantik Kasir 2-Kolom dengan Tailwind CSS v4',
+  4: {
+    title: 'Landing Page Responsif "Toko Karsa" & Pratinjau Layar Kasir 2 Kolom (F03 → F04)',
     subtitle:
-      'Kita memasang mesin styling Tailwind CSS v4 di folder client/, mengatur warna hangat ramah mata (tanpa putih menyilaukan #FFFFFF), dan merakit komponen tata letak PosLayout.tsx yang akan terus dipakai sampai Fase 09.',
+      'Proyek mini Fase 04: melanjutkan folder belajar-web/toko-karsa/ dari Fase 03 agar tampil adaptif di ponsel, tablet, dan laptop memakai Flexbox, CSS Grid (auto-fit & grid-template-areas), gambar responsif, serta Mobile-First @media query — lengkap dengan halaman pratinjau kasir 2 kolom.',
     projectFolderStatus:
-      'Tahap 01 · Kerangka Visual Kasir Responsif & Ramah Keyboard di client/',
-    folderTree: `tokokarsa-pos/client/
-├── vite.config.ts            # Ditambah plugin @tailwindcss/vite + tetap jaga proxy /api
-└── src/
-    ├── index.css             # @import "tailwindcss" + warna dasar ramah mata
-    ├── App.tsx               # Merender komponen <PosLayout />
-    └── components/
-        └── PosLayout.tsx     # Kerangka semantik 2-kolom (Katalog Kiri + Struk Kanan)`,
+      'Tahap 04 · Melanjutkan folder belajar-web/toko-karsa/ dari Fase 03 (menambah kasir.html & memperbarui layout responsif)',
+    folderTree: `belajar-web/
+├── catatan/
+│   ├── rencana-belajar.txt       # Dari Fase 00
+│   └── investigasi-devtools.txt  # Dari Fase 01
+└── toko-karsa/
+    ├── index.html                # Diperbarui: hero, grid kartu produk & area tata letak
+    ├── tentang.html              # Halaman sekunder (tetap memakai styles.css)
+    ├── kasir.html                # BARU: pratinjau layar kasir 2 kolom statis
+    ├── styles.css                # Diperbarui: Flexbox, CSS Grid, Mobile-First @media
+    └── gambar/
+        └── kopi-arabika.svg      # Ilustrasi lokal offline`,
     prerequisites: [
-      'Fase 00 selesai (PostgreSQL :5432 dan server Express :4000 sudah siap)',
+      'Folder belajar-web/toko-karsa/ hasil proyek mini Fase 03 sudah berisi index.html, tentang.html, dan styles.css',
+      'VS Code dengan ekstensi Live Server & Prettier aktif',
+      'Pemahaman dasar membuka DevTools tab Elements dari Fase 01 dan Box Model dari Fase 03',
     ],
     steps: [
       {
-        id: 'p1-lab-1',
-        title: 'Pasang Tailwind CSS v4 di client/ & Perbarui Penuh vite.config.ts + src/index.css',
-        goal: 'Menginstal paket resmi Tailwind CSS v4 untuk Vite tanpa merusak pengaturan port 3000 maupun proxy /api yang sudah kita pasang di Fase 00.',
+        id: 'f04-lab-1',
+        title: 'Siapkan Struktur Landing Page Responsif di index.html',
+        goal: 'Masuk ke folder toko-karsa lewat PowerShell dan memperbarui index.html dengan navbar Flexbox, area header–sidebar–konten, grid kartu produk, serta tautan menuju halaman pratinjau kasir (./kasir.html).',
         whyArchitecturally:
-          'Plugin @tailwindcss/vite memproses kelas utilitas CSS langsung di dalam jalur kompilasi Vite dengan kecepatan milidetik tanpa butuh file konfigurasi PostCSS lama.',
+          'HTML yang rapi dengan pembungkus semantik memudahkan CSS Grid menata ulang susunan area antar-ukuran layar tanpa mengubah isi teks.',
         terminalBlocks: [
           {
-            label:
-              'Blok 1 (Tab Terminal 3 — Masuk ke tokokarsa-pos/client) — Instal Tailwind CSS v4',
+            label: 'Blok 1 (PowerShell) — Masuk ke Folder toko-karsa & Buka VS Code',
             shellType: 'powershell',
-            command: `cd client
-npm install tailwindcss@^4.3.0 @tailwindcss/vite@^4.3.0`,
+            command: `cd belajar-web/toko-karsa
+dir
+code .`,
+            warningNote:
+              'Jalankan satu baris per Enter tanpa &&. Pastikan index.html, tentang.html, styles.css, dan folder gambar sudah ada.',
+            breakdowns: [
+              {
+                command: 'cd belajar-web/toko-karsa',
+                meaning: 'Masuk ke folder proyek Toko Karsa hasil Fase 03.',
+              },
+              {
+                command: 'dir',
+                meaning: 'Memastikan seluruh file dasar sudah tersedia sebelum diedit.',
+              },
+              {
+                command: 'code .',
+                meaning: 'Membuka folder toko-karsa di VS Code.',
+              },
+            ],
           },
         ],
         fileSnippets: [
           {
-            filePath: 'tokokarsa-pos/client/vite.config.ts',
-            language: 'ts',
+            filePath: 'belajar-web/toko-karsa/index.html',
+            language: 'html',
             actionLabel: 'TIMPA SELURUH ISI FILE',
             instruction:
-              'Timpa seluruh isi client/vite.config.ts agar plugin tailwindcss() aktif berdampingan dengan react() dan proxy /api.',
-            code: `import tailwindcss from '@tailwindcss/vite';
-import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+              'Perbarui index.html agar memuat navbar fleksibel, kartu produk unggulan dalam wadah grid, serta sidebar jam operasional.',
+            code: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Landing page responsif Toko Karsa: profil, kartu produk unggulan, dan pratinjau kasir." />
+    <title>Toko Karsa — Kopi, Teh &amp; Roti</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="halaman-toko">
+      <header class="header-toko area-header">
+        <div class="wadah navbar">
+          <a class="nav-logo" href="./index.html">Toko Karsa</a>
+          <nav class="nav-utama" aria-label="Navigasi utama">
+            <a href="#unggulan">Produk</a>
+            <a href="#katalog">Tabel Harga</a>
+            <a href="./tentang.html">Tentang</a>
+            <a href="./kasir.html">Pratinjau Kasir</a>
+          </nav>
+        </div>
+      </header>
 
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
-  server: {
-    port: 3000,
-    proxy: {
-      '/api': {
-        target: 'http://localhost:4000',
-        changeOrigin: true,
-      },
-    },
-  },
-});`,
+      <main class="area-konten">
+        <section class="kartu-bagian hero-toko">
+          <h1>Kopi Segar, Teh Hangat &amp; Roti Harian</h1>
+          <p>Halaman statis responsif yang dirancang rapi untuk ponsel, tablet, dan laptop dengan CSS murni tanpa alat bantu eksternal.</p>
+        </section>
+
+        <section id="unggulan" class="bagian-unggulan">
+          <h2>Produk Unggulan</h2>
+          <div class="grid-produk">
+            <article class="kartu-produk">
+              <img
+                class="foto-produk"
+                src="./gambar/kopi-arabika.svg"
+                alt="Ilustrasi kopi arabika gayo Toko Karsa"
+                width="320"
+                height="240"
+              />
+              <h3>Kopi Arabika Gayo</h3>
+              <p>Sangrai medium dengan rasa cokelat dan aroma buah ringan.</p>
+              <div class="kartu-bawah">
+                <strong>Rp 45.000</strong>
+                <span class="label-stok">Stok: 18</span>
+              </div>
+            </article>
+
+            <article class="kartu-produk">
+              <img
+                class="foto-produk"
+                src="./gambar/kopi-arabika.svg"
+                alt="Ilustrasi teh melati seduh Toko Karsa"
+                width="320"
+                height="240"
+              />
+              <h3>Teh Melati Seduh Hangat Edisi Pagi</h3>
+              <p>Daun teh pilihan dari kebun pegunungan dengan wangi melati alami yang lembut.</p>
+              <div class="kartu-bawah">
+                <strong>Rp 25.000</strong>
+                <span class="label-stok">Stok: 24</span>
+              </div>
+            </article>
+
+            <article class="kartu-produk">
+              <img
+                class="foto-produk"
+                src="./gambar/kopi-arabika.svg"
+                alt="Ilustrasi roti gandum segar Toko Karsa"
+                width="320"
+                height="240"
+              />
+              <h3>Roti Gandum</h3>
+              <p>Dipanggang setiap pagi sebelum toko dibuka.</p>
+              <div class="kartu-bawah">
+                <strong>Rp 18.000</strong>
+                <span class="label-stok">Stok: 12</span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="katalog" class="kartu-bagian pembungkus-tabel">
+          <h2>Ringkasan Daftar Harga</h2>
+          <table class="tabel-katalog">
+            <thead>
+              <tr>
+                <th scope="col">Kode</th>
+                <th scope="col">Produk</th>
+                <th scope="col">Harga</th>
+                <th scope="col">Stok</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">TK-01</th>
+                <td>Kopi Arabika Gayo</td>
+                <td>Rp 45.000</td>
+                <td>18</td>
+              </tr>
+              <tr>
+                <th scope="row">TK-02</th>
+                <td>Teh Melati Seduh</td>
+                <td>Rp 25.000</td>
+                <td>24</td>
+              </tr>
+              <tr>
+                <th scope="row">TK-03</th>
+                <td>Roti Gandum</td>
+                <td>Rp 18.000</td>
+                <td>12</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+
+      <aside class="kartu-bagian area-sidebar">
+        <h2>Jam Operasional</h2>
+        <p>Senin–Sabtu<br />08.00–20.00 WIB</p>
+        <p class="teks-redup">Jl. Merdeka No. 12, Bandung</p>
+        <a class="btn-utama tombol-sidebar" href="./kasir.html">Lihat Layar Kasir</a>
+      </aside>
+
+      <footer class="footer-toko area-footer">
+        <div class="wadah">
+          <p>&copy; 2026 Toko Karsa — Bandung</p>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>`,
           },
+        ],
+        verification:
+          'File index.html tersimpan rapi dan memiliki 3 kartu produk unggulan dengan panjang judul berbeda untuk membuktikan tombol/harga bawah tetap rata sejajar di langkah berikutnya.',
+      },
+      {
+        id: 'f04-lab-2',
+        title: 'Tulis Stylesheet Responsif (Flexbox, CSS Grid & Mobile-First @media)',
+        goal: 'Memperbarui styles.css dengan navbar Flexbox (flex-wrap + gap), peta halaman grid-template-areas, grid kartu produk auto-fit, foto aspect-ratio/object-fit: cover, serta breakpoint Mobile-First 768px dan 1024px.',
+        whyArchitecturally:
+          'Memisahkan gaya dasar ponsel dari aturan @media (min-width: ...) membuat CSS ringan, mudah dilacak, dan mencegah konflik urutan Cascade.',
+        fileSnippets: [
           {
-            filePath: 'tokokarsa-pos/client/src/index.css',
+            filePath: 'belajar-web/toko-karsa/styles.css',
             language: 'css',
             actionLabel: 'TIMPA SELURUH ISI FILE',
             instruction:
-              'Hapus seluruh CSS bawaan Vite di client/src/index.css (yang sering membatasi lebar layar di tengah), lalu ganti penuh dengan kode ini.',
-            code: `@import "tailwindcss";
+              'Perbarui styles.css untuk menambahkan tata letak Flexbox, CSS Grid, dan aturan responsif bagi landing page maupun halaman kasir.',
+            code: `:root {
+  --warna-utama: #0f2942;
+  --warna-utama-hover: #1b4268;
+  --latar: #f8fafc;
+  --permukaan: #ffffff;
+  --permukaan-lembut: #f1f5f9;
+  --teks: #1e293b;
+  --teks-redup: #475569;
+  --garis: #e2e8f0;
+  --radius: 8px;
+}
 
-@layer base {
-  body {
-    background-color: #f1f5f9;
-    color: #0f172a;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    margin: 0;
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: "Segoe UI", system-ui, Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--teks);
+  background-color: var(--latar);
+}
+
+h1,
+h2,
+h3 {
+  margin-top: 0;
+  color: var(--warna-utama);
+  line-height: 1.25;
+}
+
+.wadah {
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.teks-redup {
+  color: var(--teks-redup);
+  font-size: 0.9375rem;
+}
+
+/* Header & Navbar Flexbox */
+.header-toko {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: var(--warna-utama);
+  color: #ffffff;
+  padding: 0.875rem 0;
+}
+
+/* Menjaga judul <h1> di halaman tentang.html tetap putih di atas header biru */
+.header-toko h1 {
+  color: #ffffff;
+  font-size: 1.5rem;
+  margin-bottom: 0.375rem;
+}
+
+.navbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+
+.nav-logo {
+  flex: 0 0 auto;
+  color: #ffffff;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.nav-utama {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.nav-utama a {
+  color: #e2e8f0;
+  text-decoration: none;
+  padding: 0.35rem 0.7rem;
+  border-radius: 6px;
+  font-size: 0.9375rem;
+  transition: background-color 180ms ease;
+}
+
+.nav-utama a:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.nav-utama a:focus-visible,
+.btn-utama:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+/* Peta Halaman Mobile-First: grid-template-areas */
+.halaman-toko {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    "header"
+    "konten"
+    "sidebar"
+    "footer";
+  gap: 1.25rem;
+  min-height: 100dvh;
+}
+
+.area-header {
+  grid-area: header;
+}
+
+.area-sidebar {
+  grid-area: sidebar;
+  margin: 0 1rem;
+  align-self: start;
+}
+
+.area-konten {
+  grid-area: konten;
+  padding: 0 1rem;
+  /* Mengizinkan kolom Grid menyusut agar tabel lebar tidak mendorong layar */
+  min-width: 0;
+}
+
+.area-footer {
+  grid-area: footer;
+}
+
+.kartu-bagian {
+  background-color: var(--permukaan);
+  border: 1px solid var(--garis);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.hero-toko {
+  background-color: var(--permukaan-lembut);
+}
+
+/* Grid Kartu Produk Adaptif (auto-fit) */
+.grid-produk {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.kartu-produk {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  background-color: var(--permukaan);
+  border: 1px solid var(--garis);
+  border-radius: var(--radius);
+  padding: 1rem;
+}
+
+.kartu-produk h3,
+.kartu-produk p {
+  margin: 0;
+}
+
+.foto-produk {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+  border-radius: 6px;
+  background-color: var(--permukaan-lembut);
+}
+
+.kartu-bawah {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--garis);
+}
+
+.label-stok {
+  font-size: 0.875rem;
+  color: var(--teks-redup);
+}
+
+/* Tabel Responsif Aman Overflow */
+.pembungkus-tabel {
+  /* Memunculkan geser mendatar khusus pada tabel bila layar lebih sempit */
+  overflow-x: auto;
+}
+
+.tabel-katalog {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.tabel-katalog th,
+.tabel-katalog td {
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--garis);
+  text-align: left;
+}
+
+.tabel-katalog thead th {
+  background-color: var(--warna-utama);
+  color: #ffffff;
+}
+
+.btn-utama {
+  display: inline-block;
+  background-color: var(--warna-utama);
+  color: #ffffff;
+  text-decoration: none;
+  border: none;
+  border-radius: 6px;
+  padding: 0.625rem 1.1rem;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 180ms ease;
+}
+
+.btn-utama:hover {
+  background-color: var(--warna-utama-hover);
+}
+
+.tombol-sidebar {
+  width: 100%;
+  margin-top: 1rem;
+  text-align: center;
+}
+
+/* Pratinjau Layar Kasir 2 Kolom (Mobile-First) */
+.layar-kasir {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  padding: 1.25rem 0;
+}
+
+.panel-struk {
+  align-self: start;
+}
+
+.baris-struk {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--garis);
+}
+
+.footer-toko {
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--garis);
+  color: var(--teks-redup);
+  font-size: 0.875rem;
+}
+
+/* Breakpoint Tablet (>= 768px) */
+@media (min-width: 768px) {
+  .halaman-toko {
+    grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-areas:
+      "header header"
+      "sidebar konten"
+      "footer footer";
+  }
+
+  .area-sidebar {
+    margin: 0 0 0 1rem;
+  }
+
+  .area-konten {
+    padding: 0 1rem 0 0;
+  }
+}
+
+/* Breakpoint Laptop / Desktop (>= 1024px) */
+@media (min-width: 1024px) {
+  .layar-kasir {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+
+  .panel-struk {
+    position: sticky;
+    top: 5rem;
   }
 }`,
           },
         ],
-        practicalTips: [
-          'Setelah mengubah vite.config.ts, Vite biasanya otomatis me-restart dirinya sendiri di Tab Terminal 2. Jika belum, tekan Ctrl + C di Tab Terminal 2 lalu ketik npm run dev lagi.',
-        ],
         verification:
-          'Tab Terminal 2 tetap menyala hijau di `http://localhost:3000/` tanpa pesan error plugin Tailwind.',
+          'Buka index.html lewat Live Server: di layar laptop sidebar tampil di kiri dan 3 kartu produk berjajar dengan harga/stok bawah tepat segaris lurus meski panjang judul kartu berbeda.',
       },
       {
-        id: 'p1-lab-2',
-        title:
-          'Buat Komponen Kerangka Semantik Kasir (PosLayout.tsx) & Hubungkan Penuh di App.tsx',
-        goal: 'Membangun kerangka HTML5 semantik 2-kolom (<header>, <main>, <section>, <aside>) dengan deretan nominal tabular-nums dan menampilkannya lewat App.tsx.',
+        id: 'f04-lab-3',
+        title: 'Buat Halaman Pratinjau Layar Kasir 2 Kolom (kasir.html)',
+        goal: 'Membuat file statis kasir.html yang mempraktikkan pola layar kasir 2 kolom Mobile-First (1 kolom di ponsel -> minmax(0, 1fr) 360px di laptop 1024px) dan baris struk Flexbox.',
         whyArchitecturally:
-          'Kita merancang PosLayout.tsx dengan struktur bersih sejak Fase 01 agar komponen ini TIDAK dibuang di fase berikutnya, melainkan terus ditingkatkan menjadi antarmuka kasir produksi penuh.',
+          'Kerangka visual kasir 2 kolom ini akan terus dipakai sebagai rujukan ketika kamu menambahkan logika keranjang belanja pada Fase 07 (DOM) dan Fase 11 (React).',
         fileSnippets: [
           {
-            filePath: 'tokokarsa-pos/client/src/components/PosLayout.tsx',
-            language: 'tsx',
+            filePath: 'belajar-web/toko-karsa/kasir.html',
+            language: 'html',
             actionLabel: 'BUAT FILE BARU',
             instruction:
-              'Buat folder baru bernama components di dalam client/src/, lalu buat file PosLayout.tsx dengan isi lengkap berikut.',
-            code: `const PREVIEW_PRODUCTS = [
-  { sku: 'KOPI-001', name: 'Kopi Susu Gula Aren', price: 'Rp 18.000', stock: 24 },
-  { sku: 'MATC-002', name: 'Matcha Latte Dingin', price: 'Rp 24.000', stock: 15 },
-  { sku: 'CROI-003', name: 'Croissant Mentega', price: 'Rp 22.000', stock: 9 },
-  { sku: 'TEHM-004', name: 'Teh Melati Seduh', price: 'Rp 12.000', stock: 30 },
-];
+              'Buat file kasir.html di sebelah index.html menggunakan kelas CSS responsif yang baru saja kita tulis.',
+            code: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pratinjau Kasir — Toko Karsa</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="header-toko">
+      <div class="wadah navbar">
+        <a class="nav-logo" href="./index.html">Toko Karsa</a>
+        <nav class="nav-utama" aria-label="Navigasi kasir">
+          <a href="./index.html">Kembali ke Beranda</a>
+          <a href="./tentang.html">Tentang</a>
+        </nav>
+      </div>
+    </header>
 
-export function PosLayout() {
-  return (
-    <div className="min-h-screen bg-slate-100 text-slate-900">
-      <header className="border-b border-slate-300 bg-slate-50 px-6 py-4">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
-          <div>
-            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-teal-700">
-              TokoKarsa POS · Terminal Kasir
-            </span>
-            <h1 className="text-xl font-bold text-slate-900">Meja Kasir Utama</h1>
-          </div>
-          <span className="rounded-full border border-teal-300 bg-teal-50 px-3 py-1 font-mono text-xs font-semibold text-teal-800">
-            Tahap 01 · Kerangka Semantik UI
-          </span>
-        </div>
-      </header>
-
-      <main className="mx-auto grid max-w-6xl grid-cols-1 gap-6 p-6 lg:grid-cols-12">
-        <section aria-labelledby="catalog-heading" className="space-y-4 lg:col-span-8">
-          <div className="flex items-center justify-between">
-            <h2 id="catalog-heading" className="text-lg font-semibold text-slate-900">
-              Katalog Produk
-            </h2>
-            <span className="font-mono text-xs text-slate-600">
-              {PREVIEW_PRODUCTS.length} SKU Terdaftar
-            </span>
-          </div>
-
-          <form
-            onSubmit={(e) => e.preventDefault()}
-            className="rounded-xl border border-slate-300 bg-slate-50 p-4"
-          >
-            <label
-              htmlFor="sku-search"
-              className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
-            >
-              Cari Nama Produk / Scan Barcode SKU
-            </label>
-            <input
-              id="sku-search"
-              type="search"
-              placeholder="Ketik nama produk atau kode SKU..."
-              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
-            />
-          </form>
-
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-            {PREVIEW_PRODUCTS.map((item) => (
-              <article
-                key={item.sku}
-                className="flex flex-col justify-between rounded-xl border border-slate-300 bg-slate-50 p-4 transition hover:border-teal-700"
-              >
-                <div>
-                  <div className="flex items-center justify-between font-mono text-xs text-slate-500">
-                    <span>{item.sku}</span>
-                    <span>Stok: {item.stock}</span>
-                  </div>
-                  <h3 className="mt-1 text-base font-semibold text-slate-900">{item.name}</h3>
-                </div>
-                <div className="mt-4 flex items-center justify-between border-t border-slate-200 pt-3">
-                  <span className="font-mono text-sm font-bold tabular-nums text-teal-800">
-                    {item.price}
-                  </span>
-                  <button
-                    type="button"
-                    className="rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-1"
-                  >
-                    + Tambah
-                  </button>
-                </div>
-              </article>
-            ))}
+    <main class="wadah">
+      <div class="layar-kasir">
+        <section aria-label="Katalog kasir">
+          <h1>Meja Kasir (Pratinjau Statis)</h1>
+          <div class="grid-produk">
+            <article class="kartu-produk">
+              <h3>Kopi Arabika Gayo</h3>
+              <p>250g · Sangrai medium</p>
+              <div class="kartu-bawah">
+                <strong>Rp 45.000</strong>
+                <span class="label-stok">Stok: 18</span>
+              </div>
+            </article>
+            <article class="kartu-produk">
+              <h3>Teh Melati Seduh</h3>
+              <p>Kemasan daun kering</p>
+              <div class="kartu-bawah">
+                <strong>Rp 25.000</strong>
+                <span class="label-stok">Stok: 24</span>
+              </div>
+            </article>
+            <article class="kartu-produk">
+              <h3>Roti Gandum</h3>
+              <p>Panggang harian</p>
+              <div class="kartu-bawah">
+                <strong>Rp 18.000</strong>
+                <span class="label-stok">Stok: 12</span>
+              </div>
+            </article>
           </div>
         </section>
 
-        <aside
-          aria-label="Struk belanja aktif"
-          className="flex flex-col justify-between rounded-xl border border-slate-300 bg-slate-50 p-5 lg:sticky lg:top-6 lg:col-span-4 lg:h-fit"
-        >
-          <div>
-            <h2 className="border-b border-slate-200 pb-3 text-lg font-semibold text-slate-900">
-              Struk Belanja Aktif
-            </h2>
-            <p className="py-8 text-center text-sm text-slate-500">
-              Keranjang siap dihubungkan ke mesin logika TypeScript &amp; React pada Fase 02–03.
-            </p>
+        <aside class="kartu-bagian panel-struk" aria-label="Struk sementara">
+          <h2>Struk Sementara</h2>
+          <div class="baris-struk">
+            <span>Kopi Arabika x1</span>
+            <strong>Rp 45.000</strong>
           </div>
-
-          <div className="space-y-2 border-t border-slate-300 pt-4 text-sm">
-            <div className="flex justify-between text-slate-600">
-              <span>Subtotal</span>
-              <span className="font-mono tabular-nums">Rp 0</span>
-            </div>
-            <div className="flex justify-between text-slate-600">
-              <span>PPN (11%)</span>
-              <span className="font-mono tabular-nums">Rp 0</span>
-            </div>
-            <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-bold text-slate-900">
-              <span>Total Tagihan</span>
-              <span className="font-mono tabular-nums text-teal-800">Rp 0</span>
-            </div>
-            <button
-              type="button"
-              className="mt-3 w-full rounded-lg bg-teal-700 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-2"
-            >
-              Bayar Sekarang
-            </button>
+          <div class="baris-struk">
+            <span>Roti Gandum x1</span>
+            <strong>Rp 18.000</strong>
           </div>
+          <div class="baris-struk">
+            <span>Total</span>
+            <strong>Rp 63.000</strong>
+          </div>
+          <button class="btn-utama tombol-sidebar" type="button">Contoh Tombol Bayar</button>
         </aside>
-      </main>
-    </div>
-  );
-}`,
-          },
-          {
-            filePath: 'tokokarsa-pos/client/src/App.tsx',
-            language: 'tsx',
-            actionLabel: 'TIMPA SELURUH ISI FILE',
-            instruction:
-              'Timpa seluruh isi client/src/App.tsx agar langsung merender komponen PosLayout yang baru kita buat.',
-            code: `import { PosLayout } from './components/PosLayout';
-
-export default function App() {
-  return <PosLayout />;
-}`,
+      </div>
+    </main>
+  </body>
+</html>`,
           },
         ],
         verification:
-          'Buka `http://localhost:3000`: tampilan langsung berubah menjadi meja kasir 2-kolom berwarna slate hangat dengan 4 kartu produk di kiri dan panel Struk Belanja Aktif di kanan.',
+          'Klik tautan "Pratinjau Kasir" dari index.html: pada layar laptop katalog berada di kiri dan panel Struk Sementara selebar 360px berada di kanan.',
       },
       {
-        id: 'p1-lab-3',
-        title: 'Uji Header HTTP dengan curl.exe, Cek Tipe TypeScript & Simpan Commit Fase 01',
-        goal: 'Memeriksa header HTTP asli menggunakan curl.exe, memastikan kode JSX bebas error TypeScript, dan menyimpan checkpoint Git.',
-        terminalBlocks: [
-          {
-            label: 'Blok 1 (Tab Terminal 3 di tokokarsa-pos/client) — Cek Tipe & Inspeksi HTTP',
-            shellType: 'powershell',
-            command: `npm run typecheck
-curl.exe -i http://localhost:4000/api/health`,
-          },
-          {
-            label: 'Blok 2 (Tab Terminal 3) — Kembali ke Induk & Simpan Commit Fase 01',
-            shellType: 'powershell',
-            command: `cd ..
-git add .
-git commit -m "feat(phase-1): build semantic 2-column pos layout with tailwind v4"`,
-          },
+        id: 'f04-lab-4',
+        title: 'Uji Responsivitas di Live Server & DevTools Device Toolbar',
+        goal: 'Memastikan index.html dan kasir.html tampil rapi tanpa scrollbar mendatar di 3 ukuran layar utama (390px, 768px, dan 1280px) sekaligus memeriksa overlay garis Flex dan Grid di DevTools.',
+        whyArchitecturally:
+          'Menguji langsung pada lebar layar sempit, sedang, dan lebar memastikan aturan @media (min-width: ...) aktif di urutan yang tepat.',
+        practicalTips: [
+          'Buka DevTools (F12), lalu aktifkan Device Toolbar dengan pintasan Ctrl + Shift + M.',
+          'Uji lebar 390px (ponsel): halaman utama dan kasir harus menumpuk 1 kolom rapi tanpa geseran ke samping.',
+          'Uji lebar 768px (tablet): sidebar pada index.html pindah ke kiri dan isi utama ke kanan.',
+          'Uji lebar 1280px (laptop): pada kasir.html panel Struk Sementara duduk rapi di kanan selebar 360px.',
+          'Di tab Elements DevTools, klik lencana kecil "flex" dan "grid" di samping tag HTML untuk menampilkan garis kisi berwarna di layar.',
         ],
         verification:
-          '`npm run typecheck` (`tsc -b`) keluar bersih tanpa teks error merah, `curl.exe` menampilkan header `Content-Type: application/json`, dan commit Fase 01 tersimpan.',
+          'Tidak ada scrollbar mendatar di layar 390px, 768px, maupun 1280px; seluruh foto produk proporsional tanpa gepeng; harga dan label stok bawah setiap kartu sejajar rata.',
       },
     ],
     troubleshooting: [
       {
-        errorSignature: 'Tampilan di browser masih polos tanpa warna / garis kotak Tailwind',
-        cause: 'Plugin tailwindcss() belum tersimpan di client/vite.config.ts atau server Vite belum me-reload.',
-        fix: 'Pastikan client/vite.config.ts dan client/src/index.css sudah di-Save (Ctrl+S), lalu restart `npm run dev` di Tab Terminal 2.',
+        errorSignature: 'Layar ponsel 390px tetap mengecil seperti tampilan desktop',
+        cause: 'Tag <meta name="viewport" content="width=device-width, initial-scale=1.0" /> belum ada di <head>.',
+        fix: 'Pastikan baris meta viewport terpasang di index.html, tentang.html, dan kasir.html.',
+      },
+      {
+        errorSignature: 'Aturan 2 kolom di laptop 1280px tidak berubah atau kembali seperti tablet',
+        cause: 'Urutan @media (min-width: ...) terbalik atau salah ketik tanda titik koma pada styles.css.',
+        fix: 'Pastikan urutan selalu naik: gaya dasar ponsel -> @media (min-width: 768px) -> @media (min-width: 1024px).',
       },
     ],
   },
@@ -885,7 +3487,7 @@ git commit -m "feat(phase-1): build semantic 2-column pos layout with tailwind v
   // ============================================================================
   // FASE 02 — KONTRAK TYPESCRIPT KETAT, MATEMATIKA KERANJANG & HTTP CLIENT
   // ============================================================================
-  2: {
+  9: {
     title: 'Bangun Kontrak Tipe Kasir, Matematika Keranjang Imutabel & HTTP Client Generik',
     subtitle:
       'Sebelum menyentuh state React yang kompleks, kita merakit pondasi logika murni TypeScript (0% tipe any): kontrak data pos.ts, mesin hitung Rupiah bulat cartMath.ts, dan pembungkus jaringan http.ts.',
@@ -904,7 +3506,7 @@ git commit -m "feat(phase-1): build semantic 2-column pos layout with tailwind v
     prerequisites: ['Fase 01 selesai dengan `npm run typecheck` (`tsc -b`) bersih di `client/`'],
     steps: [
       {
-        id: 'p2-lab-1',
+        id: 'f09-lab-1',
         title: 'Buat Kontrak Tipe Domain Kasir Bebas-any (client/src/types/pos.ts)',
         goal: 'Mendefinisikan bentuk pasti data Produk, Item Keranjang, Ringkasan Tagihan, dan Bukti Struk Pesanan menggunakan TypeScript interface.',
         whyArchitecturally:
@@ -959,7 +3561,7 @@ export interface OrderReceipt {
         verification: 'File `client/src/types/pos.ts` tersimpan tanpa garis merah di editor.',
       },
       {
-        id: 'p2-lab-2',
+        id: 'f09-lab-2',
         title: 'Tulis Mesin Matematika Keranjang Imutabel (client/src/utils/cartMath.ts)',
         goal: 'Membuat fungsi murni penambah item (dibatasi sisa stok), pengubah kuantitas, penghitung PPN 11% bilangan bulat Rupiah, dan pemformat mata uang.',
         whyArchitecturally:
@@ -1052,7 +3654,7 @@ export function formatRupiah(amount: number): string {
           'Seluruh fungsi menggunakan `import type` dan transformasi imutabel (`map`, `filter`, `reduce`) tanpa pernah memanggil `.push()` atau mengubah objek asli.',
       },
       {
-        id: 'p2-lab-3',
+        id: 'f09-lab-3',
         title:
           'Rakit Pembungkus Fetch Generik dengan Guard res.ok (client/src/api/http.ts) & Verifikasi tsc',
         goal: 'Membuat fungsi tunggal fetchJson<T> yang otomatis mengirim Cookie sesi (credentials: "include") dan selalu melempar pesan error rapi jika server membalas status 4xx/5xx.',
@@ -1143,7 +3745,7 @@ git commit -m "feat(phase-2): add strict pos domain types, immutable cart math, 
   // ============================================================================
   // FASE 03 — INTERAKTIVITAS REACT: FILTER LIVE, SCANNER F2 & KERANJANG HIDUP
   // ============================================================================
-  3: {
+  11: {
     title: 'Hidupkan Interaktivitas Kasir React: Filter SKU Live, Shortcut F2 & Keranjang Aktif',
     subtitle:
       'Kita membuat Custom Hook useBarcodeShortcut, meningkatkan komponen PosLayout.tsx (bukan membuangnya!) agar menerima Props terkendali, memfungsikan kotak pencarian secara live, dan menghubungkan seluruh aksi keranjang di App.tsx.',
@@ -1162,7 +3764,7 @@ git commit -m "feat(phase-2): add strict pos domain types, immutable cart math, 
     prerequisites: ['Fase 02 selesai (`pos.ts`, `cartMath.ts`, dan `http.ts` sudah siap)'],
     steps: [
       {
-        id: 'p3-lab-1',
+        id: 'f11-lab-1',
         title: 'Buat Custom Hook Pintasan Scanner Kasir (client/src/hooks/useBarcodeShortcut.ts)',
         goal: 'Merangkum pemasangan dan pembersihan listener tombol keyboard global (F2) ke dalam Custom Hook yang bersih.',
         whyArchitecturally:
@@ -1195,7 +3797,7 @@ export function useBarcodeShortcut(inputRef: RefObject<HTMLInputElement | null>)
         verification: 'File `useBarcodeShortcut.ts` tersimpan bersih tanpa peringatan TypeScript.',
       },
       {
-        id: 'p3-lab-2',
+        id: 'f11-lab-2',
         title:
           'Tingkatkan PosLayout.tsx Menjadi Komponen Props Interaktif (Filter Pencarian, Scan Enter & Slot Header)',
         goal: 'Memperbarui PosLayout.tsx agar merender katalog dinamis, kotak pencarian terkendali (value + onChange + submit Enter), tombol +/- keranjang, serta slot tambahan untuk panel Login (Fase 06) dan Laporan Owner (Fase 09).',
@@ -1505,7 +4107,7 @@ export function PosLayout({
         verification: 'File `PosLayout.tsx` tersimpan bersih dan siap dikendalikan dari `App.tsx`.',
       },
       {
-        id: 'p3-lab-3',
+        id: 'f11-lab-3',
         title:
           'Hubungkan State Keranjang, Filter Pencarian Live & Guard Anti-Double-Submit di App.tsx',
         goal: 'Menghidupkan seluruh interaksi kasir di client/src/App.tsx menggunakan useState, derived state filter produk & calculateCartSummary, serta penguncian tombol selama transaksi diproses.',
@@ -1660,7 +4262,7 @@ git commit -m "feat(phase-3): connect interactive react cart state, live sku fil
   // ============================================================================
   // FASE 04 — REST API EXPRESS BERLAPIS, APPERROR & ANTI-MANIPULASI HARGA
   // ============================================================================
-  4: {
+  13: {
     title: 'Bangun REST API Express Berlapis, Penanganan Error Terpusat & Anti-Manipulasi Harga',
     subtitle:
       'Kita memindahkan sumber katalog dan perhitungan total tagihan ke server Express (:4000). Browser hanya boleh mengirim kode SKU dan jumlah beli—harga resmi wajib dihitung ulang di server (Never Trust the Client).',
@@ -1684,7 +4286,7 @@ git commit -m "feat(phase-3): connect interactive react cart state, live sku fil
     ],
     steps: [
       {
-        id: 'p4-lab-1',
+        id: 'f13-lab-1',
         title:
           'Buat Kelas AppError (server/src/errors/AppError.ts) & Middleware errorHandler Terpusat',
         goal: 'Membuat standar error operasional tunggal di server Express sehingga setiap pelanggaran aturan bisnis otomatis dibalas dalam amplop JSON { error: { code, message } } yang rapi.',
@@ -1747,7 +4349,7 @@ export function errorHandler(
         verification: 'Kedua file error tersimpan di dalam `server/src/` tanpa error kompilasi.',
       },
       {
-        id: 'p4-lab-2',
+        id: 'f13-lab-2',
         title:
           'Buat Rute Kasir Anti-Manipulasi Harga (posRoutes.ts) & Perbarui Penuh server/src/index.ts',
         goal: 'Menyediakan endpoint GET /api/products dan POST /api/orders yang menghitung ulang harga resmi + PPN 11% di sisi server, lalu mendaftarkannya secara eksplisit di server/src/index.ts.',
@@ -1884,7 +4486,7 @@ app.listen(PORT, () => {
           'Tab Terminal 1 (tsx watch) otomatis me-reload server Express tanpa pesan error merah.',
       },
       {
-        id: 'p4-lab-3',
+        id: 'f13-lab-3',
         title:
           'Sambungkan React App.tsx ke Endpoint Nyata GET /api/products & POST /api/orders',
         goal: 'Mengganti data produk statis di client/src/App.tsx menjadi pemanggilan jaringan nyata menggunakan fetchJson<T>() yang sudah kita buat di Fase 02.',
@@ -2039,7 +4641,7 @@ export default function App() {
           'Buka `http://localhost:3000`: katalog dimuat dari `GET /api/products`, dan saat tombol **Bayar Sekarang** diklik muncul nomor nota `INV-TEMP-...` dari server Express!',
       },
       {
-        id: 'p4-lab-4',
+        id: 'f13-lab-4',
         title:
           'Uji Serangan Manipulasi Harga (unitPrice: 1) dengan curl.exe & Simpan Commit Fase 04',
         goal: 'Membuktikan langsung dari PowerShell bahwa server mengabaikan harga palsu kiriman klien dan menolak kuantitas negatif dengan HTTP 400.',
@@ -2091,7 +4693,7 @@ git commit -m "feat(phase-4): implement express pos routes, centralized error ha
   // ============================================================================
   // FASE 05 — DATABASE POSTGRESQL RELASIONAL, MIGRASI DINAMIS & TRANSAKSI ACID
   // ============================================================================
-  5: {
+  15: {
     title: 'Ganti Array Memori dengan PostgreSQL Asli, Migrasi Dinamis & Transaksi ACID FOR UPDATE',
     subtitle:
       'Saat server di-restart pada Fase 04, perubahan stok kembali ke angka awal karena masih di RAM. Sekarang kita membuat tabel PostgreSQL permanen dengan pengaman CHECK (stock >= 0), skrip migrasi dinamis berpelacak, dan transaksi pengunci stok SELECT ... FOR UPDATE.',
@@ -2113,7 +4715,7 @@ git commit -m "feat(phase-4): implement express pos routes, centralized error ha
     ],
     steps: [
       {
-        id: 'p5-lab-1',
+        id: 'f15-lab-1',
         title:
           'Tulis File Migrasi SQL Pertama & Data Produk Awal (server/db/migrations/001_init_pos.sql)',
         goal: 'Merancang skema relasional 3 tabel (products, orders, order_items) dengan tipe INTEGER bulat untuk uang Rupiah, CHECK constraint anti-stok-minus, indeks waktu transaksi, dan 4 produk awal.',
@@ -2170,7 +4772,7 @@ ON CONFLICT (sku) DO NOTHING;`,
         verification: 'File `001_init_pos.sql` tersimpan di `server/db/migrations/`.',
       },
       {
-        id: 'p5-lab-2',
+        id: 'f15-lab-2',
         title:
           'Buat Eksekutor Migrasi Dinamis Berpelacak (server/src/migrate.ts) & Jalankan Migrasi',
         goal: 'Membuat skrip migrate.ts yang otomatis membaca seluruh file .sql di folder db/migrations/ secara berurutan dan mencatat file mana saja yang sudah pernah terpasang di tabel schema_migrations.',
@@ -2251,7 +4853,7 @@ npm run db:migrate`,
           'Terminal mencetak `[MIGRATED] 001_init_pos.sql berhasil diterapkan!`. Jika dijalankan sekali lagi, terminal mencetak `[SKIP] 001_init_pos.sql sudah pernah dijalankan.`.',
       },
       {
-        id: 'p5-lab-3',
+        id: 'f15-lab-3',
         title:
           'Bangun Layanan Transaksi Checkout ACID Anti-Balapan Stok (server/src/services/checkoutService.ts)',
         goal: 'Menulis fungsi transaksi database sejati (BEGIN -> urutkan SKU anti-deadlock -> SELECT ... FOR UPDATE -> potong stok -> simpan nota & snapshot unit_price -> COMMIT / ROLLBACK).',
@@ -2395,7 +4997,7 @@ export async function executePosCheckout(
         verification: 'File `checkoutService.ts` tersimpan tanpa peringatan tipe.',
       },
       {
-        id: 'p5-lab-4',
+        id: 'f15-lab-4',
         title:
           'Hubungkan Penuh posRoutes.ts ke PostgreSQL Asli & Uji Ketahanan Stok Permanen',
         goal: 'Menimpa server/src/routes/posRoutes.ts agar menghapus TEMP_CATALOG dan membaca/menyimpan seluruh data langsung ke tabel PostgreSQL melalui pool dan executePosCheckout.',
@@ -2490,7 +5092,7 @@ git commit -m "feat(phase-5): add postgresql schema migration and acid checkout 
   // ============================================================================
   // FASE 06 — AUTENTIKASI BCRYPT + COOKIE HTTPONLY, RBAC & UI LOGIN REACT
   // ============================================================================
-  6: {
+  17: {
     title: 'Pasang Autentikasi Cookie HttpOnly, Otorisasi RBAC & Form Login Kasir/Owner di React',
     subtitle:
       'Kita mengamankan sistem dari ujung ke ujung: membuat tabel users & sessions, skrip seed akun uji Kasir & Owner dengan bcrypt, middleware requireAuth + requireRole di Express, SERTA komponen Form Login nyata di React agar pembayaran di browser tetap berfungsi mulus!',
@@ -2514,7 +5116,7 @@ git commit -m "feat(phase-5): add postgresql schema migration and acid checkout 
     prerequisites: ['Fase 05 selesai (migrasi `001_init_pos.sql` sudah terpasang di PostgreSQL)'],
     steps: [
       {
-        id: 'p6-lab-1',
+        id: 'f17-lab-1',
         title:
           'Instal bcryptjs & cookie-parser, Tambah Migrasi 002_auth_users.sql, & Jalankan seed.ts',
         goal: 'Menambahkan tabel users dan sessions ke PostgreSQL lewat skrip migrasi dinamis kita, lalu menanam 2 akun resmi siap pakai: Kasir (kasir@tokokarsa.id) dan Owner (owner@tokokarsa.id).',
@@ -2604,7 +5206,7 @@ seedUsers().catch((err: unknown) => {
           '`npm run db:migrate` mencetak `[SKIP] 001_init_pos.sql` dan `[MIGRATED] 002_auth_users.sql`, lalu `npm run db:seed` mencetak `[SEED_OK]` beserta daftar 2 akun uji.',
       },
       {
-        id: 'p6-lab-2',
+        id: 'f17-lab-2',
         title:
           'Buat Middleware requireAuth & requireRole (auth.ts) serta Endpoint Sesi (authRoutes.ts)',
         goal: 'Membangun verifikator sesi Cookie HttpOnly di server, pembatas peran RBAC, serta endpoint POST /api/auth/login (dilengkapi pembatas percobaan login), GET /api/auth/me, dan POST /api/auth/logout.',
@@ -2797,7 +5399,7 @@ authRouter.post('/logout', async (req, res) => {
         verification: 'File `auth.ts` dan `authRoutes.ts` tersimpan bersih.',
       },
       {
-        id: 'p6-lab-3',
+        id: 'f17-lab-3',
         title:
           'Kunci Endpoint Checkout dengan requireAuth & Perbarui Penuh checkoutService.ts, posRoutes.ts, dan index.ts',
         goal: 'Mencatat ID pegawai yang melayani transaksi pada kolom cashier_user_id, melindungi POST /api/orders dengan requireAuth + requireRole, dan mengaktifkan cookieParser() di server/src/index.ts.',
@@ -3046,7 +5648,7 @@ app.listen(PORT, () => {
         verification: 'Server Express di Tab Terminal 1 me-reload bersih tanpa error.',
       },
       {
-        id: 'p6-lab-4',
+        id: 'f17-lab-4',
         title:
           'Bangun Form Login Pegawai di React (LoginPanel.tsx, types/pos.ts & App.tsx)',
         goal: 'Menambahkan antarmuka Login/Logout pegawai di bagian kepala halaman kasir sehingga Anda bisa langsung masuk sebagai Kasir atau Owner dan memproses pembayaran di browser tanpa terhalang 401!',
@@ -3411,7 +6013,7 @@ export default function App() {
           'Buka `http://localhost:3000`: di pojok kanan atas muncul bar Login Pegawai. Klik **Masuk Sesi**, tambahkan produk, lalu klik **Bayar Sekarang**—transaksi berhasil `201 Created` atas nama `Sinta (Kasir Utama)`! Tekan `F5` (refresh halaman), sesi Sinta tetap bertahan otomatis.',
       },
       {
-        id: 'p6-lab-5',
+        id: 'f17-lab-5',
         title:
           'Verifikasi Penolakan 401 Tanpa Cookie lewat curl.exe & Simpan Commit Fase 06',
         goal: 'Membuktikan bahwa tembakan langsung ke POST /api/orders tanpa Cookie sesi ditolak keras oleh server, serta memeriksa kedua proyek bebas error TypeScript.',
@@ -3449,7 +6051,7 @@ git commit -m "feat(phase-6): add bcrypt auth, httponly session cookie, rbac mid
   // ============================================================================
   // FASE 07 — SKEMA ZOD, WEBHOOK QRIS BER-HMAC & TANSTACK QUERY REACT
   // ============================================================================
-  7: {
+  19: {
     title: 'Pasang Validasi Zod, Webhook QRIS Anti-Palsu (HMAC-SHA256) & TanStack Query',
     subtitle:
       'Kita mengganti pengecekan if manual di server dengan skema deklaratif Zod, membangun pintu penerima pembayaran QRIS (/api/webhooks/qris) dengan verifikasi tanda tangan HMAC atas teks mentah (rawBody), dan memigrasikan data React ke TanStack Query.',
@@ -3472,7 +6074,7 @@ git commit -m "feat(phase-6): add bcrypt auth, httponly session cookie, rbac mid
     ],
     steps: [
       {
-        id: 'p7-lab-1',
+        id: 'f19-lab-1',
         title:
           'Instal Zod di server/, Buat Skema orderSchema.ts & Perbarui Penuh posRoutes.ts',
         goal: 'Mengganti perulangan validasi manual dengan skema Zod yang memeriksa format SKU, bilangan bulat qty (1..999), serta pilihan metode pembayaran (CASH / QRIS).',
@@ -3574,7 +6176,7 @@ posRouter.post(
         verification: 'Server Express di Tab Terminal 1 me-reload bersih dengan validasi Zod aktif.',
       },
       {
-        id: 'p7-lab-2',
+        id: 'f19-lab-2',
         title:
           'Bangun Endpoint Webhook QRIS Ber-HMAC (rawBody.ts, webhookRoutes.ts & index.ts)',
         goal: 'Menyimpan Buffer body mentah sebelum diparsing JSON, memverifikasi tanda tangan kriptografi HMAC-SHA256 menggunakan crypto.timingSafeEqual, dan memperbarui status pesanan secara idempoten.',
@@ -3758,7 +6360,7 @@ app.listen(PORT, () => {
         verification: 'Endpoint `POST /api/webhooks/qris` aktif dan server bebas error kompilasi.',
       },
       {
-        id: 'p7-lab-3',
+        id: 'f19-lab-3',
         title:
           'Instal TanStack Query di client/ & Perbarui Penuh main.tsx serta App.tsx',
         goal: 'Mengganti pengambilan data useEffect manual dengan useQuery dan useMutation agar katalog stok otomatis disegarkan (invalidateQueries) setiap selesai checkout.',
@@ -3995,7 +6597,7 @@ export default function App() {
           'Buka `http://localhost:3000`, login dan lakukan 1 transaksi: angka sisa stok langsung menyegar otomatis berkat `invalidateQueries(["products"])`.',
       },
       {
-        id: 'p7-lab-4',
+        id: 'f19-lab-4',
         title:
           'Uji Serangan Webhook Palsu (401) vs Webhook Resmi Ber-HMAC lewat PowerShell & Commit',
         goal: 'Membuktikan bahwa tembakan webhook tanpa segel HMAC asli ditolak 401, sedangkan segel HMAC-SHA256 resmi diterima oleh verifikator kriptografi server.',
@@ -4053,7 +6655,7 @@ git commit -m "feat(phase-7): integrate zod validation, hmac qris webhook, and t
   // ============================================================================
   // FASE 08 — UNIT TEST VITEST, MULTI-STAGE DOCKERFILE & PIPELINE CI GITHUB ACTIONS
   // ============================================================================
-  8: {
+  21: {
     title: 'Pasang Unit Test Otomatis Vitest, Multi-Stage Dockerfile & Pipeline CI/CD GitHub Actions',
     subtitle:
       'Kita memasang sabuk pengaman rekayasa produksi: pengujian otomatis logika keranjang dengan Vitest, pengemasan satu pintu produksi dengan Multi-Stage Dockerfile, dan robot pemeriksa otomatis GitHub Actions.',
@@ -4072,7 +6674,7 @@ git commit -m "feat(phase-7): integrate zod validation, hmac qris webhook, and t
     prerequisites: ['Fase 07 selesai dengan `typecheck` bersih di `server/` dan `client/`'],
     steps: [
       {
-        id: 'p8-lab-1',
+        id: 'f21-lab-1',
         title:
           'Instal Vitest di client/ & Tulis Unit Test Otomatis Matematika Keranjang (cartMath.test.ts)',
         goal: 'Memasang mesin uji cepat Vitest dan memverifikasi imutabilitas keranjang, batas maksimum stok, penghapusan baris qty <= 0, serta perhitungan PPN 11% bulat.',
@@ -4149,7 +6751,7 @@ describe('cartMath domain rules', () => {
           '`npm test` (`vitest run`) keluar hijau dengan `1 passed (3 tests)` dalam waktu kurang dari 2 detik!',
       },
       {
-        id: 'p8-lab-2',
+        id: 'f21-lab-2',
         title:
           'Siapkan Mode Produksi Satu Pintu di server/src/index.ts, .dockerignore & Multi-Stage Dockerfile',
         goal: 'Mengatur agar server Express otomatis menyajikan hasil build React (folder public/) saat NODE_ENV=production, serta menyediakan resep kontainer produksi Multi-Stage yang ramping dan aman (non-root user).',
@@ -4307,7 +6909,7 @@ docker build -t tokokarsa-pos .`,
           'Ketiga file kesiapan kontainer tersimpan rapi; jika Docker Desktop aktif, `docker build` sukses dan `http://localhost:4000/api/health` menjawab 200 OK dari dalam kontainer.',
       },
       {
-        id: 'p8-lab-3',
+        id: 'f21-lab-3',
         title:
           'Pasang Pipeline CI GitHub Actions (.github/workflows/ci.yml) & Jalankan 4 Gerbang Verifikasi',
         goal: 'Membuat konfigurasi robot pemeriksa kualitas otomatis untuk GitHub, lalu menjalankan keempat gerbangnya langsung di laptop Anda.',
@@ -4389,7 +6991,7 @@ git push -u origin main`,
   // ============================================================================
   // FASE 09 — CAPSTONE VERTICAL SLICE: SPEC-FIRST & LAPORAN OMZET HARIAN OWNER
   // ============================================================================
-  9: {
+  22: {
     title: 'Capstone Spec-First & Vertical Slice: Bangun Fitur Laporan Omzet Harian Khusus Owner',
     subtitle:
       'Sebagai ujian puncak kelulusan rekayasa web utuh, Anda menulis spesifikasi kontrak fitur (ARCHITECTURE_SPEC.md), lalu merakit satu fitur baru menembus PostgreSQL -> Express RBAC OWNER -> Komponen Kartu Analitik React!',
@@ -4411,7 +7013,7 @@ git push -u origin main`,
     ],
     steps: [
       {
-        id: 'p9-lab-1',
+        id: 'f22-lab-1',
         title:
           'Tulis Dokumen Kontrak Spesifikasi Fitur (tokokarsa-pos/ARCHITECTURE_SPEC.md)',
         goal: 'Mengunci aturan bisnis, batasan indeks SQL, keamanan RBAC, dan bentuk JSON endpoint sebelum menulis satu baris pun kode implementasi.',
@@ -4455,7 +7057,7 @@ git push -u origin main`,
         verification: 'Dokumen `ARCHITECTURE_SPEC.md` tersimpan di akar repositori.',
       },
       {
-        id: 'p9-lab-2',
+        id: 'f22-lab-2',
         title:
           'Bangun Endpoint Backend GET /api/reports/daily Khusus OWNER (reportRoutes.ts & index.ts)',
         goal: 'Mengimplementasikan rute agregasi laporan harian sesuai spesifikasi kontrak dan mendaftarkannya di server/src/index.ts.',
@@ -4617,7 +7219,7 @@ app.listen(PORT, () => {
         verification: 'Server Express di Tab Terminal 1 me-reload bersih dengan rute `/api/reports/daily` aktif.',
       },
       {
-        id: 'p9-lab-3',
+        id: 'f22-lab-3',
         title:
           'Bangun Komponen Kartu Laporan Owner (DailyReportCard.tsx) & Sambungkan di App.tsx',
         goal: 'Menampilkan ringkasan omzet harian live di bagian atas meja kasir khusus ketika pengguna login menggunakan akun OWNER.',
@@ -4970,7 +7572,7 @@ export default function App() {
           'Buka `http://localhost:3000`: saat login sebagai **Kasir** (`Klik Isi Kasir -> Masuk Sesi`), panel Laporan Eksekutif tersembunyi. Klik **Keluar**, lalu klik **Isi Owner -> Masuk Sesi**: panel **Ringkasan Omzet Harian TokoKarsa** langsung muncul menampilkan jumlah nota dan omzet Rupiah hari ini—dan saat Anda menambah transaksi baru, angka omzetnya langsung naik secara real-time!',
       },
       {
-        id: 'p9-lab-4',
+        id: 'f22-lab-4',
         title:
           'Uji RBAC Kasir (403) vs Owner (200), Jalankan Audit Akhir Produksi & Final Commit',
         goal: 'Memverifikasi pembatasan hak akses laporan di server, memastikan 0 penggunaan tipe any, serta lulus seluruh pemeriksaan tipe, unit test, dan production build.',

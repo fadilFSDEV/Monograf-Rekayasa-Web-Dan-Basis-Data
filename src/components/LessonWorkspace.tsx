@@ -14,10 +14,11 @@ import {
 import { BEGINNER_SUBMODULE_GUIDES } from '../data/beginnerGuides';
 import { getSubmoduleById } from '../data/curriculum';
 import { PHASE_ARCHITECTURE_GUIDES } from '../data/phaseArchitectureGuides';
-import type { PhaseModule, PhaseProgress } from '../types';
+import type { PhaseModule, PhaseProgress, PracticeExerciseProgress } from '../types';
 import { SCORE_WEIGHTS } from '../utils/storage';
 import { CodeDissector } from './CodeDissector';
 import { PhaseSimulatorHost } from './simulators/PhaseSimulatorHost';
+import { SubmoduleExercises } from './SubmoduleExercises';
 
 interface LessonWorkspaceProps {
   phase: PhaseModule;
@@ -26,6 +27,7 @@ interface LessonWorkspaceProps {
   onSelectSubmodule: (submoduleId: string) => void;
   onToggleSubmoduleComplete: (submoduleId: string) => void;
   onSimulatorInteract: () => void;
+  onSaveExerciseProgress: (exerciseId: string, next: PracticeExerciseProgress) => void;
   onGoToChallenge: () => void;
 }
 
@@ -36,6 +38,7 @@ export function LessonWorkspace({
   onSelectSubmodule,
   onToggleSubmoduleComplete,
   onSimulatorInteract,
+  onSaveExerciseProgress,
   onGoToChallenge,
 }: LessonWorkspaceProps) {
   const [forceShowSimulator, setForceShowSimulator] = useState(false);
@@ -51,7 +54,9 @@ export function LessonWorkspace({
   const isCurrentDone = completedSet.has(activeSub.id);
   const completedCount = phase.submodules.filter((s) => completedSet.has(s.id)).length;
   const totalSubs = phase.submodules.length;
-  const showSimulatorHere = Boolean(activeSub.includeSimulator) || forceShowSimulator;
+  const hasSimulator = Boolean(phase.simulatorId);
+  const showSimulatorHere =
+    hasSimulator && (Boolean(activeSub.includeSimulator) || forceShowSimulator);
   const phaseGuide = PHASE_ARCHITECTURE_GUIDES[phase.id];
   const subBlueprint = activeSub.architectureBlueprint;
   const beginnerGuide = activeSub.beginnerGuide ?? BEGINNER_SUBMODULE_GUIDES[activeSub.id];
@@ -83,36 +88,42 @@ export function LessonWorkspace({
           </span>
         </div>
 
-        <div className="rounded-md border border-app-border bg-app-elevated/60 px-3.5 py-2 font-mono text-xs text-app-body overflow-x-auto">
-          {phaseGuide.flowSummary}
-        </div>
+        {phaseGuide && (
+          <>
+            <div className="rounded-md border border-app-border bg-app-elevated/60 px-3.5 py-2 font-mono text-xs text-app-body overflow-x-auto">
+              {phaseGuide.flowSummary}
+            </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="border-l-2 border-app-border-strong pl-3.5 text-xs leading-relaxed">
-            <p className="font-medium text-app-ink">Yang dibuat di fase ini</p>
-            <p className="mt-1 text-app-body">{phaseGuide.whatWeBuild}</p>
-          </div>
-          <div className="border-l-2 border-app-accent/60 pl-3.5 text-xs leading-relaxed">
-            <p className="font-medium text-app-ink">Kenapa dibuat begitu</p>
-            <p className="mt-1 text-app-body">{phaseGuide.whyItMatters}</p>
-          </div>
-        </div>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="border-l-2 border-app-border-strong pl-3.5 text-xs leading-relaxed">
+                <p className="font-medium text-app-ink">Yang dibuat di fase ini</p>
+                <p className="mt-1 text-app-body">{phaseGuide.whatWeBuild}</p>
+              </div>
+              <div className="border-l-2 border-app-accent/60 pl-3.5 text-xs leading-relaxed">
+                <p className="font-medium text-app-ink">Kenapa dibuat begitu</p>
+                <p className="mt-1 text-app-body">{phaseGuide.whyItMatters}</p>
+              </div>
+            </div>
+          </>
+        )}
 
         <details className="rounded-md border border-app-border bg-app-elevated/35 px-3.5 py-2 text-xs">
           <summary className="cursor-pointer font-medium text-app-muted hover:text-app-ink">
             Lihat komponen yang dipakai &amp; target belajar ({phase.objectives.length} poin)
           </summary>
           <div className="mt-3 space-y-4 border-t border-app-border pt-3">
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              {phaseGuide.components.map((item, idx) => (
-                <div key={idx} className="rounded border border-app-border bg-app-surface p-2.5">
-                  <p className="font-mono text-[11px] font-semibold text-app-brand">
-                    {item.component}
-                  </p>
-                  <p className="mt-0.5 text-app-body leading-relaxed">{item.purpose}</p>
-                </div>
-              ))}
-            </div>
+            {phaseGuide && (
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {phaseGuide.components.map((item, idx) => (
+                  <div key={idx} className="rounded border border-app-border bg-app-surface p-2.5">
+                    <p className="font-mono text-[11px] font-semibold text-app-brand">
+                      {item.component}
+                    </p>
+                    <p className="mt-0.5 text-app-body leading-relaxed">{item.purpose}</p>
+                  </div>
+                ))}
+              </div>
+            )}
             <ul className="grid grid-cols-1 gap-x-6 gap-y-2 leading-relaxed text-app-body md:grid-cols-2">
               {phase.objectives.map((objective, idx) => (
                 <li key={idx} className="flex items-start gap-2.5">
@@ -187,7 +198,22 @@ export function LessonWorkspace({
                       >
                         {sub.title}
                       </p>
-                      {sub.includeSimulator && (
+                      {sub.exercises && sub.exercises.length > 0 && (() => {
+                        const passedExCount = sub.exercises.filter((ex) =>
+                          Boolean(progress.exercises?.[ex.id]?.passed)
+                        ).length;
+                        const allExPassed = passedExCount === sub.exercises.length;
+                        return (
+                          <p
+                            className={`mt-1 font-mono text-[10px] ${
+                              allExPassed ? 'text-app-success' : 'text-app-accent'
+                            }`}
+                          >
+                            Latihan: {passedExCount}/{sub.exercises.length}
+                          </p>
+                        );
+                      })()}
+                      {hasSimulator && sub.includeSimulator && (
                         <p className="mt-1 font-mono text-[10px] text-app-accent">
                           + Lab Simulator Interaktif
                         </p>
@@ -199,33 +225,37 @@ export function LessonWorkspace({
             </nav>
           </div>
 
-          <div className="rounded-xl border border-app-border bg-app-surface p-4">
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-app-brand">
-                <Cpu className="h-3.5 w-3.5 text-app-accent" />
-                Lab Simulasi ({SCORE_WEIGHTS.simulator} Poin)
-              </span>
-              <span
-                className={`font-mono text-[11px] font-semibold ${
-                  progress.simulatorExplored ? 'text-app-success' : 'text-app-muted'
-                }`}
-              >
-                {progress.simulatorExplored ? 'TEREKSPLORASI' : 'BELUM DIUJI'}
-              </span>
+          {hasSimulator && (
+            <div className="rounded-xl border border-app-border bg-app-surface p-4">
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-app-brand">
+                  <Cpu className="h-3.5 w-3.5 text-app-accent" />
+                  Lab Simulasi ({SCORE_WEIGHTS.simulator} Poin)
+                </span>
+                <span
+                  className={`font-mono text-[11px] font-semibold ${
+                    progress.simulatorExplored ? 'text-app-success' : 'text-app-muted'
+                  }`}
+                >
+                  {progress.simulatorExplored ? 'TEREKSPLORASI' : 'BELUM DIUJI'}
+                </span>
+              </div>
+              {phase.simulatorTitle && (
+                <p className="mt-1.5 text-xs leading-relaxed text-app-muted">
+                  {phase.simulatorTitle}
+                </p>
+              )}
+              {!showSimulatorHere && (
+                <button
+                  type="button"
+                  onClick={() => setForceShowSimulator(true)}
+                  className="mt-3 w-full rounded-md border border-app-brand bg-app-surface px-3 py-1.5 text-xs font-medium text-app-brand hover:bg-app-primary hover:text-white"
+                >
+                  Buka Simulator di Bawah Materi
+                </button>
+              )}
             </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-app-muted">
-              {phase.simulatorTitle}
-            </p>
-            {!showSimulatorHere && (
-              <button
-                type="button"
-                onClick={() => setForceShowSimulator(true)}
-                className="mt-3 w-full rounded-md border border-app-brand bg-app-surface px-3 py-1.5 text-xs font-medium text-app-brand hover:bg-app-primary hover:text-white"
-              >
-                Buka Simulator di Bawah Materi
-              </button>
-            )}
-          </div>
+          )}
         </aside>
 
         <article className="app-card-shadow space-y-7 rounded-2xl border border-app-border bg-app-surface p-6 sm:p-8 lg:col-span-8">
@@ -434,6 +464,16 @@ export function LessonWorkspace({
 
           <CodeDissector block={activeSub.dissectedCode} resetKey={activeSub.id} />
 
+          {activeSub.exercises && activeSub.exercises.length > 0 && (
+            <SubmoduleExercises
+              phaseId={phase.id}
+              submoduleCode={activeSub.code}
+              exercises={activeSub.exercises}
+              savedExercises={progress.exercises ?? {}}
+              onSaveExerciseProgress={onSaveExerciseProgress}
+            />
+          )}
+
           {activeSub.pitfalls && activeSub.pitfalls.length > 0 && (
             <section className="space-y-3">
               <p className="text-xs font-medium text-app-danger">
@@ -471,11 +511,13 @@ export function LessonWorkspace({
                     {SCORE_WEIGHTS.simulator} poin
                   </p>
                   <h3 className="mt-0.5 font-serif text-xl font-semibold text-app-ink">
-                    {phase.simulatorTitle}
+                    {phase.simulatorTitle ?? `Simulator Fase ${String(phase.id).padStart(2, '0')}`}
                   </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-app-muted">
-                    {phase.simulatorSubtitle}
-                  </p>
+                  {phase.simulatorSubtitle && (
+                    <p className="mt-1 text-xs leading-relaxed text-app-muted">
+                      {phase.simulatorSubtitle}
+                    </p>
+                  )}
                 </div>
                 <span
                   className={`font-mono text-xs ${
@@ -485,7 +527,11 @@ export function LessonWorkspace({
                   {progress.simulatorExplored ? 'Sudah dicoba' : 'Belum dicoba'}
                 </span>
               </div>
-              <PhaseSimulatorHost phaseId={phase.id} onInteract={onSimulatorInteract} />
+              <PhaseSimulatorHost
+                simulatorId={phase.simulatorId}
+                phaseId={phase.id}
+                onInteract={onSimulatorInteract}
+              />
             </section>
           )}
 

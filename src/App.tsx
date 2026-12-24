@@ -1,9 +1,22 @@
 import { useEffect, useState } from 'react';
 import { Palette } from 'lucide-react';
-import { getPhaseById } from './data/curriculum';
-import type { AppView, MasteryProgressState, PhaseId, WorkspaceTab } from './types';
+import {
+  getCachedPhase,
+  getDefaultSubmoduleId,
+  getPhaseMetaById,
+  loadPhase,
+} from './data/curriculum';
+import type {
+  AppView,
+  MasteryProgressState,
+  PhaseId,
+  PhaseModule,
+  PracticeExerciseProgress,
+  WorkspaceTab,
+} from './types';
 import {
   createDefaultProgress,
+  getPhaseProgress,
   loadProgress,
   saveProgress,
   TOTAL_PHASES,
@@ -19,6 +32,13 @@ export function App() {
   const [view, setView] = useState<AppView>('home');
   const [theme, setTheme] = useState<UiThemeId>(() => loadUiTheme());
 
+  const [loadedPhase, setLoadedPhase] = useState<PhaseModule | null>(
+    () => getCachedPhase(state.activePhaseId) ?? null
+  );
+  const [isPhaseLoading, setIsPhaseLoading] = useState(false);
+  const [phaseLoadError, setPhaseLoadError] = useState<string | null>(null);
+  const [phaseLoadAttempt, setPhaseLoadAttempt] = useState(0);
+
   useEffect(() => {
     saveProgress(state);
   }, [state]);
@@ -27,21 +47,55 @@ export function App() {
     applyUiTheme(theme);
   }, [theme]);
 
-  const activePhase = getPhaseById(state.activePhaseId);
-  const activePhaseProgress = state.phases[state.activePhaseId];
+  useEffect(() => {
+    if (view !== 'workspace') return;
+
+    const cached = getCachedPhase(state.activePhaseId);
+    if (cached) {
+      setLoadedPhase(cached);
+      setIsPhaseLoading(false);
+      setPhaseLoadError(null);
+      return;
+    }
+
+    let cancelled = false;
+    setIsPhaseLoading(true);
+    setPhaseLoadError(null);
+    setLoadedPhase((prev) => (prev?.id === state.activePhaseId ? prev : null));
+
+    loadPhase(state.activePhaseId)
+      .then((mod) => {
+        if (cancelled) return;
+        setLoadedPhase(mod);
+        setIsPhaseLoading(false);
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        const message =
+          error instanceof Error ? error.message : 'Terjadi kendala saat mengambil file materi.';
+        setPhaseLoadError(message);
+        setIsPhaseLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [view, state.activePhaseId, phaseLoadAttempt]);
+
+  const activePhaseProgress = getPhaseProgress(state, state.activePhaseId);
 
   const openPhase = (
     phaseId: PhaseId,
     tab: WorkspaceTab = 'lesson',
     submoduleId?: string
   ) => {
-    const targetPhase = getPhaseById(phaseId);
-    const firstSubId = targetPhase.submodules[0]?.id ?? `p${phaseId}-m1`;
+    const targetMeta = getPhaseMetaById(phaseId);
+    const firstSubId = getDefaultSubmoduleId(phaseId);
     const resolvedSubId =
-      submoduleId && targetPhase.submodules.some((s) => s.id === submoduleId)
+      submoduleId && targetMeta.submodules.some((s) => s.id === submoduleId)
         ? submoduleId
         : state.activePhaseId === phaseId &&
-            targetPhase.submodules.some((s) => s.id === state.activeSubmoduleId)
+            targetMeta.submodules.some((s) => s.id === state.activeSubmoduleId)
           ? state.activeSubmoduleId
           : firstSubId;
 
@@ -72,7 +126,7 @@ export function App() {
       ...prev,
       phases: {
         ...prev.phases,
-        [prev.activePhaseId]: updater(prev.phases[prev.activePhaseId]),
+        [prev.activePhaseId]: updater(getPhaseProgress(prev, prev.activePhaseId)),
       },
     }));
   };
@@ -83,7 +137,11 @@ export function App() {
       const nextCompleted = exists
         ? prev.completedSubmodules.filter((id) => id !== submoduleId)
         : [...prev.completedSubmodules, submoduleId];
-      const allDone = nextCompleted.length >= activePhase.submodules.length;
+      const totalSubs =
+        loadedPhase?.id === state.activePhaseId
+          ? loadedPhase.submodules.length
+          : getPhaseMetaById(state.activePhaseId).submoduleCount;
+      const allDone = nextCompleted.length >= totalSubs;
       return {
         ...prev,
         completedSubmodules: nextCompleted,
@@ -103,6 +161,19 @@ export function App() {
         completedLabSteps: nextSteps,
       };
     });
+  };
+
+  const saveExerciseProgress = (
+    exerciseId: string,
+    next: PracticeExerciseProgress
+  ) => {
+    updateCurrentPhase((prev) => ({
+      ...prev,
+      exercises: {
+        ...(prev.exercises ?? {}),
+        [exerciseId]: next,
+      },
+    }));
   };
 
   return (
@@ -206,7 +277,11 @@ export function App() {
 
         {view === 'workspace' && (
           <ModuleWorkspace
-            phase={activePhase}
+            phaseId={state.activePhaseId}
+            phase={loadedPhase}
+            isLoading={isPhaseLoading}
+            loadError={phaseLoadError}
+            onRetryLoad={() => setPhaseLoadAttempt((n) => n + 1)}
             progress={activePhaseProgress}
             allPhasesProgress={state.phases}
             activeTab={state.activeTab}
@@ -242,6 +317,7 @@ export function App() {
                 },
               }))
             }
+            onSaveExerciseProgress={saveExerciseProgress}
             onSubmitQuiz={(score, lastAnswers) =>
               updateCurrentPhase((prev) => ({
                 ...prev,

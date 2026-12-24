@@ -2,6 +2,7 @@ import type { RawPhaseModule } from '../types';
 
 export const PHASE_9: RawPhaseModule = {
   id: 9,
+  blockId: 'F',
   layer: 'Kendali AI & Capstone Full-Stack · Arsitektur Produksi',
   title: 'Mengendalikan AI Coding & Cetak Biru Capstone TokoKarsa POS',
   shortTitle: 'Kendali AI & Capstone',
@@ -17,6 +18,7 @@ export const PHASE_9: RawPhaseModule = {
     'Menjalankan 7-Point Production AI Code Audit Checklist untuk menangkap celah keamanan, ACID, dan validasi yang sering luput dari AI.',
     'Membaca, memahami, dan me-refactor kode asing buatan AI atau developer lain secara sistematis dan aman.'
   ],
+  simulatorId: 'ai-audit',
   simulatorTitle: 'Simulator Audit Kode AI 7-Titik (TokoKarsa Production Review)',
   simulatorSubtitle:
     'Periksa kode checkout mentah hasil generator AI, temukan seluruh 7 cacat produksi tersembunyi, dan ubah menjadi implementasi siap rilis.',

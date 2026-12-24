@@ -2,6 +2,7 @@ import type { RawPhaseModule } from '../types';
 
 export const PHASE_5: RawPhaseModule = {
   id: 5,
+  blockId: 'D',
   layer: 'Basis Data Relasional · PostgreSQL Deep-Dive',
   title: 'Penguasaan Database: Pemodelan SQL, Normalisasi, Index & ACID',
   shortTitle: 'PostgreSQL & ACID',
@@ -18,6 +19,7 @@ export const PHASE_5: RawPhaseModule = {
     'Membaca EXPLAIN ANALYZE untuk membedakan Seq Scan vs Index Scan, mengatasi N+1 Query, serta memahami Connection Pool.',
     'Mengamankan integritas finansial dan stok lewat BEGIN/COMMIT/ROLLBACK, Isolation Levels, dan SELECT ... FOR UPDATE.'
   ],
+  simulatorId: 'postgres-acid',
   simulatorTitle: 'Simulator Transaksi ACID & Konflik Stok Kasir',
   simulatorSubtitle:
     'Simulasikan 2 kasir memindai 1 barang terakhir secara bersamaan — lihat bagaimana SELECT ... FOR UPDATE dan ROLLBACK mencegah stok menjadi minus.',

@@ -2,6 +2,7 @@ import type { RawPhaseModule } from '../types';
 
 export const PHASE_3: RawPhaseModule = {
   id: 3,
+  blockId: 'C',
   layer: 'Frontend Modern · React & Next.js',
   title: 'Arsitektur Frontend: React, State, Efek Samping & Next.js',
   shortTitle: 'React & State UI',
@@ -17,6 +18,7 @@ export const PHASE_3: RawPhaseModule = {
     'Membangun 4 kondisi UI produksi (Loading, Error, Empty, Success) dan mekanisme penguncian tombol anti double-submit.',
     'Memahami arsitektur React SPA vs Next.js (CSR, SSR, RSC, Hydration) tanpa bias tren.'
   ],
+  simulatorId: 'react-state',
   simulatorTitle: 'Simulator Re-Render React & State Keranjang POS',
   simulatorSubtitle:
     'Uji bagaimana perubahan state memicu re-render komponen, bandingkan Derived State vs state duplikat, dan aktifkan pengunci anti double-submit saat checkout.',

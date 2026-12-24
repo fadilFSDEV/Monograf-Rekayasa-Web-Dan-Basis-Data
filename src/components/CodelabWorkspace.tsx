@@ -13,6 +13,7 @@ import {
 import type { PhaseModule, PhaseProgress } from '../types';
 import {
   diagnoseChallengeMismatch,
+  evaluateScratchRule,
   isRunnableJsFile,
   normalizeChallengeToken,
   runJavaScriptInSandbox,
@@ -116,16 +117,17 @@ export function CodelabWorkspace({
     onSaveChallenge({}, 0, false);
   };
 
-  // Scratch evaluation (abaikan komentar agar komentar tidak menipu rubrik)
+  // Scratch evaluation (abaikan komentar sesuai jenis file agar komentar tidak menipu rubrik)
   const scratchRubricResults = useMemo(() => {
-    const codeWithoutComments = stripCommentsForRubric(scratchCode).toLowerCase();
+    const codeWithoutComments = stripCommentsForRubric(
+      scratchCode,
+      phase.scratchMission.fileName
+    ).toLowerCase();
     return phase.scratchMission.rules.map((rule) => {
-      const matched = rule.anyPatterns.some((pattern) =>
-        codeWithoutComments.includes(pattern.toLowerCase())
-      );
+      const matched = evaluateScratchRule(codeWithoutComments, rule);
       return { ...rule, matched };
     });
-  }, [scratchCode, phase.scratchMission.rules]);
+  }, [scratchCode, phase.scratchMission.fileName, phase.scratchMission.rules]);
 
   const ruleMatchedMap = useMemo(() => {
     const map: Record<string, boolean> = {};

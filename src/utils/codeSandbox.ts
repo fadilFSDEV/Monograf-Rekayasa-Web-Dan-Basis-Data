@@ -1,3 +1,5 @@
+import type { ScratchRubricRule } from '../types';
+
 export interface SandboxRunResult {
   ok: boolean;
   logs: Array<{ level: 'log' | 'warn' | 'error'; text: string }>;
@@ -6,11 +8,39 @@ export interface SandboxRunResult {
   durationMs: number;
 }
 
+function isUrlSchemePrefix(outputSoFar: string): boolean {
+  return /(?:https?|ftp|file|wss?|postgres(?:ql)?):$/i.test(outputSoFar);
+}
+
 /**
- * Menghapus komentar // dan /* ... *\/ di luar string literal
+ * Menghapus komentar sesuai jenis file (JS/TS, HTML, Shell/PS1, CSS, teks polos)
+ * di luar string literal dan tanpa memotong "//" pada URL (http://, https://, dll.),
  * agar komentar tidak dianggap memenuhi rubrik penulisan kode.
  */
-export function stripCommentsForRubric(code: string): string {
+export function stripCommentsForRubric(code: string, fileName?: string): string {
+  const lowerName = (fileName ?? '').toLowerCase();
+  const isHtml =
+    lowerName.endsWith('.html') ||
+    lowerName.endsWith('.htm') ||
+    lowerName.endsWith('.xml') ||
+    lowerName.endsWith('.svg');
+  const isPs1 = lowerName.endsWith('.ps1');
+  const isShell =
+    isPs1 ||
+    lowerName.endsWith('.sh') ||
+    lowerName.endsWith('.bash') ||
+    lowerName.endsWith('.yml') ||
+    lowerName.endsWith('.yaml') ||
+    lowerName.endsWith('.env') ||
+    lowerName.endsWith('dockerfile');
+  const isCss = lowerName.endsWith('.css');
+  const isPlainText =
+    lowerName.endsWith('.txt') || lowerName.endsWith('.md') || lowerName.endsWith('.http');
+
+  if (isHtml) {
+    return code.replace(/<!--[\s\S]*?-->/g, '');
+  }
+
   let result = '';
   let i = 0;
   let inSingle = false;
@@ -45,7 +75,7 @@ export function stripCommentsForRubric(code: string): string {
       continue;
     }
 
-    if (inTemplate) {
+    if (inTemplate && !isShell && !isPlainText && !isCss) {
       result += ch;
       if (ch === '\\' && i + 1 < code.length) {
         result += code[i + 1];
@@ -57,7 +87,54 @@ export function stripCommentsForRubric(code: string): string {
       continue;
     }
 
-    if (ch === '/' && next === '/') {
+    if (isShell) {
+      if (isPs1 && ch === '<' && next === '#') {
+        i += 2;
+        while (i < code.length && !(code[i] === '#' && code[i + 1] === '>')) i++;
+        i += 2;
+        continue;
+      }
+      if (ch === '#') {
+        while (i < code.length && code[i] !== '\n') i++;
+        continue;
+      }
+      if (ch === "'") inSingle = true;
+      else if (ch === '"') inDouble = true;
+      result += ch;
+      i++;
+      continue;
+    }
+
+    if (isCss) {
+      if (ch === '/' && next === '*') {
+        i += 2;
+        while (i < code.length && !(code[i] === '*' && code[i + 1] === '/')) i++;
+        i += 2;
+        continue;
+      }
+      if (ch === "'") inSingle = true;
+      else if (ch === '"') inDouble = true;
+      result += ch;
+      i++;
+      continue;
+    }
+
+    if (isPlainText) {
+      if (ch === '/' && next === '*') {
+        i += 2;
+        while (i < code.length && !(code[i] === '*' && code[i + 1] === '/')) i++;
+        i += 2;
+        continue;
+      }
+      if (ch === "'") inSingle = true;
+      else if (ch === '"') inDouble = true;
+      result += ch;
+      i++;
+      continue;
+    }
+
+    // Default: JS / TS / file tanpa ekstensi
+    if (ch === '/' && next === '/' && !isUrlSchemePrefix(result)) {
       while (i < code.length && code[i] !== '\n') i++;
       continue;
     }
@@ -80,11 +157,28 @@ export function stripCommentsForRubric(code: string): string {
   return result;
 }
 
+export function evaluateScratchRule(
+  codeWithoutCommentsLower: string,
+  rule: ScratchRubricRule
+): boolean {
+  const anyOk =
+    rule.anyPatterns.length === 0 ||
+    rule.anyPatterns.some((p) => codeWithoutCommentsLower.includes(p.toLowerCase()));
+  const allOk =
+    !rule.allPatterns ||
+    rule.allPatterns.length === 0 ||
+    rule.allPatterns.every((p) => codeWithoutCommentsLower.includes(p.toLowerCase()));
+  return anyOk && allOk;
+}
+
 export function normalizeChallengeToken(value: string): string {
   return value
     .trim()
     .replace(/\s+/g, ' ')
-    .replace(/\s*([(),.;:{}[\]])\s*/g, '$1')
+    .replace(/\s*([(),;:{}[\]])\s*/g, '$1')
+    .replace(/([a-z0-9_)\]])\s*\.\s*([a-z_$])/gi, '$1.$2')
+    .replace(/([a-z0-9_)\]])\s*([+*/])\s*([a-z0-9_(\[])/gi, '$1$2$3')
+    .replace(/([a-z0-9_)\]])\s+-\s+([a-z0-9_(\[])/gi, '$1-$2')
     .replace(/'/g, '"')
     .toLowerCase();
 }
@@ -134,15 +228,137 @@ export function isRunnableJsFile(fileName: string): boolean {
   );
 }
 
-function stripBasicTypeScript(code: string): string {
+export interface OutputComparisonResult {
+  passed: boolean;
+  actualLines: string[];
+  expectedLines: string[];
+  mismatchSummary?: string;
+  firstMismatchIndex?: number;
+}
+
+export interface PracticeRunResult {
+  sandbox: SandboxRunResult;
+  comparison: OutputComparisonResult;
+  passed: boolean;
+}
+
+export function extractConsoleOutputLines(
+  logs: Array<{ level: 'log' | 'warn' | 'error'; text: string }>
+): string[] {
+  return logs
+    .filter((entry) => entry.level === 'log')
+    .flatMap((entry) => entry.text.replace(/\r\n/g, '\n').split('\n'))
+    .map((line) => line.trim());
+}
+
+function compareSingleExpectedOutput(
+  actualLines: string[],
+  expectedOutput: readonly string[]
+): OutputComparisonResult {
+  const expectedLines = expectedOutput
+    .flatMap((line) => line.replace(/\r\n/g, '\n').split('\n'))
+    .map((line) => line.trim());
+
+  if (actualLines.length === 0 && expectedLines.length > 0) {
+    return {
+      passed: false,
+      actualLines,
+      expectedLines,
+      firstMismatchIndex: 0,
+      mismatchSummary:
+        'Belum ada output di console. Pastikan kamu memanggil console.log(...) untuk mencetak hasil.',
+    };
+  }
+
+  const minLen = Math.min(actualLines.length, expectedLines.length);
+  for (let i = 0; i < minLen; i++) {
+    if (actualLines[i] !== expectedLines[i]) {
+      return {
+        passed: false,
+        actualLines,
+        expectedLines,
+        firstMismatchIndex: i,
+        mismatchSummary: `Baris ${i + 1} belum cocok: diharapkan "${expectedLines[i]}", tetapi output kamu "${actualLines[i]}".`,
+      };
+    }
+  }
+
+  if (actualLines.length < expectedLines.length) {
+    return {
+      passed: false,
+      actualLines,
+      expectedLines,
+      firstMismatchIndex: actualLines.length,
+      mismatchSummary: `Jumlah baris output kurang: diharapkan ${expectedLines.length} baris, baru muncul ${actualLines.length} baris.`,
+    };
+  }
+
+  if (actualLines.length > expectedLines.length) {
+    return {
+      passed: false,
+      actualLines,
+      expectedLines,
+      firstMismatchIndex: expectedLines.length,
+      mismatchSummary: `Jumlah baris output kelebihan: diharapkan ${expectedLines.length} baris, tetapi muncul ${actualLines.length} baris.`,
+    };
+  }
+
+  return {
+    passed: true,
+    actualLines,
+    expectedLines,
+  };
+}
+
+export function compareExpectedOutput(
+  logs: Array<{ level: 'log' | 'warn' | 'error'; text: string }>,
+  expectedOutput: readonly string[],
+  alternativeExpectedOutputs?: ReadonlyArray<readonly string[]>
+): OutputComparisonResult {
+  const actualLines = extractConsoleOutputLines(logs);
+  const primary = compareSingleExpectedOutput(actualLines, expectedOutput);
+  if (primary.passed || !alternativeExpectedOutputs || alternativeExpectedOutputs.length === 0) {
+    return primary;
+  }
+
+  for (const alt of alternativeExpectedOutputs) {
+    const altResult = compareSingleExpectedOutput(actualLines, alt);
+    if (altResult.passed) {
+      return altResult;
+    }
+  }
+
+  return primary;
+}
+
+function stripParamTypes(paramList: string): string {
+  if (paramList.includes('{') || paramList.includes('}')) {
+    return paramList;
+  }
+  return paramList
+    .split(',')
+    .map((param) =>
+      param.replace(/(\b\w+\??)\s*:\s*[A-Za-z0-9_<>\[\]\s|&.'"]+/, '$1')
+    )
+    .join(',');
+}
+
+export function stripBasicTypeScript(code: string): string {
   return code
     .replace(/^\s*export\s+/gm, '')
     .replace(/^\s*import\s+type\s+[\s\S]*?;\s*$/gm, '')
     .replace(/^\s*interface\s+\w+\s*\{[\s\S]*?\}\s*$/gm, '')
     .replace(/^\s*type\s+\w+\s*=\s*[^;]+;\s*$/gm, '')
     .replace(/\b(const|let|var)\s+(\w+)\s*:\s*[^=;\n]+(?==)/g, '$1 $2 ')
-    .replace(/(\w+\??)\s*:\s*[A-Za-z0-9_<>\[\]\s|&.'"]+(?=[,)])/g, '$1')
+    .replace(/(function\s+\w*\s*)\(([^)]*)\)/g, (_, prefix: string, params: string) => {
+      return `${prefix}(${stripParamTypes(params)})`;
+    })
+    .replace(
+      /\(([^)]*)\)(?=\s*(?::\s*[A-Za-z0-9_<>\[\]\s|&.'"]+\s*)?=>)/g,
+      (_, params: string) => `(${stripParamTypes(params)})`
+    )
     .replace(/\)\s*:\s*[A-Za-z0-9_<>\[\]\s|&.'"]+\s*\{/g, ') {')
+    .replace(/\)\s*:\s*[A-Za-z0-9_<>\[\]\s|&.'"]+\s*=>/g, ') =>')
     .replace(/\s+as\s+[A-Za-z0-9_<>\[\]|&.\s]+(?=[;,)\n])/g, '');
 }
 
@@ -161,7 +377,8 @@ function explainRuntimeError(errText: string): string {
 
 export async function runJavaScriptInSandbox(
   code: string,
-  timeoutMs = 2000
+  timeoutMs = 2000,
+  options: { stripTypeScript?: boolean } = {}
 ): Promise<SandboxRunResult> {
   const startedAt = performance.now();
 
@@ -174,12 +391,14 @@ export async function runJavaScriptInSandbox(
     };
   }
 
-  const transpiled = stripBasicTypeScript(code);
+  const transpiled = options.stripTypeScript === false ? code : stripBasicTypeScript(code);
   const workerSource = `
     self.onmessage = async (event) => {
       const logs = [];
       const formatArg = (arg) => {
         if (typeof arg === 'string') return arg;
+        if (arg === undefined) return 'undefined';
+        if (typeof arg === 'number' && Number.isNaN(arg)) return 'NaN';
         try { return JSON.stringify(arg); } catch { return String(arg); }
       };
       const console = {
@@ -252,4 +471,23 @@ export async function runJavaScriptInSandbox(
 
     worker.postMessage(transpiled);
   });
+}
+
+export async function runPracticeExercise(
+  code: string,
+  expectedOutput: readonly string[],
+  timeoutMs = 2000,
+  alternativeExpectedOutputs?: ReadonlyArray<readonly string[]>
+): Promise<PracticeRunResult> {
+  const sandbox = await runJavaScriptInSandbox(code, timeoutMs, { stripTypeScript: false });
+  const comparison = compareExpectedOutput(
+    sandbox.logs,
+    expectedOutput,
+    alternativeExpectedOutputs
+  );
+  return {
+    sandbox,
+    comparison,
+    passed: sandbox.ok && comparison.passed,
+  };
 }

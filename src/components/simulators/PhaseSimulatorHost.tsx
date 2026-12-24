@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
-import type { PhaseId } from '../../types';
+import { NEW_PHASE_SIMULATOR_MAP } from '../../data/legacyIdMap';
+import type { PhaseId, SimulatorId } from '../../types';
 
 const Phase0LocalSetupSimulator = lazy(() =>
   import('./Phase0LocalSetupSimulator').then((m) => ({ default: m.Phase0LocalSetupSimulator }))
@@ -35,32 +36,49 @@ const Phase9AiAuditSimulator = lazy(() =>
 );
 
 interface PhaseSimulatorHostProps {
-  phaseId: PhaseId;
+  simulatorId?: SimulatorId;
+  phaseId?: PhaseId;
   onInteract: () => void;
 }
 
-export function PhaseSimulatorHost({ phaseId, onInteract }: PhaseSimulatorHostProps) {
+function resolveSimulatorId(
+  simulatorId?: SimulatorId,
+  phaseId?: PhaseId
+): SimulatorId | undefined {
+  if (simulatorId) return simulatorId;
+  if (phaseId !== undefined) return NEW_PHASE_SIMULATOR_MAP[phaseId];
+  return undefined;
+}
+
+export function PhaseSimulatorHost({
+  simulatorId,
+  phaseId,
+  onInteract,
+}: PhaseSimulatorHostProps) {
+  const resolvedId = resolveSimulatorId(simulatorId, phaseId);
+  if (!resolvedId) return null;
+
   const renderSimulator = () => {
-    switch (phaseId) {
-      case 0:
+    switch (resolvedId) {
+      case 'local-setup':
         return <Phase0LocalSetupSimulator onInteract={onInteract} />;
-      case 1:
-        return <Phase1HttpLayoutSimulator onInteract={onInteract} />;
-      case 2:
+      case 'http-layout':
+        return <Phase1HttpLayoutSimulator onInteract={onInteract} layoutOnly={phaseId === 4} />;
+      case 'async-ts':
         return <Phase2AsyncTsSimulator onInteract={onInteract} />;
-      case 3:
+      case 'react-state':
         return <Phase3ReactStateSimulator onInteract={onInteract} />;
-      case 4:
+      case 'rest-api':
         return <Phase4RestApiSimulator onInteract={onInteract} />;
-      case 5:
+      case 'postgres-acid':
         return <Phase5PostgresAcidSimulator onInteract={onInteract} />;
-      case 6:
+      case 'auth-security':
         return <Phase6AuthSecuritySimulator onInteract={onInteract} />;
-      case 7:
+      case 'ecosystem-webhook':
         return <Phase7EcosystemWebhookSimulator onInteract={onInteract} />;
-      case 8:
+      case 'debug-deploy':
         return <Phase8DebugDeploySimulator onInteract={onInteract} />;
-      case 9:
+      case 'ai-audit':
         return <Phase9AiAuditSimulator onInteract={onInteract} />;
     }
   };

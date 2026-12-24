@@ -2,6 +2,7 @@ import type { RawPhaseModule } from '../types';
 
 export const PHASE_0: RawPhaseModule = {
   id: 0,
+  blockId: 'A',
   layer: 'Lapisan 00 · Persiapan Dapur Lokal & Fondasi Browser',
   title: 'Merakit Proyek dari Folder Kosong: Terminal, Postgres Lokal, CORS & DOM',
   shortTitle: 'Setup Nol, Postgres & DOM',
@@ -18,6 +19,7 @@ export const PHASE_0: RawPhaseModule = {
     'Menguasai cara kerja DOM Tree & Browser Events dasar (`addEventListener`, `e.preventDefault()`, Event Bubbling, dan penangkapan tombol keyboard scanner kasir).',
     'Menjalankan 3 proses lokal secara serentak dan mendiagnosa error nyata (`ECONNREFUSED`, `CORS blocked`, port bentrok) lewat Terminal & Browser DevTools.'
   ],
+  simulatorId: 'local-setup',
   simulatorTitle: 'Simulator Dapur Lokal 3-Proses (Port 3000 ↔ 4000 ↔ 5432) & Diagnosa Setup',
   simulatorSubtitle:
     'Nyalakan/matikan Vite, Express, dan PostgreSQL lokal, uji efek salah port CORS atau salah password DATABASE_URL, dan amati error persis seperti yang muncul di laptop nyata.',

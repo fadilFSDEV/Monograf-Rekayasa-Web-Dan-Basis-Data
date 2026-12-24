@@ -2,6 +2,7 @@ import type { RawPhaseModule } from '../types';
 
 export const PHASE_1: RawPhaseModule = {
   id: 1,
+  blockId: 'B',
   layer: 'Lapisan 01 · Protokol Jaringan & Fondasi Antarmuka',
   title: 'Cara Kerja Web, HTTP & Fondasi HTML/CSS',
   shortTitle: 'Web, HTTP & HTML/CSS',
@@ -15,6 +16,7 @@ export const PHASE_1: RawPhaseModule = {
     'Menulis HTML5 semantik, form, dan tabel yang membentuk DOM Tree aksesibel sehingga kasir dapat bekerja cepat lewat keyboard.',
     'Menguasai CSS Box Model, Cascade, Specificity, unit modern (px/rem/%/fr), Flexbox 1D, CSS Grid 2D, dan utilitas Tailwind CSS tanpa bug overflow.',
   ],
+  simulatorId: 'http-layout',
   simulatorTitle: 'Inspektor HTTP & Studio Tata Letak Kasir',
   simulatorSubtitle:
     'Uji 5 skenario HTTP nyata ke server TokoKarsa POS, amati header dan status code-nya, lalu uji responsivitas Grid dan efek box-sizing pada layar kasir.',

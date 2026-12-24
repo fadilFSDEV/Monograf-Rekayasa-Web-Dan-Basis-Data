@@ -2,6 +2,7 @@ import type { RawPhaseModule } from '../types';
 
 export const PHASE_7: RawPhaseModule = {
   id: 7,
+  blockId: 'E',
   layer: 'Lapisan 07 · Ekosistem Modern & Integrasi Bisnis Produksi',
   title: 'Tooling Industri & Fitur Bisnis: Zod, TanStack Query, ORM, S3 & Webhook QRIS',
   shortTitle: 'Zod, Query, S3 & Webhook',
@@ -18,6 +19,7 @@ export const PHASE_7: RawPhaseModule = {
     'Mengintegrasikan pembayaran QRIS / Payment Gateway asinkron dengan verifikasi tanda tangan kriptografi HMAC-SHA256 dan pemrosesan webhook idempoten.',
     'Memindahkan tugas berat atau lambat (kirim email struk, ekspor laporan bulanan, rekonsiliasi) ke Background Queue (BullMQ/Redis) & Cron Job.'
   ],
+  simulatorId: 'ecosystem-webhook',
   simulatorTitle: 'Simulator Webhook Pembayaran QRIS (HMAC & Idempotensi) & Upload Presigned URL',
   simulatorSubtitle:
     'Uji 4 skenario integrasi nyata: callback pembayaran QRIS sah, pengiriman ulang webhook duplikat, serangan webhook palsu tanpa tanda tangan HMAC, dan alur upload foto S3/R2.',

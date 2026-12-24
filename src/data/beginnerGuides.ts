@@ -4,7 +4,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
   // ============================================================================
   // FASE 00 — PERSIAPAN DAPUR LOKAL & FONDASI BROWSER
   // ============================================================================
-  'p0-m1': {
+  'f16-m1': {
     plainExplanation:
       'Sebelum menulis satu baris kode pun, pemula sering bingung hal paling fisik: "Di mana saya mengetik perintah? Bagaimana cara membuat folder proyek yang benar?" Di sub-bab pertama ini, kita berkenalan dengan Terminal (kotak teks tempat kita memberi perintah langsung ke komputer) dan cara membagi rumah proyek kita menjadi dua ruangan terpisah: folder client/ untuk layar tampilan kasir di browser, dan folder server/ untuk mesin pengolah data di belakang layar.',
     reassurance:
@@ -37,7 +37,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p0-m2': {
+  'f14-m2': {
     plainExplanation:
       'Data barang dan uang transaksi kasir tidak boleh disimpan di memori sementara yang hilang saat laptop dimatikan. Kita butuh aplikasi "gudang brankas" bernama PostgreSQL yang hidup terus di latar belakang laptop Anda pada pintu nomor 5432. Di sub-bab ini kita mempelajari bedanya mesin gudang (PostgreSQL) dengan kabel penghubungnya (paket pg di Node.js), serta cara merangkai satu baris kalimat alamat kunci bernama DATABASE_URL agar server kita tahu cara masuk ke brankas tersebut.',
     reassurance:
@@ -70,7 +70,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p0-m3': {
+  'f16-m2': {
     plainExplanation:
       'Karena kita memisahkan ruang tampilan kasir (React di pintu nomor 3000) dan ruang dapur server (Express di pintu nomor 4000), browser otomatis curiga saat tampilan pintu 3000 mencoba meminta data ke pintu 4000. Fitur satpam bawaan browser ini bernama CORS. Di sini kita belajar cara memberi "surat izin resmi" di sisi server Express serta memasang jalur terowongan (Vite Proxy) supaya keduanya bisa mengobrol lancar tanpa pesan merah di browser.',
     reassurance:
@@ -98,7 +98,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p0-m4': {
+  'f15-m1': {
     plainExplanation:
       'Menulis password database langsung di dalam file kode program itu ibarat menempelkan PIN ATM di kaca depan toko—begitu kodenya diunggah ke GitHub, semua orang bisa mencurinya. Solusinya adalah menaruh semua kunci rahasia di sebuah file catatan khusus bernama .env yang hanya tinggal di laptop Anda. Kita juga mengenal skrip Migrasi SQL, yaitu file resep untuk mencetak tabel database secara otomatis.',
     reassurance:
@@ -126,7 +126,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p0-m5': {
+  'f07-m1': {
     plainExplanation:
       'Sebelum memakai kerangka modern seperti React, kita wajib kenal dulu bagaimana browser membaca halaman web aslinya. Browser mengubah tag HTML (<form>, <input>, <button>) menjadi struktur pohon hidup di memori bernama DOM. Di sub-bab ini kita belajar bagaimana browser menangkap ketukan tombol keyboard atau alat pemindai barcode USB, serta kenapa halaman web suka me-refresh sendiri saat tombol Enter ditekan di dalam formulir.',
     reassurance:
@@ -154,67 +154,170 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p0-m6': {
+  // ============================================================================
+  // FASE 01 — CARA KERJA INTERNET & BROWSER
+  // ============================================================================
+  'f01-m1': {
     plainExplanation:
-      'Aplikasi web utuh bukanlah satu program tunggal, melainkan tiga mesin yang harus menyala bersamaan seperti orkestra: gudang PostgreSQL di port 5432, dapur Express di port 4000, dan layar kasir Vite di port 3000. Di penutup Fase 00 ini kita berlatih menyalakan ketiganya di tab terminal terpisah, memahami kenapa terminal yang menyalakan server sengaja "terkunci" berjaga, dan cara membaca pesan error tanpa panik.',
+      'Setiap kali kamu membuka sebuah website, browser di laptop atau ponselmu sebenarnya sedang mengirim pesan permintaan (Request) ke komputer lain di pusat data yang disebut Server. Server lalu mengolah permintaan itu dan mengirim kembali balasannya (Response). Pola tanya-jawab inilah yang disebut arsitektur Client–Server.',
     reassurance:
-      'Saat Anda mengetik npm run dev lalu kursor terminal berhenti berkedip di bawah tulisan "ready in 250 ms" atau "listening on 4000", itu BUKAN hang atau macet! Artinya server sedang aktif berjaga. Jangan tekan Ctrl+C kecuali ingin mematikan server; cukup klik ikon "+" di panel terminal editor untuk membuka tab terminal kedua dan ketiga.',
+      'Satu halaman web utuh biasanya terdiri dari beberapa file terpisah. Jadi wajar sekali bila sekali membuka halaman, browser otomatis mengirim banyak permintaan sekaligus untuk mengambil teks, warna, logika, dan gambar.',
     glossary: [
       {
-        term: 'Proses Latar / Dev Server',
+        term: 'Client',
         plainMeaning:
-          'Program yang terus menyala menunggu permintaan masuk. Selama ia hidup, tab terminal tempat ia dinyalakan tidak bisa dipakai mengetik perintah lain.',
+          'Pihak yang meminta layanan atau halaman web, umumnya browser (Chrome, Edge, Firefox) di laptop atau ponsel pengguna.',
       },
       {
-        term: 'Browser DevTools (F12)',
+        term: 'Server',
         plainMeaning:
-          'Ruang rontgen bawaan Chrome/Edge (buka dengan tombol F12) untuk mengintip error JavaScript di tab Console dan lalu lintas data di tab Network.',
+          'Komputer pelayan di pusat data yang hidup terus 24 jam untuk menerima permintaan dan mengirim balik data/halaman.',
       },
       {
-        term: 'ECONNREFUSED',
+        term: 'Request',
         plainMeaning:
-          'Singkatan dari Connection Refused (pintu ditolak): artinya Anda mencoba menghubungi nomor port yang mesin servernya belum dinyalakan.',
+          'Pesan permintaan yang dikirim oleh browser (Client) menuju Server.',
       },
       {
-        term: 'EADDRINUSE',
+        term: 'Response',
         plainMeaning:
-          'Singkatan dari Address Already in Use: artinya nomor port tersebut sudah dipakai oleh tab terminal lain yang masih menyala.',
+          'Pesan jawaban yang dikirim balik oleh Server kepada browser setelah permintaan diproses.',
       },
     ],
   },
-
-  // ============================================================================
-  // FASE 01 — PROTOKOL WEB, HTML SEMANTIK & ARSITEKTUR CSS MODERN
-  // ============================================================================
-  'p1-m1': {
+  'f01-m2': {
     plainExplanation:
-      'Apa yang sebenarnya terjadi dalam sepersekian detik sejak kasir mengetik alamat website sampai layar aplikasi terbuka? Browser harus mencari nomor alamat IP server di buku telepon internet (DNS), mengetuk pintu sambungan kabel virtual (TCP), lalu memasang gembok sandi rahasia (TLS/HTTPS) supaya data harga dan password tidak bisa disadap orang di jaringan Wi-Fi yang sama.',
+      'URL adalah alamat lengkap sebuah halaman di internet yang tersusun dari bagian-bagian rapi: protokol (https://), domain (tokokarsa.id), path (/katalog/kopi), query string (?kategori=arabika&halaman=2), dan fragment (#promo). Karena komputer berkomunikasi memakai alamat angka (IP), sistem bernama DNS bertugas seperti buku telepon yang menerjemahkan nama domain menjadi alamat IP.',
     reassurance:
-      'Anda tidak perlu menghafal rumus matematika enkripsi jaringan. Yang penting Anda paham urutan besarnya: cari alamat dulu (DNS) -> sambung jalur telepon (TCP) -> pasang gembok pengaman (HTTPS) -> baru kirim surat permintaan data (HTTP).',
+      'Kamu tidak perlu menghafal nomor IP server mana pun. Cukup kenali bagian-bagian URL dan ingat satu aturan penting: bagian di belakang tanda pagar (#) hanya dibaca browser dan tidak pernah dikirim ke server.',
     glossary: [
       {
-        term: 'Client vs Server',
+        term: 'URL',
         plainMeaning:
-          'Client adalah pihak peminta layanan (browser di laptop kasir), sedangkan Server adalah mesin pelayan yang menyiapkan data dan memvalidasi aturan.',
+          'Uniform Resource Locator — alamat lengkap yang menunjukkan lokasi sebuah halaman atau file di internet.',
+      },
+      {
+        term: 'Domain',
+        plainMeaning:
+          'Nama situs yang mudah diingat manusia, misalnya tokokarsa.id.',
+      },
+      {
+        term: 'Alamat IP',
+        plainMeaning:
+          'Identitas numerik unik milik sebuah komputer/server di jaringan internet (contoh dokumentasi: 203.0.113.10).',
       },
       {
         term: 'DNS (Domain Name System)',
         plainMeaning:
-          'Buku kontak internet yang menerjemahkan nama manusia (tokokarsa.id) menjadi nomor alamat komputer (misal 203.0.113.10).',
+          'Buku telepon internet yang menerjemahkan nama domain menjadi alamat IP numerik.',
       },
       {
-        term: 'TCP Handshake',
+        term: 'Query String & Fragment (#)',
         plainMeaning:
-          'Salam pembuka 3 langkah antara browser dan server untuk memastikan jalur kabel internet tersambung utuh sebelum mengirim data.',
-      },
-      {
-        term: 'TLS / HTTPS',
-        plainMeaning:
-          'Gembok pengacak pesan di jalur internet agar isi paket data tidak bisa diintip oleh penyedia Wi-Fi publik atau peretas.',
+          'Query diawali tanda ? untuk mengirim filter ke server (dipisahkan & bila banyak); Fragment diawali # dan hanya dipakai browser untuk menggulir layar.',
       },
     ],
   },
-  'p1-m2': {
+  'f01-m3': {
+    plainExplanation:
+      'HTTP adalah bahasa aturan surat-menyurat antara browser dan server. Di Fase 01 ini cukup kenali dua kata kerja utamanya: GET untuk meminta atau membaca data, dan POST untuk mengirim data baru. Setiap jawaban server membawa stempel 3 angka (Status Code): 200 berarti sukses, 404 berarti alamat tidak ditemukan, dan 500 berarti server sedang bermasalah. Huruf S pada HTTPS menandakan pesan dikunci enkripsi agar aman di Wi-Fi publik.',
+    reassurance:
+      'Jangan cemas dengan banyaknya istilah HTTP di luar sana. Di tahap awal ini kuasai dulu GET vs POST, angka 200/404/500, dan arti HTTPS. Detail lengkap header dan metode lain akan dipelajari bertahap di Fase 13.',
+    glossary: [
+      {
+        term: 'HTTP',
+        plainMeaning:
+          'HyperText Transfer Protocol — aturan format pesan permintaan dan balasan antara browser dan server.',
+      },
+      {
+        term: 'Header HTTP',
+        plainMeaning:
+          'Bagian label atau catatan ringkas di atas pesan HTTP (misalnya metode, alamat tujuan, dan status balasan) sebelum isi utama halaman.',
+      },
+      {
+        term: 'GET vs POST',
+        plainMeaning:
+          'GET dipakai untuk meminta/membaca halaman atau data; POST dipakai untuk mengirim data baru seperti formulir pesanan atau login.',
+      },
+      {
+        term: 'Status Code (200 / 404 / 500)',
+        plainMeaning:
+          'Kode 3 digit balasan server: 200 (2xx) berarti berhasil, 404 (4xx) berarti tidak ditemukan, dan 500 (5xx) berarti gangguan di sisi server.',
+      },
+      {
+        term: 'HTTPS (TLS)',
+        plainMeaning:
+          'Versi aman dari HTTP yang membungkus data memakai enkripsi (TLS) agar tidak mudah diintip penyadap di jaringan Wi-Fi publik.',
+      },
+    ],
+  },
+  'f01-m4': {
+    plainExplanation:
+      'DevTools adalah ruang rontgen bawaan Chrome, Edge, dan Firefox yang dibuka dengan F12 atau Ctrl + Shift + I. Sebagai pemula, cukup fokus ke tiga tab: Elements (melihat struktur HTML), Console (melihat pesan log/error), dan Network (melihat seluruh request HTTP beserta status code-nya).',
+    reassurance:
+      'Tenang, mengutak-atik tampilan di DevTools tidak akan pernah merusak website asli milik siapa pun. Semua perubahan hanya sementara di layarmu dan langsung kembali normal begitu halaman di-refresh.',
+    glossary: [
+      {
+        term: 'DevTools (Developer Tools)',
+        plainMeaning:
+          'Alat inspeksi bawaan browser untuk melihat struktur halaman, log error, dan daftar request jaringan secara aman.',
+      },
+      {
+        term: 'Tab Elements (Firefox: Inspector)',
+        plainMeaning:
+          'Bagian DevTools yang menampilkan susunan kerangka HTML dan tampilan halaman yang sedang dibuka.',
+      },
+      {
+        term: 'Tab Console',
+        plainMeaning:
+          'Bagian DevTools untuk membaca catatan log, pesan error merah halaman, dan mencoba hitungan sederhana.',
+      },
+      {
+        term: 'Tab Network',
+        plainMeaning:
+          'Bagian DevTools yang merekam setiap request HTTP beserta kolom Name, Status, Type, dan Time (perlu muat ulang dengan Ctrl + R).',
+      },
+      {
+        term: 'Disable cache',
+        plainMeaning:
+          'Kotak centang di tab Network agar browser mengambil ulang file secara penuh dari server saat halaman di-refresh, bukan memakai salinan lama.',
+      },
+    ],
+  },
+  'f01-m5': {
+    plainExplanation:
+      'Sub-modul penutup ini merangkai seluruh pelajaran Fase 01 menjadi satu perjalanan utuh sejak kamu mengetik URL sampai halaman muncul: DNS mencari alamat IP, TCP membuka jalur koneksi andal, TLS memasang enkripsi HTTPS, browser mengambil file HTML awal, lalu mengambil CSS, JS, dan gambar, hingga akhirnya melakukan Render ke layar.',
+    reassurance:
+      'Cukup pahami urutan logisnya saja—tidak perlu menghafal detail paket jaringan. Begitu urutan ini jelas, kamu akan jauh lebih tenang saat melihat error karena langsung tahu di tahap mana masalah terjadi.',
+    glossary: [
+      {
+        term: 'TCP (Transmission Control Protocol)',
+        plainMeaning:
+          'Aturan jalur koneksi yang memastikan potongan data sampai ke tujuan dengan utuh dan berurutan.',
+      },
+      {
+        term: 'TLS (Transport Layer Security)',
+        plainMeaning:
+          'Lapisan keamanan yang memeriksa sertifikat situs dan mengunci enkripsi pada koneksi HTTPS.',
+      },
+      {
+        term: 'Sertifikat Keamanan',
+        plainMeaning:
+          'Kartu identitas digital resmi milik sebuah situs web yang diperiksa browser saat koneksi HTTPS dimulai.',
+      },
+      {
+        term: 'Aset Pendukung (CSS, JS, gambar)',
+        plainMeaning:
+          'File tambahan yang diminta browser setelah membaca file HTML awal agar tampilan, interaksi, dan foto muncul lengkap.',
+      },
+      {
+        term: 'Render',
+        plainMeaning:
+          'Tahap akhir saat browser menggabungkan HTML, CSS, dan JavaScript lalu menggambar halaman utuh di layar.',
+      },
+    ],
+  },
+  'f13-m1': {
     plainExplanation:
       'Setelah jalur tersambung, browser dan server berkomunikasi dengan bahasa surat resmi bernama HTTP. Setiap surat permintaan punya Kata Kerja tujuan (GET untuk minta daftar barang, POST untuk kirim pesanan baru), Amplop Keterangan (Headers), Isi Surat (Body JSON), dan Kode Angka Jawaban dari server (200 artinya sukses, 400 artinya salah isi form, 401 belum login, 500 mesin server bermasalah).',
     reassurance:
@@ -242,37 +345,309 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p1-m3': {
+  // ============================================================================
+  // FASE 02 — HTML DARI NOL
+  // ============================================================================
+  'f02-m1': {
     plainExplanation:
-      'HTML bukan sekadar menumpuk kotak <div> tanpa makna. HTML5 menyediakan tag bermakna (Semantik) seperti <header> untuk kepala halaman, <main> untuk area utama, <button> untuk tombol aksi, dan <label> untuk keterangan kotak isian. Memakai tag yang tepat membuat aplikasi kasir langsung ramah keyboard (bisa pindah kotak dengan tombol Tab) dan mudah diakses.',
+      'HTML adalah bahasa penanda untuk menyusun kerangka halaman web. Setiap bagian halaman dibungkus dengan tag pembuka dan tag penutup (seperti <h1>...</h1>), kecuali elemen kosong khusus seperti <meta> atau <img>. Semua dokumen HTML5 diawali <!DOCTYPE html>, lalu dibagi dua ruang: <head> untuk pengaturan di balik layar dan <body> untuk seluruh isi yang tampak di browser.',
     reassurance:
-      'Saat di Lab Fase 01 nanti kita menulis tag HTML di dalam file berekstensi .tsx (komponen React), jangan bingung jika atribut class ditulis menjadi className. Itu aturan kecil React yang akan kita kupas lengkap di Fase 03, tapi cara kerja tag HTML dan CSS-nya 100% sama.',
+      'Kamu tidak perlu menghafal seluruh daftar tag HTML hari ini. Mulai dari kerangka dasar, lalu biasakan menekan Ctrl + S dan melihat hasilnya berubah otomatis lewat Live Server di VS Code.',
+    glossary: [
+      {
+        term: 'HTML',
+        plainMeaning:
+          'HyperText Markup Language — bahasa penanda struktur dokumen web, bukan bahasa pemrograman.',
+      },
+      {
+        term: 'Tag vs Elemen',
+        plainMeaning:
+          'Tag adalah penanda seperti <p> atau </p>; Elemen adalah satu kesatuan lengkap dari tag pembuka, isi, hingga tag penutup.',
+      },
+      {
+        term: 'Atribut',
+        plainMeaning:
+          'Informasi tambahan di dalam tag pembuka berbentuk nama="nilai", misalnya lang="id".',
+      },
+      {
+        term: 'Void Element',
+        plainMeaning:
+          'Elemen HTML tanpa isi dan tanpa tag penutup, contohnya <meta>, <br>, <hr>, <img>, dan <input>.',
+      },
+      {
+        term: 'Nesting',
+        plainMeaning:
+          'Aturan menyusun tag di dalam tag lain: tag yang dibuka paling terakhir wajib ditutup paling pertama.',
+      },
+    ],
+  },
+  'f02-m2': {
+    plainExplanation:
+      'Di sini kamu belajar menyusun isi nyata: judul berjenjang (<h1>–<h6>), paragraf (<p>), daftar poin/nomor (<ul>/<ol>), tautan (<a href>), serta gambar (<img src alt>). Kunci yang paling sering membuat pemula tersandung adalah path relatif pada gambar dan tautan antar-halaman: ./ berarti mulai dari folder saat ini, sedangkan ../ berarti naik satu folder.',
+    reassurance:
+      'Kalau gambar tiba-tiba tidak muncul (ikon pecah), jangan panik—9 dari 10 kali penyebabnya hanya salah path relatif atau beda huruf besar/kecil pada nama file.',
+    glossary: [
+      {
+        term: 'Heading (<h1>–<h6>)',
+        plainMeaning:
+          'Enam tingkatan judul dokumen berdasarkan peran strukturnya, bukan sekadar ukuran huruf.',
+      },
+      {
+        term: 'Daftar <ul> & <ol>',
+        plainMeaning:
+          '<ul> untuk daftar poin tak berurutan dan <ol> untuk daftar bernomor; setiap butirnya dibungkus <li>.',
+      },
+      {
+        term: 'Tautan Jangkar (#)',
+        plainMeaning:
+          'Tautan seperti href="#katalog" yang menggulir layar ke bagian ber-id sama di halaman yang sama.',
+      },
+      {
+        term: 'Path Relatif (./ & ../)',
+        plainMeaning:
+          'Alamat lokasi file relatif terhadap posisi file HTML sekarang: ./ untuk folder sama, ../ untuk naik satu folder.',
+      },
+      {
+        term: 'Atribut alt',
+        plainMeaning:
+          'Teks deskripsi singkat pada <img> yang tampil jika gambar gagal dimuat dan dibacakan oleh pembaca layar.',
+      },
+    ],
+  },
+  'f02-m3': {
+    plainExplanation:
+      'HTML5 menyediakan tag bermakna (semantik) seperti <header> untuk kepala halaman, <nav> untuk menu navigasi, <main> untuk isi utama, <section> untuk pengelompokan topik, <article> untuk konten mandiri, <aside> untuk informasi sampingan, dan <footer> untuk kaki halaman. Memakai tag yang tepat membuat struktur halaman mudah dipahami manusia, browser, pembaca layar, dan mesin pencari.',
+    reassurance:
+      'Kapan boleh memakai <div> atau <span>? Cukup pakai keduanya sebagai pembungkus netral ketika memang tidak ada tag semantik yang cocok. Tidak perlu bingung menghafal segalanya—bayangkan memberi label rapi pada kardus barang.',
     glossary: [
       {
         term: 'HTML Semantik',
         plainMeaning:
-          'Penggunaan nama tag HTML sesuai arti aslinya (<nav>, <main>, <aside>, <button>) alih-alih memakai <div> untuk segalanya.',
+          'Penggunaan nama tag HTML sesuai arti aslinya (<header>, <nav>, <main>, <footer>) alih-alih membungkus semua dengan <div>.',
       },
       {
-        term: 'Atribut label htmlFor / for',
+        term: 'Div Soup',
         plainMeaning:
-          'Pengait antara tulisan keterangan dengan kotak <input>, sehingga saat tulisannya diklik, kursor otomatis masuk ke kotak input.',
+          'Kebiasaan buruk menumpuk terlalu banyak tag <div> tanpa label semantik sehingga struktur halaman sulit dibaca.',
       },
       {
-        term: 'Focus Ring',
+        term: 'Pohon DOM',
         plainMeaning:
-          'Garis tepi berwarna yang muncul saat pengguna berpindah tombol menggunakan tombol Tab di keyboard.',
+          'Susunan cabang elemen HTML yang dibentuk browser di memori dan dapat dilihat di tab Elements DevTools.',
       },
       {
-        term: 'aria-live',
+        term: 'Landmark <main>',
         plainMeaning:
-          'Penanda aksesibilitas agar pengumuman penting (seperti perubahan total tagihan atau pesan gagal) langsung disadari teknologi pembaca layar.',
+          'Landmark adalah penanda area utama halaman bagi pembaca layar. Khusus <main> adalah wadah tunggal konten inti halaman; dalam satu halaman aktif sebaiknya hanya ada satu <main>.',
+      },
+      {
+        term: 'aria-label',
+        plainMeaning:
+          'Atribut label tambahan untuk pembaca layar agar jelas membedakan fungsi elemen (misalnya saat ada lebih dari satu <nav>).',
+      },
+      {
+        term: '<div> & <span>',
+        plainMeaning:
+          'Wadah umum tanpa makna khusus: <div> untuk blok besar, <span> untuk potongan teks di tengah kalimat.',
       },
     ],
   },
-  'p1-m4': {
+  'f02-m4': {
     plainExplanation:
-      'Di mata CSS, setiap elemen di layar web sebenarnya adalah sebuah kotak persegi panjang berlapis empat (Box Model): Isi terdalam (Content), Bantalan dalam (Padding), Garis tepi (Border), dan Jarak luar antar-kotak (Margin). Kita juga mengenal Variabel CSS (--color-surface) yang memungkinkan seluruh warna aplikasi diganti dari satu tempat terpusat.',
+      'Untuk data yang memang berbentuk baris dan kolom—seperti daftar harga, stok barang, atau jadwal—kita menggunakan <table>. Pisahkan tabel dengan rapi menjadi <caption> (judul), <thead> (kepala kolom), <tbody> (isi data), dan <tfoot> (baris ringkasan). Jika satu sel perlu melebar menutupi beberapa kolom sekaligus, gunakan atribut colspan.',
+    reassurance:
+      'Cukup pastikan jumlah kolom di setiap baris selalu sama. Misalnya pada tabel 4 kolom, jika di baris total ada 1 sel angka di kanan, maka sel judul di kirinya memakai colspan="3" (3 + 1 = 4).',
+    glossary: [
+      {
+        term: 'Data Tabular',
+        plainMeaning:
+          'Informasi yang secara alami tersusun dalam baris dan kolom, seperti katalog harga dan laporan stok.',
+      },
+      {
+        term: '<thead>, <tbody> & <tfoot>',
+        plainMeaning:
+          'Tiga bagian pengelompokan tabel untuk memisahkan baris judul kolom, isi data, dan ringkasan akhir.',
+      },
+      {
+        term: '<th scope="...">',
+        plainMeaning:
+          'Sel judul tabel dengan scope="col" (judul kolom) atau scope="row" (judul baris) agar jelas bagi pembaca layar.',
+      },
+      {
+        term: 'colspan',
+        plainMeaning:
+          'Atribut pada <th> atau <td> untuk menggabungkan beberapa sel kolom secara mendatar.',
+      },
+    ],
+  },
+  'f02-m5': {
+    plainExplanation:
+      'Formulir HTML (<form>) mengumpulkan masukan dari pengguna—misalnya formulir kontak atau pesanan Toko Karsa. Setiap kolom isian harus memiliki pasangan <label for="id-sama"> agar ramah keyboard dan pembaca layar, atribut name sebagai kunci data saat dikirim, serta atribut required untuk kolom wajib. Di dalam form, biasakan selalu menulis atribut type secara jelas pada setiap tombol <button>.',
+    reassurance:
+      'Hati-hati pada satu jebakan klasik: tombol <button> di dalam <form> tanpa atribut type akan otomatis dianggap tombol kirim (submit). Cukup biasakan menulis type="submit", type="button", atau type="reset".',
+    glossary: [
+      {
+        term: 'Atribut for & id',
+        plainMeaning:
+          'Pengait antara <label for="x"> dengan kontrol <input id="x"> agar teks label dapat diklik untuk memfokuskan input.',
+      },
+      {
+        term: 'Atribut name',
+        plainMeaning:
+          'Nama kunci data milik kolom isian ketika formulir dikirim menuju server.',
+      },
+      {
+        term: 'Atribut required',
+        plainMeaning:
+          'Penanda validasi dasar HTML agar pengguna tidak mengirim kolom penting dalam keadaan kosong.',
+      },
+      {
+        term: 'Kontrol <select> & <textarea>',
+        plainMeaning:
+          '<select> membuat daftar pilihan dropdown (<option>), sedangkan <textarea> menyediakan kotak pesan banyak baris.',
+      },
+      {
+        term: 'Tipe <button>',
+        plainMeaning:
+          'Tiga jenis tombol form: submit (kirim data), reset (kosongkan isian), dan button (aksi biasa tanpa mengirim).',
+      },
+    ],
+  },
+  'f02-m6': {
+    plainExplanation:
+      'Di balik layar bagian <head>, beberapa baris tag meta membantu halaman tampil pas di layar ponsel (viewport), menampilkan karakter huruf yang benar (charset), dan memudahkan mesin pencari merangkum isi situs (title & meta description). Digabung dengan kebiasaan aksesibilitas—alt gambar, label form, urutan heading bertahap, serta fokus keyboard—halaman HTML-mu langsung siap diakses semua orang.',
+    reassurance:
+      'Kamu dapat menguji aksesibilitas paling dasar dalam 10 detik: taruh mouse di meja, lalu tekan tombol Tab di keyboard. Jika semua tautan dan tombol dapat dijangkau dengan urutan rapi, fondasimu sudah benar.',
+    glossary: [
+      {
+        term: 'Meta Viewport',
+        plainMeaning:
+          'Tag <meta name="viewport"> yang memastikan lebar halaman mengikuti layar ponsel sehingga teks tidak menjadi terlalu kecil.',
+      },
+      {
+        term: 'Meta Description',
+        plainMeaning:
+          'Kalimat ringkasan singkat isi halaman di dalam <head> yang sering tampil di hasil pencarian.',
+      },
+      {
+        term: 'Aksesibilitas (a11y)',
+        plainMeaning:
+          'Praktik membuat halaman web dapat digunakan nyaman oleh semua orang, termasuk pengguna keyboard dan pembaca layar.',
+      },
+      {
+        term: 'SEO Dasar',
+        plainMeaning:
+          'Search Engine Optimization — menata judul, meta, heading, dan tautan agar halaman mudah dipahami mesin pencari.',
+      },
+      {
+        term: 'Gambar Dekoratif (alt="")',
+        plainMeaning:
+          'Pengisian atribut alt kosong pada gambar murni hiasan supaya tidak membebani pembaca layar.',
+      },
+    ],
+  },
+  'f03-m1': {
+    plainExplanation:
+      'Jika HTML di Fase 02 adalah kerangka ruangan rumah, CSS adalah cat tembok, lantai, dan kerapian tampilannya. Di sub-modul ini kamu belajar tiga cara memasang CSS (inline, internal, eksternal) lalu membiasakan diri memakai file terpisah styles.css agar semua halaman Toko Karsa punya gaya seragam. Kamu juga belajar memilih elemen sasaran memakai selector tag, class, ID, dan kombinator sederhana.',
+    reassurance:
+      'Tidak perlu menghafal semua jenis kombinator sekaligus. Dalam praktik harian, hampir 80% waktumu cukup memakai selector class (.nama-class) karena paling aman dan mudah dipakai ulang.',
+    glossary: [
+      {
+        term: 'CSS (Cascading Style Sheets)',
+        plainMeaning:
+          'Bahasa aturan untuk mengatur tampilan visual dokumen HTML seperti warna, huruf, jarak, garis tepi, dan posisi elemen.',
+      },
+      {
+        term: 'CSS Eksternal (<link rel="stylesheet">)',
+        plainMeaning:
+          'Standar proyek nyata yang menyimpan seluruh aturan gaya di file terpisah berekstensi .css lalu dihubungkan dari <head>.',
+      },
+      {
+        term: 'Selector (Tag / Class / ID)',
+        plainMeaning:
+          'Penanda elemen HTML mana yang ingin diberi gaya: nama tag (p), titik untuk class (.kartu), atau pagar untuk ID (#katalog).',
+      },
+      {
+        term: 'Kombinator',
+        plainMeaning:
+          'Cara menggabungkan dua selector berdasarkan hubungan posisi di HTML, seperti spasi (di dalam), > (anak langsung), dan + (tepat sesudahnya).',
+      },
+      {
+        term: 'Grouping Selector (,)',
+        plainMeaning:
+          'Memisahkan beberapa selector dengan koma agar mereka berbagi satu blok aturan gaya yang sama tanpa ditulis ulang.',
+      },
+    ],
+  },
+  'f03-m2': {
+    plainExplanation:
+      'Warna yang enak dilihat dan huruf yang nyaman dibaca membuat halaman web langsung terasa profesional meski tata letaknya masih sederhana. Kamu belajar membedakan format warna Hex, RGB/RGBA, dan HSL, menyusun daftar huruf cadangan (font stack) agar tampilan tetap rapi bila huruf utama gagal dimuat, serta mengatur jarak antarbaris (line-height) supaya paragraf tidak tampak sesak.',
+    reassurance:
+      'Kunci keterbacaan paling cepat bagi pemula hanya dua: pastikan teks gelap berada di atas latar terang (atau sebaliknya), lalu pasang line-height: 1.6 pada body.',
+    glossary: [
+      {
+        term: 'Hex / RGB / HSL',
+        plainMeaning:
+          'Tiga format penulisan warna di CSS. Hex (#0F2942) paling ringkas; RGBA bisa mengatur transparansi; HSL memudahkan mengatur terang-gelap warna.',
+      },
+      {
+        term: 'Font Stack (Fallback)',
+        plainMeaning:
+          'Daftar urutan huruf cadangan di properti font-family supaya browser tetap punya pilihan rapi jika font pertama tidak tersedia.',
+      },
+      {
+        term: 'Google Fonts',
+        plainMeaning:
+          'Layanan pustaka huruf gratis yang dapat dimuat lewat tag <link> di dalam <head> sebelum file styles.css.',
+      },
+      {
+        term: 'line-height',
+        plainMeaning:
+          'Tinggi ruang tiap baris teks; ditulis tanpa satuan (misal 1.6) agar selalu mengikuti ukuran huruf secara proporsional.',
+      },
+      {
+        term: 'Kontras Warna',
+        plainMeaning:
+          'Perbedaan tingkat terang-gelap antara warna teks dan warna latarnya sehingga tulisan tetap jelas dibaca.',
+      },
+    ],
+  },
+  'f03-m3': {
+    plainExplanation:
+      'Setiap ukuran di CSS butuh satuan angka. Sebagian bersifat tetap (px), sedangkan yang lain bersifat fleksibel mengikuti ukuran induk, ukuran huruf utama, atau ukuran layar pengunjung (%, rem, em, vw, vh, dan dvh). Memilih satuan yang tepat membuat halaman tetap nyaman saat dizoom maupun dibuka dari layar ponsel yang kecil.',
+    reassurance:
+      'Aturan praktis pemula: pakai rem untuk ukuran font dan jarak ruang (padding di dalam dan margin di luar), px untuk garis border tipis (1px), dan % untuk lebar fleksibel gambar.',
+    glossary: [
+      {
+        term: 'px (Piksel CSS)',
+        plainMeaning:
+          'Satuan tetap yang paling cocok untuk detail kecil seperti garis tepi border 1px atau lengkung sudut 6px.',
+      },
+      {
+        term: 'rem (Root em)',
+        plainMeaning:
+          'Satuan relatif terhadap ukuran huruf <html> (bawaan 16px) sehingga otomatis menghormati pengaturan zoom pengguna.',
+      },
+      {
+        term: 'em',
+        plainMeaning:
+          'Satuan relatif terhadap ukuran huruf induk (atau elemen sendiri); hati-hati karena nilainya bisa berlipat bila dipakai bersarang.',
+      },
+      {
+        term: 'Persen (%)',
+        plainMeaning:
+          'Ukuran relatif terhadap elemen induknya, sangat berguna pada gambar (max-width: 100%) agar tidak menembus keluar layar.',
+      },
+      {
+        term: 'vw / vh / dvh',
+        plainMeaning:
+          'Satuan mengikuti lebar/tinggi layar browser. Di ponsel, dvh lebih aman daripada vh karena memperhitungkan bilah alamat browser.',
+      },
+    ],
+  },
+  'f03-m4': {
+    plainExplanation:
+      'Di mata CSS, setiap elemen di layar web sebenarnya adalah sebuah kotak persegi panjang berlapis empat (Box Model): Isi terdalam (Content), Bantalan dalam (Padding), Garis tepi (Border), dan Jarak luar antar-kotak (Margin). Dengan menambahkan satu baris box-sizing: border-box, lebar kotak yang kamu tulis tidak lagi membengkak diam-diam saat ditambah padding atau garis tepi.',
     reassurance:
       'Bingung membedakan Padding vs Margin? Ingat saja bingkai foto: Padding adalah ruang putih di DALAM bingkai antara foto dan kayu bingkai, sedangkan Margin adalah jarak tembok di LUAR bingkai antara foto pertama dengan foto sebelahnya.',
     glossary: [
@@ -284,49 +659,308 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       {
         term: 'box-sizing: border-box',
         plainMeaning:
-          'Aturan wajib CSS modern agar ukuran lebar kotak sudah menghitung padding dan garis tepi, sehingga kotak tidak meluber pecah.',
+          'Aturan wajib CSS modern agar ukuran lebar kotak sudah menghitung padding dan garis tepi (margin tetap di luar perhitungan width).',
       },
+      {
+        term: 'Universal Selector (*) & Pseudo-element (::before/::after)',
+        plainMeaning:
+          '* memilih semua elemen HTML di halaman; ::before dan ::after adalah bagian tambahan buatan CSS sebelum/sesudah isi elemen.',
+      },
+      {
+        term: 'Shorthand (4 Arah)',
+        plainMeaning:
+          'Penulisan singkat padding/margin berurutan searah jarum jam: Atas, Kanan, Bawah, Kiri.',
+      },
+      {
+        term: 'Margin Collapsing',
+        plainMeaning:
+          'Perilaku browser yang melebur dua margin vertikal bersentuhan menjadi satu nilai terbesar, bukan menjumlahkannya.',
+      },
+      {
+        term: 'margin: 0 auto',
+        plainMeaning:
+          'Cara klasik memusatkan elemen blok berlebar terbatas (misal max-width: 52rem) tepat di tengah layar secara mendatar.',
+      },
+    ],
+  },
+  'f03-m5': {
+    plainExplanation:
+      'Saat sebuah aturan warna seolah "bandel" tidak mau berubah, browser sebenarnya sedang menjalankan mekanisme payung Cascade (menimbang Origin/!important -> Inline -> Specificity -> Urutan penulisan paling bawah) dan pewarisan Inheritance (properti teks diwariskan ke elemen anak, sedangkan properti kotak tidak).',
+    reassurance:
+      'Trik terbaik saat style tidak berubah adalah membuka tab Elements -> panel Styles di DevTools: aturan yang kalah akan langsung terlihat dicoret sehingga kamu tidak perlu menebak.',
+    glossary: [
       {
         term: 'Specificity (Prioritas CSS)',
         plainMeaning:
-          'Sistem skor penentu aturan warna mana yang menang kalau satu tombol terkena dua aturan CSS yang saling bertabrakan.',
+          'Sistem skor 4 angka (Inline, ID, Class/Pseudo-class, Tag) penentu aturan mana yang menang saat dua selector menarget elemen sama.',
+      },
+      {
+        term: 'Cascade',
+        plainMeaning:
+          'Algoritma payung CSS yang memutuskan aturan pemenang secara bertahap: Origin/!important -> Inline -> Specificity -> Urutan penulisan (baris bawah menang bila seri).',
+      },
+      {
+        term: 'Inheritance (Pewarisan)',
+        plainMeaning:
+          'Turunan otomatis properti teks (color, font-family, line-height) dari elemen induk ke anak; margin/padding/border tidak diwariskan.',
+      },
+      {
+        term: '!important',
+        plainMeaning:
+          'Penanda pemaksa yang mengacaukan urutan normal CSS; sebaiknya dihindari agar stylesheet tidak sulit dirawat.',
+      },
+    ],
+  },
+  'f03-m6': {
+    plainExplanation:
+      'Properti display menentukan apakah sebuah elemen menempati satu baris sendiri (block), mengalir menyamping di dalam teks (inline), atau gabungan keduanya (inline-block). Setelah itu, properti position dan z-index memungkinkanmu mengunci header agar tetap menempel saat halaman digulir (sticky) atau menaruh lencana Promo tepat di pojok kartu (relative + absolute).',
+    reassurance:
+      'Ingat satu pasangan wajib yang paling sering menyelamatkan pemula: setiap kali kamu menulis position: absolute pada anak (misal badge), pastikan kartu induknya diberi position: relative.',
+    glossary: [
+      {
+        term: 'display: block / inline / inline-block',
+        plainMeaning:
+          'block mengambil satu baris penuh; inline mengalir dalam kalimat dan abaikan width/height; inline-block sebaris namun bisa diberi padding dan ukuran penuh.',
+      },
+      {
+        term: 'display: none vs visibility: hidden',
+        plainMeaning:
+          'display: none menghapus elemen beserta ruang kosongnya; visibility: hidden menyembunyikan tampilan namun ruangnya tetap ada.',
+      },
+      {
+        term: 'position: relative & absolute',
+        plainMeaning:
+          'relative menjaga elemen tetap di alur sekaligus menjadi patokan koordinat bagi elemen anak ber-position: absolute.',
+      },
+      {
+        term: 'position: sticky & fixed',
+        plainMeaning:
+          'sticky ikut menempel saat halaman digulir melewati batas (misal top: 0); fixed menempel permanen di layar browser.',
+      },
+      {
+        term: 'z-index',
+        plainMeaning:
+          'Penentu urutan tumpukan depan-belakang untuk elemen ber-position selain static (angka lebih besar tampil lebih di depan).',
+      },
+    ],
+  },
+  'f03-m7': {
+    plainExplanation:
+      'Di sub-modul penutup CSS Dasar ini kamu menghidupkan tombol dan tautan memakai umpan balik :hover, :active, dan :focus-visible, memperhalus perpindahan warna dengan transition yang terarah, lalu mengumpulkan seluruh kode warna merek Toko Karsa ke dalam satu blok CSS Variables (:root) agar mudah diubah kapan saja.',
+    reassurance:
+      'Jangan pernah menghapus garis fokus tombol dengan outline: none tanpa gantinya. Pasang :focus-visible agar pengguna mouse tetap melihat desain bersih dan pengguna keyboard (Tab) tetap tahu posisi fokusnya.',
+    glossary: [
+      {
+        term: 'Pseudo-class (:hover, :active, :focus-visible)',
+        plainMeaning:
+          'Kondisi khusus elemen saat diarahkan mouse (:hover), ditekan (:active), atau dipilih lewat navigasi keyboard (:focus-visible).',
+      },
+      {
+        term: 'transition',
+        plainMeaning:
+          'Efek perubahan halus dari satu nilai CSS ke nilai lain; sebutkan properti spesifik (hindari transition: all).',
       },
       {
         term: 'CSS Custom Properties (--variabel)',
         plainMeaning:
-          'Variabel penyimpan kode warna atau ukuran terpusat di CSS supaya tema terang/gelap bisa diubah tanpa mengedit ratusan baris.',
+          'Variabel penyimpan kode warna atau ukuran terpusat di CSS (didefinisikan di :root) dan dipanggil memakai var(--nama).',
+      },
+      {
+        term: 'border-radius & box-shadow',
+        plainMeaning:
+          'border-radius membulatkan sudut kotak; box-shadow memberi bayangan lembut di sekeliling permukaan kartu.',
       },
     ],
   },
-  'p1-m5': {
+  'f04-m1': {
     plainExplanation:
-      'Untuk menyusun layar aplikasi kasir profesional (katalog produk berjajar rapi di kiri, kertas struk belanja terkunci di kanan), CSS modern punya dua senjata utama: Flexbox untuk menyusun barang satu baris/satu kolom lurus (1 dimensi), dan CSS Grid untuk membagi ruangan besar menjadi baris sekaligus kolom (2 dimensi) yang otomatis menyesuaikan ukuran layar tablet maupun monitor lebar.',
+      'Setelah mengenal Box Model di Fase 03, sekarang kamu mulai menata posisi beberapa kotak sekaligus. Flexbox I membantu merapikan elemen dalam satu sumbu—baik satu baris mendatar (row) maupun satu kolom menurun (column). Cukup aktifkan display: flex pada elemen induk, lalu kendalikan jarak dan perataan lewat justify-content (sepanjang arah utama) dan align-items (tegak lurus arah utama).',
     reassurance:
-      'Kapan pakai Flex, kapan pakai Grid? Aturan praktisnya sangat mudah: kalau cuma merapikan deretan tombol atau ikon sebaris dengan teks, pakai Flexbox. Kalau membagi blok halaman besar atau membuat daftar kartu produk beberapa kolom, pakai CSS Grid!',
+      'Hampir semua pemula sempat tertukar antara justify-content dan align-items. Kuncinya cuma satu: selalu cek dulu flex-direction-nya—row berarti justify-content mengatur kiri–kanan, sedangkan column memutarnya menjadi atas–bawah.',
     glossary: [
       {
-        term: 'Flexbox (1 Dimensi)',
+        term: 'Flex Container & Flex Item',
         plainMeaning:
-          'Mode susun berbaris searah (mendatar saja atau menurun saja), sangat cocok untuk bilah navigasi atas atau baris harga di struk.',
+          'Container adalah elemen induk yang diberi display: flex; item adalah anak langsung yang ikut ditata di dalamnya.',
       },
       {
-        term: 'CSS Grid (2 Dimensi)',
+        term: 'Main Axis',
         plainMeaning:
-          'Mode petak keramik berbaris-dan-berkolom untuk membagi tata letak halaman utama dan katalog produk secara presisi.',
+          'Sumbu utama tempat item berjajar mengikuti flex-direction (bawaan mendatar untuk row, vertikal untuk column).',
       },
       {
-        term: 'Responsive Breakpoint',
+        term: 'Cross Axis',
         plainMeaning:
-          'Titik batas lebar layar (misal layar HP vs layar laptop lg:) di mana susunan kolom otomatis berubah agar tetap nyaman dibaca.',
+          'Sumbu silang yang selalu tegak lurus terhadap Main Axis, diatur oleh align-items.',
+      },
+      {
+        term: 'justify-content',
+        plainMeaning:
+          'Properti pada container untuk membagi ruang dan meratakan item di sepanjang Main Axis (misal center atau space-between).',
+      },
+      {
+        term: 'align-items',
+        plainMeaning:
+          'Properti pada container untuk meratakan item di sepanjang Cross Axis (misal stretch, center, atau baseline).',
+      },
+    ],
+  },
+  'f04-m2': {
+    plainExplanation:
+      'Di Flexbox II kamu belajar menjaga barisan elemen tetap luwes ketika ukuran layar berubah. flex-wrap: wrap mengizinkan item turun ke baris baru alih-alih tergencet, gap memberi celah seragam tanpa repot menghitung margin tepi, sedangkan flex-grow, flex-shrink, dan flex-basis mengatur siapa yang boleh melar, menyusut, atau terkunci pada ukuran tertentu.',
+    reassurance:
+      'Untuk pemakaian harian kamu jarang perlu menghafal ketiga angka panjangnya. Cukup ingat dua pola emas: flex: 1 (1 1 0%, membagi ruang container secara sama rata) dan flex: 0 0 240px (kunci tepat 240px).',
+    glossary: [
+      {
+        term: 'flex-wrap: wrap',
+        plainMeaning:
+          'Aturan agar flex item yang tidak muat dalam satu baris otomatis turun ke baris berikutnya.',
       },
       {
         term: 'gap',
         plainMeaning:
-          'Pengatur jarak sela seragam antar-kotak di dalam Flex atau Grid tanpa perlu pusing menghitung margin kanan-kiri satu per satu.',
+          'Pengatur jarak sela seragam antarbaris dan antarkolom item langsung dari elemen induk.',
+      },
+      {
+        term: 'flex-grow / flex-shrink / flex-basis',
+        plainMeaning:
+          'Tiga aturan ukuran item: grow (jatah melar), shrink (izin menyusut), dan basis (ukuran awal ideal).',
+      },
+      {
+        term: 'align-self',
+        plainMeaning:
+          'Properti pada satu flex item untuk mengatur posisi Cross Axis-nya sendiri berbeda dari teman-temannya.',
       },
     ],
   },
-  'p1-m6': {
+  'f04-m3': {
+    plainExplanation:
+      'Saat halaman membutuhkan pembagian baris DAN kolom sekaligus (2 dimensi), CSS Grid mengambil alih. Kamu bisa mendefinisikan lebar kolom memakai unit pecahan fr, menyingkat kolom seragam dengan repeat(), dan memberi batas minimum–maksimum lewat minmax(). Trik terpentingnya adalah menulis minmax(0, 1fr) agar tabel lebar tidak pernah merusak lebar halaman.',
+    reassurance:
+      'Unit fr terdengar teknis, padahal artinya sangat sederhana: "bagi sisa ruang kosong menjadi beberapa potongan sama besar". Misalnya 1fr 2fr berarti sisi kiri 1 potong dan sisi kanan 2 potong.',
+    glossary: [
+      {
+        term: 'CSS Grid (2 Dimensi)',
+        plainMeaning:
+          'Sistem tata letak yang mengatur jalur kolom (vertikal) dan baris (horizontal) secara bersamaan.',
+      },
+      {
+        term: 'Unit fr',
+        plainMeaning:
+          'Singkatan dari fraction; mewakili satu bagian dari sisa ruang kosong di dalam wadah grid.',
+      },
+      {
+        term: 'repeat()',
+        plainMeaning:
+          'Fungsi penyingkat untuk menulis beberapa jalur kolom/baris yang berulang, misalnya repeat(3, 1fr).',
+      },
+      {
+        term: 'minmax(0, 1fr)',
+        plainMeaning:
+          'Pengganti aman dari 1fr yang mengizinkan kolom menyusut hingga 0 saat isinya sangat lebar agar tidak muncul scrollbar mendatar.',
+      },
+      {
+        term: 'Overflow & overflow-x: auto',
+        plainMeaning:
+          'Overflow terjadi saat isi meluber keluar batas kotaknya; overflow-x: auto menambahkan bilah geser mendatar khusus pada kotak itu (misal pembungkus tabel).',
+      },
+      {
+        term: 'min-width: 0',
+        plainMeaning:
+          'Dipasang pada item Grid/Flex agar mau menyusut mengikuti wadahnya dan tidak terdorong melebar oleh tabel atau teks panjang.',
+      },
+    ],
+  },
+  'f04-m4': {
+    plainExplanation:
+      'CSS Grid II membuat kode tata letak halaman jauh lebih mudah dibaca. Dengan grid-template-areas kamu cukup menggambar denah ruangan memakai nama area di dalam tanda kutip, lalu setiap bagian halaman menempel lewat grid-area. Untuk katalog kartu yang jumlahnya fleksibel, repeat(auto-fit, minmax(220px, 1fr)) otomatis menyesuaikan banyak kolom tanpa perlu banyak aturan tambahan.',
+    reassurance:
+      'Bila peta grid-template-areas mendadak tidak bekerja, biasanya hanya ada dua penyebab kecil: jumlah kata dalam satu baris berbeda dari baris lain, atau lupa menghapus tanda kutip pada grid-area anak.',
+    glossary: [
+      {
+        term: 'grid-template-areas',
+        plainMeaning:
+          'Peta visual halaman berbasis nama area di dalam tanda kutip pada wadah grid.',
+      },
+      {
+        term: 'grid-area',
+        plainMeaning:
+          'Label pada elemen anak (tanpa tanda kutip) yang menempatkannya ke nama area di peta induk.',
+      },
+      {
+        term: 'grid-column: 1 / -1',
+        plainMeaning:
+          'Perintah agar satu elemen membentang penuh dari garis kolom paling kiri sampai garis paling kanan.',
+      },
+      {
+        term: 'auto-fit vs auto-fill',
+        plainMeaning:
+          'Saat jumlah kartu sedikit, auto-fit melipat kolom kosong agar kartu melar penuh; auto-fill mempertahankan kavling kosong.',
+      },
+    ],
+  },
+  'f04-m5': {
+    plainExplanation:
+      'Satu website Toko Karsa harus nyaman dilihat di ponsel, tablet, maupun laptop. Dengan pendekatan Mobile-First, kamu menata tampilan 1 kolom sederhana untuk layar kecil terlebih dahulu, lalu menambahkan kolom ekstra hanya ketika layar makin lebar melalui @media (min-width: ...). Agar foto produk tetap tajam dan tidak gepeng, padukan aspect-ratio dan object-fit: cover.',
+    reassurance:
+      'Jangan bingung memilih angka breakpoint sempurna untuk setiap merek HP. Mulai saja dari gaya dasar ponsel, lalu dua batas yang sudah sangat cukup untuk belajar: 768px (tablet) dan 1024px (laptop).',
+    glossary: [
+      {
+        term: 'Mobile-First',
+        plainMeaning:
+          'Strategi menulis gaya dasar layar kecil (1 kolom) dulu, baru menambah aturan layar lebih besar lewat min-width.',
+      },
+      {
+        term: '@media (min-width: ...)',
+        plainMeaning:
+          'Aturan bersyarat CSS (media query) yang hanya aktif ketika lebar layar minimal sebesar angka yang ditentukan.',
+      },
+      {
+        term: 'Breakpoint',
+        plainMeaning:
+          'Titik batas lebar layar tempat susunan kolom atau jarak mulai berubah agar tetap enak dibaca.',
+      },
+      {
+        term: 'aspect-ratio & object-fit: cover',
+        plainMeaning:
+          'Pasangan properti gambar agar bingkai selalu proporsional dan foto tidak gepeng meski ukuran aslinya berbeda.',
+      },
+      {
+        term: 'srcset / sizes & <picture>',
+        plainMeaning:
+          'Fitur HTML agar browser memilih ukuran atau potongan file gambar paling pas sesuai layar pengunjung.',
+      },
+    ],
+  },
+  'f04-m6': {
+    plainExplanation:
+      'Di sub-modul penutup Fase 04 ini semua potongan puzzle menyatu. Kamu menggabungkan CSS Grid (untuk kerangka besar 2D), Flexbox (untuk baris menu, isi kartu, dan baris item struk), serta Mobile-First untuk membangun 3 pola nyata Toko Karsa: halaman Header–Sidebar–Konten, Grid Kartu Produk sejajar tinggi, dan Layar Kasir 2 Kolom responsif.',
+    reassurance:
+      'Coba langsung mainkan Studio Tata Letak Responsif tepat di bawah sub-modul ini! Melihat langsung efek Desktop/Tablet/Mobile dan kotak padding bocor akan membuat konsep Grid serta border-box terasa jauh lebih nyata.',
+    glossary: [
+      {
+        term: 'Kombinasi Grid + Flexbox',
+        plainMeaning:
+          'Pola standar industri: CSS Grid memegang kerangka utama halaman, Flexbox merapikan barisan isi di dalam tiap kotak.',
+      },
+      {
+        term: 'margin-top: auto (Kartu Flex)',
+        plainMeaning:
+          'Trik mendorong tombol atau harga ke dasar kartu agar sejajar rata meski panjang judul tiap produk berbeda.',
+      },
+      {
+        term: 'align-self: start (Sticky Grid)',
+        plainMeaning:
+          'Mencegah panel struk meregang setinggi kolom katalog sehingga position: sticky bisa menempel mulus saat digulir.',
+      },
+      {
+        term: 'Layar Kasir 2 Kolom',
+        plainMeaning:
+          'Pola 1 kolom di ponsel yang melebar menjadi minmax(0, 1fr) 360px di layar laptop 1024px ke atas.',
+      },
+    ],
+  },
+  'f11-m8': {
     plainExplanation:
       'Daripada bolak-balik berpindah antara file HTML dan file .css terpisah sambil memikirkan nama class baru terus-menerus, industri modern banyak memakai Tailwind CSS. Tailwind menyediakan kelas-kelas kecil siap rangkai langsung di elemen (seperti flex, gap-4, p-4, rounded-xl) sehingga kita bisa merakit kerangka visual kasir TokoKarsa POS dengan cepat dan konsisten.',
     reassurance:
@@ -353,7 +987,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
   // ============================================================================
   // FASE 02 — JAVASCRIPT MODERN, ASINKRONI & TYPESCRIPT KETAT
   // ============================================================================
-  'p2-m1': {
+  'f09-m1': {
     plainExplanation:
       'Sekarang kita menghidupkan otak logika aplikasi dengan JavaScript & TypeScript. Di sub-bab pertama ini kita belajar cara komputer menyimpan data di ingatan (variabel const dan let), serta perbedaan krusial antara menyalin nilai sederhana (angka/teks) versus menyalin benda kompleks (objek/daftar keranjang) yang sering membuat data berubah tanpa sengaja.',
     reassurance:
@@ -381,7 +1015,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p2-m2': {
+  'f09-m2': {
     plainExplanation:
       'Kode JavaScript modern punya banyak singkatan elegan (ES6+) yang pasti Anda temui setiap hari di proyek nyata maupun kode React: fungsi panah (=>), membongkar isi objek cepat (Destructuring), menyalin objek bersih dengan titik tiga (...Spread), serta pengaman tanda tanya (?.) agar layar aplikasi tidak mendadak mati putih saat suatu data bernilai kosong.',
     reassurance:
@@ -409,7 +1043,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p2-m3': {
+  'f09-m3': {
     plainExplanation:
       'Hampir seluruh pekerjaan aplikasi kasir adalah mengolah daftar barang (Array): mengubah daftar produk menjadi kartu tampilan (.map), menyaring barang sesuai kata pencarian (.filter), mencari satu barang berdasarkan SKU (.find), dan menjumlahkan total tagihan Rupiah (.reduce) — semuanya dilakukan TANPA merusak daftar aslinya (Imutabel).',
     reassurance:
@@ -437,7 +1071,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p2-m4': {
+  'f09-m6': {
     plainExplanation:
       'Otak JavaScript sebenarnya cuma punya SATU tangan pekerja utama (Single-Threaded). Lalu kenapa saat aplikasi sedang menunggu jawaban server internet selama 2 detik, layar kasir tidak ikut membeku macet? Rahasianya adalah mekanisme Event Loop dan Promise ("surat janji" bahwa hasil dari internet akan diantar kembali begitu siap).',
     reassurance:
@@ -465,7 +1099,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p2-m5': {
+  'f09-m7': {
     plainExplanation:
       'Inilah jawaban atas kata kunci async dan await yang sempat Anda lihat sekilas di Fase 00! async/await adalah cara modern menulis kode Promise agar terbaca rapi dari atas ke bawah seperti langkah resep biasa. Kita memakainya bersama fungsi fetch() untuk mengambil data dari server Express, lengkap dengan jaring pengaman try/catch agar error internet tertangkap rapi.',
     reassurance:
@@ -493,7 +1127,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p2-m6': {
+  'f10-m3': {
     plainExplanation:
       'Di JavaScript biasa, salah ketik product.prize (padahal harusnya product.price) baru ketahuan meledak saat aplikasi dipakai pelanggan. TypeScript menambahkan "pemeriksa ejaan dan bentuk data otomatis" saat Anda masih mengetik di editor! Di sini kita belajar membuat kontrak bentuk data (interface), pilihan status terbatas (Union Type), dan wadah fleksibel aman bernama Generics (<T>).',
     reassurance:
@@ -525,7 +1159,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
   // ============================================================================
   // FASE 03 — REKAYASA FRONTEND REACT & ARSITEKTUR STATE
   // ============================================================================
-  'p3-m1': {
+  'f11-m1': {
     plainExplanation:
       'Kalau memakai DOM manual (Fase 00.5), setiap kali 1 barang masuk keranjang kita harus repot mencari dan mengubah teks HTML di 5 tempat berbeda secara manual. React membalik cara kerja itu: Anda cukup mendeklarasikan rumus "kalau datanya (state) begini, bentuk tampilannya begini", lalu React otomatis memperbarui bagian layar yang berubah saja!',
     reassurance:
@@ -553,7 +1187,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p3-m2': {
+  'f11-m4': {
     plainExplanation:
       'Variabel biasa di dalam komponen React akan terhapus kembali ke awal setiap kali layar digambar ulang. Agar React mengingat perubahan data (seperti isi keranjang belanja atau kata pencarian saat ini) sekaligus memicu layar ikut ter-update, kita wajib menyimpannya di dalam ingatan khusus React bernama useState.',
     reassurance:
@@ -581,7 +1215,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p3-m3': {
+  'f11-m5': {
     plainExplanation:
       'Kesalahan pemula paling sering di React adalah membuat terlalu banyak useState untuk hal yang sebenarnya bisa dihitung langsung! Misalnya: kalau sudah punya state cart (daftar isi keranjang), jangan buat useState lagi untuk totalHarga atau jumlahBarang—cukup hitung langsung dari cart di setiap render (Derived State) supaya angkanya mustahil selisih.',
     reassurance:
@@ -604,7 +1238,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p3-m4': {
+  'f12-m1': {
     plainExplanation:
       'Tugas utama komponen React adalah menghitung tampilan secara murni. Namun kadang komponen perlu menyentuh "dunia luar" di luar JSX—misalnya memasang pendengar tombol keyboard F2 di window browser atau memanggil data awal dari server. Pintu khusus untuk berinteraksi dengan dunia luar setelah layar tergambar itulah yang disebut useEffect.',
     reassurance:
@@ -637,7 +1271,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p3-m5': {
+  'f12-m6': {
     plainExplanation:
       'Di aplikasi mainan, orang sering cuma memikirkan tampilan saat data berhasil muncul. Di aplikasi kasir sungguhan ketika Wi-Fi toko melambat, ada 4 kondisi layar yang wajib ditangani jelas: Sedang Memuat (Loading), Gagal Jaringan (Error + tombol Coba Lagi), Data Kosong (Empty), dan Data Siap (Success) — plus mengunci tombol "Bayar Sekarang" saat sedang memproses agar kasir yang panik menekan 2 kali tidak menagih pelanggan dua kali!',
     reassurance:
@@ -655,7 +1289,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p3-m6': {
+  'f12-m4': {
     plainExplanation:
       'Saat aplikasi membesar punya banyak halaman (Kasir, Laporan Owner, Pengaturan), bagaimana browser berpindah halaman secara instan tanpa berkedip putih? Kita mengenal Client-Side Routing, kapan benar-benar butuh penyimpanan global (Context/Zustand), serta perbandingan jujur kapan memakai React Vite (SPA) seperti proyek kasir kita versus memakai Next.js.',
     reassurance:
@@ -682,7 +1316,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
   // ============================================================================
   // FASE 04 — BACKEND NODE.JS, EXPRESS & KONTRAK REST API
   // ============================================================================
-  'p4-m1': {
+  'f13-m2': {
     plainExplanation:
       'Mulai Fase 04 kita masuk ke ruang dapur belakang (server/). Pelajaran mental nomor satu seorang engineer backend adalah: JANGAN PERNAH PERCAYA DATA DARI BROWSER (Never Trust the Client)! Siapa pun pengguna nakal bisa menekan F12 di browsernya lalu memalsukan harga kopi dari Rp18.000 menjadi Rp1. Karena itu, browser hanya boleh mengirim kode barang dan jumlah beli, sedangkan harga resmi WAJIB dihitung ulang oleh server!',
     reassurance:
@@ -705,7 +1339,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p4-m2': {
+  'f16-m3': {
     plainExplanation:
       'Agar tim frontend dan tim backend tidak salah paham, alamat-alamat API dirancang mengikuti tata krama rapi bernama REST API. Alamatnya memakai kata benda jamak (/api/products, /api/orders), dan format amplop JSON balasannya selalu seragam baik saat sukses ({ data: ... }) maupun saat gagal ({ error: { code, message } }).',
     reassurance:
@@ -728,7 +1362,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p4-m3': {
+  'f13-m4': {
     plainExplanation:
       'Bagaimana cara kerja kerangka Express di dalam server? Bayangkan ban berjalan pabrik: saat sepucuk permintaan HTTP masuk, ia melewati berurutan pos-pos pemeriksaan kecil bernama Middleware (pos pembuka izin CORS -> pos pembaca paket JSON -> pos pemeriksa kartu login -> baru masuk ke fungsi pengolah utama) yang disambungkan dengan pemanggilan fungsi next().',
     reassurance:
@@ -751,7 +1385,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p4-m4': {
+  'f16-m4': {
     plainExplanation:
       'Tipe interface TypeScript ternyata menghilang habis saat kode sudah berjalan di server nyata! Artinya kalau ada orang luar mengirim qty: -5 atau qty: "abc" lewat aplikasi penguji API, TypeScript saja tidak bisa menghadangnya. Kita harus memasang pemeriksaan nilai nyata (Runtime Validation) dan menyatukan semua penanganan pesan gagal ke satu pintu terpusat (Centralized Error Handler).',
     reassurance:
@@ -774,7 +1408,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p4-m5': {
+  'f16-m5': {
     plainExplanation:
       'Supaya file server tidak tumbuh menjadi satu file raksasa 2.000 baris yang memusingkan (Spaghetti Code), arsitektur industri membagi tugas dapur ke beberapa meja spesialis: Route/Controller fokus mengurus lalu lintas HTTP, Service fokus mengurus aturan bisnis toko (cek stok, hitung total Rupiah), dan Repository/DB fokus menjalankan bahasa SQL ke PostgreSQL.',
     reassurance:
@@ -792,7 +1426,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p4-m6': {
+  'f16-m6': {
     plainExplanation:
       'Sebelum menyambungkan server Express ke database PostgreSQL asli di Fase 05, kita merapikan kesiapan operasionalnya: memastikan variabel konfigurasi (.env) dicek tegas sejak detik pertama server dinyalakan (Fail-Fast), mengunci alamat CORS hanya untuk domain resmi, dan mencetak catatan kejadian terstruktur (Structured Logging) agar setiap transaksi mudah dilacak.',
     reassurance:
@@ -813,7 +1447,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
   // ============================================================================
   // FASE 05 — BASIS DATA RELASIONAL POSTGRESQL & TRANSAKSI ACID
   // ============================================================================
-  'p5-m1': {
+  'f14-m1': {
     plainExplanation:
       'Bagaimana cara menyimpan data Produk, Struk Pesanan, dan Rincian Barang yang dibeli supaya tidak berantakan seperti satu lembar Excel raksasa yang penuh kolom duplikat? Di dunia database relasional (SQL), kita memecahnya menjadi tabel-tabel terpisah yang saling terhubung lewat nomor identitas unik (Primary Key & Foreign Key).',
     reassurance:
@@ -841,7 +1475,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p5-m2': {
+  'f14-m3': {
     plainExplanation:
       'Database PostgreSQL bisa menjadi penjaga gawang paling tangguh kalau kita memasang aturan tipe data dan larangan (Constraints) langsung di tingkat tabel. Misalnya: uang Rupiah WAJIB disimpan sebagai bilangan bulat (INTEGER/BIGINT), bukan angka desimal pecahan (FLOAT) yang punya bug pembulatan komputer; dan kolom stok kita pasangi sabuk pengaman CHECK (stock >= 0) sehingga mustahil bisa minus!',
     reassurance:
@@ -869,7 +1503,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p5-m3': {
+  'f14-m9': {
     plainExplanation:
       'Normalisasi adalah seni merapikan tabel agar satu fakta cukup disimpan di satu tempat (misal ganti nama produk cukup ubah 1 baris di tabel products). TETAPI ada pengecualian emas di sistem kasir: saat pembeli beli Kopi seharga Rp18.000 hari ini, kita WAJIB menyalin angka 18.000 itu ke kolom unit_price di tabel order_items (Snapshot Historis). Kenapa? Supaya ketika bulan depan harga kopi naik jadi Rp22.000, angka di struk bulan lalu tidak ikut berubah!',
     reassurance:
@@ -887,7 +1521,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p5-m4': {
+  'f14-m8': {
     plainExplanation:
       'Data yang tadi kita pisah rapi ke beberapa tabel bisa digabungkan kembali kapan saja saat membuat laporan menggunakan perintah JOIN, lalu dikelompokkan per hari atau per produk memakai GROUP BY dan dijumlahkan memakai SUM() atau COUNT().',
     reassurance:
@@ -915,7 +1549,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p5-m5': {
+  'f15-m5': {
     plainExplanation:
       'Saat tabel transaksi baru berisi 50 baris, pencarian apa pun terasa kilat. Tapi begitu toko berjalan setahun dan tabel berisi 2 juta baris, mencari transaksi hari ini tanpa daftar indeks ibarat membaca buku tebal dari halaman 1 sampai halaman 1.000 satu per satu (Sequential Scan). Memasang B-Tree INDEX membuat PostgreSQL punya "daftar isi urut" sehingga langsung lompat ke halaman yang dicari dalam hitungan milidetik!',
     reassurance:
@@ -938,7 +1572,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p5-m6': {
+  'f15-m6': {
     plainExplanation:
       'Bayangkan sisa stok Roti tinggal 1 bungkus, lalu Kasir A dan Kasir B menekan tombol "Bayar" di detik yang persis sama! Tanpa penguncian transaksi database, keduanya sama-sama membaca sisa stok = 1, lalu stok terkuras menjadi minus atau barang terjual ganda! Di sub-bab krusial ini kita membungkus proses bayar dengan Transaksi ACID (BEGIN ... COMMIT / ROLLBACK) dan mengunci baris barang sesaat dengan SELECT ... FOR UPDATE.',
     reassurance:
@@ -970,7 +1604,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
   // ============================================================================
   // FASE 06 — AUTENTIKASI, OTORISASI (RBAC) & KEAMANAN OWASP
   // ============================================================================
-  'p6-m1': {
+  'f17-m1': {
     plainExplanation:
       'Pada Fase 06, kita menambahkan autentikasi dan otorisasi pegawai pada TokoKarsa POS. Autentikasi menjawab pertanyaan "siapa pengguna yang masuk?" (melalui email dan kata sandi), sedangkan otorisasi mengatur hak aksesnya (misalnya kasir mencatat transaksi, sedangkan pemilik dapat melihat laporan laba dan mengelola produk). Kata sandi tidak boleh disimpan dalam bentuk teks biasa di basis data, melainkan harus di-hash satu arah menggunakan algoritma khusus seperti bcrypt atau Argon2id.',
     reassurance:
@@ -993,7 +1627,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p6-m2': {
+  'f17-m3': {
     plainExplanation:
       'Setelah kasir berhasil login sekali, bagaimana browser membuktikan ia masih login saat menekan tombol "Bayar" lima menit kemudian tanpa perlu mengetik password terus-menerus? Banyak tutorial menyuruh menyimpan token login di localStorage browser—padahal itu rawan dicuri skrip jahat! Cara jauh lebih aman untuk aplikasi web adalah menitipkan tiket sesi di dalam Cookie bersegel HttpOnly yang otomatis dibawa browser namun tidak bisa disentuh oleh kode JavaScript mana pun.',
     reassurance:
@@ -1016,7 +1650,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p6-m3': {
+  'f17-m7': {
     plainExplanation:
       'Pernah melihat tombol "Masuk dengan Akun Google" di berbagai aplikasi? Itulah protokol OAuth 2.0. Alih-alih aplikasi kita ikut mengurus password Google milik pengguna, browser diarahkan sebentar ke halaman resmi Google, lalu kembali membawa kode tukar sekali pakai yang diverifikasi secara aman dari server-ke-server.',
     reassurance:
@@ -1034,7 +1668,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p6-m4': {
+  'f17-m5': {
     plainExplanation:
       'Menyembunyikan tombol "Laporan Omzet Owner" di layar React ketika yang login adalah Kasir itu bagus untuk kerapian tampilan, TAPI sama sekali BUKAN keamanan! Kasir yang melek teknologi tetap bisa menembak alamat API /api/reports/daily langsung lewat terminal curl.exe. Maka setiap pintu rute sensitif di Express wajib dijaga oleh satpam middleware Role-Based Access Control (RBAC).',
     reassurance:
@@ -1052,7 +1686,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p6-m5': {
+  'f17-m8': {
     plainExplanation:
       'Dua serangan web paling legendaris dalam daftar OWASP adalah SQL Injection (menyusupkan perintah penghancur tabel lewat kotak input pencarian) dan XSS (menyusupkan skrip pencuri lewat teks komentar/nama barang). Kabar baiknya: SQL Injection mati kutu 100% asal kita DISIPLIN memakai tanda tanya bernomor ($1, $2) di PostgreSQL dan pantang menyambung kalimat SQL langsung dengan variabel input pengguna!',
     reassurance:
@@ -1075,7 +1709,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p6-m6': {
+  'f17-m9': {
     plainExplanation:
       'Untuk melengkapi perlindungan backend, terdapat empat mekanisme tambahan: pencegahan CSRF agar situs lain tidak memicu permintaan tanpa izin, pembatasan field input (*allowlist*) guna mencegah Mass Assignment (misalnya menyelipkan `role: "OWNER"` saat registrasi), Rate Limiting untuk membatasi percobaan login berulang, serta konfigurasi header keamanan HTTP.',
     reassurance:
@@ -1102,7 +1736,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
   // ============================================================================
   // FASE 07 — POLA FULL-STACK MODERN: ZOD, TANSTACK QUERY & WEBHOOK QRIS
   // ============================================================================
-  'p7-m1': {
+  'f18-m1': {
     plainExplanation:
       'Di Fase 04 kita menulis kode pengecekan if satu per satu untuk memvalidasi kiriman data pesanan. Saat formulir makin kompleks, menulis puluhan if manual itu melelahkan dan rawan terlewat. Pustaka Zod memungkinkan kita menulis satu "cetakan aturan skema" yang ringkas—ia otomatis memvalidasi data nyata di server sekaligus menghasilkan tipe TypeScript-nya secara gratis!',
     reassurance:
@@ -1125,7 +1759,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p7-m2': {
+  'f18-m2': {
     plainExplanation:
       'Mengambil data katalog produk dari server memakai useEffect + beberapa useState manual (loading, error, data) sebenarnya cukup merepotkan—apalagi kalau stok barang harus otomatis disegarkan ulang begitu transaksi pembayaran berhasil! TanStack Query (React Query) mengambil alih semua kerumitan itu: cukup panggil useQuery untuk membaca data dan useMutation untuk mengirim pembayaran, lalu stok di layar otomatis ter-update segar!',
     reassurance:
@@ -1148,7 +1782,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p7-m3': {
+  'f18-m3': {
     plainExplanation:
       'Di proyek ini kita sengaja menulis perintah SQL asli menggunakan paket pg supaya Anda benar-benar mengerti mesin di balik kap mobil. Di dunia kerja, Anda juga akan bertemu alat pembantu bernama Query Builder / ORM (seperti Drizzle atau Prisma) yang membungkus tabel SQL menjadi fungsi TypeScript. Sub-bab ini membandingkan secara jujur kapan lebih baik memakai SQL murni dan kapan memakai ORM.',
     reassurance:
@@ -1166,7 +1800,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p7-m4': {
+  'f18-m4': {
     plainExplanation:
       'Pada lingkungan produksi, berkas gambar produk sebaiknya tidak disimpan langsung di disk lokal server Express karena dapat hilang saat server di-deploy ulang. Pendekatan yang umum digunakan adalah menyimpannya di layanan object storage terpisah (seperti AWS S3 atau Cloudflare R2) melalui URL unggah sementara (*Presigned URL*).',
     reassurance:
@@ -1184,7 +1818,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p7-m5': {
+  'f19-m1': {
     plainExplanation:
       'Saat pembeli membayar dengan scan QRIS di kasir, uangnya diproses dulu oleh penyedia gerbang pembayaran (Payment Gateway seperti Midtrans/Xendit). Begitu uang pembeli masuk, server Payment Gateway akan mengetuk pintu khusus di server kita bernama Webhook (/api/webhooks/qris) untuk mengabarkan: "Pesanan #12 SUDAH LUNAS!". Agar penjahat tidak bisa memalsukan kabar lunas tersebut, kita wajib memeriksa segel tanda tangan kriptografi HMAC pada teks mentah (rawBody) suratnya!',
     reassurance:
@@ -1207,7 +1841,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p7-m6': {
+  'f19-m2': {
     plainExplanation:
       'Tidak semua pekerjaan boleh dikerjakan saat pembeli sedang berdiri menunggu di depan meja kasir! Tugas berat yang makan waktu beberapa detik—seperti membuat PDF rekap bulanan atau mengirim email struk—harus dilempar ke antrean pekerja belakang layar (Background Job Queue) agar balasan kasir tetap selesai dalam sekejap (<100 milidetik).',
     reassurance:
@@ -1229,7 +1863,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
   // ============================================================================
   // FASE 08 — PENGUJIAN OTOMATIS, DOCKER, CI/CD & DEPLOY PRODUKSI
   // ============================================================================
-  'p8-m1': {
+  'f08-m1': {
     plainExplanation:
       'Pernahkah kode Anda yang tadinya sudah jalan bagus tiba-tiba rusak total setelah diubah-ubah (apalagi setelah meminta bantuan AI), lalu Anda lupa bagian mana saja yang tadi berubah? Disiplin memakai cabang kerja (Git Branch) dan menyimpan titik aman kecil-kecil (Atomic Commit) adalah sabuk pengaman terbaik supaya Anda selalu bebas bereksperimen tanpa takut kehilangan kode yang sudah sehat.',
     reassurance:
@@ -1252,7 +1886,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p8-m2': {
+  'f20-m1': {
     plainExplanation:
       'Saat aplikasi mengalami bug, pemula sering panik lalu asal mengubah-ubah lima tempat sekaligus sambil berharap ajaib sembuh. Engineer profesional bekerja seperti dokter memakai metode ilmiah: baca pesan error paling atas beserta nomor barisnya, periksa bukti di tab Network apakah salahnya di kiriman browser atau balasan server, perkecil sumber masalahnya, baru perbaiki satu titik penyebab aslinya.',
     reassurance:
@@ -1270,7 +1904,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p8-m3': {
+  'f20-m2': {
     plainExplanation:
       'Menguji aplikasi dengan cara klik tombol satu-satu di browser setiap habis mengubah kode itu lambat dan pasti ada skenario yang lupa dicek. Di sini kita menulis kode Pengujian Otomatis (Automated Tests) menggunakan Vitest: robot penguji yang dalam waktu kurang dari 1 detik mengecek apakah rumus hitung keranjang, pajak, dan pengurangan kuantitas masih 100% akurat!',
     reassurance:
@@ -1293,7 +1927,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p8-m4': {
+  'f21-m1': {
     plainExplanation:
       'Saat ngoding di laptop kita menjalankan npm run dev, tetapi server pengembangan itu tidak dirancang untuk dibuka ribuan orang di internet. Sebelum tayang ke publik, proyek React harus "dipanggang matang" lewat perintah npm run build menjadi sekumpulan file HTML, CSS, dan JavaScript statis berukuran super kecil di folder dist/ yang telah diberi sidik jari nama file (Content Hash) agar cepat dimuat ulang.',
     reassurance:
@@ -1311,7 +1945,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p8-m5': {
+  'f21-m5': {
     plainExplanation:
       'Sering dengar keluhan klasik "Kok di laptop saya jalan lancar, tapi pas dipasang di server malah error?" Docker menyelesaikan masalah itu selamanya dengan mengemas aplikasi kita beserta versi Node.js yang pas ke dalam satu peti kemas standar (Container Image). Lalu GitHub Actions (CI/CD) bertindak sebagai robot pemeriksa kualitas otomatis setiap kali kita mengunggah kode ke GitHub!',
     reassurance:
@@ -1334,7 +1968,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p8-m6': {
+  'f21-m7': {
     plainExplanation:
       'Begitu aplikasi toko sudah hidup melayani transaksi uang nyata, kita tidak boleh sembarangan mengubah kolom tabel yang membuat server mati setengah jam, dan kita WAJIB punya cadangan data (Backup) otomatis yang rutin diuji pemulihannya. Sub-bab ini mengajarkan pola ubah tabel bertahap tanpa mematikan layanan (Expand-Contract) serta pemantauan kesehatan produksi.',
     reassurance:
@@ -1356,7 +1990,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
   // ============================================================================
   // FASE 09 — REKAYASA BERBANTUAN AI & CAPSTONE ARSITEKTUR PRODUKSI
   // ============================================================================
-  'p9-m1': {
+  'f22-m1': {
     plainExplanation:
       'Sekarang Anda sudah memahami seluruh pondasi asli dari Fase 00 sampai Fase 08! Inilah saatnya memanfaatkan AI secara benar. Pemula yang tidak paham arsitektur biasanya menyuruh AI dengan kalimat kabur ("Buatkan web kasir bagus")—hasilnya pasti kode berantakan penuh lubang keamanan (Vibe Coding). Sebaliknya, Anda sekarang mampu memberi perintah berbasis spesifikasi arsitektur tegas (Spec-First Prompting) di mana Anda bertindak sebagai Arsitek Kepala dan AI menjadi asisten pengetik cepat!',
     reassurance:
@@ -1374,7 +2008,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p9-m2': {
+  'f23-m1': {
     plainExplanation:
       'Sebelum membangun fitur baru apa pun (baik diketik sendiri maupun dibantu AI), biasakan menulis satu lembar dokumen kontrak ringkas (ARCHITECTURE_SPEC.md) yang menyatukan 3 hal dalam satu halaman: aturan bisnisnya apa (PRD mini), tabel SQL-nya seperti apa (ERD), dan alamat beserta bentuk JSON API-nya bagaimana (Kontrak REST).',
     reassurance:
@@ -1392,7 +2026,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p9-m3': {
+  'f23-m2': {
     plainExplanation:
       'Jangan pernah membangun aplikasi besar dengan cara membuat 30 tabel database sekaligus di minggu pertama, lalu 40 endpoint API di minggu kedua, baru membuat layar di minggu ketiga—kalau ternyata ada salah desain, bongkarnya setengah mati! Bangunlah secara irisan tipis tegak lurus ujung-ke-ujung (Vertical Slice): selesaikan 1 fitur utuh mulai dari SQL -> Endpoint Express -> Komponen React -> Tes sampai benar-benar jalan, baru lanjut ke fitur kedua!',
     reassurance:
@@ -1405,7 +2039,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p9-m4': {
+  'f22-m2': {
     plainExplanation:
       'Kode buatan AI sering terlihat rapi di permukaan sehingga mengecoh pemula, padahal di dalamnya menyimpan bom waktu: memakai FLOAT untuk uang, lupa mengunci baris stok transaksi, bocor kunci rahasia di VITE_, atau hanya menyembunyikan tombol admin di layar tanpa menjaga API-nya. Sub-bab ini membekali Anda dengan 7 Daftar Periksa Audit Kode AI sebelum satu baris pun diizinkan masuk ke proyek produksi Anda.',
     reassurance:
@@ -1418,7 +2052,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p9-m5': {
+  'f22-m3': {
     plainExplanation:
       'Di dunia kerja nyata, 70% waktu seorang software engineer bukanlah membuat proyek baru dari nol, melainkan membaca, memahami, dan merapikan kode lama warisan orang lain atau hasil generasi AI (Legacy Code). Kita mempelajari cara memetakan alur kode asing dari pintu masuknya tanpa panik, lalu merapikannya sedikit demi sedikit (Refactoring) sambil dijaga oleh tes otomatis.',
     reassurance:
@@ -1436,7 +2070,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'p9-m6': {
+  'f23-m3': {
     plainExplanation:
       'Selamat sampai di puncak perjalanan Monograf Rekayasa Web & Basis Data! Di sub-bab penutup ini kita meninjau utuh arsitektur TokoKarsa POS yang telah Anda rakit sendiri baris demi baris dari folder kosong di Fase 00 hingga menjadi sistem full-stack lengkap dengan PostgreSQL ACID, Auth Cookie HttpOnly + RBAC, Zod, TanStack Query, Webhook HMAC QRIS, Vitest, Docker, CI/CD, dan Laporan Omzet Owner—beserta peta jalan langkah karier Anda selanjutnya menuju Cloud Engineering!',
     reassurance:
@@ -1451,6 +2085,828 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
         term: 'End-to-End Ownership',
         plainMeaning:
           'Kapasitas seorang engineer untuk memahami, merancang, membangun, menguji, dan mendiagnosa sistem secara menyeluruh dari layar pengguna hingga tabel database.',
+      },
+    ],
+  },
+  // ============================================================================
+  // FASE 00 — ORIENTASI, KOMPUTER & ALAT KERJA
+  // ============================================================================
+  'f00-m1': {
+    plainExplanation:
+      'Di langkah paling awal ini kita belum menulis satu baris kode pun. Kita hanya berkenalan dengan gambaran besar cara kerja website dan aplikasi web lewat contoh nyata TokoKarsa POS. Cukup pahami tiga peran besarnya dengan analogi restoran: tampilan depan yang dilihat pembeli (Frontend), dapur pengolah pesanan (Backend), dan gudang penyimpanan data permanen (Database).',
+    reassurance:
+      'Kamu tidak perlu langsung mengerti cara membuat ketiga lapisan itu sekarang. Bayangkan saja sedang melihat denah bangunan sebelum belajar memasang batu bata satu per satu.',
+    glossary: [
+      {
+        term: 'Website',
+        plainMeaning:
+          'Halaman informasi di internet yang dibuka lewat browser, biasanya bersifat statis seperti brosur digital.',
+      },
+      {
+        term: 'Aplikasi Web',
+        plainMeaning:
+          'Program di web yang lebih hidup karena bisa menerima input, menghitung aturan bisnis, dan menyimpan data (contoh: TokoKarsa POS).',
+      },
+      {
+        term: 'Browser',
+        plainMeaning:
+          'Aplikasi pembuka halaman web di laptop atau ponsel, seperti Google Chrome, Microsoft Edge, atau Mozilla Firefox.',
+      },
+      {
+        term: 'Frontend',
+        plainMeaning:
+          'Bagian tampilan aplikasi web yang berjalan di browser — tombol, teks, warna, tabel, dan tata letak.',
+      },
+      {
+        term: 'Backend',
+        plainMeaning:
+          'Program di komputer server yang memproses logika bisnis, memeriksa stok/harga resmi, dan menjaga keamanan data.',
+      },
+      {
+        term: 'Database',
+        plainMeaning:
+          'Gudang penyimpanan data permanen agar data produk dan transaksi tidak hilang walau browser ditutup atau komputer dimatikan.',
+      },
+      {
+        term: 'Server',
+        plainMeaning:
+          'Komputer khusus yang menyala terus untuk melayani permintaan dari banyak browser pengguna.',
+      },
+    ],
+  },
+  'f00-m2': {
+    plainExplanation:
+      'Belajar membuat web adalah perjalanan panjang yang seru bila ekspektasinya tepat. Di sub-modul ini kamu melihat peta 6 Blok (24 fase) dari nol sampai jadi aplikasi utuh, alasan kenapa materi sulit dikenalkan bertahap, serta cara memanfaatkan 5 tab ruang belajar ini supaya kamu tidak sekadar membaca teori.',
+    reassurance:
+      'Merasa lambat, bingung, atau sering lupa istilah di minggu-minggu awal itu sangat wajar. Semua programmer pernah merasakannya—kuncinya adalah konsisten mencoba sedikit demi sedikit.',
+    glossary: [
+      {
+        term: 'Blok Kurikulum',
+        plainMeaning:
+          'Pengelompokan besar 24 fase belajar menjadi 6 tahap (Blok A Fondasi sampai Blok F Capstone & Karier).',
+      },
+      {
+        term: 'Kurikulum Spiral',
+        plainMeaning:
+          'Cara belajar bertahap: topik penting dikenalkan versi ringannya dulu, lalu diperdalam di fase berikutnya.',
+      },
+      {
+        term: 'Milestone',
+        plainMeaning:
+          'Target hasil nyata di akhir setiap fase (contoh: folder belajar-web/ rapi atau Kasir Console jalan) sebagai penanda kemajuan.',
+      },
+      {
+        term: 'Tutorial Hell',
+        plainMeaning:
+          'Jebakan terus membaca materi atau menonton video tanpa pernah mengetik dan mencoba latihan sendiri.',
+      },
+      {
+        term: 'Active Recall',
+        plainMeaning:
+          'Cara belajar dengan mencoba menjawab atau mengerjakan sendiri tanpa melihat kunci dulu agar pemahaman lebih melekat.',
+      },
+      {
+        term: 'Full-Stack',
+        plainMeaning:
+          'Aplikasi web utuh yang menggabungkan tampilan Frontend, logika server Backend, hingga penyimpanan Database.',
+      },
+    ],
+  },
+  'f00-m3': {
+    plainExplanation:
+      'Sebelum menyimpan file kode, kamu perlu rapi mengatur file dan folder di komputer. Di sini kamu belajar membaca ekstensi file (dan menyalakannya di Windows agar tidak tertipu akhiran .txt tersembunyi), mengenal file pengaturan bertitik di awal, membedakan alamat lengkap (path absolut) dengan alamat relatif (./ dan ../), serta memberi nama file tanpa spasi.',
+    reassurance:
+      'Menata folder dengan rapi mungkin terasa sepele sekarang, tetapi kebiasaan ini akan menyelamatkanmu dari puluhan error "file tidak ditemukan" di fase-fase berikutnya.',
+    glossary: [
+      {
+        term: 'File & Folder (Direktori)',
+        plainMeaning:
+          'File adalah satuan dokumen/kode, sedangkan folder (direktori) adalah wadah untuk mengelompokkan file dan subfolder.',
+      },
+      {
+        term: 'Ekstensi File',
+        plainMeaning:
+          'Akhiran nama file setelah tanda titik (.html, .css, .js, .txt) yang menunjukkan jenis isi file kepada komputer.',
+      },
+      {
+        term: 'File Tersembunyi',
+        plainMeaning:
+          'File pengaturan yang diawali tanda titik (contoh: .gitignore, .env) yang sering disembunyikan secara bawaan oleh komputer.',
+      },
+      {
+        term: 'Path Absolut',
+        plainMeaning:
+          'Alamat lengkap lokasi file mulai dari drive/akar komputer (contoh: C:\\Users\\Budi\\belajar-web\\index.html).',
+      },
+      {
+        term: 'Path Relatif',
+        plainMeaning:
+          'Alamat file yang dihitung dari posisi folder saat ini memakai ./ (folder ini) atau ../ (naik satu folder).',
+      },
+      {
+        term: 'Subfolder',
+        plainMeaning:
+          'Folder yang berada di dalam folder lain, misalnya catatan/ yang berada di dalam belajar-web/.',
+      },
+    ],
+  },
+  'f00-m4': {
+    plainExplanation:
+      'Di sini kita menyiapkan dua alat kerja utama di laptopmu: VS Code sebagai meja kerja untuk menulis kode, dan Node.js LTS sebagai mesin penjalan JavaScript di luar browser. Pastikan keduanya terpasang dengan benar dan terverifikasi lewat perintah node -v di terminal karena proyek mini Kasir Console di Fase 05 langsung membutuhkannya.',
+    reassurance:
+      'Kamu tidak perlu memasang puluhan ekstensi atau menghafal semua tombol VS Code sekaligus. Tiga ekstensi (Prettier, Live Server, ESLint) dan beberapa shortcut dasar sudah sangat cukup untuk perjalanan panjangmu.',
+    glossary: [
+      {
+        term: 'VS Code',
+        plainMeaning:
+          'Visual Studio Code — editor kode gratis dan ringan yang paling banyak dipakai programmer web.',
+      },
+      {
+        term: 'Node.js',
+        plainMeaning:
+          'Mesin yang memungkinkan laptopmu menjalankan kode JavaScript langsung di terminal tanpa membuka browser.',
+      },
+      {
+        term: 'LTS (Long Term Support)',
+        plainMeaning:
+          'Versi rilis Node.js yang paling stabil, teruji, dan didukung dalam jangka panjang — selalu pilih versi ini.',
+      },
+      {
+        term: 'npm',
+        plainMeaning:
+          'Pengelola paket bawaan Node.js untuk memasang pustaka bantu proyek (di Windows PowerShell bisa dipanggil dengan npm.cmd).',
+      },
+      {
+        term: 'Ekstensi Editor',
+        plainMeaning:
+          'Alat tambahan di dalam VS Code seperti Prettier (merapikan kode), Live Server (pratinjau HTML), dan ESLint (pengecek aturan).',
+      },
+      {
+        term: 'Format on Save',
+        plainMeaning:
+          'Pengaturan VS Code agar tata letak kode otomatis dirapikan setiap kali kamu menekan Ctrl + S.',
+      },
+      {
+        term: 'PATH',
+        plainMeaning:
+          'Daftar alamat folder tempat sistem mencari program saat kamu mengetik perintah seperti node atau code di terminal.',
+      },
+      {
+        term: 'ExecutionPolicy',
+        plainMeaning:
+          'Aturan keamanan bawaan Windows PowerShell yang kadang memblokir skrip npm.ps1 (solusi aman: ketik npm.cmd).',
+      },
+    ],
+  },
+  'f00-m5': {
+    plainExplanation:
+      'Terminal mungkin awalnya tampak menyeramkan karena hanya layar teks tanpa ikon. Tenang saja—di Fase 00 kamu cukup mengenal 6 perintah pendek untuk melihat posisi folder, melihat isi folder, membuat folder baru, berpindah masuk/keluar, dan membersihkan layar. Ditambah dua tombol penyelamat (Tab dan Ctrl + C), bekerja di terminal akan terasa jauh lebih cepat.',
+    reassurance:
+      'Perintah melihat posisi (pwd) dan melihat isi folder (dir) sama sekali aman dan tidak menghapus apa pun. Jangan takut mencoba mengetiknya di terminal bawaan VS Code.',
+    glossary: [
+      {
+        term: 'Terminal / CLI',
+        plainMeaning:
+          'Command Line Interface — antarmuka teks tempat kamu memberi perintah ke komputer dengan mengetik, bukan mengklik ikon.',
+      },
+      {
+        term: 'GUI',
+        plainMeaning:
+          'Graphical User Interface — tampilan bergambar dengan ikon, tombol, dan jendela yang dioperasikan dengan mouse (seperti File Explorer).',
+      },
+      {
+        term: 'Prompt',
+        plainMeaning:
+          'Teks di sebelah kiri kursor terminal (misalnya PS C:\\Users\\Budi>) yang menunjukkan folder aktif tempatmu berada.',
+      },
+      {
+        term: 'Tab Completion',
+        plainMeaning:
+          'Fitur menekan tombol Tab setelah mengetik beberapa huruf awal agar terminal otomatis melengkapi nama folder atau file.',
+      },
+      {
+        term: 'Ctrl + C',
+        plainMeaning:
+          'Kombinasi tombol darurat di terminal untuk menghentikan atau membatalkan perintah yang sedang berjalan atau macet.',
+      },
+      {
+        term: 'PowerShell',
+        plainMeaning:
+          'Aplikasi terminal bawaan Windows. Pada versi 5.1, ketik satu perintah per baris tanpa tanda &&.',
+      },
+    ],
+  },
+  'f00-m6': {
+    plainExplanation:
+      'Semua programmer bertemu error setiap hari—bedanya mereka tidak panik saat melihat teks merah. Di sub-modul penutup ini kamu belajar membaca inti pesan error dalam tiga langkah sederhana, mencari solusinya di Google atau MDN tanpa membocorkan path pribadi, dan memakai AI sebagai tutor yang membimbingmu paham bukan joki yang mengerjakan semuanya.',
+    reassurance:
+      'Jangan merasa bersalah saat butuh mencari solusi di Google atau bertanya ke AI. Programmer profesional melakukannya setiap hari—yang membedakan adalah mereka membaca dan memahami jawabannya.',
+    glossary: [
+      {
+        term: 'Pesan Error',
+        plainMeaning:
+          'Pemberitahuan dari komputer yang menjelaskan apa yang tidak cocok dan di mana lokasinya agar kita bisa memperbaikinya.',
+      },
+      {
+        term: 'MDN Web Docs',
+        plainMeaning:
+          'Dokumentasi resmi dan tepercaya buatan Mozilla untuk belajar standar HTML, CSS, dan JavaScript.',
+      },
+      {
+        term: 'Prompt AI',
+        plainMeaning:
+          'Teks instruksi atau pertanyaan yang kamu ketik ke AI (berbeda dengan prompt terminal di 00.5 yang berarti teks lokasi folder di kiri kursor).',
+      },
+      {
+        term: 'Tutor AI vs Joki AI',
+        plainMeaning:
+          'Tutor AI membimbing dan menjelaskan penyebab error agar kamu paham; Joki AI langsung memberi jawaban akhir tanpa proses belajar.',
+      },
+      {
+        term: 'Path Pribadi',
+        plainMeaning:
+          'Bagian alamat folder yang memuat nama pengguna/laptop (contoh: C:\\Users\\Budi) yang sebaiknya dihapus saat mencari di Google.',
+      },
+    ],
+  },
+  // ============================================================================
+  // FASE 05 — LOGIKA PEMROGRAMAN I: DASAR JAVASCRIPT
+  // ============================================================================
+  'f05-m1': {
+    plainExplanation:
+      'Di langkah paling pertama ini kamu tidak perlu menghafal banyak rumus. Kita hanya berkenalan dengan cara kerja program: menulis instruksi berurutan dari atas ke bawah, lalu menyuruh komputer menampilkan hasilnya ke layar teks bernama console memakai console.log(). Kamu juga belajar menulis catatan komentar (//) untuk diri sendiri tanpa dijalankan komputer.',
+    reassurance:
+      'Tidak apa-apa jika di percobaan pertama muncul pesan merah hanya karena lupa tanda kutip atau salah huruf besar/kecil. Setiap programmer melewati tahap ini—cukup perbaiki satu tanda lalu tekan Jalankan lagi.',
+    glossary: [
+      {
+        term: 'Program',
+        plainMeaning:
+          'Daftar instruksi berurutan yang dibaca dan dijalankan komputer dari atas ke bawah.',
+      },
+      {
+        term: 'JavaScript',
+        plainMeaning:
+          'Bahasa pemrograman utama web yang bisa berjalan di dalam browser maupun di laptop lewat Node.js.',
+      },
+      {
+        term: 'Console',
+        plainMeaning:
+          'Layar teks tempat program menampilkan hasil cetak console.log() dan pesan error.',
+      },
+      {
+        term: 'Komentar (//)',
+        plainMeaning:
+          'Catatan manusia di dalam file kode yang sengaja dilewati oleh komputer saat program berjalan.',
+      },
+      {
+        term: 'Case-sensitive',
+        plainMeaning:
+          'Komputer membedakan huruf besar dan kecil: console.log dianggap berbeda dengan Console.log.',
+      },
+      {
+        term: 'Argumen',
+        plainMeaning:
+          'Nilai yang dimasukkan di dalam tanda kurung sebuah perintah agar diproses, misalnya "Halo" pada console.log("Halo").',
+      },
+    ],
+  },
+  'f05-m2': {
+    plainExplanation:
+      'Supaya kita tidak menulis ulang harga kopi atau jumlah stok di banyak baris, kita menyimpannya di dalam kotak berlabel bernama variabel. Kamu cukup menghafal dua kata kunci modern: const untuk nilai tetap, dan let untuk nilai yang boleh berubah. Kita juga mengenal lima jenis isi kotak dasar: teks (string), angka (number), status ya/tidak (boolean), sengaja kosong (null), dan belum diisi (undefined).',
+    reassurance:
+      'Kalau bingung harus pilih const atau let, mulai saja dari const. Nanti bila nilai tersebut memang perlu berubah (seperti sisa stok), ubah menjadi let.',
+    glossary: [
+      {
+        term: 'Variabel (const / let)',
+        plainMeaning:
+          'Kotak berlabel di memori komputer untuk menyimpan nilai. const mengunci isinya, let mengizinkan isinya diganti.',
+      },
+      {
+        term: 'String',
+        plainMeaning:
+          'Tipe data teks yang selalu dibungkus tanda kutip, contohnya "Kopi Arabika".',
+      },
+      {
+        term: 'Number',
+        plainMeaning:
+          'Tipe data angka tanpa tanda kutip dan tanpa titik ribuan, contohnya 45000.',
+      },
+      {
+        term: 'Boolean',
+        plainMeaning:
+          'Tipe data logika yang hanya punya dua pilihan nilai: true (ya/benar) atau false (tidak/salah).',
+      },
+      {
+        term: 'null & undefined',
+        plainMeaning:
+          'null berarti sengaja dikosongkan, sedangkan undefined berarti variabel sudah dibuat tetapi belum diberi nilai.',
+      },
+      {
+        term: 'typeof',
+        plainMeaning:
+          'Perintah untuk mengecek tipe data yang tersimpan di dalam sebuah variabel.',
+      },
+      {
+        term: 'camelCase',
+        plainMeaning:
+          'Gaya penamaan variabel tanpa spasi: huruf awal kecil, lalu awal kata berikutnya kapital (contoh: hargaKopi, sisaStok).',
+      },
+      {
+        term: 'SKU (Stock Keeping Unit)',
+        plainMeaning:
+          'Kode unik pengenal setiap produk di toko atau gudang, misalnya "KPI-01" untuk Kopi Arabika.',
+      },
+    ],
+  },
+  'f05-m3': {
+    plainExplanation:
+      'Setelah data tersimpan, kita mulai menyuruh komputer berhitung dan membandingkan syarat memakai operator. Selain tambah, kurang, kali, dan bagi, ada operator sisa bagi (%) yang praktis untuk mengecek genap/ganjil. Kita juga belajar membandingkan secara ketat memakai === agar komputer tidak keliru menganggap teks "10" sama dengan angka 10, serta menggabungkan beberapa syarat dengan && (DAN), || (ATAU), dan ! (BUKAN).',
+    reassurance:
+      'Operator && dan || sering terasa seperti teka-teki di awal. Baca dengan kalimat Bahasa Indonesia biasa: "member aktif DAN belanja minimal 100 ribu" — maknanya langsung terasa masuk akal.',
+    glossary: [
+      {
+        term: 'Modulo (%)',
+        plainMeaning:
+          'Operator yang mencari sisa pembagian. Contoh: 10 % 3 bernilai 1 karena 10 dibagi 3 sisa 1.',
+      },
+      {
+        term: 'Strict Equality (===)',
+        plainMeaning:
+          'Membandingkan apakah nilai DAN tipe datanya sama persis. Lebih aman daripada ==.',
+      },
+      {
+        term: 'Operator && (DAN)',
+        plainMeaning:
+          'Menghasilkan true hanya jika syarat di kiri dan di kanan sama-sama benar.',
+      },
+      {
+        term: 'Operator || (ATAU)',
+        plainMeaning:
+          'Menghasilkan true jika salah satu syarat (kiri atau kanan) bernilai benar.',
+      },
+      {
+        term: 'Operator ! (BUKAN)',
+        plainMeaning:
+          'Membalikkan nilai boolean: true menjadi false, dan false menjadi true.',
+      },
+      {
+        term: 'Assignment (=)',
+        plainMeaning:
+          'Operator pengisian nilai ke dalam variabel (contoh: let x = 5), berbeda dengan === yang membandingkan.',
+      },
+    ],
+  },
+  'f05-m4': {
+    plainExplanation:
+      'Data yang diketik manusia sering masih berantakan—ada spasi nyasar atau masih berbentuk teks angka seperti "25000". Di sub-modul ini kita belajar merangkai kalimat rapi memakai backtick (`...${...}`), membersihkan teks dengan .trim() dan .toUpperCase()/.toLowerCase(), mencari kata dengan .includes(), serta mengubah teks angka memakai Number(). Kamu juga akan mengenal mengapa 0.1 + 0.2 aneh di komputer dan cara mengatasinya dengan bilangan bulat serta Math.round().',
+    reassurance:
+      'Hampir semua pemula awalnya kesulitan menemukan tombol backtick (`) di keyboard. Lokasinya ada di pojok kiri atas, tepat di sebelah kiri angka 1 (dan di bawah tombol Esc).',
+    glossary: [
+      {
+        term: 'Template Literal (`...`)',
+        plainMeaning:
+          'Cara merangkai teks dengan tanda backtick sehingga kita bisa menyelipkan variabel langsung via ${namaVariabel}.',
+      },
+      {
+        term: '.trim()',
+        plainMeaning:
+          'Alat bantu teks untuk menghapus spasi kosong yang tidak sengaja ada di depan dan belakang.',
+      },
+      {
+        term: '.includes()',
+        plainMeaning:
+          'Alat bantu teks untuk mengecek apakah suatu kata ada di dalam kalimat (hasilnya true/false).',
+      },
+      {
+        term: 'Number("25000")',
+        plainMeaning:
+          'Perintah untuk mengubah teks angka menjadi bilangan number sungguhan agar bisa dijumlahkan dengan benar.',
+      },
+      {
+        term: 'Math.round()',
+        plainMeaning:
+          'Membulatkan angka pecahan ke bilangan bulat terdekat agar hitungan Rupiah tetap rapi.',
+      },
+      {
+        term: 'Method Chaining',
+        plainMeaning:
+          'Menjalankan beberapa alat bantu (method) secara berurutan dengan tanda titik, contohnya rawSku.trim().toUpperCase().',
+      },
+      {
+        term: 'Float & Integer',
+        plainMeaning:
+          'Integer adalah bilangan bulat (misal 45000), sedangkan float adalah bilangan pecahan berkoma (misal 0.1 atau 1710.5) yang disimpan komputer dalam sistem biner (0 dan 1).',
+      },
+    ],
+  },
+  'f05-m5': {
+    plainExplanation:
+      'Sekarang programmu mulai bisa "berpikir" memilih jalan. Dengan if / else if / else, kasir bisa menentukan apakah uang pelanggan cukup atau berapa persen diskon yang didapat. Untuk pilihan nilai tetap seperti "TUNAI" atau "QRIS" kita bisa memakai switch, dan untuk pilihan pendek satu baris ada operator ternary (? :). Kita juga berhati-hati pada 6 nilai falsy (terutama angka 0) agar tidak salah dibaca sebagai "kosong".',
+    reassurance:
+      'Jika logika diskon bertingkat terasa membingungkan, bayangkan kamu mengantre dari atas ke bawah: komputer selalu berhenti di pintu PERTAMA yang syaratnya cocok, lalu mengabaikan pintu di bawahnya.',
+    glossary: [
+      {
+        term: 'if / else if / else',
+        plainMeaning:
+          'Struktur percabangan untuk menjalankan blok kode berbeda tergantung syarat mana yang bernilai true.',
+      },
+      {
+        term: 'switch & break',
+        plainMeaning:
+          'Struktur pemilih yang rapi untuk satu variabel dengan daftar nilai tetap; break menghentikan pengecekan agar tidak lanjut ke case berikutnya.',
+      },
+      {
+        term: 'Operator Ternary (? :)',
+        plainMeaning:
+          'Bentuk singkat if/else untuk dua pilihan pendek: kondisi ? hasilBenar : hasilSalah.',
+      },
+      {
+        term: 'Truthy & Falsy',
+        plainMeaning:
+          'Cara JavaScript menilai nilai non-boolean di dalam if. Enam nilai falsy yang paling umum adalah false, 0, "", null, undefined, dan NaN (selain angka khusus seperti -0 dan 0n).',
+      },
+      {
+        term: 'NaN (Not a Number)',
+        plainMeaning:
+          'Nilai khusus penanda hasil operasi angka yang gagal, misalnya saat memaksa teks bukan angka diubah lewat Number("kopi").',
+      },
+      {
+        term: 'Fall-through',
+        plainMeaning:
+          'Kondisi di dalam switch ketika lupa menulis break sehingga kode terus meluncur menjalankan case di bawahnya.',
+      },
+    ],
+  },
+  'f05-m6': {
+    plainExplanation:
+      'Komputer paling hebat dalam pekerjaan berulang yang membosankan. Dengan perulangan for dan while, kamu bisa mencetak 50 nomor antrean atau menjumlahkan harga berkali-kali hanya dengan beberapa baris kode. Kita juga mengenal do...while (jalan minimal sekali), continue (lewati satu putaran), dan break (berhenti total dari loop).',
+    reassurance:
+      'Latihan FizzBuzz versi TokoKarsa di nomor 5 mungkin terasa menantang—itu sangat wajar! Buka petunjuk pertama bila buntu, dan ingat urutan pengecekan syarat gabungan (kelipatan 3 & 5) di posisi paling atas.',
+    glossary: [
+      {
+        term: 'Perulangan (Loop)',
+        plainMeaning:
+          'Struktur kode untuk menjalankan blok instruksi yang sama berulang kali selama syarat masih terpenuhi.',
+      },
+      {
+        term: 'Iterasi',
+        plainMeaning:
+          'Satu kali putaran eksekusi di dalam perulangan for, while, atau do...while.',
+      },
+      {
+        term: 'Accumulator (Variabel Penampung)',
+        plainMeaning:
+          'Variabel let yang disiapkan di luar loop (misal let total = 0) untuk mengumpulkan jumlah secara bertahap.',
+      },
+      {
+        term: 'Infinite Loop',
+        plainMeaning:
+          'Perulangan yang syarat berhentinya tidak pernah tercapai sehingga membuat program macet berjalan terus.',
+      },
+      {
+        term: 'continue & break',
+        plainMeaning:
+          'continue melompati sisa kode di putaran ini lalu lanjut ke putaran berikutnya; break langsung menghentikan seluruh loop.',
+      },
+      {
+        term: 'Off-by-one Bug',
+        plainMeaning:
+          'Kesalahan batas hitungan kurang atau lebih satu putaran, biasanya karena tertukar antara < dan <=.',
+      },
+    ],
+  },
+  'f05-m7': {
+    plainExplanation:
+      'Semua programmer pasti bertemu error dan angka yang meleset. Di sub-modul penutup Fase 05 ini kita belajar bersikap tenang saat melihat pesan error merah: mengenali 3 error klasik (SyntaxError, ReferenceError, TypeError) dan melacak bug logika (yang tidak memunculkan error tapi hasilnya salah) memakai console.log berlabel serta breakpoint di DevTools.',
+    reassurance:
+      'Setiap kali menemukan bug sendiri tanpa menebak-nebak, rasa percaya dirimu akan naik drastis. Kemampuan debugging justru salah satu keahlian paling berharga dari seorang programmer.',
+    glossary: [
+      {
+        term: 'Bug & Debugging',
+        plainMeaning:
+          'Bug adalah kesalahan pada program yang membuat hasil tidak sesuai harapan; debugging adalah proses melacak dan memperbaikinya.',
+      },
+      {
+        term: 'SyntaxError',
+        plainMeaning:
+          'Error tata bahasa kode, misalnya tanda kurung, tanda kutip, atau koma yang lupa ditutup.',
+      },
+      {
+        term: 'ReferenceError',
+        plainMeaning:
+          'Error karena memanggil nama variabel yang belum dibuat atau salah ketik huruf besar/kecil.',
+      },
+      {
+        term: 'TypeError',
+        plainMeaning:
+          'Error karena melakukan hal yang tidak cocok dengan tipe datanya, seperti mengubah nilai variabel const.',
+      },
+      {
+        term: 'Breakpoint',
+        plainMeaning:
+          'Titik berhenti sementara di DevTools agar kita bisa memeriksa isi variabel baris demi baris saat kode berjalan.',
+      },
+    ],
+  },
+  // ============================================================================
+  // FASE 06 — LOGIKA PEMROGRAMAN II: FUNGSI, ARRAY & OBJECT
+  // ============================================================================
+  'f06-m1': {
+    plainExplanation:
+      'Daripada menyalin rumus diskon atau pajak berkali-kali, kita membungkusnya ke dalam satu mesin kecil bernama fungsi (function). Kamu cukup memberi nama fungsi, menuliskan bahan masukannya (parameter), dan mengembalikan hasil keluarannya memakai return. Bila salah satu bahan bersifat opsional, kamu bisa memberi nilai default sebagai cadangan otomatis.',
+    reassurance:
+      'Banyak pemula sering tertukar antara console.log() dan return. Ingat saja: console.log() hanya menampilkan ke layar agar matamu melihatnya, sedangkan return menyerahkan nilainya agar bisa disimpan atau dihitung lagi oleh baris kode lain.',
+    glossary: [
+      {
+        term: 'Fungsi (function)',
+        plainMeaning:
+          'Blok kode bernama yang bisa dipanggil berulang kali untuk mengerjakan satu tugas tertentu.',
+      },
+      {
+        term: 'Parameter',
+        plainMeaning:
+          'Nama variabel masukan yang ditulis di dalam tanda kurung saat mendefinisikan fungsi.',
+      },
+      {
+        term: 'Argumen',
+        plainMeaning:
+          'Nilai nyata yang dikirim ke dalam fungsi ketika fungsi tersebut dipanggil.',
+      },
+      {
+        term: 'return',
+        plainMeaning:
+          'Perintah untuk mengirim nilai hasil keluar dari fungsi sekaligus menghentikan eksekusi di dalam fungsi itu.',
+      },
+      {
+        term: 'Nilai Default Parameter',
+        plainMeaning:
+          'Nilai cadangan yang otomatis dipakai bila pemanggil fungsi tidak mengirimkan argumen tersebut (contoh: diskon = 0).',
+      },
+    ],
+  },
+  'f06-m2': {
+    plainExplanation:
+      'Di sub-modul ini kita berkenalan dengan dua hal penting. Pertama, scope — aturan wilayah hidup sebuah variabel, mana yang bisa dibaca seluruh file (global) dan mana yang hanya hidup di dalam fungsi atau blok kurung kurawal (lokal/blok). Kedua, arrow function (=>), yaitu cara menulis fungsi yang lebih singkat dan sangat sering dipakai di JavaScript modern.',
+    reassurance:
+      'Kalau suatu saat arrow function-mu mengembalikan undefined padahal hitungannya sudah benar, cek dulu apakah kamu memakai kurung kurawal {}. Kalau pakai {}, kata return wajib ditulis.',
+    glossary: [
+      {
+        term: 'Scope',
+        plainMeaning:
+          'Wilayah atau batas tempat sebuah variabel boleh dikenali dan dibaca oleh kode.',
+      },
+      {
+        term: 'Scope Global',
+        plainMeaning:
+          'Wilayah terluar file; variabel global bisa dibaca dari hampir seluruh bagian kode di file tersebut.',
+      },
+      {
+        term: 'Scope Lokal / Blok',
+        plainMeaning:
+          'Variabel yang dibuat di dalam fungsi atau di dalam kurung kurawal {} (if/for) dan hanya hidup di sana.',
+      },
+      {
+        term: 'Arrow Function (=>)',
+        plainMeaning:
+          'Sintaks singkat penulisan fungsi memakai tanda panah => yang disimpan ke dalam variabel.',
+      },
+      {
+        term: 'Implicit Return',
+        plainMeaning:
+          'Pengembalian nilai otomatis pada arrow function satu baris tanpa kurung kurawal {} dan tanpa menulis kata return.',
+      },
+      {
+        term: 'Shadowing',
+        plainMeaning:
+          'Membuat variabel baru di dalam blok memakai nama yang sama dengan variabel di luar blok sehingga menutupi variabel luar.',
+      },
+      {
+        term: 'Ekspresi',
+        plainMeaning:
+          'Potongan kode yang langsung menghasilkan satu nilai, misalnya 5 + 3 atau a * b.',
+      },
+    ],
+  },
+  'f06-m3': {
+    plainExplanation:
+      'Array adalah satu wadah berurutan untuk menyimpan banyak data sekaligus, seperti daftar menu atau antrean pembeli. Setiap isi array diberi nomor urut bernama index yang selalu dimulai dari 0. Kamu juga belajar menambah dan mengurangi isi (push, pop, shift, unshift), mengecek keberadaan (includes, indexOf), dan menelusuri semua elemennya memakai loop for.',
+    reassurance:
+      'Bingung karena index pertama adalah 0 bukan 1 adalah hal paling wajar bagi setiap pemula. Biasakan saja mengucapkan "laci nomor 0 adalah barang pertama" sampai terasa otomatis.',
+    glossary: [
+      {
+        term: 'Array',
+        plainMeaning:
+          'Struktur data berbentuk daftar berurutan yang dibungkus tanda kurung siku [...].',
+      },
+      {
+        term: 'Elemen',
+        plainMeaning:
+          'Setiap item atau nilai individual yang tersimpan di dalam sebuah array.',
+      },
+      {
+        term: 'Index',
+        plainMeaning:
+          'Nomor posisi elemen di dalam array yang selalu dimulai dari angka 0.',
+      },
+      {
+        term: 'length',
+        plainMeaning:
+          'Properti array yang memberi tahu jumlah total elemen yang ada di dalamnya.',
+      },
+      {
+        term: 'push / pop / shift / unshift',
+        plainMeaning:
+          'Method untuk menambah/menghapus elemen di ujung belakang array (push/pop) atau di ujung depan array (unshift/shift).',
+      },
+      {
+        term: 'includes / indexOf',
+        plainMeaning:
+          'includes mengembalikan true/false apakah nilai ada; indexOf mengembalikan nomor index atau -1 bila tidak ditemukan.',
+      },
+      {
+        term: 'join',
+        plainMeaning:
+          'Method untuk menggabungkan seluruh elemen array menjadi satu teks dengan pemisah pilihan (misal ", ").',
+      },
+    ],
+  },
+  'f06-m4': {
+    plainExplanation:
+      'Kalau array menyimpan daftar berurutan, object menyimpan detail satu barang utuh dengan label yang jelas: misalnya sku, nama, harga, dan stok. Kita membaca nilainya lewat notasi titik (produk.harga) atau kurung siku (produk["harga"]) saat nama propertinya berasal dari variabel. Object juga bisa berisi object lain di dalamnya (nested object) dan fungsi miliknya sendiri (method).',
+    reassurance:
+      'Aturan cepat memakai titik vs kurung siku: kalau nama labelnya sudah kamu ketik langsung tanpa spasi, pakai titik (produk.nama). Kalau nama labelnya disimpan di variabel atau punya tanda strip, pakai kurung siku (produk[kunci]).',
+    glossary: [
+      {
+        term: 'Object',
+        plainMeaning:
+          'Wadah data berbentuk kurung kurawal {...} yang mengelompokkan beberapa informasi memakai nama label.',
+      },
+      {
+        term: 'Properti (key: value)',
+        plainMeaning:
+          'Pasangan nama label (key) dan nilainya (value) di dalam sebuah object.',
+      },
+      {
+        term: 'Dot Notation (.)',
+        plainMeaning:
+          'Cara mengakses properti object dengan tanda titik, contohnya produk.harga.',
+      },
+      {
+        term: 'Bracket Notation ([...])',
+        plainMeaning:
+          'Cara mengakses properti object memakai kurung siku, wajib bila nama properti ada di variabel atau memuat spasi/tanda strip.',
+      },
+      {
+        term: 'Nested Object',
+        plainMeaning:
+          'Object yang berada di dalam properti object lain, contohnya produk.pemasok.kota.',
+      },
+      {
+        term: 'Method',
+        plainMeaning:
+          'Fungsi yang diletakkan di dalam sebuah object sebagai bagian dari perilaku object tersebut.',
+      },
+      {
+        term: 'this',
+        plainMeaning:
+          'Kata kunci di dalam method biasa yang merujuk ke object pemilik method itu sendiri.',
+      },
+    ],
+  },
+  'f06-m5': {
+    plainExplanation:
+      'Di aplikasi toko nyata, katalog produk dan keranjang belanja berbentuk daftar yang setiap barisnya adalah satu object — disebut array of objects ([{...}, {...}]). Di sini kita berlatih menampilkan semua produk, menjumlahkan stok/harga, mencari satu barang berdasarkan SKU, dan mencari produk terlaris hanya memakai loop for biasa yang sudah kamu kenal.',
+    reassurance:
+      'Kalau terasa panjang menulis loop for di sini, memang sengaja begitu. Begitu kamu paham alurnya secara manual, kamu akan langsung merasa lega dan takjub saat memakai shortcut method array di sub-modul berikutnya.',
+    glossary: [
+      {
+        term: 'Array of Objects',
+        plainMeaning:
+          'Array yang setiap elemennya berupa satu object dengan nama properti seragam, misalnya daftar produk katalog.',
+      },
+      {
+        term: 'Accumulator',
+        plainMeaning:
+          'Variabel penampung yang dimulai di luar loop (biasanya let total = 0) lalu terus ditambah di setiap putaran.',
+      },
+      {
+        term: 'Iterasi',
+        plainMeaning:
+          'Satu putaran proses membaca elemen di dalam perulangan array.',
+      },
+      {
+        term: 'Null Guard',
+        plainMeaning:
+          'Pengecekan aman seperti if (hasil !== null) sebelum membaca properti object hasil pencarian.',
+      },
+    ],
+  },
+  'f06-m6': {
+    plainExplanation:
+      'Sekarang kita memakai empat shortcut populer untuk mengolah daftar tanpa menulis loop for panjang: forEach() untuk menjalankan aksi per item, map() untuk mengubah tiap item ke bentuk baru, filter() untuk menyaring yang lolos syarat, dan find() untuk mengambil 1 item pertama yang cocok. Semuanya menerima fungsi kecil bernama callback.',
+    reassurance:
+      'Jangan coba menghafal keempatnya dalam satu menit. Cukup ingat kata kuncinya: cetak = forEach, ubah = map, saring banyak = filter, cari satu = find.',
+    glossary: [
+      {
+        term: 'Callback',
+        plainMeaning:
+          'Fungsi kecil yang dikirim sebagai argumen ke dalam method lain (biasanya ditulis sebagai arrow function).',
+      },
+      {
+        term: 'forEach()',
+        plainMeaning:
+          'Method array yang menjalankan perintah untuk setiap elemen tanpa menghasilkan array baru.',
+      },
+      {
+        term: 'map()',
+        plainMeaning:
+          'Method array yang mengubah setiap elemen menjadi bentuk baru dengan jumlah elemen tetap sama.',
+      },
+      {
+        term: 'filter()',
+        plainMeaning:
+          'Method array yang menyaring dan menghasilkan array baru berisi hanya elemen yang memenuhi syarat.',
+      },
+      {
+        term: 'find()',
+        plainMeaning:
+          'Method array yang mengembalikan 1 elemen pertama yang cocok, atau undefined jika tidak ada.',
+      },
+      {
+        term: 'Efek Samping (Side Effect)',
+        plainMeaning:
+          'Aksi yang memengaruhi luar fungsi, seperti mencetak ke console.',
+      },
+    ],
+  },
+  'f06-m7': {
+    plainExplanation:
+      'Empat perkakas pamungkas pengolahan array adalah reduce(), sort(), some(), dan every(). Kita membiasakan dua kebiasaan aman penting: selalu menulis nilai awal (misal 0) pada reduce() agar tidak meledak di keranjang kosong, dan selalu menyalin array dengan .slice().sort(komparator) agar urutan angka benar dan data asli tidak rusak.',
+    reassurance:
+      'reduce() sering terlihat paling menakutkan di awal. Anggap saja ia hanya loop for yang variabel total-nya (accumulator) dititipkan di parameter pertama dan nilai awalnya ditulis di paling kanan.',
+    glossary: [
+      {
+        term: 'reduce()',
+        plainMeaning:
+          'Method array yang meringkas seluruh elemen menjadi satu nilai akhir, misalnya total stok atau total tagihan.',
+      },
+      {
+        term: 'Initial Value (Nilai Awal)',
+        plainMeaning:
+          'Angka atau nilai permulaan pada argumen kedua reduce() (contoh: , 0) agar aman saat array kosong [].',
+      },
+      {
+        term: 'sort() & Komparator',
+        plainMeaning:
+          'sort() mengurutkan array; untuk angka wajib diberi fungsi komparator (a, b) => a - b agar tidak diurutkan sebagai teks huruf.',
+      },
+      {
+        term: 'Mutasi',
+        plainMeaning:
+          'Perubahan langsung terhadap isi atau urutan array asli yang bisa memengaruhi bagian kode lain.',
+      },
+      {
+        term: 'slice()',
+        plainMeaning:
+          'Method untuk menyalin seluruh array baru (tanpa argumen) agar array asli aman saat di-sort(), atau mengambil sebagian elemen lewat slice(awal, akhir) seperti slice(0, 2) untuk 2 elemen pertama.',
+      },
+      {
+        term: 'some() & every()',
+        plainMeaning:
+          'some() bernilai true bila minimal 1 elemen lolos syarat; every() bernilai true hanya bila seluruh elemen lolos syarat.',
+      },
+    ],
+  },
+  'f06-m8': {
+    plainExplanation:
+      'Mengetahui sintaks saja tidak cukup — programmer perlu cara tenang untuk mengubah soal cerita menjadi kode. Kita memakai kebiasaan sederhana bernama pseudocode: tulis dulu Input, Output, dan 2–4 langkah bahasa manusia biasa, lalu terjemahkan satu per satu ke fungsi kecil. Jangan lupa menguji kasus pinggiran seperti daftar kosong atau barang yang tidak ketemu.',
+    reassurance:
+      'Bahkan programmer senior pun sering mencoret-coret langkah bahasa manusia di komentar atau kertas sebelum menulis kodenya. Itu bukan tanda lambat, justru tanda cara kerja yang rapi.',
+    glossary: [
+      {
+        term: 'Pseudocode',
+        plainMeaning:
+          'Rancangan langkah logika program yang ditulis dengan bahasa manusia sederhana sebelum diubah menjadi kode asli.',
+      },
+      {
+        term: 'Dekomposisi Masalah',
+        plainMeaning:
+          'Kebiasaan memecah satu masalah besar menjadi beberapa langkah atau fungsi kecil yang mudah diselesaikan.',
+      },
+      {
+        term: 'Lookup',
+        plainMeaning:
+          'Proses mencocokkan kode (misal SKU di keranjang) ke tabel data lain (katalog) untuk mengambil informasi tambahannya seperti harga.',
+      },
+      {
+        term: 'Normalisasi Teks',
+        plainMeaning:
+          'Merapikan teks input seperti membuang spasi (trim) dan menyeragamkan huruf kecil (toLowerCase) sebelum dibandingkan.',
+      },
+      {
+        term: 'Edge Case',
+        plainMeaning:
+          'Kasus pinggiran yang tidak biasa tapi sering terjadi di dunia nyata, seperti keranjang kosong [] atau SKU tidak ditemukan.',
       },
     ],
   },

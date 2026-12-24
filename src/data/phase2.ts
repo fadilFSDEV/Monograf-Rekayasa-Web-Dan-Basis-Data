@@ -2,6 +2,7 @@ import type { RawPhaseModule } from '../types';
 
 export const PHASE_2: RawPhaseModule = {
   id: 2,
+  blockId: 'C',
   layer: 'Lapisan 02 · Bahasa Pemrograman & Kontrak Tipe Statis',
   title: 'JavaScript Modern, Async & TypeScript',
   shortTitle: 'JS Modern, Async & TS',
@@ -15,6 +16,7 @@ export const PHASE_2: RawPhaseModule = {
     'Memanipulasi array dan objek secara imutabel memakai map, filter, reduce, find, some, dan sort tanpa merusak data asli.',
     'Menjelaskan Call Stack, Web API, Microtask Queue, async/await, guard response.ok pada fetch(), AbortController, dan TypeScript ketat (Interface, Union, Narrowing, Generics, Utility Types).',
   ],
+  simulatorId: 'async-ts',
   simulatorTitle: 'Visualizer Event Loop & Pemeriksa Tipe TypeScript',
   simulatorSubtitle:
     'Telusuri eksekusi Call Stack, Web API, dan Microtask Queue langkah demi langkah saat checkout, lalu uji validasi kontrak TypeScript.',
@@ -68,6 +70,64 @@ export const PHASE_2: RawPhaseModule = {
           },
         ],
       },
+      exercises: [
+        {
+          id: 'p2-m1-ex1',
+          title: 'Salin Objek Produk Tanpa Mengubah Harga Asli',
+          instruction:
+            'Di TokoKarsa POS, promo sementara tidak boleh merusak harga master produk. Ubah baris kopiPromo agar menyalin objek kopi memakai spread ({ ...kopi, ... }) dengan price menjadi 39000, lalu jalankan untuk memastikan harga asli tetap 45000.',
+          difficulty: 1,
+          starterCode: `const kopi = { name: "Arabika", price: 45000 };
+
+// Ubah baris di bawah memakai spread agar kopi asli tidak ikut berubah
+const kopiPromo = kopi;
+kopiPromo.price = 39000;
+
+console.log("Harga asli:", kopi.price);
+console.log("Harga promo:", kopiPromo.price);`,
+          expectedOutput: ['Harga asli: 45000', 'Harga promo: 39000'],
+          hints: [
+            'Saat menulis const kopiPromo = kopi, keduanya menunjuk alamat memori yang sama sehingga kopiPromo.price = 39000 ikut mengubah kopi.price.',
+            'Buat objek baru dengan spread dan hapus baris mutasi: const kopiPromo = { ...kopi, price: 39000 };',
+          ],
+          solution: `const kopi = { name: "Arabika", price: 45000 };
+const kopiPromo = { ...kopi, price: 39000 };
+
+console.log("Harga asli:", kopi.price);
+console.log("Harga promo:", kopiPromo.price);`,
+        },
+        {
+          id: 'p2-m1-ex2',
+          title: 'Buat Mesin Hitung PPN 11% Memakai Closure',
+          instruction:
+            'Lengkapi fungsi buatPenghitungPajak(tarif) agar mengembalikan fungsi baru yang menerima parameter subtotal dan mengembalikan Math.round(subtotal * tarif). Jalankan kode untuk mengecek hasil PPN 11% pada belanja Rp100.000 dan Rp250.000.',
+          difficulty: 2,
+          starterCode: `function buatPenghitungPajak(tarif) {
+  // Kembalikan fungsi yang mengingat variabel tarif (closure)
+  return function (subtotal) {
+    return 0;
+  };
+}
+
+const hitungPPN = buatPenghitungPajak(0.11);
+console.log("PPN 100rb:", hitungPPN(100000));
+console.log("PPN 250rb:", hitungPPN(250000));`,
+          expectedOutput: ['PPN 100rb: 11000', 'PPN 250rb: 27500'],
+          hints: [
+            'Fungsi di dalam tetap bisa mengakses variabel tarif milik fungsi buatPenghitungPajak.',
+            'Ganti return 0; menjadi return Math.round(subtotal * tarif);',
+          ],
+          solution: `function buatPenghitungPajak(tarif) {
+  return function (subtotal) {
+    return Math.round(subtotal * tarif);
+  };
+}
+
+const hitungPPN = buatPenghitungPajak(0.11);
+console.log("PPN 100rb:", hitungPPN(100000));
+console.log("PPN 250rb:", hitungPPN(250000));`,
+        },
+      ],
     },
     {
       id: 'p2-m2',

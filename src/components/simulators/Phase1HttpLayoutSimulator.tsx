@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 interface SimulatorProps {
   onInteract: () => void;
+  layoutOnly?: boolean;
 }
 
 interface HttpPreset {
@@ -110,13 +111,14 @@ const HTTP_PRESETS: HttpPreset[] = [
   },
 ];
 
-export function Phase1HttpLayoutSimulator({ onInteract }: SimulatorProps) {
-  const [mode, setMode] = useState<'http' | 'layout'>('http');
+export function Phase1HttpLayoutSimulator({ onInteract, layoutOnly = false }: SimulatorProps) {
+  const [mode, setMode] = useState<'http' | 'layout'>('layout');
   const [selectedId, setSelectedId] = useState<string>(HTTP_PRESETS[1].id);
   const [viewport, setViewport] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [borderBox, setBorderBox] = useState<boolean>(true);
 
   const activePreset = HTTP_PRESETS.find((p) => p.id === selectedId) ?? HTTP_PRESETS[0];
+  const effectiveMode: 'http' | 'layout' = layoutOnly ? 'layout' : mode;
 
   const handleSelectPreset = (id: string) => {
     setSelectedId(id);
@@ -124,6 +126,7 @@ export function Phase1HttpLayoutSimulator({ onInteract }: SimulatorProps) {
   };
 
   const handleMode = (next: 'http' | 'layout') => {
+    if (layoutOnly) return;
     setMode(next);
     onInteract();
   };
@@ -131,36 +134,44 @@ export function Phase1HttpLayoutSimulator({ onInteract }: SimulatorProps) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-app-border pb-3">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => handleMode('http')}
-            className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-              mode === 'http'
-                ? 'bg-app-primary text-white'
-                : 'border border-app-border bg-app-surface text-app-muted hover:text-app-ink'
-            }`}
-          >
-            1. Inspektor HTTP Request–Response
-          </button>
-          <button
-            type="button"
-            onClick={() => handleMode('layout')}
-            className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-              mode === 'layout'
-                ? 'bg-app-primary text-white'
-                : 'border border-app-border bg-app-surface text-app-muted hover:text-app-ink'
-            }`}
-          >
-            2. Uji CSS Grid & Box Model Kasir
-          </button>
-        </div>
+        {layoutOnly ? (
+          <span className="rounded-md bg-app-primary px-3 py-1.5 text-xs font-medium text-white">
+            1. Uji CSS Grid &amp; Box Model Kasir
+          </span>
+        ) : (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleMode('layout')}
+              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                effectiveMode === 'layout'
+                  ? 'bg-app-primary text-white'
+                  : 'border border-app-border bg-app-surface text-app-muted hover:text-app-ink'
+              }`}
+            >
+              1. Uji CSS Grid & Box Model Kasir
+            </button>
+            <button
+              type="button"
+              onClick={() => handleMode('http')}
+              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                effectiveMode === 'http'
+                  ? 'bg-app-primary text-white'
+                  : 'border border-app-border bg-app-surface text-app-muted hover:text-app-ink'
+              }`}
+            >
+              2. Inspektor HTTP (Cuplikan F01/F13)
+            </button>
+          </div>
+        )}
         <span className="font-mono text-xs text-app-muted">
-          {mode === 'http' ? 'Protokol: HTTPS/1.1 · TLS 1.3' : 'Simulasi Viewport & border-box'}
+          {effectiveMode === 'http'
+            ? 'Protokol: HTTPS/1.1 · TLS 1.3'
+            : 'Simulasi Viewport & border-box'}
         </span>
       </div>
 
-      {mode === 'http' ? (
+      {effectiveMode === 'http' ? (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
           <div className="space-y-2 lg:col-span-4">
             <p className="font-mono text-[11px] uppercase tracking-wider text-app-muted">
@@ -306,8 +317,8 @@ export function Phase1HttpLayoutSimulator({ onInteract }: SimulatorProps) {
                   className="rounded border border-app-brand bg-app-surface text-xs"
                   style={{
                     boxSizing: borderBox ? 'border-box' : 'content-box',
-                    width: borderBox ? '100%' : 'calc(100% + 28px)',
-                    padding: '12px',
+                    width: '100%',
+                    padding: '13px',
                   }}
                 >
                   <p className="font-mono text-[11px] text-app-brand">&lt;aside&gt; Struk Kasir</p>

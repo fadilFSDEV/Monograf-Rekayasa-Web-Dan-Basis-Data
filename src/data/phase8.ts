@@ -2,6 +2,7 @@ import type { RawPhaseModule } from '../types';
 
 export const PHASE_8: RawPhaseModule = {
   id: 8,
+  blockId: 'E',
   layer: 'Rekayasa Produksi · Git, Debugging, Testing & Deployment',
   title: 'Menuju Produksi: Git, Testing, Docker, CI/CD & Deploy',
   shortTitle: 'Testing, Docker & Deploy',
@@ -17,6 +18,7 @@ export const PHASE_8: RawPhaseModule = {
     'Memahami proses build produksi, asset hashing/caching HTTP, dan topologi deploy modern (CDN + Node + Managed PostgreSQL).',
     'Merancang migrasi skema database zero-downtime (Expand-Migrate-Contract), backup otomatis, serta endpoint health check.'
   ],
+  simulatorId: 'debug-deploy',
   simulatorTitle: 'Simulator Investigasi Bug End-to-End & Deploy Pipeline',
   simulatorSubtitle:
     'Lacak insiden nyata "Kasir gagal checkout 500" dari DevTools Network -> Log Server -> Error PostgreSQL hingga lulus verifikasi tes dan health check.',

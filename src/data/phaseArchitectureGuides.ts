@@ -1,7 +1,163 @@
 import type { LabArchitectureOverview, PhaseId } from '../types';
 
-export const PHASE_ARCHITECTURE_GUIDES: Record<PhaseId, LabArchitectureOverview> = {
+export const PHASE_ARCHITECTURE_GUIDES: Partial<Record<PhaseId, LabArchitectureOverview>> = {
   0: {
+    whatWeBuild:
+      'Lingkungan kerja lokal pertama (VS Code + 3 ekstensi wajib + Node.js LTS terverifikasi node -v) serta proyek mini struktur folder belajar-web/ yang disusun sepenuhnya lewat terminal.',
+    whyItMatters:
+      'Tanpa memahami folder, ekstensi, path relatif, editor, Node.js, dan terminal dasar, pemula akan sering berhenti pada error lingkungan (file tidak ditemukan atau perintah tidak dikenal) sebelum sempat belajar HTML maupun JavaScript.',
+    flowSummary:
+      'Kenali File & Path ──▶ Pasang VS Code & Node.js LTS (node -v) ──▶ Navigasi Terminal (mkdir/cd/dir) ──▶ Folder belajar-web/ Siap Dipakai',
+    components: [
+      {
+        component: 'Sistem File & Path Relatif',
+        purpose: 'Memahami ekstensi asli (termasuk di Windows), file tersembunyi, dan alamat ./ maupun ../ antar folder.',
+      },
+      {
+        component: 'VS Code + Ekstensi Wajib',
+        purpose: 'Meja kerja kode rapi dengan Prettier, Live Server, ESLint, dan Format on Save aktif.',
+      },
+      {
+        component: 'Runtime Node.js LTS',
+        purpose: 'Mesin penjalan JavaScript stabil di laptop yang wajib siap sebelum masuk proyek mini Fase 05 (Kasir Console).',
+      },
+      {
+        component: 'Terminal PowerShell Dasar',
+        purpose: 'Menavigasi folder dan membaca pesan error dengan tenang satu perintah per baris tanpa &&.',
+      },
+    ],
+  },
+  1: {
+    whatWeBuild:
+      'Pemahaman utuh cara kerja internet dan browser serta laporan investigasi 1 situs nyata di DevTools (mencatat minimal 5 request beserta status code-nya di belajar-web/catatan/investigasi-devtools.txt).',
+    whyItMatters:
+      'Sebelum menulis HTML, CSS, atau JavaScript, pemula perlu tahu bahwa halaman web hidup dari komunikasi Request–Response antara browser dan server — dan DevTools adalah alat utama untuk membuktikannya langsung.',
+    flowSummary:
+      'Ketik URL ──▶ DNS & Koneksi Aman (TCP/TLS) ──▶ Request–Response HTTP (GET/POST) ──▶ Inspeksi Nyata di DevTools (Elements, Console, Network)',
+    components: [
+      {
+        component: 'Pola Client–Server',
+        purpose: 'Memahami siapa yang meminta data (browser) dan siapa yang melayani jawaban (server).',
+      },
+      {
+        component: 'Anatomi URL & DNS',
+        purpose: 'Membedah protokol, domain, path, query, serta fragment # dan peran DNS menerjemahkan domain ke alamat IP.',
+      },
+      {
+        component: 'HTTP Versi Ringan & HTTPS',
+        purpose: 'Membedakan GET vs POST, arti status 200/404/500, dan fungsi enkripsi HTTPS di jaringan publik.',
+      },
+      {
+        component: 'Browser DevTools',
+        purpose: 'Menginspeksi struktur (Elements), log/error (Console), dan lalu lintas request nyata (Network) dengan aman.',
+      },
+    ],
+  },
+  2: {
+    whatWeBuild:
+      'Halaman statis HTML5 semantik "Toko Karsa" di dalam folder belajar-web/toko-karsa/: profil toko, gambar lokal lewat path relatif, tabel katalog produk (thead/tbody/tfoot + colspan), tautan ke halaman tentang.html, dan form kontak aksesibel.',
+    whyItMatters:
+      'Struktur HTML yang bersih adalah pondasi seluruh halaman web. Sebelum memberi warna di Fase 03 atau logika interaktif di Fase 05–07, setiap dokumen wajib bermakna jelas bagi browser, keyboard, pembaca layar, dan mesin pencari.',
+    flowSummary:
+      'Kerangka HTML5 (<head> + <body>) ──▶ Struktur Semantik (<header>, <nav>, <main>, <footer>) ──▶ Teks, Link, Gambar & Tabel Katalog ──▶ Form Kontak Aksesibel',
+    components: [
+      {
+        component: 'Metadata & Aksesibilitas Dasar',
+        purpose: 'Menjamin bahasa (lang="id"), charset UTF-8, meta viewport, title unik, urutan heading, dan teks alt terpasang rapi.',
+      },
+      {
+        component: 'Landmark Semantik & Navigasi',
+        purpose: 'Membagi halaman ke peran nyata (<header>, <nav>, <main>, <section>, <aside>, <footer>) lengkap dengan tautan relatif.',
+      },
+      {
+        component: 'Tabel Katalog Produk',
+        purpose: 'Menyajikan daftar harga dan stok memakai <caption>, <thead>, <tbody>, <tfoot>, <th scope>, dan colspan yang seimbang.',
+      },
+      {
+        component: 'Form Kontak Aksesibel',
+        purpose: 'Mengikat <label for> ke setiap kontrol, memakai tipe input tepat + required, dan menetapkan atribut type pada <button>.',
+      },
+    ],
+  },
+  3: {
+    whatWeBuild:
+      'Stylesheet eksternal styles.css untuk menghias halaman HTML statis Toko Karsa dari Fase 02 (belajar-web/toko-karsa/): token warna :root, tipografi nyaman dibaca, reset border-box, header sticky, badge promo relative/absolute, tabel katalog & form rapi, serta tombol bertransisi dan ramah keyboard.',
+    whyItMatters:
+      'Memisahkan struktur (HTML) dan tampilan (CSS) membuat desain mudah dirawat lintas halaman, mencegah tata letak meluber akibat salah hitung Box Model, serta melatih cara melacak konflik aturan lewat DevTools sebelum mempelajari tata letak lanjutan.',
+    flowSummary:
+      'Link CSS Eksternal (<link>) ──▶ Token :root & Reset border-box ──▶ Tipografi, Box Model & Display/Position ──▶ Interaksi (:hover/:focus-visible) & Audit DevTools',
+    components: [
+      {
+        component: 'CSS Eksternal & Variabel :root',
+        purpose: 'Satu file styles.css untuk index.html dan tentang.html dengan token warna terpusat via var(--...).',
+      },
+      {
+        component: 'Tipografi & Sistem Unit',
+        purpose: 'Memadukan font stack fallback, line-height tanpa satuan, rem untuk teks/ruang, px untuk border, dan % untuk gambar.',
+      },
+      {
+        component: 'Box Model, Display & Position',
+        purpose: 'Reset box-sizing: border-box, wadah max-width terpusat, tautan inline-block, header sticky, serta badge relative/absolute.',
+      },
+      {
+        component: 'Interaksi Visual & Audit DevTools',
+        purpose: 'Transition terarah, indikator :focus-visible untuk keyboard Tab, serta pembacaan panel Styles & Computed di DevTools.',
+      },
+    ],
+  },
+  5: {
+    whatWeBuild:
+      'Skrip Kasir Console (kasir-console.js) menggunakan dasar logika JavaScript murni: variabel, operator, pengolahan teks & angka Rupiah bulat, percabangan diskon, perulangan item, serta debugging dasar.',
+    whyItMatters:
+      'Sebelum menyentuh array, object, DOM browser, atau React, seorang programmer wajib nyaman berpikir langkah demi langkah: menyimpan data dengan benar, memutuskan cabang logika, mengulang proses dengan aman, dan melacak bug tanpa menebak.',
+    flowSummary:
+      'Data Input (const/let) ──▶ Hitungan & Validasi Ketat (===, &&, Number, Math.round) ──▶ Cabang Diskon (if/else) & Loop (for/while) ──▶ Output Struk Console',
+    components: [
+      {
+        component: 'Variabel & Tipe Data Dasar',
+        purpose: 'Menyimpan nama produk, harga Rupiah bulat, stok, status member, dan membedakan null vs undefined.',
+      },
+      {
+        component: 'Operator & Format Teks/Angka',
+        purpose: 'Menghitung subtotal, sisa bagi (%), perbandingan ketat (===), merapikan teks, dan membulatkan PPN 11%.',
+      },
+      {
+        component: 'Percabangan Diskon & Cek Tunai',
+        purpose: 'Menentukan diskon bertingkat, label metode bayar (switch), status stok (ternary), dan kembalian.',
+      },
+      {
+        component: 'Perulangan & Debugging Console',
+        purpose: 'Mengotomatiskan penjumlahan/antrean secara aman serta melacak bug memakai console.log berlabel dan breakpoint.',
+      },
+    ],
+  },
+  6: {
+    whatWeBuild:
+      'Modul Data Toko (modul-toko.js) berbasis JavaScript murni: struktur katalog array of objects serta 4 fungsi yang bisa dipakai ulang untuk cari produk, total stok, produk terlaris tanpa mutasi, dan total keranjang.',
+    whyItMatters:
+      'Hampir seluruh logika bisnis aplikasi web modern — mulai dari pencarian barang, perhitungan stok, laporan penjualan, hingga isi keranjang — bertumpu pada fungsi kecil, array of objects, dan method array yang aman dari bug.',
+    flowSummary:
+      'Katalog (Array of Objects) ──▶ Cari/Saring (find / filter) ──▶ Ringkas & Urut Aman (reduce / slice().sort) ──▶ Hitung Total Keranjang',
+    components: [
+      {
+        component: 'Fungsi, Scope & Arrow Function',
+        purpose: 'Membungkus setiap tugas bisnis ke mesin kecil dengan return eksplisit dan variabel lokal yang tidak saling menabrak.',
+      },
+      {
+        component: 'Array, Object & Array of Objects',
+        purpose: 'Memodelkan daftar barang toko secara seragam (sku, nama, harga, stok, terjual) dan isi keranjang pembeli.',
+      },
+      {
+        component: 'Method Array I (forEach, map, filter, find)',
+        purpose: 'Menggantikan loop panjang dengan perintah ringkas yang langsung menyatakan tujuannya.',
+      },
+      {
+        component: 'Method Array II (reduce, slice().sort, some, every)',
+        purpose: 'Menjamin nilai awal 0 pada reduce, mencegah mutasi urutan katalog asli, dan memvalidasi data sebelum dihitung.',
+      },
+    ],
+  },
+  16: {
     whatWeBuild:
       'Pondasi workspace lokal 3-lapis dari folder kosong: Frontend React (`client/` di Port 3000/5173), Backend Express (`server/` di Port 4000), dan mesin Database PostgreSQL 16 asli (`localhost:5432`).',
     whyItMatters:
@@ -27,29 +183,33 @@ export const PHASE_ARCHITECTURE_GUIDES: Record<PhaseId, LabArchitectureOverview>
       },
     ],
   },
-  1: {
+  4: {
     whatWeBuild:
-      'Kerangka layar kasir HTML5 semantik (`<header>`, `<main>`, `<section>`, `<aside>`, `<form>`) dengan tata letak CSS Grid 12-kolom responsif menggunakan Tailwind CSS v4.',
+      'Landing page Toko Karsa yang responsif (HP, tablet, dan laptop) serta pratinjau halaman kasir 2 kolom statis di dalam folder belajar-web/toko-karsa/ menggunakan HTML5 dan CSS murni (Flexbox, CSS Grid, dan Mobile-First @media query).',
     whyItMatters:
-      'Struktur HTML semantik membuat form dapat dioperasikan cepat memakai keyboard/scanner barcode, ramah aksesibilitas, dan tidak bergeser berantakan di berbagai ukuran monitor kasir.',
+      'Halaman web nyata diakses dari layar kecil hingga monitor lebar. Menguasai Flexbox, CSS Grid, dan Mobile-First sejak dini mencegah tata letak berantakan, horizontal scrollbar, serta gambar gepeng sebelum kamu menambahkan logika JavaScript.',
     flowSummary:
-      'Request URL Browser ──▶ Dokumen HTML5 Semantik ──▶ CSS Box Model & Grid 12-Kolom (7 Kolom Katalog + 5 Kolom Struk)',
+      'Navbar Flexbox (flex-wrap + gap) ──▶ Grid Produk auto-fit + Foto Responsif ──▶ Peta grid-template-areas ──▶ Layar Kasir 2 Kolom Mobile-First',
     components: [
       {
-        component: 'Landmark HTML5 (<main>, <form>, <label>)',
-        purpose: 'Memberi makna struktur dokumen yang jelas bagi browser, keyboard Enter, dan pembaca layar.',
+        component: 'Flexbox I & II (1 Dimensi)',
+        purpose: 'Menata navbar responsif, baris item struk, serta susunan vertikal isi kartu agar tombol bawah rata sejajar.',
       },
       {
-        component: 'CSS Grid 12-Kolom & Flexbox',
-        purpose: 'Membagi layar lebar menjadi area katalog (7 kolom) dan struk (5 kolom), serta menumpuk rapi di ponsel.',
+        component: 'CSS Grid I & II (2 Dimensi)',
+        purpose: 'Menyusun kisi kartu adaptif repeat(auto-fit, minmax(220px, 1fr)), peta grid-template-areas, dan jalur aman minmax(0, 1fr).',
       },
       {
-        component: 'Protokol HTTP (Method, Status, Header)',
-        purpose: 'Bahasa komunikasi standar antara elemen UI browser dengan endpoint server.',
+        component: 'Mobile-First & Gambar Responsif',
+        purpose: 'Mulai dari 1 kolom ponsel lalu melebar di @media (min-width: 768px / 1024px) beserta aspect-ratio dan object-fit: cover.',
+      },
+      {
+        component: 'Inspeksi Device Toolbar DevTools',
+        purpose: 'Menguji lebar 390px, 768px, dan 1280px serta memeriksa garis bantu flex dan grid langsung di browser.',
       },
     ],
   },
-  2: {
+  9: {
     whatWeBuild:
       'Kontrak tipe domain TypeScript ketat (`Product`, `CartItem`, `OrderSummary` tanpa `any`), fungsi hitung keranjang imutabel (PPN 11% bulat), dan pembungkus `apiRequest<T>` asinkron.',
     whyItMatters:
@@ -71,7 +231,7 @@ export const PHASE_ARCHITECTURE_GUIDES: Record<PhaseId, LabArchitectureOverview>
       },
     ],
   },
-  3: {
+  11: {
     whatWeBuild:
       'Layar kasir React interaktif yang menghubungkan katalog, keranjang belanja, Derived State total rupiah, shortcut keyboard `F2`, dan pengunci tombol anti *double-submit*.',
     whyItMatters:
@@ -93,7 +253,7 @@ export const PHASE_ARCHITECTURE_GUIDES: Record<PhaseId, LabArchitectureOverview>
       },
     ],
   },
-  4: {
+  13: {
     whatWeBuild:
       'Arsitektur Backend Express berlapis (`Route → Controller → Service`) untuk `GET /api/products` dan `POST /api/orders` dengan perhitungan harga wajib di sisi server dan `errorHandler` terpusat.',
     whyItMatters:
@@ -115,7 +275,7 @@ export const PHASE_ARCHITECTURE_GUIDES: Record<PhaseId, LabArchitectureOverview>
       },
     ],
   },
-  5: {
+  15: {
     whatWeBuild:
       'Skema relasional PostgreSQL (`products`, `orders`, `order_items`), indeks `B-Tree`, serta layanan checkout bertransaksi `ACID` (`BEGIN` → `SELECT ... FOR UPDATE` → `COMMIT / ROLLBACK`).',
     whyItMatters:
@@ -137,7 +297,7 @@ export const PHASE_ARCHITECTURE_GUIDES: Record<PhaseId, LabArchitectureOverview>
       },
     ],
   },
-  6: {
+  17: {
     whatWeBuild:
       'Sistem autentikasi staf dengan hash password adaptif (`bcrypt` cost 12), sesi server-side berbasis `HttpOnly Cookie`, serta middleware otorisasi peran `requireRole("CASHIER" | "OWNER")`.',
     whyItMatters:
@@ -159,7 +319,7 @@ export const PHASE_ARCHITECTURE_GUIDES: Record<PhaseId, LabArchitectureOverview>
       },
     ],
   },
-  7: {
+  19: {
     whatWeBuild:
       'Validasi skema otomatis `Zod` di backend, sinkronisasi cache katalog menggunakan `TanStack Query` di React, serta endpoint penerima `Webhook` pembayaran QRIS bertanda tangan `HMAC-SHA256`.',
     whyItMatters:
@@ -181,7 +341,7 @@ export const PHASE_ARCHITECTURE_GUIDES: Record<PhaseId, LabArchitectureOverview>
       },
     ],
   },
-  8: {
+  21: {
     whatWeBuild:
       'Pengujian unit otomatis dengan `Vitest`, pembungkusan aplikasi ke dalam `Multi-Stage Dockerfile` ramping (diuji langsung dengan `docker build` + `docker run` lokal), dan pipa pemeriksaan otomatis `GitHub Actions CI` yang aktif saat `git push`.',
     whyItMatters:
@@ -203,7 +363,7 @@ export const PHASE_ARCHITECTURE_GUIDES: Record<PhaseId, LabArchitectureOverview>
       },
     ],
   },
-  9: {
+  22: {
     whatWeBuild:
       'Dokumen konstitusi proyek `ARCHITECTURE_SPEC.md`, alur pengembangan *Vertical Slice* di atas branch Git terisolasi, serta penerapan **7-Point Production Audit** pada fitur baru laporan omzet Owner.',
     whyItMatters:

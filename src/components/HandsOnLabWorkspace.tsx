@@ -216,59 +216,61 @@ export function HandsOnLabWorkspace({
           </div>
         </div>
 
-        <div className="rounded-xl border border-app-brand/40 bg-app-surface p-4 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-app-brand">
-              <Layers className="h-4 w-4 text-app-accent" />
-              Cetak Biru Arsitektur Praktik Fase {String(phase.id).padStart(2, '0')}
-            </span>
-            <span className="font-mono text-[11px] text-app-muted">
-              Semua file ditulis UTUH 100% — tidak ada kode setengah-setengah
-            </span>
-          </div>
-
-          <div className="rounded-lg border border-app-border bg-app-elevated px-3.5 py-2 font-mono text-xs text-app-brand overflow-x-auto">
-            {archOverview.flowSummary}
-          </div>
-
-          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 text-xs leading-relaxed">
-            <div className="rounded-lg border border-app-border bg-app-elevated/55 p-3.5">
-              <p className="font-mono text-[11px] font-semibold uppercase text-app-brand">
-                1. Apa yang Kita Rakit di Fase Ini?
-              </p>
-              <p className="mt-1 text-app-body">{archOverview.whatWeBuild}</p>
+        {archOverview && (
+          <div className="rounded-xl border border-app-brand/40 bg-app-surface p-4 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-app-brand">
+                <Layers className="h-4 w-4 text-app-accent" />
+                Cetak Biru Arsitektur Praktik Fase {String(phase.id).padStart(2, '0')}
+              </span>
+              <span className="font-mono text-[11px] text-app-muted">
+                Semua file ditulis UTUH 100% — tidak ada kode setengah-setengah
+              </span>
             </div>
-            <div className="rounded-lg border border-app-border bg-app-elevated/55 p-3.5">
-              <p className="font-mono text-[11px] font-semibold uppercase text-app-accent">
-                2. Kenapa Arsitektur Industri Mewajibkan Ini?
-              </p>
-              <p className="mt-1 text-app-body">{archOverview.whyItMatters}</p>
-            </div>
-          </div>
 
-          <div className="overflow-x-auto rounded-lg border border-app-border">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-app-border bg-app-elevated font-mono text-app-ink">
-                <tr>
-                  <th className="px-3.5 py-2 font-semibold">3. Komponen yang Dibutuhkan</th>
-                  <th className="px-3.5 py-2 font-semibold">Untuk Apa Dibutuhkan?</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-app-border bg-app-surface">
-                {archOverview.components.map((comp, idx) => (
-                  <tr key={idx}>
-                    <td className="px-3.5 py-2 align-top font-mono font-semibold text-app-brand">
-                      {comp.component}
-                    </td>
-                    <td className="px-3.5 py-2 align-top leading-relaxed text-app-body">
-                      {comp.purpose}
-                    </td>
+            <div className="rounded-lg border border-app-border bg-app-elevated px-3.5 py-2 font-mono text-xs text-app-brand overflow-x-auto">
+              {archOverview.flowSummary}
+            </div>
+
+            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 text-xs leading-relaxed">
+              <div className="rounded-lg border border-app-border bg-app-elevated/55 p-3.5">
+                <p className="font-mono text-[11px] font-semibold uppercase text-app-brand">
+                  1. Apa yang Kita Rakit di Fase Ini?
+                </p>
+                <p className="mt-1 text-app-body">{archOverview.whatWeBuild}</p>
+              </div>
+              <div className="rounded-lg border border-app-border bg-app-elevated/55 p-3.5">
+                <p className="font-mono text-[11px] font-semibold uppercase text-app-accent">
+                  2. Kenapa Arsitektur Industri Mewajibkan Ini?
+                </p>
+                <p className="mt-1 text-app-body">{archOverview.whyItMatters}</p>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto rounded-lg border border-app-border">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-app-border bg-app-elevated font-mono text-app-ink">
+                  <tr>
+                    <th className="px-3.5 py-2 font-semibold">3. Komponen yang Dibutuhkan</th>
+                    <th className="px-3.5 py-2 font-semibold">Untuk Apa Dibutuhkan?</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-app-border bg-app-surface">
+                  {archOverview.components.map((comp, idx) => (
+                    <tr key={idx}>
+                      <td className="px-3.5 py-2 align-top font-mono font-semibold text-app-brand">
+                        {comp.component}
+                      </td>
+                      <td className="px-3.5 py-2 align-top leading-relaxed text-app-body">
+                        {comp.purpose}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
+        )}
 
         {handsOnLab.prerequisites.length > 0 && (
           <div className="border-t border-app-border pt-3.5">
@@ -304,21 +306,58 @@ export function HandsOnLabWorkspace({
               <Info className="h-3.5 w-3.5" />
               3 Aturan Anti-Bingung bagi Pemula Windows
             </p>
-            <ul className="mt-2 space-y-1.5">
-              <li>
-                • <strong>Cara buka terminal di IDE:</strong> Tekan{' '}
-                <code>Ctrl + `</code> di VS Code atau <code>Alt + F12</code> di IntelliJ IDEA.
-              </li>
-              <li>
-                • <strong>Terminal &ldquo;terkunci&rdquo; saat server jalan:</strong> Biarkan hidup,
-                klik tombol <strong>+</strong> untuk membuka tab terminal baru.
-              </li>
-              <li>
-                • <strong>Pakai <code>curl.exe</code> (bukan <code>curl</code>):</strong> Di Windows
-                PowerShell 5.1, wajib tulis <code>curl.exe</code> agar tidak bentrok dengan alias{' '}
-                <code>Invoke-WebRequest</code>.
-              </li>
-            </ul>
+            {phase.id === 0 ? (
+              <ul className="mt-2 space-y-1.5">
+                <li>
+                  • <strong>Buka terminal di VS Code:</strong> Tekan <code>Ctrl + `</code> (tombol
+                  di bawah <code>Esc</code>, sebelah kiri angka <code>1</code>) atau klik menu{' '}
+                  <strong>Terminal → New Terminal</strong>.
+                </li>
+                <li>
+                  • <strong>Ketik satu baris per Enter (tanpa <code>&&</code>):</strong> Windows
+                  PowerShell bawaan menolak penggabungan perintah memakai <code>&&</code>, jadi
+                  jalankan tiap perintah di baris terpisah.
+                </li>
+                <li>
+                  • <strong>Pakai <code>npm.cmd</code> bila <code>npm</code> diblokir:</strong> Jika
+                  muncul pesan merah soal <code>npm.ps1</code> di PowerShell, cukup ganti{' '}
+                  <code>npm</code> menjadi <code>npm.cmd</code> (100% aman).
+                </li>
+              </ul>
+            ) : phase.id <= 4 ? (
+              <ul className="mt-2 space-y-1.5">
+                <li>
+                  • <strong>Buka terminal di VS Code:</strong> Tekan <code>Ctrl + `</code> (tombol
+                  di bawah <code>Esc</code>, sebelah kiri angka <code>1</code>) atau klik menu{' '}
+                  <strong>Terminal → New Terminal</strong>.
+                </li>
+                <li>
+                  • <strong>Ketik satu baris per Enter (tanpa <code>&&</code>):</strong> Windows
+                  PowerShell bawaan menolak penggabungan perintah memakai <code>&&</code>.
+                </li>
+                <li>
+                  • <strong>Pakai <code>curl.exe</code> bila menguji alamat web:</strong> Di Windows
+                  PowerShell, tambahkan <code>.exe</code> agar memakai alat pengambil halaman asli,
+                  bukan perintah bawaan lain.
+                </li>
+              </ul>
+            ) : (
+              <ul className="mt-2 space-y-1.5">
+                <li>
+                  • <strong>Cara buka terminal di editor kode (VS Code):</strong> Tekan{' '}
+                  <code>Ctrl + `</code> atau klik menu <strong>Terminal → New Terminal</strong>.
+                </li>
+                <li>
+                  • <strong>Terminal &ldquo;terkunci&rdquo; saat server jalan:</strong> Biarkan
+                  hidup, klik tombol <strong>+</strong> untuk membuka tab terminal baru.
+                </li>
+                <li>
+                  • <strong>Pakai <code>curl.exe</code> (bukan <code>curl</code>):</strong> Di
+                  Windows PowerShell 5.1, wajib tulis <code>curl.exe</code> agar tidak bentrok
+                  dengan alias <code>Invoke-WebRequest</code>.
+                </li>
+              </ul>
+            )}
           </div>
 
           {handsOnLab.troubleshooting.length > 0 && (
@@ -358,17 +397,21 @@ export function HandsOnLabWorkspace({
             let resolvedTerminalBlocks: LabTerminalBlock[] = [];
             if (hasAltTrack && useSecondary) {
               resolvedTerminalBlocks = step.alternativeTrack!.secondaryTerminalBlocks;
-            } else if (step.terminalBlocks && step.terminalBlocks.length > 0) {
-              resolvedTerminalBlocks = step.terminalBlocks;
             } else if (hasLegacyAlt && useSecondary) {
+              const secLabel = step.alternativeTerminal!.secondaryLabel.toLowerCase();
               resolvedTerminalBlocks = [
                 {
                   label: step.alternativeTerminal!.secondaryLabel,
-                  shellType: 'powershell',
+                  shellType:
+                    secLabel.includes('mac') || secLabel.includes('linux') || secLabel.includes('bash')
+                      ? 'bash'
+                      : 'powershell',
                   command: step.alternativeTerminal!.command,
                   breakdowns: step.alternativeTerminal!.breakdowns,
                 },
               ];
+            } else if (step.terminalBlocks && step.terminalBlocks.length > 0) {
+              resolvedTerminalBlocks = step.terminalBlocks;
             } else if (step.terminalCommand) {
               resolvedTerminalBlocks = [
                 {
