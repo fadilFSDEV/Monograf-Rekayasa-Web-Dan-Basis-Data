@@ -149,7 +149,7 @@ export function HomeView({ state, theme, onOpenPhase, onOpenTranscript }: HomeVi
           <h1 className="mt-10 max-w-5xl text-4xl font-semibold leading-[1.06] tracking-[-0.03em] text-app-ink sm:mt-12 sm:text-6xl lg:text-[4.25rem]">
             Rekayasa Web Full-Stack &amp; PostgreSQL{' '}
             <span className="font-editorial italic font-normal text-app-brand">dari nol</span>{' '}
-            sampai produksi.
+            sampai mahir.
           </h1>
 
           {/* Tactile Media-Style Control Bar */}
@@ -554,31 +554,9 @@ export function HomeView({ state, theme, onOpenPhase, onOpenTranscript }: HomeVi
                         >
                           <div>
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <span className="inline-flex items-center rounded-full border border-app-border-strong bg-app-canvas px-2.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-app-brand">
-                                  F{phaseCode}
-                                </span>
-                                {phase.status === 'draft' && (
-                                  <span className="rounded-full border border-dashed border-app-border-strong px-2.5 py-0.5 font-mono text-[10px] font-medium text-app-muted">
-                                    Segera hadir
-                                  </span>
-                                )}
-                                {phase.status === 'partial' && (
-                                  <span className="rounded-full border border-app-brand/30 bg-app-accent-soft px-2.5 py-0.5 font-mono text-[10px] font-medium text-app-brand">
-                                    Materi awal
-                                  </span>
-                                )}
-                                {phase.status === 'ready' && phase.edition === 'new' && (
-                                  <span className="rounded-full border border-app-success-border bg-app-success-soft px-2.5 py-0.5 font-mono text-[10px] font-medium text-app-success">
-                                    Kurikulum baru
-                                  </span>
-                                )}
-                                {phase.status === 'ready' && phase.edition === 'migrated' && (
-                                  <span className="rounded-full border border-app-border bg-app-elevated px-2.5 py-0.5 font-mono text-[10px] font-medium text-app-subtle">
-                                    Materi pindahan
-                                  </span>
-                                )}
-                              </div>
+                              <span className="inline-flex items-center rounded-full border border-app-border-strong bg-app-canvas px-2.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-app-brand">
+                                F{phaseCode}
+                              </span>
 
                               <span className="font-mono text-xs font-semibold tabular-nums text-app-ink">
                                 {score.total}
