@@ -67,11 +67,11 @@
 
   --theme-ink: #081126;
   --theme-body: #152342;
-  --theme-muted: #2E436E;
-  --theme-subtle: #1E325C;
+  --theme-muted: #132550;
+  --theme-subtle: #0D1B3E;
 
   --theme-brand: #5E8BF2;
-  --theme-accent: #1B47BA;
+  --theme-accent: #0D1B3E;
   --theme-accent-soft: rgba(94, 139, 242, 0.22);
 
   --theme-cta-bg: #081126;
@@ -264,7 +264,12 @@
 }
 
 [data-theme="ice-light"] .text-app-brand {
-  color: #1B47BA;
+  color: #0D1B3E;
+}
+
+[data-theme="ice-light"] .app-navbar {
+  background-color: rgba(175, 198, 246, 0.84);
+  border-bottom-color: rgba(15, 23, 42, 0.1);
 }
 
 [data-theme="ice-light"] .spotlight-card,

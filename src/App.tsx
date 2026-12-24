@@ -181,7 +181,7 @@ export function App() {
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-app-canvas text-app-ink antialiased">
-      <header className="sticky top-0 z-40 border-b border-app-border bg-app-canvas/75 backdrop-blur-md">
+      <header className="app-navbar sticky top-0 z-40 border-b border-app-border bg-app-canvas/75 backdrop-blur-md">
         <div className="mx-auto flex min-h-14 max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
           <button
             type="button"
