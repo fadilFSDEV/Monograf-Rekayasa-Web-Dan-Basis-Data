@@ -26,6 +26,7 @@ import {
 } from '../utils/storage';
 import type { UiThemeId } from '../utils/theme';
 import { AmbientHeroCanvas, type HeroPointerState } from '../components/AmbientHeroCanvas';
+import { ArcticSnowscapeHero } from '../components/ArcticSnowscapeHero';
 import { HeroCodePreview } from '../components/HeroCodePreview';
 import { SpotlightCard } from '../components/SpotlightCard';
 
@@ -84,11 +85,18 @@ export function HomeView({ state, theme, onOpenPhase, onOpenTranscript }: HomeVi
         onPointerLeave={handleHeroPointerLeave}
         className="relative overflow-hidden border-b border-app-border bg-app-canvas-alt"
       >
-        <AmbientHeroCanvas
-          theme={theme}
-          isPaused={isCanvasPaused}
-          pointerRef={heroPointerRef}
-        />
+        {theme === 'ice-light' ? (
+          <ArcticSnowscapeHero
+            isPaused={isCanvasPaused}
+            pointerRef={heroPointerRef}
+          />
+        ) : (
+          <AmbientHeroCanvas
+            theme={theme}
+            isPaused={isCanvasPaused}
+            pointerRef={heroPointerRef}
+          />
+        )}
 
         <div
           aria-hidden="true"

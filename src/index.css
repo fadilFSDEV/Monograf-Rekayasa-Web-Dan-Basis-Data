@@ -55,9 +55,9 @@
 
 [data-theme="ice-light"] {
   color-scheme: light;
-  --theme-canvas: #EAF0F6;
-  --theme-canvas-alt: #E6EEF8;
-  --theme-surface: #F8FAFC;
+  --theme-canvas: #EEF4FA;
+  --theme-canvas-alt: #BFD6EE;
+  --theme-surface: #F9FBFE;
   --theme-elevated: #F1F5FA;
   --theme-hover: #E2ECF5;
   --theme-border: #CFD9E6;
@@ -65,7 +65,7 @@
   --theme-border-hover: rgba(2, 132, 199, 0.45);
   --theme-rule: #CBD5E1;
 
-  --theme-ink: #0F172A;
+  --theme-ink: #0B1320;
   --theme-body: #334155;
   --theme-muted: #64748B;
   --theme-subtle: #475569;
@@ -74,7 +74,7 @@
   --theme-accent: #0369A1;
   --theme-accent-soft: #E0F2FE;
 
-  --theme-cta-bg: #0F172A;
+  --theme-cta-bg: #0B1320;
   --theme-cta-ink: #F8FAFC;
   --theme-cta-hover: #1E293B;
 
