@@ -109,22 +109,22 @@ const MID_PINES: Array<{
   opacity: number;
   swayFactor: number;
 }> = [
-  { x: 724, y: 446, scale: 0.62, opacity: 0.66, swayFactor: 0.8 },
-  { x: 758, y: 432, scale: 0.86, opacity: 0.78, swayFactor: 1.0 },
-  { x: 814, y: 422, scale: 0.58, opacity: 0.64, swayFactor: 0.75 },
-  { x: 896, y: 400, scale: 0.96, opacity: 0.84, swayFactor: 1.1 },
-  { x: 944, y: 394, scale: 0.66, opacity: 0.72, swayFactor: 0.85 },
-  { x: 1142, y: 396, scale: 1.04, opacity: 0.86, swayFactor: 1.15 },
-  { x: 1196, y: 406, scale: 0.72, opacity: 0.74, swayFactor: 0.9 },
-  { x: 1252, y: 394, scale: 1.18, opacity: 0.9, swayFactor: 1.25 },
-  { x: 1318, y: 412, scale: 0.82, opacity: 0.78, swayFactor: 0.95 },
-  { x: 1378, y: 424, scale: 1.32, opacity: 0.92, swayFactor: 1.3 },
+  { x: 724, y: 404, scale: 0.62, opacity: 0.66, swayFactor: 0.8 },
+  { x: 758, y: 390, scale: 0.86, opacity: 0.78, swayFactor: 1.0 },
+  { x: 814, y: 380, scale: 0.58, opacity: 0.64, swayFactor: 0.75 },
+  { x: 896, y: 358, scale: 0.96, opacity: 0.84, swayFactor: 1.1 },
+  { x: 944, y: 352, scale: 0.66, opacity: 0.72, swayFactor: 0.85 },
+  { x: 1142, y: 354, scale: 1.04, opacity: 0.86, swayFactor: 1.15 },
+  { x: 1196, y: 364, scale: 0.72, opacity: 0.74, swayFactor: 0.9 },
+  { x: 1252, y: 352, scale: 1.18, opacity: 0.9, swayFactor: 1.25 },
+  { x: 1318, y: 370, scale: 0.82, opacity: 0.78, swayFactor: 0.95 },
+  { x: 1378, y: 382, scale: 1.32, opacity: 0.92, swayFactor: 1.3 },
 ];
 
 const LEFT_FRAME_PINES: Array<{ x: number; y: number; scale: number; opacity: number }> = [
-  { x: 34, y: 484, scale: 0.92, opacity: 0.54 },
-  { x: 78, y: 492, scale: 0.62, opacity: 0.42 },
-  { x: 118, y: 500, scale: 0.48, opacity: 0.34 },
+  { x: 34, y: 444, scale: 0.92, opacity: 0.54 },
+  { x: 78, y: 452, scale: 0.62, opacity: 0.42 },
+  { x: 118, y: 460, scale: 0.48, opacity: 0.34 },
 ];
 
 function mapSvgToClient(
@@ -232,7 +232,7 @@ export function ArcticSnowscapeHero({
       if (carGroupRef.current) {
         carGroupRef.current.setAttribute(
           'transform',
-          `translate(${(1055 + cruiseX).toFixed(2)} ${(480 + bounceY).toFixed(2)}) rotate(${pitch.toFixed(2)})`
+          `translate(${(1045 + cruiseX).toFixed(2)} ${(392 + bounceY).toFixed(2)}) rotate(${pitch.toFixed(2)})`
         );
       }
 
@@ -313,8 +313,8 @@ export function ArcticSnowscapeHero({
           const layerOffsetY = -dy * 10;
           const wheelOffset = Math.random() > 0.42 ? 70 : -36;
           const base = mapSvgToClient(
-            1055 + cruiseX + wheelOffset,
-            504,
+            1045 + cruiseX + wheelOffset,
+            416,
             1440,
             660,
             width,
@@ -418,12 +418,12 @@ export function ArcticSnowscapeHero({
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-      {/* Layer 0: Cool Anti-Glare Winter Sky Backdrop */}
+      {/* Layer 0: Alpine Dusk Blue Sky Backdrop */}
       <div
         className="absolute inset-0"
         style={{
           backgroundImage:
-            'radial-gradient(ellipse 46% 36% at 86% 62%, rgba(254, 240, 138, 0.28) 0%, rgba(253, 230, 138, 0.08) 46%, transparent 74%), linear-gradient(180deg, #9BBCE0 0%, #B2CEE9 34%, #D8E8F6 74%, #E8F1FA 100%)',
+            'radial-gradient(ellipse 46% 36% at 86% 52%, rgba(254, 240, 138, 0.28) 0%, rgba(253, 230, 138, 0.08) 46%, transparent 74%), linear-gradient(180deg, #688FE9 0%, #7C9FF0 34%, #A5BEF5 74%, #B9CEF8 100%)',
         }}
       />
 
@@ -442,14 +442,14 @@ export function ArcticSnowscapeHero({
         >
           <defs>
             <linearGradient id="snowDomeFar" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#EFF5FB" />
-              <stop offset="48%" stopColor="#D7E6F5" />
-              <stop offset="100%" stopColor="#BFD5EC" />
+              <stop offset="0%" stopColor="#DCE7FA" />
+              <stop offset="50%" stopColor="#B8CDF6" />
+              <stop offset="100%" stopColor="#94B0EE" />
             </linearGradient>
             <radialGradient id="snowDomeHighlight" cx="46%" cy="22%" r="58%">
-              <stop offset="0%" stopColor="#F8FBFF" stopOpacity="0.88" />
-              <stop offset="55%" stopColor="#DCEBF8" stopOpacity="0.34" />
-              <stop offset="100%" stopColor="#B8D0E8" stopOpacity="0" />
+              <stop offset="0%" stopColor="#E6EEFC" stopOpacity="0.68" />
+              <stop offset="55%" stopColor="#B8CDF6" stopOpacity="0.30" />
+              <stop offset="100%" stopColor="#8CA9EC" stopOpacity="0" />
             </radialGradient>
             <g id="far-organic-pine">
               <path
@@ -500,11 +500,11 @@ export function ArcticSnowscapeHero({
         >
           <defs>
             <linearGradient id="snowHillMid" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#F6FAFE" />
-              <stop offset="52%" stopColor="#E4EFFA" />
-              <stop offset="100%" stopColor="#C8DDF1" />
+              <stop offset="0%" stopColor="#D8E4FA" />
+              <stop offset="52%" stopColor="#B9CEF6" />
+              <stop offset="100%" stopColor="#94B0EE" />
             </linearGradient>
-            <radialGradient id="midWarmRim" cx="84%" cy="60%" r="28%">
+            <radialGradient id="midWarmRim" cx="84%" cy="54%" r="28%">
               <stop offset="0%" stopColor="#FEF08A" stopOpacity="0.34" />
               <stop offset="50%" stopColor="#FDE68A" stopOpacity="0.10" />
               <stop offset="100%" stopColor="#FDE68A" stopOpacity="0" />
@@ -554,18 +554,18 @@ export function ArcticSnowscapeHero({
           </defs>
 
           {/* Warm golden glow peeking softly between right pines */}
-          <ellipse cx="1210" cy="410" rx="220" ry="110" fill="url(#midWarmRim)" />
+          <ellipse cx="1210" cy="368" rx="220" ry="110" fill="url(#midWarmRim)" />
 
           {/* Smooth curved snow hill backdrop */}
           <path
-            d="M-50 492 C140 462, 320 512, 540 486 C760 460, 880 398, 1068 394 C1228 390, 1344 428, 1490 388 L1490 660 L-50 660 Z"
+            d="M-50 452 C140 422, 320 472, 540 446 C760 420, 880 356, 1068 352 C1228 348, 1344 388, 1490 348 L1490 660 L-50 660 Z"
             fill="url(#snowHillMid)"
           />
           {/* Curved hollow shadow */}
           <path
-            d="M520 508 C710 472, 850 434, 1068 430 C1232 426, 1352 466, 1490 434 L1490 660 L520 660 Z"
-            fill="#BFD5EC"
-            opacity="0.45"
+            d="M520 468 C710 432, 850 392, 1068 388 C1232 384, 1352 426, 1490 394 L1490 660 L520 660 Z"
+            fill="#8CA9EC"
+            opacity="0.36"
           />
 
           {/* Organic clustered pines (gentle breeze sway) */}
@@ -606,9 +606,9 @@ export function ArcticSnowscapeHero({
         >
           <defs>
             <linearGradient id="snowRoadGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#F5F9FE" />
-              <stop offset="56%" stopColor="#E4EFFA" />
-              <stop offset="100%" stopColor="#D3E4F4" />
+              <stop offset="0%" stopColor="#CEDBF8" />
+              <stop offset="48%" stopColor="#ACC3F2" />
+              <stop offset="100%" stopColor="#8CA9EC" />
             </linearGradient>
             <linearGradient id="carBodyRed" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#EF4444" />
@@ -648,31 +648,31 @@ export function ArcticSnowscapeHero({
             </filter>
           </defs>
 
-          {/* Curved snowy road bank */}
+          {/* Curved snowy road bank (lifted cleanly above control bar) */}
           <path
-            d="M-50 518 C220 538, 490 502, 780 494 C1030 486, 1260 478, 1490 498 L1490 660 L-50 660 Z"
+            d="M-50 442 C220 462, 490 426, 780 416 C1030 408, 1260 400, 1490 420 L1490 660 L-50 660 Z"
             fill="url(#snowRoadGrad)"
           />
           {/* Subtle sculpted tire track contours */}
           <path
-            d="M420 520 C700 508, 980 502, 1340 510"
+            d="M420 434 C700 422, 980 416, 1340 424"
             fill="none"
-            stroke="#C4D9EE"
+            stroke="#8CA9EC"
             strokeWidth="6"
-            strokeLinecap="round"
-            opacity="0.46"
-          />
-          <path
-            d="M540 529 C790 518, 1040 514, 1420 522"
-            fill="none"
-            stroke="#CFE0F2"
-            strokeWidth="4"
             strokeLinecap="round"
             opacity="0.42"
           />
+          <path
+            d="M540 443 C790 432, 1040 428, 1420 436"
+            fill="none"
+            stroke="#9EB7EE"
+            strokeWidth="4"
+            strokeLinecap="round"
+            opacity="0.40"
+          />
 
-          {/* Animated Classic Rounded Red Car (facing left) */}
-          <g ref={carGroupRef} transform="translate(1055 480)">
+          {/* Animated Classic Rounded Red Car (facing left, above control bar) */}
+          <g ref={carGroupRef} transform="translate(1045 392)">
             {/* Ground snow contact shadow */}
             <ellipse cx="4" cy="30" rx="108" ry="12" fill="url(#carGroundShadow)" />
 
@@ -833,7 +833,7 @@ export function ArcticSnowscapeHero({
         </svg>
       </div>
 
-      {/* Layer 4: Foreground Soft Snow Drift Bank */}
+      {/* Layer 4: Foreground Soft Snow Drift Bank (fades smoothly to #8CA9EC) */}
       <div
         ref={layer4Ref}
         className="absolute -inset-x-[3%] -inset-y-[2%] will-change-transform"
@@ -845,18 +845,18 @@ export function ArcticSnowscapeHero({
         >
           <defs>
             <linearGradient id="snowForeBank" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#F7FAFE" />
-              <stop offset="68%" stopColor="#F1F6FC" />
-              <stop offset="100%" stopColor="#EEF4FA" />
+              <stop offset="0%" stopColor="#CEDBF8" />
+              <stop offset="46%" stopColor="#A8C0F2" />
+              <stop offset="100%" stopColor="#8CA9EC" />
             </linearGradient>
           </defs>
           <path
-            d="M-50 548 C240 520, 520 568, 860 540 C1120 518, 1300 540, 1490 524 L1490 660 L-50 660 Z"
-            fill="#D4E4F4"
-            opacity="0.62"
+            d="M-50 480 C240 452, 520 498, 860 472 C1120 450, 1300 472, 1490 458 L1490 660 L-50 660 Z"
+            fill="#9BB5F0"
+            opacity="0.54"
           />
           <path
-            d="M-50 562 C280 532, 580 578, 920 550 C1160 530, 1330 550, 1490 538 L1490 660 L-50 660 Z"
+            d="M-50 494 C280 464, 580 510, 920 482 C1160 462, 1330 484, 1490 470 L1490 660 L-50 660 Z"
             fill="url(#snowForeBank)"
           />
         </svg>
@@ -867,19 +867,19 @@ export function ArcticSnowscapeHero({
         className="absolute inset-0"
         style={{
           backgroundImage:
-            'linear-gradient(95deg, rgba(216, 232, 246, 0.62) 0%, rgba(226, 238, 250, 0.30) 44%, transparent 68%)',
+            'linear-gradient(95deg, rgba(140, 169, 236, 0.56) 0%, rgba(165, 190, 245, 0.28) 44%, transparent 68%)',
         }}
       />
 
       {/* Foreground Snowfall + Tire Snow Spray Canvas */}
       <canvas ref={fgCanvasRef} className="absolute inset-0 h-full w-full" />
 
-      {/* Seamless Bottom Transition into #EEF4FA Metrics Strip */}
+      {/* Seamless Bottom Transition into #8CA9EC Dusk Canvas */}
       <div
-        className="absolute inset-x-0 bottom-0 h-24"
+        className="absolute inset-x-0 bottom-0 h-32"
         style={{
           backgroundImage:
-            'linear-gradient(to top, #EEF4FA 0%, rgba(238, 244, 250, 0.78) 34%, rgba(238, 244, 250, 0) 100%)',
+            'linear-gradient(to top, #8CA9EC 0%, rgba(140, 169, 236, 0.90) 36%, rgba(140, 169, 236, 0) 100%)',
         }}
       />
     </div>
