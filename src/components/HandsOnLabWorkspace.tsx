@@ -191,7 +191,7 @@ export function HandsOnLabWorkspace({
               <Laptop className="h-3.5 w-3.5" />
               Praktik Mandiri dari Nol di Laptop Anda · Bobot {SCORE_WEIGHTS.lab} Poin
             </p>
-            <h2 className="mt-1 font-serif text-2xl font-semibold text-app-ink">
+            <h2 className="mt-1 text-2xl font-bold tracking-tight text-app-ink">
               {handsOnLab.title}
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-app-muted">{handsOnLab.subtitle}</p>
@@ -204,9 +204,9 @@ export function HandsOnLabWorkspace({
                 {completedCount}/{totalSteps} ({percent}%)
               </span>
             </div>
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-sm bg-app-border-strong">
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-app-elevated">
               <div
-                className="h-full bg-[#047857] transition-all"
+                className="h-full rounded-full bg-app-brand transition-all"
                 style={{ width: `${percent}%` }}
               />
             </div>
@@ -450,7 +450,7 @@ export function HandsOnLabWorkspace({
                       Langkah Praktik {String(index + 1).padStart(2, '0')} dari{' '}
                       {String(totalSteps).padStart(2, '0')}
                     </p>
-                    <h3 className="mt-0.5 font-serif text-xl font-semibold text-app-ink">
+                    <h3 className="mt-0.5 text-xl font-bold tracking-tight text-app-ink">
                       {step.title}
                     </h3>
                   </div>
@@ -543,7 +543,7 @@ export function HandsOnLabWorkspace({
                         <span className="inline-flex items-center gap-1.5 font-semibold">
                           <Terminal
                             className={`h-3.5 w-3.5 ${
-                              isPsql ? 'text-emerald-400' : 'text-[#FBBF24]'
+                              isPsql ? 'text-emerald-400' : 'text-sky-400'
                             }`}
                           />
                           {block.label}
@@ -574,8 +574,8 @@ export function HandsOnLabWorkspace({
                       )}
 
                       <pre
-                        className={`overflow-x-auto p-3.5 font-mono text-xs leading-6 ${
-                          isPsql ? 'text-emerald-200' : 'text-[#FDE68A]'
+                        className={`devdocs-scroll overflow-x-auto p-3.5 font-mono text-xs leading-6 ${
+                          isPsql ? 'text-emerald-200' : 'text-sky-200'
                         }`}
                       >
                         <code>{block.command}</code>
@@ -589,10 +589,10 @@ export function HandsOnLabWorkspace({
                           <ul className="mt-2 space-y-1.5 text-xs">
                             {breakdowns.map((item, bIdx) => (
                               <li key={bIdx} className="flex flex-col gap-0.5 sm:flex-row sm:gap-2.5">
-                                <code className="shrink-0 font-mono text-[11px] font-semibold text-[#FDE68A]">
+                                <code className="shrink-0 font-mono text-[11px] font-semibold text-sky-300">
                                   {item.command}
                                 </code>
-                                <span className="leading-relaxed text-[#CBD5E1]">
+                                <span className="leading-relaxed text-slate-300">
                                   — {item.meaning}
                                 </span>
                               </li>

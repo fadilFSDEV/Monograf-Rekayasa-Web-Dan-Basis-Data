@@ -80,15 +80,15 @@ export function GradebookView({
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-app-border pb-4">
         <button
           type="button"
           onClick={onBackHome}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-app-muted hover:text-app-brand"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-app-muted transition-colors hover:text-app-brand"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Kembali ke Daftar Fase
+          Kembali ke Beranda
         </button>
         <span className="font-mono text-xs text-app-muted">
           Penyimpanan Lokal Browser (Auto-Save)
@@ -96,10 +96,10 @@ export function GradebookView({
       </div>
 
       <header className="mt-8 pb-6">
-        <p className="font-mono text-xs uppercase tracking-wider text-app-accent">
+        <p className="font-mono text-xs font-medium uppercase tracking-wider text-app-brand">
           Transkrip Penguasaan · {CURRICULUM_BLOCKS.length} Blok Kurikulum TokoKarsa POS
         </p>
-        <h1 className="mt-2 font-serif text-3xl font-semibold text-app-ink sm:text-4xl">
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-app-ink sm:text-4xl">
           Laporan Progres {TOTAL_PHASES} Fase ({TOTAL_SUBMODULES} Sub-Modul) &amp; Praktik Laptop
         </h1>
       </header>
@@ -144,7 +144,7 @@ export function GradebookView({
       </section>
 
       <section className="mt-10">
-        <h2 className="font-serif text-xl font-semibold text-app-ink">
+        <h2 className="text-xl font-bold tracking-tight text-app-ink">
           Ringkasan Progres per Blok
         </h2>
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -163,12 +163,12 @@ export function GradebookView({
                     {summary.averageScore}/100 ({tier.code})
                   </span>
                 </div>
-                <p className="mt-1 font-serif text-base font-semibold text-app-ink">
+                <p className="mt-1 text-base font-bold text-app-ink">
                   {summary.block.title}
                 </p>
                 <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-app-elevated">
                   <div
-                    className="h-full rounded-full bg-app-primary transition-all"
+                    className="h-full rounded-full bg-app-brand transition-all"
                     style={{ width: `${summary.averageScore}%` }}
                   />
                 </div>
@@ -190,7 +190,7 @@ export function GradebookView({
       </section>
 
       <section className="mt-10">
-        <h2 className="font-serif text-xl font-semibold text-app-ink">
+        <h2 className="text-xl font-bold tracking-tight text-app-ink">
           Rincian Skor, Sub-Modul &amp; Praktik Laptop per Blok &amp; Fase
         </h2>
         <div className="app-card-shadow mt-4 overflow-x-auto rounded-xl border border-app-border bg-app-surface">
@@ -350,7 +350,7 @@ export function GradebookView({
             <p className="font-mono text-xs uppercase tracking-wider text-app-accent">
               Cadangan Data Lokal (JSON)
             </p>
-            <h3 className="mt-1 font-serif text-lg font-semibold text-app-ink">
+            <h3 className="mt-1 text-lg font-bold tracking-tight text-app-ink">
               Ekspor &amp; Impor Progres Belajar Anda
             </h3>
             <p className="mt-1 text-xs leading-relaxed text-app-body">

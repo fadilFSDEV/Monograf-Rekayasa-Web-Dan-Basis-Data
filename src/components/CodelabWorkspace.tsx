@@ -4,6 +4,7 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  Copy,
   Eye,
   Lightbulb,
   Play,
@@ -48,6 +49,7 @@ export function CodelabWorkspace({
   );
   const [checkedScratch, setCheckedScratch] = useState(progress.scratch.passed);
   const [showSolution, setShowSolution] = useState(false);
+  const [copiedSolution, setCopiedSolution] = useState(false);
   const [activeStepNumber, setActiveStepNumber] = useState<number>(1);
   const [revealedTipSteps, setRevealedTipSteps] = useState<Record<number, boolean>>({});
   const [sandboxResult, setSandboxResult] = useState<SandboxRunResult | null>(null);
@@ -162,6 +164,16 @@ export function CodelabWorkspace({
     setIsRunningSandbox(false);
   };
 
+  const handleCopySolution = async () => {
+    try {
+      await navigator.clipboard.writeText(phase.scratchMission.solutionCode);
+      setCopiedSolution(true);
+      window.setTimeout(() => setCopiedSolution(false), 1800);
+    } catch {
+      // Ignore clipboard errors
+    }
+  };
+
   if (mode === 'challenge') {
     return (
       <div className="space-y-8">
@@ -170,7 +182,7 @@ export function CodelabWorkspace({
             <p className="font-mono text-xs uppercase tracking-wider text-app-accent">
               Tantangan Kode · Bobot 15 Poin
             </p>
-            <h2 className="mt-1 font-serif text-2xl font-semibold text-app-ink">
+            <h2 className="mt-1 text-2xl font-bold tracking-tight text-app-ink">
               {phase.challenge.title}
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-app-muted">
@@ -197,7 +209,7 @@ export function CodelabWorkspace({
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-md border border-app-code-border">
+        <div className="overflow-hidden rounded-xl border border-app-code-border">
           <div className="flex items-center justify-between border-b border-app-code-border bg-app-code-bar px-4 py-2.5 font-mono text-xs text-app-code-ink">
             <span>{phase.challenge.fileName}</span>
             <span className="uppercase text-app-code-muted">{phase.challenge.language}</span>
@@ -343,7 +355,7 @@ export function CodelabWorkspace({
           <p className="font-mono text-xs uppercase tracking-wider text-app-accent">
             {phase.scratchMission.milestoneName} · Bobot 20 Poin
           </p>
-          <h2 className="mt-1 font-serif text-2xl font-semibold text-app-ink">
+          <h2 className="mt-1 text-2xl font-bold tracking-tight text-app-ink">
             {phase.scratchMission.title}
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-app-muted">
@@ -616,21 +628,40 @@ export function CodelabWorkspace({
           )}
 
           {showSolution && (
-            <div className="overflow-hidden rounded-md border border-app-border">
-              <div className="flex items-center justify-between border-b border-app-border bg-app-elevated px-4 py-2 font-mono text-xs text-app-brand">
+            <div className="overflow-hidden rounded-xl border border-app-border">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-app-border bg-app-elevated/80 px-4 py-2 font-mono text-xs text-app-brand">
                 <span>Contoh Solusi Referensi ({phase.scratchMission.fileName})</span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setScratchCode(phase.scratchMission.solutionCode);
-                    setCheckedScratch(false);
-                  }}
-                  className="underline hover:text-app-accent"
-                >
-                  Salin ke Editor
-                </button>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={handleCopySolution}
+                    className="inline-flex items-center gap-1 rounded-full border border-app-border-strong bg-app-surface px-2.5 py-0.5 text-[11px] text-app-body transition-colors hover:border-app-brand/50 hover:text-app-brand"
+                  >
+                    {copiedSolution ? (
+                      <>
+                        <Check className="h-3 w-3 text-app-success" />
+                        Tersalin
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3 w-3" />
+                        Copy
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setScratchCode(phase.scratchMission.solutionCode);
+                      setCheckedScratch(false);
+                    }}
+                    className="underline hover:text-app-accent"
+                  >
+                    Salin ke Editor
+                  </button>
+                </div>
               </div>
-              <pre className="overflow-x-auto bg-app-code-bg p-4 font-mono text-xs leading-relaxed text-app-code-ink">
+              <pre className="devdocs-scroll overflow-x-auto bg-app-code-bg p-4 font-mono text-xs leading-relaxed text-app-code-ink">
                 <code>{phase.scratchMission.solutionCode}</code>
               </pre>
             </div>

@@ -103,9 +103,12 @@ export function CodeEditorBox({
   };
 
   return (
-    <div className="overflow-hidden rounded-md border border-app-code-border">
+    <div className="overflow-hidden rounded-xl border border-app-code-border transition-colors focus-within:border-app-brand/60 focus-within:ring-1 focus-within:ring-app-brand/25">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-app-code-border bg-app-code-bar px-4 py-2 font-mono text-xs text-app-code-ink">
-        <span>{fileName}</span>
+        <span className="inline-flex items-center gap-2">
+          <span className="h-2 w-2 rounded-full bg-app-brand/80" />
+          <span>{fileName}</span>
+        </span>
         <span className="text-[11px] text-app-code-muted">{subtitle}</span>
       </div>
 
@@ -113,7 +116,7 @@ export function CodeEditorBox({
         <div
           ref={gutterRef}
           aria-hidden="true"
-          className="w-11 shrink-0 select-none overflow-hidden border-r border-app-code-border bg-app-code-bar py-4 pr-2.5 text-right text-app-code-muted"
+          className="w-11 shrink-0 select-none overflow-hidden border-r border-app-code-border bg-app-code-bar/80 py-4 pr-2.5 text-right text-slate-600 tabular-nums"
           style={{ maxHeight: `${rows * 1.5 + 2}rem` }}
         >
           {lines.map((_, idx) => (
@@ -138,15 +141,15 @@ export function CodeEditorBox({
           wrap="off"
           rows={rows}
           aria-label={`Editor kode ${fileName}`}
-          className="block w-full resize-y overflow-x-auto bg-transparent p-4 font-mono text-xs leading-6 text-[#E5E7EB] outline-none"
+          className="devdocs-scroll block w-full resize-y overflow-x-auto bg-transparent p-4 font-mono text-xs leading-6 text-slate-200 outline-none"
         />
       </div>
 
       <div className="flex items-center justify-between border-t border-app-code-border bg-app-code-bar px-4 py-1.5 font-mono text-[11px] text-app-code-muted">
-        <span>
+        <span className="tabular-nums">
           Baris {cursorInfo.line}, Kolom {cursorInfo.col}
         </span>
-        <span>{lines.length} baris</span>
+        <span className="tabular-nums">{lines.length} baris</span>
       </div>
     </div>
   );

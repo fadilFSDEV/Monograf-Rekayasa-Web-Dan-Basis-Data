@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  Check,
   CheckCircle2,
   Circle,
   Code2,
+  Copy,
   Eye,
   Lightbulb,
   Lock,
@@ -68,6 +70,7 @@ export function SubmoduleExercises({
   const [runResult, setRunResult] = useState<PracticeRunResult | null>(null);
   const [revealedHintsCount, setRevealedHintsCount] = useState(0);
   const [showSolution, setShowSolution] = useState(false);
+  const [copiedSolution, setCopiedSolution] = useState(false);
   const runRequestIdRef = useRef(0);
 
   useEffect(() => {
@@ -82,6 +85,7 @@ export function SubmoduleExercises({
     setRunResult(null);
     setRevealedHintsCount(0);
     setShowSolution(false);
+    setCopiedSolution(false);
     setIsRunning(false);
     // Hanya reset saat berpindah sub-modul atau latihan agar ketikan aktif tidak terhapus saat auto-save
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -153,21 +157,33 @@ export function SubmoduleExercises({
         ? `Petunjuk berikutnya (${revealedHintsCount}/${activeExercise.hints.length})`
         : 'Sembunyikan petunjuk';
 
+  const handleCopySolution = async () => {
+    try {
+      await navigator.clipboard.writeText(activeExercise.solution);
+      setCopiedSolution(true);
+      window.setTimeout(() => setCopiedSolution(false), 1800);
+    } catch {
+      // Ignore clipboard errors
+    }
+  };
+
   return (
-    <section className="rounded-lg border border-app-border-strong bg-app-surface p-5 space-y-5">
+    <section className="space-y-5 rounded-xl border border-app-brand/25 bg-app-surface/90 p-5">
       <div className="space-y-3 border-b border-app-border pb-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-xs font-semibold text-app-ink">
-            <Code2 className="h-4 w-4 text-app-accent" />
+            <span className="flex h-6 w-6 items-center justify-center rounded-md border border-app-brand/30 bg-app-brand/10 text-app-brand">
+              <Code2 className="h-3.5 w-3.5" />
+            </span>
             <span>Latihan Praktik · Sub-Modul {submoduleCode}</span>
           </div>
-          <span className="font-mono text-xs tabular-nums text-app-brand">
+          <span className="font-mono text-xs font-semibold tabular-nums text-app-brand">
             {passedCount}/{exercises.length} selesai ({scorePercent}%)
           </span>
         </div>
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-app-elevated">
           <div
-            className="h-full rounded-full bg-app-success transition-all"
+            className="h-full rounded-full bg-app-brand transition-all"
             style={{ width: `${scorePercent}%` }}
           />
         </div>
@@ -236,7 +252,7 @@ export function SubmoduleExercises({
       <div className="space-y-4 border-t border-app-border pt-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h3 className="font-serif text-lg font-semibold text-app-ink">
+            <h3 className="text-lg font-bold tracking-tight text-app-ink">
               {activeExercise.title}
             </h3>
             <div className="mt-1.5 flex flex-wrap items-center gap-2 font-mono text-[11px]">
@@ -482,24 +498,43 @@ export function SubmoduleExercises({
         )}
 
         {showSolution && canRevealSolution && (
-          <div className="overflow-hidden rounded-md border border-app-border">
-            <div className="flex items-center justify-between border-b border-app-border bg-app-elevated px-4 py-2 font-mono text-xs text-app-brand">
+          <div className="overflow-hidden rounded-xl border border-app-border">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-app-border bg-app-elevated/80 px-4 py-2 font-mono text-xs text-app-brand">
               <span>
                 Contoh Solusi (
                 {isConceptFillBlank ? `Latihan ${activeExercise.id}` : `${activeExercise.id}.js`})
               </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setCode(activeExercise.solution);
-                  setRunResult(null);
-                }}
-                className="underline hover:text-app-accent"
-              >
-                Salin ke Editor
-              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleCopySolution}
+                  className="inline-flex items-center gap-1 rounded-full border border-app-border-strong bg-app-surface px-2.5 py-0.5 text-[11px] text-app-body transition-colors hover:border-app-brand/50 hover:text-app-brand"
+                >
+                  {copiedSolution ? (
+                    <>
+                      <Check className="h-3 w-3 text-app-success" />
+                      Tersalin
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3 w-3" />
+                      Copy
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCode(activeExercise.solution);
+                    setRunResult(null);
+                  }}
+                  className="underline hover:text-app-accent"
+                >
+                  Salin ke Editor
+                </button>
+              </div>
             </div>
-            <pre className="overflow-x-auto bg-app-code-bg p-4 font-mono text-xs leading-relaxed text-app-code-ink">
+            <pre className="devdocs-scroll overflow-x-auto bg-app-code-bg p-4 font-mono text-xs leading-relaxed text-app-code-ink">
               <code>{activeExercise.solution}</code>
             </pre>
           </div>

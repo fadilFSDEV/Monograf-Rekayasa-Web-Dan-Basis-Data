@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Palette } from 'lucide-react';
+import { Palette, Terminal } from 'lucide-react';
 import {
   getCachedPhase,
   getDefaultSubmoduleId,
@@ -177,53 +177,65 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen text-app-ink antialiased">
-      <header className="sticky top-0 z-30 border-b border-app-border bg-app-canvas/95 backdrop-blur-sm">
-        <div className="mx-auto flex min-h-14 max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-2 sm:px-8">
+    <div className="relative min-h-screen overflow-x-clip bg-app-canvas text-app-ink antialiased">
+      <div
+        aria-hidden="true"
+        className="devdocs-backdrop-glow pointer-events-none fixed inset-x-0 top-0 z-0 h-[560px]"
+      />
+
+      <header className="sticky top-0 z-40 border-b border-app-border bg-app-canvas/80 backdrop-blur-md">
+        <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
           <button
             type="button"
             onClick={() => setView('home')}
-            className="group flex items-baseline gap-2.5 text-left"
+            className="group flex items-center gap-2.5 text-left"
           >
-            <span className="font-serif text-base font-semibold tracking-tight text-app-ink transition-colors group-hover:text-app-accent sm:text-lg">
-              Catatan Web &amp; DB
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-app-brand/30 bg-app-brand/10 text-app-brand transition-all group-hover:border-app-brand/60 group-hover:bg-app-brand/15">
+              <Terminal className="h-4 w-4" />
             </span>
-            <span className="hidden font-mono text-[11px] text-app-muted sm:inline">
-              TokoKarsa POS
+            <span className="flex items-center gap-2">
+              <span className="text-sm font-bold tracking-tight text-app-ink transition-colors group-hover:text-app-brand sm:text-base">
+                TokoKarsa POS
+              </span>
+              <span className="hidden rounded-full border border-app-border bg-app-surface px-2 py-0.5 font-mono text-[10px] font-medium text-app-brand sm:inline-flex">
+                Dev-Docs
+              </span>
             </span>
           </button>
 
-          <nav aria-label="Navigasi Utama" className="flex items-center gap-1">
-            {(
-              [
-                ['home', 'Daftar Fase'],
-                ['workspace', 'Belajar'],
-                ['transcript', 'Progres'],
-              ] as const
-            ).map(([id, label]) => {
-              const active = view === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setView(id)}
-                  className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
-                    active
-                      ? 'bg-app-elevated text-app-ink'
-                      : 'text-app-muted hover:text-app-ink'
-                  }`}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </nav>
+          <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+            <nav aria-label="Navigasi Utama" className="flex items-center gap-1">
+              {(
+                [
+                  ['home', 'Beranda'],
+                  ['workspace', 'Materi'],
+                  ['transcript', 'Progres/Transkrip'],
+                ] as const
+              ).map(([id, label]) => {
+                const active = view === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setView(id)}
+                    className={`rounded-full px-3 py-1.5 text-xs font-medium transition-all sm:text-sm ${
+                      active
+                        ? 'bg-app-brand/12 text-app-brand ring-1 ring-app-brand/30'
+                        : 'text-app-muted hover:bg-app-hover/70 hover:text-app-ink'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </nav>
 
-          <div className="flex items-center gap-2.5">
+            <div className="hidden h-5 w-px bg-app-border md:block" />
+
             <div
               role="group"
               aria-label="Pilih Tema Tampilan"
-              className="flex items-center gap-1 rounded-lg border border-app-border bg-app-elevated/80 p-1"
+              className="flex items-center gap-0.5 rounded-full border border-app-border bg-app-surface/90 p-1"
             >
               <Palette className="ml-1.5 hidden h-3.5 w-3.5 text-app-muted sm:inline" />
               {UI_THEMES.map((option) => {
@@ -234,9 +246,9 @@ export function App() {
                     type="button"
                     onClick={() => setTheme(option.id)}
                     title={`Tema ${option.label}`}
-                    className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[11px] transition-all ${
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 font-mono text-[10px] transition-all ${
                       isSelected
-                        ? 'bg-app-surface font-semibold text-app-ink ring-1 ring-app-border-strong'
+                        ? 'bg-app-elevated font-semibold text-app-ink ring-1 ring-app-border-strong'
                         : 'text-app-muted hover:text-app-ink'
                     }`}
                   >
@@ -244,7 +256,7 @@ export function App() {
                       className="h-2 w-2 rounded-full"
                       style={{ backgroundColor: option.swatch }}
                     />
-                    <span>{option.label}</span>
+                    <span className="hidden sm:inline">{option.label}</span>
                   </button>
                 );
               })}
@@ -255,7 +267,7 @@ export function App() {
               onClick={() =>
                 openPhase(state.activePhaseId, state.activeTab, state.activeSubmoduleId)
               }
-              className="hidden rounded-lg bg-app-primary px-3 py-1.5 font-mono text-xs font-semibold text-white transition-colors hover:bg-app-primary-hover md:inline-flex"
+              className="hidden rounded-full border border-app-brand/35 bg-app-brand/10 px-3 py-1.5 font-mono text-xs font-semibold text-app-brand transition-all hover:bg-app-brand/20 lg:inline-flex"
             >
               Fase {String(state.activePhaseId).padStart(2, '0')}
             </button>
@@ -263,7 +275,7 @@ export function App() {
         </div>
       </header>
 
-      <main>
+      <main className="relative z-10">
         {view === 'home' && (
           <HomeView
             state={state}
@@ -343,13 +355,13 @@ export function App() {
         )}
       </main>
 
-      <footer className="mt-16 border-t border-app-border">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-xs text-app-muted sm:px-8">
+      <footer className="relative z-10 mt-20 border-t border-app-border">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-xs text-app-muted sm:px-6 lg:px-8">
           <p>
-            Catatan belajar pribadi · {TOTAL_PHASES} fase, {TOTAL_SUBMODULES} sub-modul · Studi
-            kasus TokoKarsa POS
+            TokoKarsa POS Dev-Docs · {TOTAL_PHASES} fase, {TOTAL_SUBMODULES} sub-modul · Rekayasa
+            Web &amp; PostgreSQL
           </p>
-          <p className="font-mono text-[11px]">Tersimpan otomatis di browser ini</p>
+          <p className="font-mono text-[11px]">Progres tersimpan otomatis di browser ini</p>
         </div>
       </footer>
     </div>

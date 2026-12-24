@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Check, RotateCcw } from 'lucide-react';
+import { ArrowRight, Check, Copy, RotateCcw } from 'lucide-react';
 import type { PhaseModule, PhaseProgress } from '../types';
 import { SCORE_WEIGHTS } from '../utils/storage';
 
@@ -22,6 +22,17 @@ export function QuizWorkspace({
 }: QuizWorkspaceProps) {
   const [selected, setSelected] = useState<Record<string, number>>(progress.quiz.lastAnswers);
   const [submitted, setSubmitted] = useState<boolean>(progress.quiz.completed);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const handleCopySnippet = async (id: string, snippet: string) => {
+    try {
+      await navigator.clipboard.writeText(snippet);
+      setCopiedId(id);
+      window.setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 1800);
+    } catch {
+      // Ignore clipboard errors
+    }
+  };
 
   useEffect(() => {
     setSelected(progress.quiz.lastAnswers);
@@ -51,7 +62,7 @@ export function QuizWorkspace({
           <p className="font-mono text-xs uppercase tracking-wider text-app-accent">
             Kuis Diagnostik · Bobot {SCORE_WEIGHTS.quiz} Poin
           </p>
-          <h2 className="mt-1 font-serif text-2xl font-semibold text-app-ink">
+          <h2 className="mt-1 text-2xl font-bold tracking-tight text-app-ink">
             Evaluasi Pemahaman Sistem Fase {String(phase.id).padStart(2, '0')}
           </h2>
           <p className="mt-1 text-sm text-app-muted">
@@ -60,12 +71,12 @@ export function QuizWorkspace({
         </div>
 
         {submitted && (
-          <div className="flex flex-wrap items-center justify-between gap-4 border-y-2 border-app-brand bg-app-elevated px-5 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-app-brand/35 bg-app-brand/[0.07] px-5 py-4">
             <div>
               <p className="font-mono text-xs uppercase tracking-wider text-app-muted">
                 Hasil Evaluasi Terakhir · Skor Terbaik: {Math.max(progress.quiz.bestScore, currentScore)}%
               </p>
-              <p className="mt-1 font-serif text-xl font-semibold text-app-brand">
+              <p className="mt-1 text-xl font-bold text-app-brand">
                 {correctCount} dari {totalQuestions} Benar ({currentScore}%)
               </p>
             </div>
@@ -105,9 +116,30 @@ export function QuizWorkspace({
                 </div>
 
                 {q.codeSnippet && (
-                  <pre className="mt-3 overflow-x-auto rounded-md border border-app-code-border bg-app-code-bg p-3.5 font-mono text-xs leading-relaxed text-app-code-ink">
-                    <code>{q.codeSnippet}</code>
-                  </pre>
+                  <div className="mt-3 overflow-hidden rounded-xl border border-app-code-border bg-app-code-bg">
+                    <div className="flex items-center justify-end border-b border-app-code-border bg-app-code-bar px-3 py-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleCopySnippet(q.id, q.codeSnippet ?? '')}
+                        className="inline-flex items-center gap-1 rounded-full border border-app-code-border px-2.5 py-0.5 font-mono text-[10.5px] text-app-code-muted transition-colors hover:border-app-brand/50 hover:text-app-brand"
+                      >
+                        {copiedId === q.id ? (
+                          <>
+                            <Check className="h-3 w-3 text-app-success" />
+                            Tersalin
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3 w-3" />
+                            Copy
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <pre className="devdocs-scroll overflow-x-auto p-3.5 font-mono text-xs leading-relaxed text-app-code-ink">
+                      <code>{q.codeSnippet}</code>
+                    </pre>
+                  </div>
                 )}
 
                 <div className="mt-4 space-y-2 pl-7">
@@ -186,7 +218,7 @@ export function QuizWorkspace({
             <p className="font-mono text-xs uppercase tracking-wider text-app-accent">
               Catatan Belajar Pribadi · Fase {String(phase.id).padStart(2, '0')}
             </p>
-            <h3 className="mt-1 font-serif text-xl font-semibold text-app-ink">
+            <h3 className="mt-1 text-xl font-bold tracking-tight text-app-ink">
               Ringkasan & Pertanyaan Lanjutan Anda
             </h3>
           </div>
