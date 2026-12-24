@@ -104,8 +104,8 @@ export function HomeView({ state, theme, onOpenPhase, onOpenTranscript }: HomeVi
         />
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 pt-12 pb-0 sm:px-6 sm:pt-16 lg:px-8 lg:pt-20">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-xl">
+          {theme === 'ice-light' ? (
+            <div className="max-w-xl pb-10 sm:pb-14 lg:max-w-[54%] lg:pb-16">
               <div className="inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-app-subtle">
                 <span className="h-1.5 w-1.5 rounded-full bg-app-brand" />
                 <span>
@@ -114,51 +114,109 @@ export function HomeView({ state, theme, onOpenPhase, onOpenTranscript }: HomeVi
                 </span>
               </div>
 
-              <p className="mt-4 text-sm leading-7 text-app-body sm:text-[15px]">
+              <h1 className="mt-5 text-4xl font-semibold leading-[1.06] tracking-[-0.03em] text-app-ink sm:text-5xl lg:text-[3.5rem]">
+                Rekayasa Web Full-Stack &amp; PostgreSQL{' '}
+                <span className="font-editorial italic font-normal text-app-brand">dari nol</span>{' '}
+                sampai produksi.
+              </h1>
+
+              <p className="mt-4 max-w-lg text-sm leading-7 text-app-body sm:text-[15px]">
                 Panduan terstruktur untuk merakit aplikasi kasir{' '}
                 <strong className="font-semibold text-app-ink">TokoKarsa POS</strong> langsung di
                 laptop sendiri: mulai dari terminal, HTML/CSS, JavaScript, React, Express,
                 PostgreSQL, keamanan, hingga testing dan Docker.
               </p>
+
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => onOpenPhase(activePhase.id, state.activeSubmoduleId)}
+                  className="inline-flex items-center gap-2 rounded-full bg-app-cta-bg px-6 py-2.5 text-sm font-semibold text-app-cta-ink transition-all duration-200 hover:bg-app-cta-hover"
+                >
+                  <span>
+                    {overallAvg > 0
+                      ? `Lanjutkan Fase F${activePhaseCode}`
+                      : `Mulai Fase F${activePhaseCode}`}
+                  </span>
+                  <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
+                </button>
+
+                <a
+                  href="#peta-kurikulum"
+                  className="inline-flex items-center gap-2 rounded-full border border-app-border-strong bg-app-surface/75 px-5 py-2.5 text-sm font-medium text-app-ink backdrop-blur-sm transition-all duration-200 hover:border-app-brand/50 hover:bg-app-surface"
+                >
+                  Lihat Peta {TOTAL_PHASES} Fase
+                </a>
+
+                <button
+                  type="button"
+                  onClick={() => onOpenPhase(activePhase.id, undefined, 'lab')}
+                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium text-app-subtle transition-colors hover:text-app-ink"
+                >
+                  <Laptop className="h-3.5 w-3.5 text-app-brand" strokeWidth={1.5} />
+                  Praktik Laptop
+                </button>
+              </div>
             </div>
+          ) : (
+            <>
+              <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+                <div className="max-w-xl">
+                  <div className="inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-app-subtle">
+                    <span className="h-1.5 w-1.5 rounded-full bg-app-brand" />
+                    <span>
+                      Studio Kurikulum · {CURRICULUM_BLOCKS.length} Blok · {TOTAL_PHASES} Fase · F
+                      {firstPhaseCode}—F{lastPhaseCode}
+                    </span>
+                  </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() => onOpenPhase(activePhase.id, state.activeSubmoduleId)}
-                className="inline-flex items-center gap-2 rounded-full bg-app-cta-bg px-6 py-2.5 text-sm font-semibold text-app-cta-ink transition-all duration-200 hover:bg-app-cta-hover"
-              >
-                <span>
-                  {overallAvg > 0
-                    ? `Lanjutkan Fase F${activePhaseCode}`
-                    : `Mulai Fase F${activePhaseCode}`}
-                </span>
-                <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
-              </button>
+                  <p className="mt-4 text-sm leading-7 text-app-body sm:text-[15px]">
+                    Panduan terstruktur untuk merakit aplikasi kasir{' '}
+                    <strong className="font-semibold text-app-ink">TokoKarsa POS</strong> langsung
+                    di laptop sendiri: mulai dari terminal, HTML/CSS, JavaScript, React, Express,
+                    PostgreSQL, keamanan, hingga testing dan Docker.
+                  </p>
+                </div>
 
-              <a
-                href="#peta-kurikulum"
-                className="inline-flex items-center gap-2 rounded-full border border-app-border-strong bg-transparent px-5 py-2.5 text-sm font-medium text-app-ink transition-all duration-200 hover:border-app-brand/50 hover:bg-app-surface/40"
-              >
-                Lihat Peta {TOTAL_PHASES} Fase
-              </a>
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => onOpenPhase(activePhase.id, state.activeSubmoduleId)}
+                    className="inline-flex items-center gap-2 rounded-full bg-app-cta-bg px-6 py-2.5 text-sm font-semibold text-app-cta-ink transition-all duration-200 hover:bg-app-cta-hover"
+                  >
+                    <span>
+                      {overallAvg > 0
+                        ? `Lanjutkan Fase F${activePhaseCode}`
+                        : `Mulai Fase F${activePhaseCode}`}
+                    </span>
+                    <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
+                  </button>
 
-              <button
-                type="button"
-                onClick={() => onOpenPhase(activePhase.id, undefined, 'lab')}
-                className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium text-app-subtle transition-colors hover:text-app-ink"
-              >
-                <Laptop className="h-3.5 w-3.5 text-app-brand" strokeWidth={1.5} />
-                Praktik Laptop
-              </button>
-            </div>
-          </div>
+                  <a
+                    href="#peta-kurikulum"
+                    className="inline-flex items-center gap-2 rounded-full border border-app-border-strong bg-transparent px-5 py-2.5 text-sm font-medium text-app-ink transition-all duration-200 hover:border-app-brand/50 hover:bg-app-surface/40"
+                  >
+                    Lihat Peta {TOTAL_PHASES} Fase
+                  </a>
 
-          <h1 className="mt-10 max-w-5xl text-4xl font-semibold leading-[1.06] tracking-[-0.03em] text-app-ink sm:mt-12 sm:text-6xl lg:text-[4.25rem]">
-            Rekayasa Web Full-Stack &amp; PostgreSQL{' '}
-            <span className="font-editorial italic font-normal text-app-brand">dari nol</span>{' '}
-            sampai mahir.
-          </h1>
+                  <button
+                    type="button"
+                    onClick={() => onOpenPhase(activePhase.id, undefined, 'lab')}
+                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium text-app-subtle transition-colors hover:text-app-ink"
+                  >
+                    <Laptop className="h-3.5 w-3.5 text-app-brand" strokeWidth={1.5} />
+                    Praktik Laptop
+                  </button>
+                </div>
+              </div>
+
+              <h1 className="mt-10 max-w-5xl text-4xl font-semibold leading-[1.06] tracking-[-0.03em] text-app-ink sm:mt-12 sm:text-6xl lg:text-[4.25rem]">
+                Rekayasa Web Full-Stack &amp; PostgreSQL{' '}
+                <span className="font-editorial italic font-normal text-app-brand">dari nol</span>{' '}
+                sampai produksi.
+              </h1>
+            </>
+          )}
 
           {/* Tactile Media-Style Control Bar */}
           <div className="mt-10 flex flex-wrap items-center gap-4 pb-8 sm:mt-12">
