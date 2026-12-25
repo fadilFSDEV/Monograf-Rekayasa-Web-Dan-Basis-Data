@@ -5,11 +5,11 @@ export const HANDS_ON_LABS: Partial<Record<PhaseId, HandsOnLab>> = {
   // FASE 00 — ORIENTASI, KOMPUTER & ALAT KERJA (PROYEK MINI belajar-web/)
   // ============================================================================
   0: {
-    title: 'Siapkan VS Code, Node.js LTS & Bangun Folder belajar-web/ lewat Terminal',
+    title: 'Instal VS Code, Node.js LTS & Buat Folder belajar-web/',
     subtitle:
-      'Praktik pertama di laptop: pasang VS Code dan Node.js LTS, atur File Explorer Windows, buat folder belajar-web/ lewat PowerShell, dan coba membaca pesan error.',
+      'Pasang VS Code dan Node.js LTS, atur File Explorer Windows, buat folder belajar-web/ lewat PowerShell, lalu coba membaca pesan error.',
     projectFolderStatus:
-      'Tahap 00 · Persiapan Alat Kerja & Proyek Mini Folder belajar-web/ (belum menulis kode web)',
+      'Tahap 00 · Persiapan Alat Kerja & Folder belajar-web/ (belum menulis kode web)',
     folderTree: `belajar-web/
 ├── catatan/
 │   └── rencana-belajar.txt   # Catatan target belajar pertamamu
@@ -23,9 +23,9 @@ export const HANDS_ON_LABS: Partial<Record<PhaseId, HandsOnLab>> = {
       {
         id: 'f00-lab-1',
         title: 'Instal VS Code & Node.js LTS, lalu Verifikasi di Terminal',
-        goal: 'Memasang VS Code dari code.visualstudio.com dan Node.js versi LTS dari nodejs.org, lalu memastikan keduanya terbaca oleh terminal (termasuk node -v sebagai syarat sebelum Fase 05).',
+        goal: 'Pasang VS Code dari code.visualstudio.com dan Node.js versi LTS dari nodejs.org, lalu cek di terminal dengan node -v (dipakai mulai Fase 05).',
         whyArchitecturally:
-          'Memverifikasi alat kerja sejak Fase 00 mencegah hambatan teknis mendadak saat mulai menulis halaman HTML di Fase 02 maupun proyek mini Kasir Console Node.js di Fase 05.',
+          'Mengecek alat kerja sejak awal mencegah error mendadak saat mulai menulis HTML di Fase 02 atau menjalankan Node.js di Fase 05.',
         terminalBlocks: [
           {
             label: 'Blok 1 (PowerShell Baru) - Verifikasi Node.js LTS, npm & VS Code',
@@ -42,7 +42,7 @@ code -v`,
               },
               {
                 command: 'npm.cmd -v',
-                meaning: 'Mengecek versi pengelola paket npm secara aman di Windows PowerShell tanpa terkena blokir npm.ps1.',
+                meaning: 'Mengecek versi npm di Windows PowerShell tanpa terkena blokir npm.ps1.',
               },
               {
                 command: 'code -v',
@@ -73,13 +73,13 @@ code -v`,
       },
       {
         id: 'f00-lab-2',
-        title: 'Atur VS Code (Ekstensi Wajib & Format on Save) serta Ekstensi File Windows',
-        goal: 'Memasang 3 ekstensi pemula (Prettier, Live Server, ESLint), mengaktifkan Format on Save, dan menampilkan ekstensi asli file di Windows File Explorer.',
+        title: 'Pasang Ekstensi VS Code, Format on Save & Ekstensi File Windows',
+        goal: 'Pasang 3 ekstensi (Prettier, Live Server, ESLint), aktifkan Format on Save, dan tampilkan ekstensi file di Windows File Explorer.',
         whyArchitecturally:
-          'Menyalakan "File name extensions" melindungi pemula dari ekstensi ganda tersembunyi (kasir.js.txt), sedangkan Format on Save membuat setiap file rapi otomatis sejak hari pertama.',
+          'Menyalakan "File name extensions" mencegah ekstensi ganda (seperti kasir.js.txt), dan Format on Save otomatis merapikan kode saat disimpan.',
         terminalBlocks: [
           {
-            label: 'Blok 1 (Opsional PowerShell) - Pasang 3 Ekstensi Wajib via Perintah',
+            label: 'Blok 1 (Opsional PowerShell) - Pasang 3 Ekstensi lewat Perintah',
             shellType: 'powershell',
             command: `code --install-extension esbenp.prettier-vscode
 code --install-extension ritwickdey.LiveServer
@@ -111,10 +111,10 @@ code --install-extension dbaeumer.vscode-eslint`,
       },
       {
         id: 'f00-lab-3',
-        title: 'Bangun Proyek Mini Folder belajar-web/ Sepenuhnya lewat Terminal',
-        goal: 'Membuat folder induk belajar-web beserta 3 subfolder rapi (catatan, latihan, gambar) hanya memakai perintah terminal baris demi baris tanpa mouse dan tanpa &&.',
+        title: 'Buat Folder belajar-web/ lewat Terminal',
+        goal: 'Buat folder belajar-web dan 3 subfolder (catatan, latihan, gambar) lewat terminal.',
         whyArchitecturally:
-          'Latihan navigasi dasar (pwd, mkdir, cd, dir, cd ..) membuat kamu terbiasa memakai terminal sebelum masuk ke server maupun Git nanti.',
+          'Latihan pwd, mkdir, cd, dir, dan cd .. membiasakan kerja di terminal sebelum masuk ke server dan Git.',
         terminalBlocks: [
           {
             label: 'Blok 1 (PowerShell) - Ketik Satu Baris per Enter',
@@ -145,7 +145,7 @@ cd belajar-web`,
               },
               {
                 command: 'mkdir catatan / latihan / gambar',
-                meaning: 'Membuat tiga subfolder rapi masing-masing pada satu perintah terpisah.',
+                meaning: 'Membuat tiga subfolder masing-masing pada satu perintah terpisah.',
               },
               {
                 command: 'dir',
@@ -170,10 +170,10 @@ cd belajar-web`,
       },
       {
         id: 'f00-lab-4',
-        title: 'Buka di VS Code, Buat Catatan Belajar & Latih Membaca 1 Error Terminal',
-        goal: 'Membuka belajar-web/ di VS Code lewat perintah code ., membuat satu file catatan tanpa ekstensi ganda, dan mencoba satu error ringan di terminal.',
+        title: 'Buka Folder di VS Code, Buat Catatan & Cek Error di Terminal',
+        goal: 'Buka belajar-web/ di VS Code lewat code ., buat satu file catatan .txt, lalu coba satu contoh pesan error di terminal.',
         whyArchitecturally:
-          'Mencoba langsung error Cannot find path membuat kamu tahu cara membacanya saat bertemu error serupa di proyek berikutnya.',
+          'Mencoba langsung error Cannot find path membuat kamu tahu cara membacanya saat bertemu error serupa.',
         fileSnippets: [
           {
             filePath: 'belajar-web/catatan/rencana-belajar.txt',
@@ -201,16 +201,16 @@ Langkah lanjut: Masuk Fase 01 (Cara Kerja Internet & Browser)`,
             ],
           },
           {
-            label: 'Blok 2 (PowerShell) - Latihan Membaca 1 Pesan Error Aman',
+            label: 'Blok 2 (PowerShell) - Contoh Pesan Error di Terminal',
             shellType: 'powershell',
-            command: `cd folder-khayalan
+            command: `cd folder-tidak-ada
 dir`,
             warningNote:
-              'Perintah cd folder-khayalan memang akan memunculkan pesan merah "Cannot find path ... because it does not exist". Tidak ada yang rusak, cukup baca kalimat intinya lalu ketik dir untuk melihat folder yang tersedia.',
+              'Perintah cd folder-tidak-ada akan memunculkan pesan merah "Cannot find path ... because it does not exist". Baca kalimat intinya lalu ketik dir untuk melihat folder yang ada.',
             breakdowns: [
               {
-                command: 'cd folder-khayalan',
-                meaning: 'Memicu error PathNotFound untuk latihan membaca pesan merah di terminal.',
+                command: 'cd folder-tidak-ada',
+                meaning: 'Memicu error PathNotFound untuk melihat bentuk pesan merah di terminal.',
               },
               {
                 command: 'dir',
@@ -220,7 +220,7 @@ dir`,
           },
         ],
         verification:
-          'File belajar-web/catatan/rencana-belajar.txt tersimpan rapi (tidak ada titik putih di tab VS Code, dan ekstensinya .txt bukan .txt.txt), serta kamu bisa menjelaskan arti pesan Cannot find path dengan kata-katamu sendiri.',
+          'File belajar-web/catatan/rencana-belajar.txt sudah tersimpan (titik putih di tab VS Code hilang, ekstensi .txt bukan .txt.txt), dan kamu paham arti pesan Cannot find path.',
       },
     ],
     troubleshooting: [
@@ -232,7 +232,7 @@ dir`,
       {
         errorSignature: 'npm.ps1 cannot be loaded because running scripts is disabled',
         cause: 'Aturan keamanan bawaan Windows PowerShell (ExecutionPolicy) memblokir skrip .ps1.',
-        fix: 'Gunakan npm.cmd -v (atau npm.cmd run dev saat di proyek web nanti). Cara ini 100% aman tanpa mengubah kebijakan keamanan Windows.',
+        fix: 'Gunakan npm.cmd -v (atau npm.cmd run dev saat di proyek web nanti). Cara ini berjalan tanpa perlu mengubah pengaturan keamanan Windows.',
       },
       {
         errorSignature: "The token '&&' is not a valid statement separator",
@@ -250,11 +250,11 @@ dir`,
   // FASE 01 — CARA KERJA INTERNET & BROWSER (INVESTIGASI DEVTOOLS)
   // ============================================================================
   1: {
-    title: 'Investigasi 1 Situs Nyata di DevTools & Catat 5 Request Pertama',
+    title: 'Cek 1 Situs di DevTools & Catat 5 Request',
     subtitle:
-      'Proyek mini Fase 01: cek langsung pola Client-Server, URL, DNS, dan HTTP (200/404) pada situs nyata lewat DevTools (Elements, Console, Network), lalu catat minimal 5 request di belajar-web/.',
+      'Cek pola Client-Server, URL, DNS, dan HTTP (200/404) lewat DevTools (Elements, Console, Network), lalu catat minimal 5 request di belajar-web/.',
     projectFolderStatus:
-      'Tahap 01 · Melanjutkan folder belajar-web/ dari Fase 00 (menambah file catatan investigasi DevTools)',
+      'Tahap 01 · Melanjutkan folder belajar-web/ dari Fase 00 (tambah file catatan DevTools)',
     folderTree: `belajar-web/
 ├── catatan/
 │   ├── rencana-belajar.txt       # Dari Fase 00
@@ -271,7 +271,7 @@ dir`,
         title: 'Siapkan File Laporan investigasi-devtools.txt di belajar-web/',
         goal: 'Membuka folder belajar-web/ lewat terminal PowerShell dan menyiapkan file catatan baru di subfolder catatan/ untuk menampung hasil pengamatan DevTools.',
         whyArchitecturally:
-          'Mencatat hasil pengamatan nyata (URL, request, tipe file, dan status code) melatih kebiasaan engineer mengumpulkan bukti objektif sebelum menebak penyebab error.',
+          'Mencatat URL, request, tipe file, dan status code membiasakan cek data dulu sebelum menebak penyebab error.',
         fileSnippets: [
           {
             filePath: 'belajar-web/catatan/investigasi-devtools.txt',
@@ -324,14 +324,14 @@ code .`,
           },
         ],
         verification:
-          'File belajar-web/catatan/investigasi-devtools.txt tersimpan rapi di VS Code (titik putih di tab hilang) dan ekstensinya .txt.',
+          'File belajar-web/catatan/investigasi-devtools.txt sudah tersimpan di VS Code (titik putih di tab hilang) dengan ekstensi .txt.',
       },
       {
         id: 'f01-lab-2',
-        title: 'Buka Situs Nyata & Jelajahi Tab Elements serta Console',
-        goal: 'Membuka situs dokumentasi resmi ramah pemula di browser, menyalakan DevTools, lalu mencoba tab Elements dan tab Console dengan aman.',
+        title: 'Buka Situs & Coba Tab Elements dan Console',
+        goal: 'Buka situs MDN di browser, buka DevTools, lalu coba tab Elements dan Console.',
         whyArchitecturally:
-          'Membiasakan tangan membuka DevTools sejak Fase 01 membuatmu tidak canggung saat mulai memeriksa HTML/CSS di Fase 02–04 maupun error JavaScript di Fase 05.',
+          'Terbiasa membuka DevTools sejak Fase 01 memudahkan pengecekan HTML/CSS di Fase 02–04 dan error JavaScript di Fase 05.',
         practicalTips: [
           'Buka https://developer.mozilla.org/id/ (atau web belajar ini) di Chrome atau Edge.',
           'Tekan F12 atau Ctrl + Shift + I (atau klik kanan pada halaman -> pilih Inspect) untuk membuka panel DevTools.',
@@ -343,10 +343,10 @@ code .`,
       },
       {
         id: 'f01-lab-3',
-        title: 'Rekam & Catat 5 Request Nyata pada Tab Network',
-        goal: 'Merekam lalu lintas HTTP nyata di tab Network DevTools dengan Disable cache aktif dan mencatat minimal 5 request beserta status code-nya.',
+        title: 'Catat 5 Request di Tab Network',
+        goal: 'Rekam daftar request di tab Network DevTools (dengan Disable cache aktif), lalu catat minimal 5 request beserta status code-nya.',
         whyArchitecturally:
-          'Melihat langsung puluhan baris request dari satu alamat URL membuktikan konsep bahwa browser memuat dokumen HTML terlebih dahulu lalu mengambil file CSS, JS, dan gambar.',
+          'Melihat daftar request dari satu URL membuktikan browser memuat HTML dulu baru mengambil file CSS, JS, dan gambar.',
         practicalTips: [
           'Klik tab Network di panel DevTools, lalu centang kotak "Disable cache" di baris atas agar browser tidak memakai salinan lama.',
           'Tekan Ctrl + R atau F5 untuk memuat ulang halaman sambil merekam request.',
@@ -354,14 +354,14 @@ code .`,
           'Pilih 5 baris berbeda (usahakan mencakup document, stylesheet, script, dan satu gambar/font/png), lalu salin nama file, tipe, dan angka statusnya ke investigasi-devtools.txt.',
         ],
         verification:
-          'File investigasi-devtools.txt sudah berisi catatan 5 request nyata lengkap dengan Method, Tipe file, dan Status Code (seperti 200).',
+          'File investigasi-devtools.txt sudah berisi catatan 5 request lengkap dengan Method, Tipe file, dan Status Code (seperti 200).',
       },
       {
         id: 'f01-lab-4',
-        title: 'Buktikan Sendiri Status 404 & Coba 1 Pengecekan HTTP di Terminal',
-        goal: 'Melihat langsung status 404 pada halaman yang tidak tersedia di tab Network, lalu mencoba perintah curl.exe -I di PowerShell untuk melihat status 200 tanpa browser.',
+        title: 'Cek Status 404 di Browser & Status 200 di Terminal',
+        goal: 'Lihat status 404 pada halaman yang tidak ada di tab Network, lalu coba perintah curl.exe -I di PowerShell untuk melihat status 200 dari terminal.',
         whyArchitecturally:
-          'Membedakan respons 200 dan 404 secara langsung di DevTools serta terminal menanamkan pemahaman nyata bahwa HTTP bukan sesuatu yang abstrak.',
+          'Melihat langsung status 200 dan 404 di DevTools dan terminal membuat cara kerja HTTP lebih jelas.',
         terminalBlocks: [
           {
             label: 'Blok 1 (Opsional PowerShell) - Lihat Header & Status 200 dari Terminal',
@@ -380,7 +380,7 @@ code .`,
               },
               {
                 command: 'https://example.com',
-                meaning: 'Situs contoh resmi yang ringan dan aman untuk latihan pengecekan HTTP.',
+                meaning: 'Situs contoh ringan untuk latihan cek HTTP.',
               },
             ],
           },
@@ -390,7 +390,7 @@ code .`,
           'Amati baris paling atas di tab Network berubah menjadi berwarna merah dengan angka status 404. Catat hasilnya ke file investigasi-devtools.txt lalu tekan Ctrl + S.',
         ],
         verification:
-          'Kamu melihat langsung baris merah berstatus 404 di tab Network, hasil curl.exe -I menampilkan status 200, dan file investigasi-devtools.txt tersimpan rapi.',
+          'Baris merah berstatus 404 terlihat di tab Network, curl.exe -I menampilkan status 200, dan file investigasi-devtools.txt sudah tersimpan.',
       },
     ],
     troubleshooting: [
