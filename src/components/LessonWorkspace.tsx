@@ -259,7 +259,7 @@ export function LessonWorkspace({
             <Terminal className="mt-0.5 h-4 w-4 shrink-0 text-app-brand" strokeWidth={1.5} />
             <div>
               <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-app-brand">
-                Catatan Windows (PowerShell)
+                Catatan Terminal (Windows PowerShell)
               </p>
               <p className="mt-1">{activeSub.windowsPowerShellNote}</p>
             </div>

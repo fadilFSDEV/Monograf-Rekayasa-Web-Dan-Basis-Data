@@ -40,7 +40,7 @@ export function CodeDissector({ block, resetKey }: CodeDissectorProps) {
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-app-border pb-3.5">
         <div>
           <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-app-brand">
-            Pembahasan Kode Baris demi Baris · {block.language.toUpperCase()}
+            Pembahasan Kode
           </p>
           <h4 className="mt-1 text-lg font-bold tracking-tight text-app-ink">{block.title}</h4>
           {block.caption && (

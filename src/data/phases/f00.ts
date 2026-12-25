@@ -44,7 +44,7 @@ export const PHASE_F00: RawPhaseModule = {
         'Kamu tidak perlu menghafal semua istilah hari ini, semua lapisan ini dibahas bertahap dari Blok B sampai Blok D.',
       ],
       table: {
-        caption: 'Tabel 0.1 - Tiga Lapisan Utama Aplikasi Web TokoKarsa POS',
+        caption: 'Tabel 0.1 - Tiga Lapisan Utama Aplikasi Web',
         headers: ['Lapisan', 'Analogi Restoran', 'Berjalan Di Mana', 'Contoh Peran di TokoKarsa POS'],
         rows: [
           ['Frontend', 'Ruang Makan', 'Browser pengguna', 'Menampilkan daftar produk, keranjang, dan tombol Bayar'],
@@ -209,7 +209,7 @@ export const PHASE_F00: RawPhaseModule = {
         'Pakai kolom Catatan di tab 05 Kuis & Catatan untuk menulis ringkasan dengan bahasamu sendiri.',
       ],
       table: {
-        caption: 'Tabel 0.2 - Peta 6 Blok Kurikulum TokoKarsa POS (24 Fase)',
+        caption: 'Tabel 0.2 - Peta 6 Blok Kurikulum',
         headers: ['Blok', 'Rentang Fase', 'Fokus Belajar', 'Hasil Nyata (Milestone)'],
         rows: [
           ['Blok A · Fondasi', 'F00–F01', 'Alat kerja, terminal, cara kerja internet & browser', 'Folder belajar-web/ & investigasi situs di DevTools'],
@@ -221,7 +221,7 @@ export const PHASE_F00: RawPhaseModule = {
         ],
       },
       dissectedCode: {
-        title: 'Bedah Rutinitas Belajar Harian untuk 1 Sub-Modul',
+        title: 'Bedah Rutinitas Belajar untuk 1 Sub-Modul',
         language: 'text',
         caption:
           'Ikuti urutan 5 langkah ini di setiap sub-modul agar tidak terjebak sekadar membaca tanpa bisa praktik.',
@@ -371,8 +371,8 @@ export const PHASE_F00: RawPhaseModule = {
         'Pakai huruf kecil dan tanda hubung (-), tanpa spasi (contoh: laporan-harian.txt).',
       ],
       table: {
-        caption: 'Tabel 0.3 - Ekstensi File yang Sering Ditemui Pemula Web',
-        headers: ['Ekstensi', 'Jenis File', 'Contoh Nama Rapi', 'Fungsi di TokoKarsa'],
+        caption: 'Tabel 0.3 - Ekstensi File yang Sering Ditemui Pemula',
+        headers: ['Ekstensi', 'Jenis File', 'Contoh', 'Fungsi'],
         rows: [
           ['.html', 'Dokumen HTML', 'index.html', 'Kerangka utama halaman web (dibahas di F02)'],
           ['.css', 'Dokumen CSS', 'gaya-utama.css', 'Warna, ukuran huruf, dan tata letak (dibahas di F03–F04)'],
