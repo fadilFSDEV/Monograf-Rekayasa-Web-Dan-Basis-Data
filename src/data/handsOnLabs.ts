@@ -5264,516 +5264,1883 @@ git commit -m "feat(f10): mesin keranjang TypeScript ketat zero any"`,
   // FASE 03 — INTERAKTIVITAS REACT: FILTER LIVE, SCANNER F2 & KERANJANG HIDUP
   // ============================================================================
   11: {
-    title: 'Hidupkan Interaktivitas Kasir React: Filter SKU Live, Shortcut F2 & Keranjang Aktif',
+    title: 'Proyek Mini: Layar Kasir React + TypeScript + Tailwind CSS v4 (Data Dummy)',
     subtitle:
-      'Kita membuat Custom Hook useBarcodeShortcut, meningkatkan komponen PosLayout.tsx (bukan membuangnya!) agar menerima Props terkendali, memfungsikan kotak pencarian secara live, dan menghubungkan seluruh aksi keranjang di App.tsx.',
+      'Membangun layar kasir TokoKarsa POS di laptop memakai Vite, React, TypeScript ketat (Zero any), dan Tailwind CSS v4 tanpa backend: katalog tersaring live, keranjang immutabel, Controlled Form uang tunai, Lifting State Up, serta inspeksi Box Model di DevTools.',
     projectFolderStatus:
-      'Tahap 03 · UI Kasir React Interaktif Penuh (State, Derived Filter, Custom Hook & Anti-Double-Submit)',
-    folderTree: `tokokarsa-pos/client/src/
-├── hooks/
-│   └── useBarcodeShortcut.ts # Custom hook tombol F2 -> fokus input barcode
-├── components/
-│   └── PosLayout.tsx         # Ditingkatkan menjadi komponen Props interaktif penuh
-├── types/
-│   └── pos.ts
-├── utils/
-│   └── cartMath.ts
-└── App.tsx                   # Mengelola state keranjang, filter pencarian & submit`,
-    prerequisites: ['Fase 02 selesai (`pos.ts`, `cartMath.ts`, dan `http.ts` sudah siap)'],
+      'Tahap 11 · Proyek Mini React Dasar di belajar-web/kasir-react-tokokarsa/',
+    folderTree: `belajar-web/kasir-react-tokokarsa/
+├── vite.config.ts              # Plugin React + @tailwindcss/vite
+├── index.html                  # Wadah <div id="root"></div>
+└── src/
+    ├── index.css               # @import "tailwindcss"; + utilitas kecil tambahan
+    ├── main.tsx                # Titik masuk createRoot()
+    ├── types/
+    │   └── pos.ts              # Kontrak Product, CartItem, CartSummary, PaymentEval
+    ├── data/
+    │   └── products.ts         # Data dummy KPI-01, TEH-01, ROT-01, SUS-01
+    ├── utils/
+    │   └── cart.ts             # Fungsi murni keranjang, pajak 11%, & sanitasi tunai
+    ├── components/
+    │   ├── PanelBox.tsx        # Pembungkus modular dengan prop children
+    │   ├── CatalogPanel.tsx    # Input cari terkendali & daftar produk ber-key sku
+    │   └── CartPanel.tsx       # Struk aktif, +/-, hapus, & form uang tunai
+    └── App.tsx                 # Induk Lifting State Up & Derived State`,
+    prerequisites: [
+      'Node.js LTS terpasang (cek `node -v`) dan F10 (TypeScript) selesai',
+      'Koneksi internet aktif untuk memasang paket Vite dan Tailwind CSS v4',
+    ],
     steps: [
       {
         id: 'f11-lab-1',
-        title: 'Buat Custom Hook Pintasan Scanner Kasir (client/src/hooks/useBarcodeShortcut.ts)',
-        goal: 'Merangkum pemasangan dan pembersihan listener tombol keyboard global (F2) ke dalam Custom Hook yang bersih.',
+        title: 'Buat Proyek Vite React + TypeScript & Pasang Tailwind CSS v4',
+        goal: 'Menyiapkan folder proyek belajar-web/kasir-react-tokokarsa/ memakai template react-ts dan mengaktifkan Tailwind CSS v4 melalui plugin @tailwindcss/vite.',
         whyArchitecturally:
-          'Memulangkan fungsi cleanup () => window.removeEventListener(...) mencegah kebocoran memori (memory leak) dan penumpukan listener saat komponen di-render ulang.',
-        fileSnippets: [
+          'Vite memberikan server dev HMR yang cepat, sementara plugin resmi @tailwindcss/vite memproses @import "tailwindcss"; langsung tanpa konfigurasi Tailwind v3 yang rumit.',
+        terminalBlocks: [
           {
-            filePath: 'tokokarsa-pos/client/src/hooks/useBarcodeShortcut.ts',
-            language: 'ts',
-            actionLabel: 'BUAT FILE BARU',
-            instruction:
-              'Buat subfolder hooks di dalam client/src/, lalu buat file useBarcodeShortcut.ts.',
-            code: `import { useEffect, type RefObject } from 'react';
-
-export function useBarcodeShortcut(inputRef: RefObject<HTMLInputElement | null>): void {
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'F2') {
-        event.preventDefault();
-        inputRef.current?.focus();
-        inputRef.current?.select();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [inputRef]);
-}`,
+            label: 'Blok 1 (PowerShell 5.1) — Buat Proyek Vite React TS',
+            shellType: 'powershell',
+            command: `cd belajar-web
+npm.cmd create vite@latest kasir-react-tokokarsa -- --template react-ts`,
+            warningNote:
+              'Jika PowerShell menanyakan apakah ingin menjalankan paket atau membuka server sekarang, pilih "No" lalu lanjutkan ke Blok 2.',
+            breakdowns: [
+              {
+                command: 'cd belajar-web',
+                meaning: 'Masuk ke folder kerja utama belajar dari fase sebelumnya.',
+              },
+              {
+                command: 'npm.cmd create vite@latest kasir-react-tokokarsa -- --template react-ts',
+                meaning: 'Membuat kerangka proyek React + TypeScript siap pakai dengan Vite.',
+              },
+            ],
+          },
+          {
+            label: 'Blok 2 (PowerShell 5.1) — Masuk Folder & Pasang Paket Tailwind v4',
+            shellType: 'powershell',
+            command: `cd kasir-react-tokokarsa
+npm.cmd install
+npm.cmd install -D tailwindcss @tailwindcss/vite`,
+            breakdowns: [
+              {
+                command: 'npm.cmd install',
+                meaning: 'Mengunduh dependensi bawaan React, TypeScript, dan Vite.',
+              },
+              {
+                command: 'npm.cmd install -D tailwindcss @tailwindcss/vite',
+                meaning: 'Memasang Tailwind CSS v4 beserta plugin integrasi resmi untuk Vite.',
+              },
+            ],
           },
         ],
-        verification: 'File `useBarcodeShortcut.ts` tersimpan bersih tanpa peringatan TypeScript.',
+        alternativeTrack: {
+          primaryLabel: 'Windows (PowerShell)',
+          secondaryLabel: 'macOS / Linux',
+          secondaryTerminalBlocks: [
+            {
+              label: 'Blok 1 (Bash/Zsh) — Buat Proyek Vite React TS',
+              shellType: 'bash',
+              command: `cd belajar-web
+npm create vite@latest kasir-react-tokokarsa -- --template react-ts`,
+            },
+            {
+              label: 'Blok 2 (Bash/Zsh) — Masuk Folder & Pasang Paket Tailwind v4',
+              shellType: 'bash',
+              command: `cd kasir-react-tokokarsa
+npm install
+npm install -D tailwindcss @tailwindcss/vite`,
+            },
+          ],
+        },
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/kasir-react-tokokarsa/vite.config.ts',
+            language: 'ts',
+            actionLabel: 'TIMPA SELURUH ISI FILE',
+            instruction:
+              'Buka vite.config.ts di VS Code, lalu timpa isinya agar plugin tailwindcss() terdaftar bersama react().',
+            code: `import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+});`,
+          },
+          {
+            filePath: 'belajar-web/kasir-react-tokokarsa/src/index.css',
+            language: 'css',
+            actionLabel: 'TIMPA SELURUH ISI FILE',
+            instruction:
+              'Hapus CSS bawaan Vite di src/index.css lalu isi satu baris impor Tailwind CSS v4 ini.',
+            code: `@import "tailwindcss";`,
+          },
+        ],
+        verification:
+          'File `vite.config.ts` memuat plugin `tailwindcss()` dan `src/index.css` berisi `@import "tailwindcss";`. Pastikan juga `.gitignore` bawaan Vite sudah mencantumkan `node_modules`.',
       },
       {
         id: 'f11-lab-2',
-        title:
-          'Tingkatkan PosLayout.tsx Menjadi Komponen Props Interaktif (Filter Pencarian, Scan Enter & Slot Header)',
-        goal: 'Memperbarui PosLayout.tsx agar merender katalog dinamis, kotak pencarian terkendali (value + onChange + submit Enter), tombol +/- keranjang, serta slot tambahan untuk panel Login (Fase 06) dan Laporan Owner (Fase 09).',
+        title: 'Buat Tipe Data, Katalog Dummy & Fungsi Murni Keranjang (Zero any)',
+        goal: 'Memisahkan kontrak TypeScript, data produk contoh (KPI-01, TEH-01, ROT-01, SUS-01), dan fungsi hitung immutabel dari komponen UI.',
         whyArchitecturally:
-          'Dengan memisahkan komponen presentasi (PosLayout.tsx) dari komponen pengelola state/data (App.tsx), tampilan meja kasir tetap rapi meskipun nanti sumber datanya berganti dari array lokal ke Express API dan TanStack Query.',
+          'Menaruh logika tambah/ubah/hapus keranjang dan perhitungan pajak di utilitas murni membuat komponen React tetap ringkas dan mudah dibaca.',
         fileSnippets: [
           {
-            filePath: 'tokokarsa-pos/client/src/components/PosLayout.tsx',
+            filePath: 'belajar-web/kasir-react-tokokarsa/src/types/pos.ts',
+            language: 'ts',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat folder src/types/ lalu buat file pos.ts dengan seluruh properti bertipe ketat.',
+            code: `export type StockStatus = 'ok' | 'low' | 'out';
+
+export interface Product {
+  readonly sku: string;
+  readonly name: string;
+  readonly price: number;
+  readonly stock: number;
+  readonly badge?: string;
+}
+
+export interface CartItem {
+  readonly sku: string;
+  readonly name: string;
+  readonly unitPrice: number;
+  readonly qty: number;
+}
+
+export interface CartSummary {
+  readonly totalQty: number;
+  readonly subtotal: number;
+  readonly taxAmount: number;
+  readonly grandTotal: number;
+}
+
+export interface PaymentEval {
+  readonly valid: boolean;
+  readonly changeDue: number;
+  readonly message: string;
+}`,
+          },
+          {
+            filePath: 'belajar-web/kasir-react-tokokarsa/src/data/products.ts',
+            language: 'ts',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat folder src/data/ lalu buat file products.ts berisi katalog dummy konsisten TokoKarsa.',
+            code: `import type { Product } from '../types/pos';
+
+export const DUMMY_PRODUCTS: readonly Product[] = [
+  { sku: 'KPI-01', name: 'Kopi Arabika 250g', price: 45000, stock: 8, badge: 'Terlaris' },
+  { sku: 'TEH-01', name: 'Teh Melati 100g', price: 22000, stock: 6 },
+  { sku: 'ROT-01', name: 'Roti Sourdough', price: 28000, stock: 3, badge: 'Promo' },
+  { sku: 'SUS-01', name: 'Susu Oat Barista 1L', price: 32000, stock: 5 },
+];`,
+          },
+          {
+            filePath: 'belajar-web/kasir-react-tokokarsa/src/utils/cart.ts',
+            language: 'ts',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat folder src/utils/ lalu buat file cart.ts untuk logika immutabel, Derived State, dan sanitasi uang tunai.',
+            code: `import type { CartItem, CartSummary, PaymentEval, Product, StockStatus } from '../types/pos';
+
+export function formatRupiah(amount: number): string {
+  return \`Rp \${amount.toLocaleString('id-ID')}\`;
+}
+
+export function getStockStatus(remainingStock: number): StockStatus {
+  if (remainingStock <= 0) return 'out';
+  if (remainingStock <= 3) return 'low';
+  return 'ok';
+}
+
+export function addItemToCart(prevCart: readonly CartItem[], product: Product): CartItem[] {
+  const existing = prevCart.find((item) => item.sku === product.sku);
+  if (existing) {
+    if (existing.qty >= product.stock) return [...prevCart];
+    return prevCart.map((item) =>
+      item.sku === product.sku ? { ...item, qty: item.qty + 1 } : item
+    );
+  }
+  return [
+    ...prevCart,
+    { sku: product.sku, name: product.name, unitPrice: product.price, qty: 1 },
+  ];
+}
+
+export function updateCartQty(
+  prevCart: readonly CartItem[],
+  sku: string,
+  nextQty: number,
+  maxStock: number
+): CartItem[] {
+  if (nextQty <= 0) {
+    return prevCart.filter((item) => item.sku !== sku);
+  }
+  const safeQty = Math.min(nextQty, maxStock);
+  return prevCart.map((item) =>
+    item.sku === sku ? { ...item, qty: safeQty } : item
+  );
+}
+
+export function calculateCartSummary(cart: readonly CartItem[]): CartSummary {
+  const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+  const subtotal = cart.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
+  const taxAmount = Math.round(subtotal * 0.11);
+  return {
+    totalQty,
+    subtotal,
+    taxAmount,
+    grandTotal: subtotal + taxAmount,
+  };
+}
+
+export function parseCashInput(raw: string): number {
+  const digits = raw.replace(/[^0-9]/g, '');
+  return digits ? Number(digits) : 0;
+}
+
+export function evaluatePayment(grandTotal: number, cashText: string): PaymentEval {
+  const cash = parseCashInput(cashText);
+  if (grandTotal <= 0) {
+    return { valid: false, changeDue: 0, message: 'Keranjang masih kosong.' };
+  }
+  const changeDue = cash - grandTotal;
+  if (changeDue < 0) {
+    return {
+      valid: false,
+      changeDue,
+      message: \`Uang tunai kurang \${formatRupiah(Math.abs(changeDue))}.\`,
+    };
+  }
+  return {
+    valid: true,
+    changeDue,
+    message: \`Kembalian: \${formatRupiah(changeDue)}\`,
+  };
+}`,
+          },
+        ],
+        verification:
+          'Tiga file dasar (`pos.ts`, `products.ts`, `cart.ts`) tersimpan rapi tanpa garis merah TypeScript.',
+      },
+      {
+        id: 'f11-lab-3',
+        title: 'Buat Komponen Modular (PanelBox, CatalogPanel & CartPanel)',
+        goal: 'Memecah tampilan kasir menjadi komponen fungsional PascalCase dengan Props read-only, children, key stabil, Controlled Input, dan peta kelas Tailwind utuh.',
+        whyArchitecturally:
+          'Pemisahan komponen presentasi memastikan tidak ada duplikasi state di panel kiri maupun kanan—seluruh data mengalir satu arah dari induk.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/kasir-react-tokokarsa/src/components/PanelBox.tsx',
+            language: 'tsx',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat folder src/components/ lalu simpan PanelBox.tsx sebagai komponen pembungkus memakai prop children.',
+            code: `import type { ReactNode } from 'react';
+
+interface PanelBoxProps {
+  title: string;
+  aside?: ReactNode;
+  children: ReactNode;
+}
+
+export function PanelBox({ title, aside, children }: PanelBoxProps) {
+  return (
+    <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+        <h2 className="text-base font-bold text-slate-900">{title}</h2>
+        {aside}
+      </div>
+      {children}
+    </section>
+  );
+}`,
+          },
+          {
+            filePath: 'belajar-web/kasir-react-tokokarsa/src/components/CatalogPanel.tsx',
+            language: 'tsx',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat CatalogPanel.tsx dengan input pencarian terkendali, peta kelas status utuh (anti Purge Bug), dan key={product.sku}.',
+            code: `import type { CartItem, Product, StockStatus } from '../types/pos';
+import { formatRupiah, getStockStatus } from '../utils/cart';
+import { PanelBox } from './PanelBox';
+
+const STATUS_BADGE_CLASSES: Record<StockStatus, string> = {
+  ok: 'border-emerald-200 bg-emerald-50 text-emerald-800',
+  low: 'border-amber-200 bg-amber-50 text-amber-800',
+  out: 'border-rose-200 bg-rose-50 text-rose-800',
+};
+
+interface CatalogPanelProps {
+  products: readonly Product[];
+  cart: readonly CartItem[];
+  searchQuery: string;
+  onSearchChange: (value: string) => void;
+  onAddProduct: (product: Product) => void;
+}
+
+export function CatalogPanel({
+  products,
+  cart,
+  searchQuery,
+  onSearchChange,
+  onAddProduct,
+}: CatalogPanelProps) {
+  return (
+    <PanelBox
+      title="Katalog Produk"
+      aside={
+        <span className="font-mono text-xs text-slate-500">
+          {products.length} produk tampil
+        </span>
+      }
+    >
+      <div className="mb-4">
+        <label
+          htmlFor="cari-produk"
+          className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600"
+        >
+          Cari Nama Produk atau Kode SKU
+        </label>
+        <div className="flex gap-2">
+          <input
+            id="cari-produk"
+            type="search"
+            value={searchQuery}
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder="Contoh: Kopi atau KPI-01..."
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-teal-700 focus:outline-none"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => onSearchChange('')}
+              className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+            >
+              Reset
+            </button>
+          )}
+        </div>
+      </div>
+
+      {products.length === 0 ? (
+        <p className="rounded-lg border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">
+          Tidak ada produk yang cocok dengan kata kunci &ldquo;{searchQuery}&rdquo;.
+        </p>
+      ) : (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {products.map((product) => {
+            const inCartQty = cart.find((item) => item.sku === product.sku)?.qty ?? 0;
+            const remainingStock = product.stock - inCartQty;
+            const status = getStockStatus(remainingStock);
+            const isOut = status === 'out';
+
+            return (
+              <article
+                key={product.sku}
+                className="flex min-w-0 flex-col justify-between rounded-lg border border-slate-200 bg-slate-50 p-4"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 font-mono text-xs">
+                    <span className="font-semibold text-slate-600">{product.sku}</span>
+                    <span
+                      className={\`rounded-full border px-2 py-0.5 text-[11px] font-semibold \${STATUS_BADGE_CLASSES[status]}\`}
+                    >
+                      Sisa {remainingStock}
+                    </span>
+                  </div>
+                  <h3 className="mt-2 truncate text-sm font-semibold text-slate-900">
+                    {product.name}
+                  </h3>
+                  {product.badge && (
+                    <span className="mt-1 inline-block rounded bg-teal-50 px-2 py-0.5 text-[11px] font-medium text-teal-800">
+                      {product.badge}
+                    </span>
+                  )}
+                </div>
+
+                <div className="mt-4 flex items-center justify-between border-t border-slate-200 pt-3">
+                  <span className="angka-rupiah font-mono text-sm font-bold tabular-nums text-teal-800">
+                    {formatRupiah(product.price)}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={isOut}
+                    onClick={() => onAddProduct(product)}
+                    className="rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500"
+                  >
+                    {isOut ? 'Habis' : '+ Tambah'}
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </PanelBox>
+  );
+}`,
+          },
+          {
+            filePath: 'belajar-web/kasir-react-tokokarsa/src/components/CartPanel.tsx',
+            language: 'tsx',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat CartPanel.tsx untuk daftar keranjang ber-key SKU, tombol +/-, ringkasan Derived State, serta form uang tunai terkendali.',
+            code: `import type { FormEvent } from 'react';
+import type { CartItem, CartSummary, PaymentEval } from '../types/pos';
+import { formatRupiah } from '../utils/cart';
+import { PanelBox } from './PanelBox';
+
+interface CartPanelProps {
+  cart: readonly CartItem[];
+  summary: CartSummary;
+  cashText: string;
+  paymentEval: PaymentEval;
+  receiptMessage: string;
+  onCashChange: (value: string) => void;
+  onChangeQty: (sku: string, nextQty: number) => void;
+  onRemoveItem: (sku: string) => void;
+  onClearCart: () => void;
+  onPaySubmit: (event: FormEvent<HTMLFormElement>) => void;
+}
+
+export function CartPanel({
+  cart,
+  summary,
+  cashText,
+  paymentEval,
+  receiptMessage,
+  onCashChange,
+  onChangeQty,
+  onRemoveItem,
+  onClearCart,
+  onPaySubmit,
+}: CartPanelProps) {
+  return (
+    <PanelBox
+      title={\`Struk Aktif (\${summary.totalQty})\`}
+      aside={
+        cart.length > 0 ? (
+          <button
+            type="button"
+            onClick={onClearCart}
+            className="text-xs font-semibold text-rose-700 hover:underline"
+          >
+            Kosongkan
+          </button>
+        ) : null
+      }
+    >
+      {cart.length === 0 ? (
+        <p className="py-6 text-center text-sm text-slate-500">
+          Keranjang masih kosong. Klik <strong>+ Tambah</strong> di katalog.
+        </p>
+      ) : (
+        <ul className="divide-y divide-slate-200">
+          {cart.map((item) => (
+            <li key={item.sku} className="flex items-center justify-between gap-2 py-2.5 text-sm">
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-medium text-slate-900">{item.name}</p>
+                <p className="angka-rupiah font-mono text-xs tabular-nums text-slate-500">
+                  {formatRupiah(item.unitPrice)} × {item.qty}
+                </p>
+              </div>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  aria-label={\`Kurangi \${item.name}\`}
+                  onClick={() => onChangeQty(item.sku, item.qty - 1)}
+                  className="h-7 w-7 rounded border border-slate-300 bg-white font-mono text-xs font-bold hover:bg-slate-100"
+                >
+                  -
+                </button>
+                <span className="w-6 text-center font-mono text-xs font-semibold tabular-nums">
+                  {item.qty}
+                </span>
+                <button
+                  type="button"
+                  aria-label={\`Tambah \${item.name}\`}
+                  onClick={() => onChangeQty(item.sku, item.qty + 1)}
+                  className="h-7 w-7 rounded border border-slate-300 bg-white font-mono text-xs font-bold hover:bg-slate-100"
+                >
+                  +
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onRemoveItem(item.sku)}
+                  className="ml-1 text-xs font-semibold text-rose-700 hover:underline"
+                >
+                  Hapus
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <div className="mt-4 space-y-1.5 border-t border-slate-200 pt-3 text-sm">
+        <div className="flex justify-between text-slate-600">
+          <span>Subtotal</span>
+          <span className="angka-rupiah font-mono tabular-nums">
+            {formatRupiah(summary.subtotal)}
+          </span>
+        </div>
+        <div className="flex justify-between text-slate-600">
+          <span>PPN (11%)</span>
+          <span className="angka-rupiah font-mono tabular-nums">
+            {formatRupiah(summary.taxAmount)}
+          </span>
+        </div>
+        <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-bold text-slate-900">
+          <span>Total</span>
+          <span className="angka-rupiah font-mono tabular-nums text-teal-800">
+            {formatRupiah(summary.grandTotal)}
+          </span>
+        </div>
+      </div>
+
+      <form onSubmit={onPaySubmit} className="mt-4 space-y-3 border-t border-slate-200 pt-4">
+        <div>
+          <label
+            htmlFor="uang-tunai"
+            className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600"
+          >
+            Uang Tunai Diterima (Rp)
+          </label>
+          <input
+            id="uang-tunai"
+            type="text"
+            inputMode="numeric"
+            value={cashText}
+            onChange={(e) => onCashChange(e.target.value)}
+            placeholder="Contoh: 100000"
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm tabular-nums focus:border-teal-700 focus:outline-none"
+          />
+          {cart.length > 0 && (
+            <p
+              className={\`mt-1 text-xs font-medium \${
+                paymentEval.valid ? 'text-emerald-700' : 'text-rose-700'
+              }\`}
+            >
+              {paymentEval.message}
+            </p>
+          )}
+        </div>
+
+        <button
+          type="submit"
+          disabled={!paymentEval.valid}
+          className="w-full rounded-lg bg-teal-700 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500"
+        >
+          Konfirmasi Pembayaran (Lokal)
+        </button>
+
+        {receiptMessage && (
+          <p
+            role="status"
+            className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs font-medium text-emerald-900"
+          >
+            {receiptMessage}
+          </p>
+        )}
+      </form>
+    </PanelBox>
+  );
+}`,
+          },
+        ],
+        verification:
+          'Komponen `PanelBox.tsx`, `CatalogPanel.tsx`, dan `CartPanel.tsx` tersimpan bersih tanpa peringatan TypeScript.',
+      },
+      {
+        id: 'f11-lab-4',
+        title: 'Satukan Lifting State Up di App.tsx, Tambah CSS Kecil & Uji di Browser',
+        goal: 'Menghubungkan seluruh komponen di src/App.tsx memakai satu sumber kebenaran state, menambahkan aturan kecil tabular-nums di bagian bawah src/index.css, lalu memeriksa hasilnya lewat tsc dan DevTools.',
+        whyArchitecturally:
+          'Dengan meletakkan cart, searchQuery, dan cashText di App.tsx, kedua panel saudara selalu membaca data yang sama dan seluruh ringkasan harga dihitung sebagai Derived State.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/kasir-react-tokokarsa/src/App.tsx',
             language: 'tsx',
             actionLabel: 'TIMPA SELURUH ISI FILE',
             instruction:
-              'Buka client/src/components/PosLayout.tsx dari Fase 01 lalu timpa seluruh isinya dengan versi interaktif lengkap ini.',
-            code: `import type { FormEvent, ReactNode, RefObject } from 'react';
-import type { CartItem, CartSummary, Product } from '../types/pos';
-import { formatRupiah } from '../utils/cartMath';
+              'Timpa seluruh isi src/App.tsx dengan komponen induk layar kasir React Dasar ini.',
+            code: `import { useState, type FormEvent } from 'react';
+import { CartPanel } from './components/CartPanel';
+import { CatalogPanel } from './components/CatalogPanel';
+import { DUMMY_PRODUCTS } from './data/products';
+import type { CartItem, Product } from './types/pos';
+import {
+  addItemToCart,
+  calculateCartSummary,
+  evaluatePayment,
+  formatRupiah,
+  updateCartQty,
+} from './utils/cart';
 
-export interface PosLayoutProps {
-  products: readonly Product[];
-  cart: readonly CartItem[];
-  summary: CartSummary;
-  searchQuery: string;
-  onSearchChange: (value: string) => void;
-  onScanSubmit: (event: FormEvent<HTMLFormElement>) => void;
-  onAddProduct: (product: Product) => void;
-  onChangeQty: (sku: string, nextQty: number) => void;
-  onClearCart: () => void;
-  onCheckout: () => void;
-  isLoadingProducts?: boolean;
-  productsError?: string | null;
-  onRetryProducts?: () => void;
-  isSubmitting: boolean;
-  feedbackMessage: { type: 'success' | 'error'; text: string } | null;
-  searchInputRef: RefObject<HTMLInputElement | null>;
-  headerSlot?: ReactNode;
-  topBannerSlot?: ReactNode;
-}
+export default function App() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [cashText, setCashText] = useState('');
+  const [receiptMessage, setReceiptMessage] = useState('');
 
-export function PosLayout({
-  products,
-  cart,
-  summary,
-  searchQuery,
-  onSearchChange,
-  onScanSubmit,
-  onAddProduct,
-  onChangeQty,
-  onClearCart,
-  onCheckout,
-  isLoadingProducts = false,
-  productsError = null,
-  onRetryProducts,
-  isSubmitting,
-  feedbackMessage,
-  searchInputRef,
-  headerSlot,
-  topBannerSlot,
-}: PosLayoutProps) {
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredProducts = normalizedQuery
+    ? DUMMY_PRODUCTS.filter(
+        (product) =>
+          product.name.toLowerCase().includes(normalizedQuery) ||
+          product.sku.toLowerCase().includes(normalizedQuery)
+      )
+    : DUMMY_PRODUCTS;
+
+  const summary = calculateCartSummary(cart);
+  const paymentEval = evaluatePayment(summary.grandTotal, cashText);
+
+  function handleAddProduct(product: Product): void {
+    setReceiptMessage('');
+    setCart((prev) => addItemToCart(prev, product));
+  }
+
+  function handleChangeQty(sku: string, nextQty: number): void {
+    const product = DUMMY_PRODUCTS.find((p) => p.sku === sku);
+    if (!product) return;
+    setReceiptMessage('');
+    setCart((prev) => updateCartQty(prev, sku, nextQty, product.stock));
+  }
+
+  function handleRemoveItem(sku: string): void {
+    setCart((prev) => prev.filter((item) => item.sku !== sku));
+  }
+
+  function handleClearCart(): void {
+    setCart([]);
+    setCashText('');
+    setReceiptMessage('');
+  }
+
+  function handlePaySubmit(event: FormEvent<HTMLFormElement>): void {
+    event.preventDefault();
+    if (!paymentEval.valid) return;
+    setReceiptMessage(
+      \`Transaksi lokal lunas (\${formatRupiah(summary.grandTotal)}). Kembalian: \${formatRupiah(paymentEval.changeDue)}.\`
+    );
+    setCart([]);
+    setCashText('');
+  }
+
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
-      <header className="border-b border-slate-300 bg-slate-50 px-6 py-4">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
+      <header className="border-b border-slate-200 bg-white px-6 py-4">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
           <div>
-            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-teal-700">
-              TokoKarsa POS · Sistem Kasir Operasional
-            </span>
-            <h1 className="text-xl font-bold text-slate-900">Meja Kasir Utama</h1>
+            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-teal-700">
+              TokoKarsa POS · Data Dummy Lokal
+            </p>
+            <h1 className="text-xl font-bold text-slate-900">Layar Kasir React Dasar</h1>
           </div>
-          {headerSlot ?? (
-            <span className="rounded-full border border-teal-300 bg-teal-50 px-3 py-1 font-mono text-xs font-semibold text-teal-800">
-              Pintasan Scanner: Tekan F2
-            </span>
-          )}
+          <span className="rounded-full border border-teal-200 bg-teal-50 px-3 py-1 font-mono text-xs font-semibold text-teal-800">
+            Item Aktif: {summary.totalQty}
+          </span>
         </div>
       </header>
 
-      {topBannerSlot && (
-        <div className="mx-auto max-w-6xl px-6 pt-5">{topBannerSlot}</div>
-      )}
-
-      <main className="mx-auto grid max-w-6xl grid-cols-1 gap-6 p-6 lg:grid-cols-12">
-        <section aria-labelledby="catalog-heading" className="space-y-4 lg:col-span-8">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="catalog-heading" className="text-lg font-semibold text-slate-900">
-              Katalog Produk Aktif
-            </h2>
-            <span className="font-mono text-xs text-slate-600">
-              Menampilkan {products.length} produk
-            </span>
-          </div>
-
-          <form
-            onSubmit={onScanSubmit}
-            className="rounded-xl border border-slate-300 bg-slate-50 p-4"
-          >
-            <label
-              htmlFor="sku-search"
-              className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
-            >
-              Filter Nama Produk / Scan Barcode SKU (Tekan F2 untuk fokus · Enter untuk tambah SKU)
-            </label>
-            <div className="flex gap-2">
-              <input
-                ref={searchInputRef}
-                id="sku-search"
-                type="search"
-                value={searchQuery}
-                onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Contoh: ketik Kopi atau KOPI-001 lalu tekan Enter..."
-                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => onSearchChange('')}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-                >
-                  Reset
-                </button>
-              )}
-            </div>
-          </form>
-
-          {isLoadingProducts ? (
-            <div className="rounded-xl border border-slate-300 bg-slate-50 p-8 text-center text-sm text-slate-600">
-              Memuat katalog produk dari server...
-            </div>
-          ) : productsError ? (
-            <div
-              role="alert"
-              className="rounded-xl border border-red-300 bg-red-50 p-5 text-sm text-red-900"
-            >
-              <p className="font-semibold">Gagal memuat katalog produk:</p>
-              <p className="mt-1">{productsError}</p>
-              {onRetryProducts && (
-                <button
-                  type="button"
-                  onClick={onRetryProducts}
-                  className="mt-3 rounded-lg bg-red-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-red-800"
-                >
-                  Coba Muat Ulang
-                </button>
-              )}
-            </div>
-          ) : products.length === 0 ? (
-            <div className="rounded-xl border border-slate-300 bg-slate-50 p-8 text-center text-sm text-slate-600">
-              Tidak ada produk yang cocok dengan kata kunci &ldquo;{searchQuery}&rdquo;.
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-              {products.map((item) => {
-                const inCartQty = cart.find((c) => c.sku === item.sku)?.qty ?? 0;
-                const remainingStock = item.stock - inCartQty;
-                const isOut = remainingStock <= 0;
-
-                return (
-                  <article
-                    key={item.sku}
-                    className="flex flex-col justify-between rounded-xl border border-slate-300 bg-slate-50 p-4 transition hover:border-teal-700"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between font-mono text-xs">
-                        <span className="font-semibold text-slate-600">{item.sku}</span>
-                        <span
-                          className={
-                            isOut ? 'font-semibold text-red-700' : 'text-slate-600'
-                          }
-                        >
-                          Sisa Stok: {remainingStock}
-                        </span>
-                      </div>
-                      <h3 className="mt-1 text-base font-semibold text-slate-900">
-                        {item.name}
-                      </h3>
-                    </div>
-
-                    <div className="mt-4 flex items-center justify-between border-t border-slate-200 pt-3">
-                      <span className="font-mono text-sm font-bold tabular-nums text-teal-800">
-                        {formatRupiah(item.price)}
-                      </span>
-                      <button
-                        type="button"
-                        disabled={isOut}
-                        onClick={() => onAddProduct(item)}
-                        className="rounded-lg bg-teal-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500"
-                      >
-                        {isOut ? 'Stok Habis' : '+ Tambah'}
-                      </button>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          )}
-        </section>
-
-        <aside
-          aria-label="Struk belanja aktif"
-          className="flex flex-col justify-between rounded-xl border border-slate-300 bg-slate-50 p-5 lg:sticky lg:top-6 lg:col-span-4 lg:h-fit"
-        >
-          <div>
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-              <h2 className="text-lg font-semibold text-slate-900">
-                Struk Aktif ({summary.totalQty})
-              </h2>
-              {cart.length > 0 && (
-                <button
-                  type="button"
-                  onClick={onClearCart}
-                  className="text-xs font-semibold text-red-700 hover:underline"
-                >
-                  Kosongkan
-                </button>
-              )}
-            </div>
-
-            {cart.length === 0 ? (
-              <p className="py-8 text-center text-sm text-slate-500">
-                Belum ada item. Klik <strong>+ Tambah</strong> atau ketik SKU lalu tekan{' '}
-                <strong>Enter</strong>.
-              </p>
-            ) : (
-              <ul className="divide-y divide-slate-200 py-2">
-                {cart.map((item) => (
-                  <li key={item.sku} className="flex items-center justify-between gap-2 py-2.5 text-sm">
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-medium text-slate-900">{item.name}</p>
-                      <p className="font-mono text-xs tabular-nums text-slate-500">
-                        {formatRupiah(item.unitPrice)} × {item.qty} ={' '}
-                        <strong className="text-slate-800">
-                          {formatRupiah(item.unitPrice * item.qty)}
-                        </strong>
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        aria-label={\`Kurangi \${item.name}\`}
-                        onClick={() => onChangeQty(item.sku, item.qty - 1)}
-                        className="h-7 w-7 rounded border border-slate-300 bg-white font-mono text-sm font-bold hover:bg-slate-100"
-                      >
-                        -
-                      </button>
-                      <span className="w-6 text-center font-mono text-xs font-semibold tabular-nums">
-                        {item.qty}
-                      </span>
-                      <button
-                        type="button"
-                        aria-label={\`Tambah \${item.name}\`}
-                        onClick={() => onChangeQty(item.sku, item.qty + 1)}
-                        className="h-7 w-7 rounded border border-slate-300 bg-white font-mono text-sm font-bold hover:bg-slate-100"
-                      >
-                        +
-                      </button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          <div className="space-y-2 border-t border-slate-300 pt-4 text-sm">
-            <div className="flex justify-between text-slate-600">
-              <span>Subtotal</span>
-              <span className="font-mono tabular-nums">{formatRupiah(summary.subtotal)}</span>
-            </div>
-            <div className="flex justify-between text-slate-600">
-              <span>PPN (11%)</span>
-              <span className="font-mono tabular-nums">{formatRupiah(summary.taxAmount)}</span>
-            </div>
-            <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-bold text-slate-900">
-              <span>Total Tagihan</span>
-              <span className="font-mono tabular-nums text-teal-800">
-                {formatRupiah(summary.grandTotal)}
-              </span>
-            </div>
-
-            {feedbackMessage && (
-              <div
-                role="status"
-                aria-live="polite"
-                className={\`mt-2 rounded-lg border p-3 text-xs leading-relaxed \${
-                  feedbackMessage.type === 'success'
-                    ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
-                    : 'border-red-300 bg-red-50 text-red-900'
-                }\`}
-              >
-                {feedbackMessage.text}
-              </div>
-            )}
-
-            <button
-              type="button"
-              disabled={cart.length === 0 || isSubmitting}
-              onClick={onCheckout}
-              className="mt-3 w-full rounded-lg bg-teal-700 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500"
-            >
-              {isSubmitting ? 'Memproses Transaksi...' : 'Bayar Sekarang'}
-            </button>
-          </div>
-        </aside>
+      <main className="mx-auto grid max-w-6xl grid-cols-1 gap-6 p-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <CatalogPanel
+          products={filteredProducts}
+          cart={cart}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          onAddProduct={handleAddProduct}
+        />
+        <CartPanel
+          cart={cart}
+          summary={summary}
+          cashText={cashText}
+          paymentEval={paymentEval}
+          receiptMessage={receiptMessage}
+          onCashChange={setCashText}
+          onChangeQty={handleChangeQty}
+          onRemoveItem={handleRemoveItem}
+          onClearCart={handleClearCart}
+          onPaySubmit={handlePaySubmit}
+        />
       </main>
     </div>
   );
 }`,
           },
-        ],
-        verification: 'File `PosLayout.tsx` tersimpan bersih dan siap dikendalikan dari `App.tsx`.',
-      },
-      {
-        id: 'f11-lab-3',
-        title:
-          'Hubungkan State Keranjang, Filter Pencarian Live & Guard Anti-Double-Submit di App.tsx',
-        goal: 'Menghidupkan seluruh interaksi kasir di client/src/App.tsx menggunakan useState, derived state filter produk & calculateCartSummary, serta penguncian tombol selama transaksi diproses.',
-        whyArchitecturally:
-          'Baik daftar produk hasil saringan (filteredProducts) maupun total tagihan (summary) dihitung langsung saat render sebagai Derived State—tanpa useState tambahan—sehingga angka di struk mustahil tidak sinkron dengan isi keranjang.',
-        fileSnippets: [
           {
-            filePath: 'tokokarsa-pos/client/src/App.tsx',
-            language: 'tsx',
-            actionLabel: 'TIMPA SELURUH ISI FILE',
+            filePath: 'belajar-web/kasir-react-tokokarsa/src/index.css',
+            language: 'css',
+            actionLabel: 'TAMBAHKAN DI BAGIAN BAWAH',
             instruction:
-              'Timpa seluruh isi client/src/App.tsx dengan pengelola state kasir interaktif berikut.',
-            code: `import { useRef, useState, type FormEvent } from 'react';
-import { PosLayout } from './components/PosLayout';
-import { useBarcodeShortcut } from './hooks/useBarcodeShortcut';
-import type { CartItem, Product } from './types/pos';
-import {
-  addItemToCart,
-  calculateCartSummary,
-  formatRupiah,
-  updateItemQty,
-} from './utils/cartMath';
-
-const INITIAL_PRODUCTS: Product[] = [
-  { id: 1, sku: 'KOPI-001', name: 'Kopi Susu Gula Aren', price: 18000, stock: 24 },
-  { id: 2, sku: 'MATC-002', name: 'Matcha Latte Dingin', price: 24000, stock: 15 },
-  { id: 3, sku: 'CROI-003', name: 'Croissant Mentega', price: 22000, stock: 9 },
-  { id: 4, sku: 'TEHM-004', name: 'Teh Melati Seduh', price: 12000, stock: 30 },
-];
-
-export default function App() {
-  const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
-  const [cart, setCart] = useState<CartItem[]>([]);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [feedback, setFeedback] = useState<{
-    type: 'success' | 'error';
-    text: string;
-  } | null>(null);
-
-  const searchInputRef = useRef<HTMLInputElement | null>(null);
-  useBarcodeShortcut(searchInputRef);
-
-  const normalizedQuery = searchQuery.trim().toLowerCase();
-  const filteredProducts = normalizedQuery
-    ? products.filter(
-        (p) =>
-          p.name.toLowerCase().includes(normalizedQuery) ||
-          p.sku.toLowerCase().includes(normalizedQuery)
-      )
-    : products;
-
-  const summary = calculateCartSummary(cart);
-
-  const handleAddProduct = (product: Product) => {
-    setFeedback(null);
-    setCart((prev) => addItemToCart(prev, product));
-  };
-
-  const handleChangeQty = (sku: string, nextQty: number) => {
-    const product = products.find((p) => p.sku === sku);
-    setCart((prev) => updateItemQty(prev, sku, nextQty, product?.stock));
-  };
-
-  const handleScanSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const raw = searchQuery.trim().toUpperCase();
-    if (!raw) return;
-
-    const exactProduct =
-      products.find((p) => p.sku.toUpperCase() === raw) ??
-      (filteredProducts.length === 1 ? filteredProducts[0] : undefined);
-
-    if (!exactProduct) {
-      setFeedback({
-        type: 'error',
-        text: \`SKU "\${raw}" tidak ditemukan di katalog.\`,
-      });
-      return;
-    }
-
-    handleAddProduct(exactProduct);
-    setSearchQuery('');
-  };
-
-  const handleCheckout = async () => {
-    if (cart.length === 0 || isSubmitting) return;
-    setIsSubmitting(true);
-    setFeedback(null);
-
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 450));
-      setProducts((prev) =>
-        prev.map((p) => {
-          const bought = cart.find((c) => c.sku === p.sku);
-          return bought ? { ...p, stock: Math.max(0, p.stock - bought.qty) } : p;
-        })
-      );
-      setCart([]);
-      setFeedback({
-        type: 'success',
-        text: \`Simulasi pembayaran lokal berhasil (\${formatRupiah(summary.grandTotal)}). Di Fase 04–05 kita sambungkan ke API Express & PostgreSQL!\`,
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  return (
-    <PosLayout
-      products={filteredProducts}
-      cart={cart}
-      summary={summary}
-      searchQuery={searchQuery}
-      onSearchChange={setSearchQuery}
-      onScanSubmit={handleScanSubmit}
-      onAddProduct={handleAddProduct}
-      onChangeQty={handleChangeQty}
-      onClearCart={() => setCart([])}
-      onCheckout={handleCheckout}
-      isSubmitting={isSubmitting}
-      feedbackMessage={feedback}
-      searchInputRef={searchInputRef}
-    />
-  );
+              'Biarkan baris @import "tailwindcss"; di paling atas, lalu tambahkan aturan kecil ini di bagian bawah src/index.css agar setiap nominal Rupiah selalu rapi sejajar.',
+            code: `.angka-rupiah {
+  font-variant-numeric: tabular-nums;
 }`,
           },
         ],
         terminalBlocks: [
           {
-            label: 'Blok 1 (Tab Terminal 3) — Cek Tipe TypeScript & Simpan Commit Fase 03',
+            label: 'Blok 1 (PowerShell 5.1) — Periksa Tipe TypeScript Ketat',
             shellType: 'powershell',
-            command: `cd client
-npm run typecheck
-cd ..
-git add .
-git commit -m "feat(phase-3): connect interactive react cart state, live sku filter, and f2 shortcut"`,
+            command: `npx.cmd tsc --noEmit`,
+          },
+          {
+            label: 'Blok 2 (PowerShell 5.1) — Jalankan Server Dev Vite',
+            shellType: 'powershell',
+            command: `npm.cmd run dev`,
+            warningNote:
+              'Server dev berjalan terus di tab terminal ini. Tekan Ctrl+C bila ingin menghentikannya.',
           },
         ],
+        alternativeTrack: {
+          primaryLabel: 'Windows (PowerShell)',
+          secondaryLabel: 'macOS / Linux',
+          secondaryTerminalBlocks: [
+            {
+              label: 'Blok 1 (Bash/Zsh) — Periksa Tipe TypeScript Ketat',
+              shellType: 'bash',
+              command: `npx tsc --noEmit`,
+            },
+            {
+              label: 'Blok 2 (Bash/Zsh) — Jalankan Server Dev Vite',
+              shellType: 'bash',
+              command: `npm run dev`,
+              warningNote:
+                'Server dev berjalan terus di tab terminal ini. Tekan Ctrl+C bila ingin menghentikannya.',
+            },
+          ],
+        },
         verification:
-          'Uji di `http://localhost:3000`: (1) Ketik `Matcha` di kotak cari -> daftar produk langsung tersaring live; (2) Tekan `F2`, ketik `KOPI-001` lalu `Enter` -> Kopi masuk ke struk kanan tanpa me-reload halaman; (3) Klik `+`, `-`, dan `Bayar Sekarang` -> stok berkurang dan ringkasan PPN 11% terhitung akurat.',
+          'Buka URL `http://localhost:5173` dari terminal: (1) ketik `Kopi` atau `KPI-01` → katalog langsung tersaring; (2) klik `+ Tambah` → sisa stok berkurang dan Struk Aktif ikut terbarui; (3) uji tombol `-`, `+`, `Hapus`, dan input uang tunai → kembalian dihitung langsung; (4) buka DevTools tab `Elements` → `Styles` & `Computed` untuk memeriksa Box Model dan `grid-template-columns` pada layar ponsel (390px) & laptop (1280px).',
       },
     ],
     troubleshooting: [
       {
-        errorSignature: 'Menekan tombol F2 di laptop malah meredupkan layar / menyalakan mode pesawat',
-        cause: 'Banyak keyboard laptop Windows mengunci baris tombol atas ke fungsi multimedia secara default.',
-        fix: 'Tekan kombinasi `Fn + F2` di keyboard laptop Anda untuk mengirim sinyal tombol F2 standar ke browser.',
+        errorSignature: 'error: Cannot find module "@tailwindcss/vite"',
+        cause: 'Paket Tailwind CSS v4 belum terpasang di dalam folder kasir-react-tokokarsa.',
+        fix: 'Pastikan terminal berada di dalam `belajar-web\\kasir-react-tokokarsa`, lalu jalankan `npm.cmd install -D tailwindcss @tailwindcss/vite`.',
+      },
+      {
+        errorSignature: 'Tampilan halaman masih polos hitam-putih tanpa warna Tailwind',
+        cause: 'File src/index.css belum memuat `@import "tailwindcss";` atau vite.config.ts belum mendaftarkan plugin `tailwindcss()`.',
+        fix: 'Periksa ulang kedua file sesuai Langkah 1, lalu hentikan server (Ctrl+C) dan jalankan kembali `npm.cmd run dev`.',
+      },
+      {
+        errorSignature: 'TS2322 atau error strict null di npx.cmd tsc --noEmit',
+        cause: 'Ada nama properti atau tipe parameter yang tidak cocok dengan kontrak di src/types/pos.ts.',
+        fix: 'Baca nomor baris yang disebut `tsc`, cocokkan nama field dengan `Product` / `CartItem`, dan hindari menambal error memakai tipe `any`.',
+      },
+    ],
+  },
+  // ============================================================================
+  // FASE 12 — REACT LANJUTAN: KASIR MULTI-HALAMAN + API TIRUAN JSON-SERVER
+  // ============================================================================
+  12: {
+    title: 'Proyek Mini: Aplikasi Kasir Multi-Halaman dengan API Tiruan (json-server)',
+    subtitle:
+      'Membangun aplikasi kasir TokoKarsa POS multi-halaman di laptop memakai Vite, React, TypeScript ketat (Zero any), Tailwind CSS v4, React Router, useReducer + Context, Custom Hook ber-AbortController, react-hook-form, Error Boundary, React.lazy/Suspense, serta API tiruan json-server@0.17.4.',
+    projectFolderStatus:
+      'Tahap 12 · Proyek Mini React Lanjutan di belajar-web/kasir-react-lanjut/ (Frontend :5173 + json-server :4000)',
+    folderTree: `belajar-web/kasir-react-lanjut/
+├── db.json                     # Data tiruan produk & riwayat pesanan (json-server)
+├── package.json                # Script "api" & "dev"
+├── vite.config.ts              # Plugin React + @tailwindcss/vite
+└── src/
+    ├── index.css               # @import "tailwindcss"; + utilitas kecil di bawah
+    ├── types/
+    │   └── pos.ts              # Kontrak Product, CartItem, OrderRecord, UiStatus
+    ├── context/
+    │   └── CartContext.tsx     # useReducer + Context + custom hook useCart()
+    ├── hooks/
+    │   └── useProductSearch.ts # useEffect + debounce + AbortController
+    ├── components/
+    │   └── PosErrorBoundary.tsx # Penangkap error render (fallback ramah)
+    ├── pages/
+    │   ├── CashierPage.tsx     # 4 kondisi UI + anti double-submit POST /orders
+    │   ├── ProductDetailPage.tsx # Parameter dinamis /produk/:id (useParams)
+    │   ├── AddProductPage.tsx  # Form react-hook-form + validasi POST /products
+    │   ├── HistoryPage.tsx     # Dimuat React.lazy + Suspense
+    │   └── NotFoundPage.tsx    # Halaman 404 (path="*")
+    └── App.tsx                 # BrowserRouter, NavLink, Routes & ErrorBoundary`,
+    prerequisites: [
+      'Node.js LTS terpasang (cek `node -v`) dan proyek F11 sudah dipahami',
+      'Koneksi internet aktif untuk memasang Vite, React Router, react-hook-form, dan json-server@0.17.4',
+    ],
+    steps: [
+      {
+        id: 'f12-lab-1',
+        title: 'Siapkan Proyek Vite, Paket Lanjutan & API Tiruan json-server@0.17.4',
+        goal: 'Membuat folder belajar-web/kasir-react-lanjut/, memasang paket pendukung dengan versi stabil, serta menyiapkan file db.json untuk API tiruan di port 4000.',
+        whyArchitecturally:
+          'Kita memaku json-server@0.17.4 agar perintah --watch dan query ?q= berjalan stabil dan konsisten di semua laptop siswa.',
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (PowerShell 5.1) — Buat Proyek Vite React TS',
+            shellType: 'powershell',
+            command: `cd belajar-web
+npm.cmd create vite@latest kasir-react-lanjut -- --template react-ts`,
+            warningNote:
+              'Jika muncul pertanyaan untuk menjalankan server sekarang, pilih "No" lalu lanjutkan ke Blok 2.',
+            breakdowns: [
+              {
+                command: 'cd belajar-web',
+                meaning: 'Masuk ke folder kerja utama belajar dari fase sebelumnya.',
+              },
+              {
+                command: 'npm.cmd create vite@latest kasir-react-lanjut -- --template react-ts',
+                meaning: 'Membuat kerangka aplikasi React + TypeScript dengan Vite.',
+              },
+            ],
+          },
+          {
+            label: 'Blok 2 (PowerShell 5.1) — Pasang Paket React Lanjutan & json-server',
+            shellType: 'powershell',
+            command: `cd kasir-react-lanjut
+npm.cmd install
+npm.cmd install react-router-dom@7 react-hook-form@7
+npm.cmd install -D tailwindcss @tailwindcss/vite json-server@0.17.4`,
+            breakdowns: [
+              {
+                command: 'npm.cmd install react-router-dom@7 react-hook-form@7',
+                meaning: 'Memasang router multi-halaman dan library validasi form.',
+              },
+              {
+                command: 'npm.cmd install -D tailwindcss @tailwindcss/vite json-server@0.17.4',
+                meaning: 'Memasang Tailwind CSS v4 dan server API tiruan versi stabil 0.17.4.',
+              },
+            ],
+          },
+        ],
+        alternativeTrack: {
+          primaryLabel: 'Windows (PowerShell)',
+          secondaryLabel: 'macOS / Linux',
+          secondaryTerminalBlocks: [
+            {
+              label: 'Blok 1 (Bash/Zsh) — Buat Proyek Vite React TS',
+              shellType: 'bash',
+              command: `cd belajar-web
+npm create vite@latest kasir-react-lanjut -- --template react-ts`,
+            },
+            {
+              label: 'Blok 2 (Bash/Zsh) — Pasang Paket React Lanjutan & json-server',
+              shellType: 'bash',
+              command: `cd kasir-react-lanjut
+npm install
+npm install react-router-dom@7 react-hook-form@7
+npm install -D tailwindcss @tailwindcss/vite json-server@0.17.4`,
+            },
+          ],
+        },
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/kasir-react-lanjut/vite.config.ts',
+            language: 'ts',
+            actionLabel: 'TIMPA SELURUH ISI FILE',
+            instruction:
+              'Buka vite.config.ts di VS Code lalu timpa isinya agar plugin tailwindcss() aktif.',
+            code: `import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+});`,
+          },
+          {
+            filePath: 'belajar-web/kasir-react-lanjut/src/index.css',
+            language: 'css',
+            actionLabel: 'TIMPA SELURUH ISI FILE',
+            instruction:
+              'Timpa isi src/index.css dengan baris impor Tailwind CSS v4.',
+            code: `@import "tailwindcss";`,
+          },
+          {
+            filePath: 'belajar-web/kasir-react-lanjut/db.json',
+            language: 'json',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat file db.json langsung di VS Code (jangan memakai echo di terminal PowerShell 5.1 agar encoding selalu UTF-8 bersih).',
+            code: `{
+  "products": [
+    { "id": 1, "sku": "KPI-01", "name": "Kopi Arabika 250g", "price": 45000, "stock": 8, "description": "Biji kopi panggang medium aroma cokelat." },
+    { "id": 2, "sku": "TEH-01", "name": "Teh Melati 100g", "price": 22000, "stock": 6, "description": "Teh hijau melati pilihan untuk seduh hangat." },
+    { "id": 3, "sku": "ROT-01", "name": "Roti Sourdough", "price": 28000, "stock": 4, "description": "Roti fermentasi alami dipanggang setiap pagi." },
+    { "id": 4, "sku": "SUS-01", "name": "Susu Oat Barista 1L", "price": 32000, "stock": 5, "description": "Susu nabati lembut untuk kopi susu kekinian." }
+  ],
+  "orders": []
+}`,
+          },
+          {
+            filePath: 'belajar-web/kasir-react-lanjut/package.json (bagian "scripts")',
+            language: 'json',
+            instruction:
+              'Buka package.json di VS Code, temukan bagian "scripts", lalu tambahkan baris "api" di bawah "preview" (jangan lupa tanda koma di baris "preview", dan JANGAN menghapus bagian "dependencies" atau "devDependencies").',
+            code: `{
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "eslint .",
+    "preview": "vite preview",
+    "api": "json-server --watch db.json --port 4000"
+  }
+}`,
+          },
+        ],
+        practicalTips: [
+          'Pastikan tanda koma di akhir baris "preview" pada package.json tidak terlewat agar JSON tetap valid.',
+          'Eksplorasi opsional (Zustand v5): proyek lab ini memakai Context + useReducer bawaan React. Jika ingin mencoba store ringan seperti di sub-modul 12.4, jalankan `npm.cmd install zustand@5` (macOS/Linux: `npm install zustand@5`) lalu buat store kecil memakai pola currying resmi Zustand v5: `create<ShiftStore>()((set) => ({ shift: "Pagi", setShift: (shift) => set({ shift }) }))`.',
+        ],
+        verification:
+          'Folder `kasir-react-lanjut` sudah memuat `db.json` berisi 4 produk (`KPI-01`, `TEH-01`, `ROT-01`, `SUS-01`), `vite.config.ts` memuat plugin `tailwindcss()`, dan `package.json` memiliki script `"api"`.',
+      },
+      {
+        id: 'f12-lab-2',
+        title: 'Buat Kontrak Tipe, CartContext (useReducer) & Hook useProductSearch',
+        goal: 'Membangun lapisan data aplikasi: tipe ketat tanpa any, reducer keranjang lintas halaman di Context, dan Custom Hook pencarian dengan debounce + AbortController.',
+        whyArchitecturally:
+          'Memisahkan data keranjang ke Context dan pencarian ke Custom Hook menjaga seluruh halaman tetap ramping dan bebas Race Condition.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/kasir-react-lanjut/src/types/pos.ts',
+            language: 'ts',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat folder src/types/ dan simpan kontrak tipe pos.ts.',
+            code: `export type UiStatus = 'loading' | 'error' | 'empty' | 'success';
+
+export interface Product {
+  readonly id: number;
+  readonly sku: string;
+  readonly name: string;
+  readonly price: number;
+  readonly stock: number;
+  readonly description?: string;
+}
+
+export interface CartItem {
+  readonly id: number;
+  readonly sku: string;
+  readonly name: string;
+  readonly unitPrice: number;
+  readonly qty: number;
+  readonly maxStock: number;
+}
+
+export interface OrderRecord {
+  readonly id: number;
+  readonly createdAt: string;
+  readonly total: number;
+  readonly items: readonly CartItem[];
+}`,
+          },
+          {
+            filePath: 'belajar-web/kasir-react-lanjut/src/context/CartContext.tsx',
+            language: 'tsx',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat folder src/context/ lalu simpan CartContext.tsx berbasis useReducer dan guard useCart().',
+            code: `import { createContext, useContext, useReducer, type Dispatch, type ReactNode } from 'react';
+import type { CartItem, Product } from '../types/pos';
+
+export type CartAction =
+  | { type: 'ADD_ITEM'; product: Product }
+  | { type: 'UPDATE_QTY'; sku: string; qty: number }
+  | { type: 'REMOVE_ITEM'; sku: string }
+  | { type: 'CLEAR_CART' };
+
+export function cartReducer(state: readonly CartItem[], action: CartAction): readonly CartItem[] {
+  switch (action.type) {
+    case 'ADD_ITEM': {
+      if (action.product.stock <= 0) return state;
+      const existing = state.find((item) => item.sku === action.product.sku);
+      if (existing) {
+        if (existing.qty >= existing.maxStock) return state;
+        return state.map((item) =>
+          item.sku === action.product.sku ? { ...item, qty: item.qty + 1 } : item
+        );
+      }
+      return [
+        ...state,
+        {
+          id: action.product.id,
+          sku: action.product.sku,
+          name: action.product.name,
+          unitPrice: action.product.price,
+          qty: 1,
+          maxStock: action.product.stock,
+        },
+      ];
+    }
+    case 'UPDATE_QTY': {
+      const target = state.find((item) => item.sku === action.sku);
+      if (!target) return state;
+      const clampedQty = Math.min(action.qty, target.maxStock);
+      if (clampedQty <= 0) {
+        return state.filter((item) => item.sku !== action.sku);
+      }
+      return state.map((item) =>
+        item.sku === action.sku ? { ...item, qty: clampedQty } : item
+      );
+    }
+    case 'REMOVE_ITEM':
+      return state.filter((item) => item.sku !== action.sku);
+    case 'CLEAR_CART':
+      return [];
+  }
+}
+
+interface CartContextValue {
+  readonly cart: readonly CartItem[];
+  readonly dispatch: Dispatch<CartAction>;
+  readonly totalQty: number;
+  readonly totalAmount: number;
+}
+
+const CartContext = createContext<CartContextValue | null>(null);
+
+export function CartProvider({ children }: { children: ReactNode }) {
+  const [cart, dispatch] = useReducer(cartReducer, []);
+  const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+  const totalAmount = cart.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
+
+  return (
+    <CartContext.Provider value={{ cart, dispatch, totalQty, totalAmount }}>
+      {children}
+    </CartContext.Provider>
+  );
+}
+
+export function useCart(): CartContextValue {
+  const ctx = useContext(CartContext);
+  if (!ctx) {
+    throw new Error('useCart wajib dipakai di dalam CartProvider');
+  }
+  return ctx;
+}`,
+          },
+          {
+            filePath: 'belajar-web/kasir-react-lanjut/src/hooks/useProductSearch.ts',
+            language: 'ts',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat folder src/hooks/ lalu simpan useProductSearch.ts yang memanggil API tiruan json-server.',
+            code: `import { useEffect, useState } from 'react';
+import type { Product, UiStatus } from '../types/pos';
+
+const API_BASE = 'http://localhost:4000';
+
+export function useProductSearch(query: string) {
+  const [items, setItems] = useState<Product[]>([]);
+  const [status, setStatus] = useState<UiStatus>('loading');
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const timerId = window.setTimeout(async () => {
+      setStatus('loading');
+      setErrorMessage(null);
+      try {
+        const res = await fetch(
+          \`\${API_BASE}/products?q=\${encodeURIComponent(query.trim())}\`,
+          { signal: controller.signal }
+        );
+        if (!res.ok) {
+          throw new Error(\`Server mengembalikan HTTP \${res.status}\`);
+        }
+        const data = (await res.json()) as Product[];
+        setItems(data);
+        setStatus(data.length === 0 ? 'empty' : 'success');
+      } catch (err: unknown) {
+        if (err instanceof Error && err.name === 'AbortError') return;
+        setErrorMessage(
+          err instanceof Error
+            ? err.message
+            : 'Gagal terhubung ke API tiruan (pastikan npm.cmd run api aktif).'
+        );
+        setStatus('error');
+      }
+    }, 200);
+
+    return () => {
+      window.clearTimeout(timerId);
+      controller.abort();
+    };
+  }, [query, reloadTick]);
+
+  const retry = () => setReloadTick((prev) => prev + 1);
+
+  return { items, status, errorMessage, retry };
+}`,
+          },
+        ],
+        verification:
+          'Tiga file inti (`pos.ts`, `CartContext.tsx`, `useProductSearch.ts`) tersimpan rapi tanpa garis merah TypeScript.',
+      },
+      {
+        id: 'f12-lab-3',
+        title: 'Buat 5 Halaman Multi-Halaman (Kasir, Detail, Tambah Produk, Riwayat & 404)',
+        goal: 'Menerapkan 4 kondisi UI, anti double-submit, useParams(), react-hook-form dengan validasi, serta halaman 404 ramah.',
+        whyArchitecturally:
+          'Setiap halaman fokus pada satu tugas jelas sehingga mudah dirawat, diuji, dan dipecah chunk-nya dengan React.lazy.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/kasir-react-lanjut/src/pages/CashierPage.tsx',
+            language: 'tsx',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat folder src/pages/ lalu simpan CashierPage.tsx.',
+            code: `import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useCart } from '../context/CartContext';
+import { useProductSearch } from '../hooks/useProductSearch';
+
+function formatRupiah(amount: number): string {
+  return \`Rp \${amount.toLocaleString('id-ID')}\`;
+}
+
+export function CashierPage() {
+  const [query, setQuery] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitMessage, setSubmitMessage] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+
+  const { items, status, errorMessage, retry } = useProductSearch(query);
+  const { cart, dispatch, totalQty, totalAmount } = useCart();
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'F2') {
+        event.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  async function handleCheckout(): Promise<void> {
+    if (isSubmitting || cart.length === 0) return;
+    setIsSubmitting(true);
+    setSubmitError(null);
+    setSubmitMessage(null);
+    try {
+      const res = await fetch('http://localhost:4000/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          createdAt: new Date().toISOString(),
+          total: totalAmount,
+          items: cart,
+        }),
+      });
+      if (!res.ok) {
+        throw new Error(\`Gagal menyimpan transaksi (HTTP \${res.status})\`);
+      }
+      dispatch({ type: 'CLEAR_CART' });
+      setSubmitMessage('Transaksi berhasil disimpan ke db.json.');
+    } catch (err: unknown) {
+      setSubmitError(
+        err instanceof Error ? err.message : 'Koneksi ke API tiruan terputus.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-5">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-lg font-bold text-slate-900">Katalog Kasir</h1>
+          <span className="font-mono text-xs text-slate-500">Tekan F2 untuk fokus cari</span>
+        </div>
+
+        <input
+          ref={searchInputRef}
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Cari nama produk atau SKU..."
+          className="mb-4 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+        />
+
+        {status === 'loading' && (
+          <p className="py-8 text-center text-sm text-slate-500">Memuat katalog dari API tiruan...</p>
+        )}
+        {status === 'error' && (
+          <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+            <p className="font-semibold">Gagal memuat katalog</p>
+            <p className="mt-1">{errorMessage}</p>
+            <button
+              type="button"
+              onClick={retry}
+              className="mt-3 rounded-lg bg-rose-700 px-3 py-1.5 text-xs font-semibold text-white"
+            >
+              Coba Lagi
+            </button>
+          </div>
+        )}
+        {status === 'empty' && (
+          <p className="rounded-lg border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
+            Tidak ada produk yang cocok dengan kata kunci &ldquo;{query}&rdquo;.
+          </p>
+        )}
+        {status === 'success' && (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {items.map((product) => (
+              <article key={product.sku} className="flex flex-col justify-between rounded-lg border border-slate-200 bg-slate-50 p-4">
+                <div>
+                  <p className="font-mono text-xs text-slate-500">{product.sku}</p>
+                  <Link
+                    to={\`/produk/\${product.id}\`}
+                    className="mt-1 block font-semibold text-slate-900 hover:text-teal-700 hover:underline"
+                  >
+                    {product.name}
+                  </Link>
+                  <p className="mt-1 text-xs text-slate-500">Stok: {product.stock}</p>
+                </div>
+                <div className="mt-4 flex items-center justify-between border-t border-slate-200 pt-3">
+                  <span className="angka-rupiah font-mono text-sm font-bold text-teal-800">
+                    {formatRupiah(product.price)}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={product.stock <= 0}
+                    onClick={() => dispatch({ type: 'ADD_ITEM', product })}
+                    className="rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500"
+                  >
+                    {product.stock <= 0 ? 'Stok Habis' : '+ Tambah'}
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <aside className="min-w-0 rounded-xl border border-slate-200 bg-white p-5">
+        <div className="mb-4 flex items-center justify-between border-b border-slate-200 pb-3">
+          <h2 className="text-base font-bold text-slate-900">Keranjang ({totalQty})</h2>
+          {cart.length > 0 && (
+            <button
+              type="button"
+              onClick={() => dispatch({ type: 'CLEAR_CART' })}
+              className="text-xs font-semibold text-rose-700 hover:underline"
+            >
+              Kosongkan
+            </button>
+          )}
+        </div>
+
+        {cart.length === 0 ? (
+          <p className="py-6 text-center text-sm text-slate-500">Belum ada barang di keranjang.</p>
+        ) : (
+          <ul className="divide-y divide-slate-200">
+            {cart.map((item) => (
+              <li key={item.sku} className="flex items-center justify-between gap-2 py-2.5 text-sm">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-medium text-slate-900">{item.name}</p>
+                  <p className="angka-rupiah font-mono text-xs text-slate-500">
+                    {formatRupiah(item.unitPrice)} x {item.qty}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => dispatch({ type: 'UPDATE_QTY', sku: item.sku, qty: item.qty - 1 })}
+                    className="h-7 w-7 rounded border border-slate-300 font-mono text-xs font-bold"
+                  >
+                    -
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => dispatch({ type: 'UPDATE_QTY', sku: item.sku, qty: item.qty + 1 })}
+                    className="h-7 w-7 rounded border border-slate-300 font-mono text-xs font-bold"
+                  >
+                    +
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className="mt-4 flex justify-between border-t border-slate-200 pt-3 text-base font-bold">
+          <span>Total</span>
+          <span className="angka-rupiah font-mono text-teal-800">{formatRupiah(totalAmount)}</span>
+        </div>
+
+        <button
+          type="button"
+          disabled={isSubmitting || cart.length === 0}
+          onClick={() => void handleCheckout()}
+          className="mt-4 w-full rounded-lg bg-teal-700 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500"
+        >
+          {isSubmitting ? 'Memproses...' : 'Bayar Sekarang'}
+        </button>
+
+        {submitError && (
+          <p role="alert" className="mt-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
+            {submitError}
+          </p>
+        )}
+        {submitMessage && (
+          <p role="status" className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
+            {submitMessage}
+          </p>
+        )}
+      </aside>
+    </div>
+  );
+}`,
+          },
+          {
+            filePath: 'belajar-web/kasir-react-lanjut/src/pages/ProductDetailPage.tsx',
+            language: 'tsx',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat ProductDetailPage.tsx untuk rute dinamis /produk/:id.',
+            code: `import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { useCart } from '../context/CartContext';
+import type { Product, UiStatus } from '../types/pos';
+
+export function ProductDetailPage() {
+  const { id } = useParams();
+  const { dispatch } = useCart();
+  const [product, setProduct] = useState<Product | null>(null);
+  const [status, setStatus] = useState<UiStatus>('loading');
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function loadDetail(): Promise<void> {
+      setStatus('loading');
+      try {
+        const res = await fetch(\`http://localhost:4000/products/\${id}\`, {
+          signal: controller.signal,
+        });
+        if (res.status === 404) {
+          setStatus('empty');
+          return;
+        }
+        if (!res.ok) throw new Error(\`HTTP \${res.status}\`);
+        const data = (await res.json()) as Product;
+        setProduct(data);
+        setStatus('success');
+      } catch (err: unknown) {
+        if (err instanceof Error && err.name === 'AbortError') return;
+        setStatus('error');
+      }
+    }
+    void loadDetail();
+    return () => controller.abort();
+  }, [id]);
+
+  if (status === 'loading') return <p className="text-sm text-slate-500">Memuat detail produk...</p>;
+  if (status === 'empty') {
+    return (
+      <div className="rounded-xl border border-slate-200 bg-white p-6">
+        <p className="text-sm text-slate-700">Produk dengan ID #{id} tidak ditemukan.</p>
+        <Link to="/" className="mt-3 inline-block text-sm font-semibold text-teal-700 hover:underline">
+          Kembali ke Kasir
+        </Link>
+      </div>
+    );
+  }
+  if (status === 'error' || !product) {
+    return <p role="alert" className="text-sm text-rose-700">Gagal memuat detail produk.</p>;
+  }
+
+  return (
+    <article className="max-w-xl rounded-xl border border-slate-200 bg-white p-6">
+      <p className="font-mono text-xs text-slate-500">{product.sku}</p>
+      <h1 className="mt-1 text-2xl font-bold text-slate-900">{product.name}</h1>
+      <p className="mt-3 text-sm text-slate-600">
+        {product.description ?? 'Belum ada deskripsi produk.'}
+      </p>
+      <p className="angka-rupiah mt-4 font-mono text-xl font-bold text-teal-800">
+        Rp {product.price.toLocaleString('id-ID')}
+      </p>
+      <p className="mt-1 text-xs text-slate-500">Stok tersedia: {product.stock}</p>
+      <div className="mt-6 flex gap-3">
+        <button
+          type="button"
+          disabled={product.stock <= 0}
+          onClick={() => dispatch({ type: 'ADD_ITEM', product })}
+          className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500"
+        >
+          {product.stock <= 0 ? 'Stok Habis' : '+ Masukkan Keranjang'}
+        </button>
+        <Link
+          to="/"
+          className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+        >
+          Kembali
+        </Link>
+      </div>
+    </article>
+  );
+}`,
+          },
+          {
+            filePath: 'belajar-web/kasir-react-lanjut/src/pages/AddProductPage.tsx',
+            language: 'tsx',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat AddProductPage.tsx memakai react-hook-form + validasi.',
+            code: `import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { useNavigate } from 'react-router-dom';
+
+interface ProductFormValues {
+  sku: string;
+  name: string;
+  price: number;
+  stock: number;
+  description: string;
+}
+
+export function AddProductPage() {
+  const navigate = useNavigate();
+  const [serverError, setServerError] = useState<string | null>(null);
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<ProductFormValues>({
+    defaultValues: { sku: '', name: '', price: 1000, stock: 1, description: '' },
+  });
+
+  async function onSubmit(values: ProductFormValues): Promise<void> {
+    setServerError(null);
+    try {
+      const res = await fetch('http://localhost:4000/products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...values,
+          sku: values.sku.trim().toUpperCase(),
+          name: values.name.trim(),
+        }),
+      });
+      if (!res.ok) {
+        setServerError(\`Gagal menambah produk (HTTP \${res.status})\`);
+        return;
+      }
+      reset();
+      navigate('/');
+    } catch (err: unknown) {
+      setServerError(
+        err instanceof Error
+          ? err.message
+          : 'Gagal terhubung ke API tiruan (pastikan npm.cmd run api aktif).'
+      );
+    }
+  }
+
+  return (
+    <section className="max-w-xl rounded-xl border border-slate-200 bg-white p-6">
+      <h1 className="text-xl font-bold text-slate-900">Tambah Produk Baru</h1>
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-4 space-y-4">
+        <div>
+          <label htmlFor="sku" className="mb-1 block text-xs font-semibold uppercase text-slate-600">
+            Kode SKU
+          </label>
+          <input
+            id="sku"
+            aria-invalid={Boolean(errors.sku)}
+            placeholder="Contoh: KUE-01"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
+            {...register('sku', {
+              required: 'SKU wajib diisi',
+              pattern: { value: /^[A-Za-z]{3}-\\d{2}$/, message: 'Format harus 3 huruf + tanda hubung + 2 angka (ABC-01)' },
+            })}
+          />
+          {errors.sku && <p role="alert" className="mt-1 text-xs text-rose-700">{errors.sku.message}</p>}
+        </div>
+
+        <div>
+          <label htmlFor="name" className="mb-1 block text-xs font-semibold uppercase text-slate-600">
+            Nama Produk
+          </label>
+          <input
+            id="name"
+            aria-invalid={Boolean(errors.name)}
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            {...register('name', {
+              required: 'Nama produk wajib diisi',
+              minLength: { value: 3, message: 'Nama minimal 3 karakter' },
+            })}
+          />
+          {errors.name && <p role="alert" className="mt-1 text-xs text-rose-700">{errors.name.message}</p>}
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="price" className="mb-1 block text-xs font-semibold uppercase text-slate-600">
+              Harga (Rp)
+            </label>
+            <input
+              id="price"
+              type="number"
+              aria-invalid={Boolean(errors.price)}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
+              {...register('price', {
+                required: 'Harga wajib diisi',
+                valueAsNumber: true,
+                validate: (v) => !Number.isNaN(v) || 'Harga harus berupa angka valid',
+                min: { value: 100, message: 'Minimal Rp 100' },
+              })}
+            />
+            {errors.price && <p role="alert" className="mt-1 text-xs text-rose-700">{errors.price.message}</p>}
+          </div>
+          <div>
+            <label htmlFor="stock" className="mb-1 block text-xs font-semibold uppercase text-slate-600">
+              Stok Awal
+            </label>
+            <input
+              id="stock"
+              type="number"
+              aria-invalid={Boolean(errors.stock)}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
+              {...register('stock', {
+                required: 'Stok wajib diisi',
+                valueAsNumber: true,
+                validate: (v) => !Number.isNaN(v) || 'Stok harus berupa angka valid',
+                min: { value: 0, message: 'Stok tidak boleh negatif' },
+              })}
+            />
+            {errors.stock && <p role="alert" className="mt-1 text-xs text-rose-700">{errors.stock.message}</p>}
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="description" className="mb-1 block text-xs font-semibold uppercase text-slate-600">
+            Deskripsi Singkat
+          </label>
+          <textarea
+            id="description"
+            rows={2}
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            {...register('description')}
+          />
+        </div>
+
+        {serverError && <p role="alert" className="text-xs text-rose-700">{serverError}</p>}
+
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:bg-slate-300"
+        >
+          {isSubmitting ? 'Menyimpan...' : 'Simpan Produk'}
+        </button>
+      </form>
+    </section>
+  );
+}`,
+          },
+          {
+            filePath: 'belajar-web/kasir-react-lanjut/src/pages/HistoryPage.tsx',
+            language: 'tsx',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat HistoryPage.tsx yang nanti dimuat secara lazy lewat React.lazy + Suspense.',
+            code: `import { useEffect, useState } from 'react';
+import type { OrderRecord, UiStatus } from '../types/pos';
+
+export default function HistoryPage() {
+  const [orders, setOrders] = useState<OrderRecord[]>([]);
+  const [status, setStatus] = useState<UiStatus>('loading');
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function loadOrders(): Promise<void> {
+      try {
+        const res = await fetch('http://localhost:4000/orders', {
+          signal: controller.signal,
+        });
+        if (!res.ok) throw new Error(\`HTTP \${res.status}\`);
+        const data = (await res.json()) as OrderRecord[];
+        setOrders(data);
+        setStatus(data.length === 0 ? 'empty' : 'success');
+      } catch (err: unknown) {
+        if (err instanceof Error && err.name === 'AbortError') return;
+        setStatus('error');
+      }
+    }
+    void loadOrders();
+    return () => controller.abort();
+  }, []);
+
+  if (status === 'loading') return <p className="text-sm text-slate-500">Memuat riwayat transaksi...</p>;
+  if (status === 'error') return <p role="alert" className="text-sm text-rose-700">Gagal memuat riwayat.</p>;
+  if (status === 'empty') {
+    return <p className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">Belum ada transaksi tercatat.</p>;
+  }
+
+  return (
+    <section className="space-y-3">
+      <h1 className="text-xl font-bold text-slate-900">Riwayat Transaksi</h1>
+      {orders.map((order) => (
+        <article key={order.id} className="rounded-xl border border-slate-200 bg-white p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-mono text-xs text-slate-500">Order #{order.id}</p>
+            <p className="angka-rupiah font-mono text-sm font-bold text-teal-800">
+              Rp {order.total.toLocaleString('id-ID')}
+            </p>
+          </div>
+          <p className="mt-1 text-xs text-slate-500">{order.items.length} jenis produk</p>
+        </article>
+      ))}
+    </section>
+  );
+}`,
+          },
+          {
+            filePath: 'belajar-web/kasir-react-lanjut/src/pages/NotFoundPage.tsx',
+            language: 'tsx',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat NotFoundPage.tsx sebagai halaman 404 ramah.',
+            code: `import { Link } from 'react-router-dom';
+
+export function NotFoundPage() {
+  return (
+    <section className="rounded-xl border border-slate-200 bg-white p-10 text-center">
+      <p className="font-mono text-sm font-bold text-teal-700">404</p>
+      <h1 className="mt-2 text-xl font-bold text-slate-900">Halaman Tidak Ditemukan</h1>
+      <p className="mt-2 text-sm text-slate-600">
+        Alamat yang kamu buka tidak terdaftar pada aplikasi kasir TokoKarsa.
+      </p>
+      <Link
+        to="/"
+        className="mt-5 inline-block rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
+      >
+        Kembali ke Layar Kasir
+      </Link>
+    </section>
+  );
+}`,
+          },
+        ],
+        verification:
+          'Kelima file halaman tersimpan di `src/pages/` tanpa error TypeScript.',
+      },
+      {
+        id: 'f12-lab-4',
+        title: 'Pasang ErrorBoundary, React Router + Lazy/Suspense & Jalankan 2 Terminal',
+        goal: 'Menyatukan seluruh halaman dengan navigasi, Error Boundary, dan React.lazy/Suspense di App.tsx, menambahkan utilitas kecil di bagian bawah src/index.css, lalu menjalankan API tiruan dan Vite bersamaan.',
+        whyArchitecturally:
+          'Menjalankan json-server di Terminal 1 dan Vite di Terminal 2 mencerminkan pola pemisahan frontend dan API server yang sesungguhnya.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/kasir-react-lanjut/src/components/PosErrorBoundary.tsx',
+            language: 'tsx',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat folder src/components/ lalu simpan PosErrorBoundary.tsx.',
+            code: `import { Component, type ErrorInfo, type ReactNode } from 'react';
+
+interface State {
+  readonly hasError: boolean;
+}
+
+export class PosErrorBoundary extends Component<{ children: ReactNode }, State> {
+  state: State = { hasError: false };
+
+  static getDerivedStateFromError(): State {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo): void {
+    console.error('Error render tertangkap:', error, info.componentStack);
+  }
+
+  render(): ReactNode {
+    if (this.state.hasError) {
+      return (
+        <div role="alert" className="mx-auto mt-10 max-w-lg rounded-xl border border-rose-200 bg-rose-50 p-6 text-center text-rose-900">
+          <h1 className="text-lg font-bold">Terjadi Gangguan Tampilan</h1>
+          <p className="mt-2 text-sm">Muat ulang halaman untuk memulihkan layar kasir.</p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="mt-4 rounded-lg bg-rose-700 px-4 py-2 text-sm font-semibold text-white"
+          >
+            Muat Ulang
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}`,
+          },
+          {
+            filePath: 'belajar-web/kasir-react-lanjut/src/App.tsx',
+            language: 'tsx',
+            actionLabel: 'TIMPA SELURUH ISI FILE',
+            instruction:
+              'Timpa isi src/App.tsx dengan konfigurasi Router, CartProvider, ErrorBoundary, dan Suspense.',
+            code: `import { Suspense, lazy } from 'react';
+import { BrowserRouter, NavLink, Outlet, Route, Routes } from 'react-router-dom';
+import { PosErrorBoundary } from './components/PosErrorBoundary';
+import { CartProvider, useCart } from './context/CartContext';
+import { AddProductPage } from './pages/AddProductPage';
+import { CashierPage } from './pages/CashierPage';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { ProductDetailPage } from './pages/ProductDetailPage';
+
+const HistoryPage = lazy(() => import('./pages/HistoryPage'));
+
+function navLinkClass({ isActive }: { isActive: boolean }): string {
+  return isActive
+    ? 'rounded-lg bg-teal-700 px-3 py-1.5 text-sm font-semibold text-white'
+    : 'rounded-lg px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-100';
+}
+
+function AppLayout() {
+  const { totalQty } = useCart();
+  return (
+    <div className="min-h-screen bg-slate-100 text-slate-900">
+      <header className="border-b border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-4">
+          <div>
+            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-teal-700">
+              TokoKarsa POS · React Lanjutan
+            </p>
+            <p className="text-lg font-bold">Kasir Multi-Halaman</p>
+          </div>
+          <nav className="flex flex-wrap items-center gap-2">
+            <NavLink to="/" end className={navLinkClass}>
+              Kasir ({totalQty})
+            </NavLink>
+            <NavLink to="/tambah-produk" className={navLinkClass}>
+              Tambah Produk
+            </NavLink>
+            <NavLink to="/riwayat" className={navLinkClass}>
+              Riwayat
+            </NavLink>
+          </nav>
+        </div>
+      </header>
+      <main className="mx-auto max-w-6xl p-6">
+        <Outlet />
+      </main>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <PosErrorBoundary>
+      <CartProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route element={<AppLayout />}>
+              <Route path="/" element={<CashierPage />} />
+              <Route path="/produk/:id" element={<ProductDetailPage />} />
+              <Route path="/tambah-produk" element={<AddProductPage />} />
+              <Route
+                path="/riwayat"
+                element={
+                  <Suspense fallback={<p className="text-sm text-slate-500">Memuat halaman riwayat...</p>}>
+                    <HistoryPage />
+                  </Suspense>
+                }
+              />
+              <Route path="*" element={<NotFoundPage />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </CartProvider>
+    </PosErrorBoundary>
+  );
+}`,
+          },
+          {
+            filePath: 'belajar-web/kasir-react-lanjut/src/index.css',
+            language: 'css',
+            actionLabel: 'TAMBAHKAN DI BAGIAN BAWAH',
+            instruction:
+              'Biarkan @import "tailwindcss"; di paling atas, lalu tambahkan aturan kecil ini di bagian bawah src/index.css.',
+            code: `.angka-rupiah {
+  font-variant-numeric: tabular-nums;
+}`,
+          },
+        ],
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (PowerShell 5.1) — Cek Tipe TypeScript',
+            shellType: 'powershell',
+            command: `npx.cmd tsc --noEmit`,
+          },
+          {
+            label: 'Blok 2 (Terminal 1 PowerShell 5.1) — Nyalakan API Tiruan json-server',
+            shellType: 'powershell',
+            command: `npm.cmd run api`,
+            warningNote:
+              'Biarkan Terminal 1 tetap menyala agar http://localhost:4000/products bisa diakses oleh Vite.',
+          },
+          {
+            label: 'Blok 3 (Terminal 2 PowerShell 5.1) — Jalankan Server Dev Vite',
+            shellType: 'powershell',
+            command: `npm.cmd run dev`,
+          },
+        ],
+        alternativeTrack: {
+          primaryLabel: 'Windows (PowerShell)',
+          secondaryLabel: 'macOS / Linux',
+          secondaryTerminalBlocks: [
+            {
+              label: 'Blok 1 (Bash/Zsh) — Cek Tipe TypeScript',
+              shellType: 'bash',
+              command: `npx tsc --noEmit`,
+            },
+            {
+              label: 'Blok 2 (Terminal 1 Bash/Zsh) — Nyalakan API Tiruan json-server',
+              shellType: 'bash',
+              command: `npm run api`,
+              warningNote:
+                'Biarkan Terminal 1 tetap menyala agar http://localhost:4000/products bisa diakses oleh Vite.',
+            },
+            {
+              label: 'Blok 3 (Terminal 2 Bash/Zsh) — Jalankan Server Dev Vite',
+              shellType: 'bash',
+              command: `npm run dev`,
+            },
+          ],
+        },
+        verification:
+          'Buka `http://localhost:5173`: (1) cek pencarian & shortcut `F2`; (2) klik nama produk untuk membuka `/produk/1`; (3) tambah barang baru lewat `/tambah-produk` (uji pesan error saat SKU salah); (4) lakukan transaksi lalu cek `/riwayat` (perhatikan chunk terpisah di tab Network DevTools); (5) buka `/halaman-ngawur` untuk memastikan halaman 404 tampil; (6) hentikan Terminal 1 sesaat lalu klik refresh katalog untuk melihat pesan Error + tombol Coba Lagi.',
+      },
+    ],
+    troubleshooting: [
+      {
+        errorSignature: 'Gagal terhubung ke API tiruan / Failed to fetch',
+        cause: 'Terminal 1 (json-server) belum dijalankan atau tertutup.',
+        fix: 'Buka tab terminal baru di folder `kasir-react-lanjut`, jalankan `npm.cmd run api`, lalu klik tombol "Coba Lagi" di browser.',
+      },
+      {
+        errorSignature: 'Option --watch is not supported (json-server v1 beta)',
+        cause: 'Terpasang versi json-server 1.x terbaru alih-alih 0.17.4.',
+        fix: 'Jalankan `npm.cmd install -D json-server@0.17.4` lalu jalankan kembali `npm.cmd run api`.',
+      },
+      {
+        errorSignature: 'EADDRINUSE: address already in use :::4000',
+        cause: 'Port 4000 masih dipakai proses node/json-server lain.',
+        fix: 'Tutup terminal API lama dengan Ctrl+C, atau ubah sementara `--port 4000` di `package.json` dan `API_BASE` di kode.',
       },
     ],
   },

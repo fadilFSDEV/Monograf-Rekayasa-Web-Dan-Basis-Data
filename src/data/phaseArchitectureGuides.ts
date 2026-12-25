@@ -315,23 +315,45 @@ export const PHASE_ARCHITECTURE_GUIDES: Partial<Record<PhaseId, LabArchitectureO
   },
   11: {
     whatWeBuild:
-      'Layar kasir React interaktif yang menghubungkan katalog, keranjang belanja, Derived State total rupiah, shortcut keyboard `F2`, dan pengunci tombol anti *double-submit*.',
+      'Layar kasir React + TypeScript + Tailwind CSS v4 berbahan data dummy lokal (`KPI-01`, `TEH-01`, `ROT-01`, `SUS-01`) dengan komposisi komponen (`PanelBox`, `CatalogPanel`, `CartPanel`), Controlled Form, Lifting State Up, dan Derived State.',
     whyItMatters:
-      'Menyimpan subtotal di `useState` terpisah sering memicu angka tidak sinkron, sementara tombol bayar yang tidak dikunci saat jaringan lambat membuat kasir tak sengaja menagih pelanggan dua kali.',
+      'Menyimpan subtotal atau daftar tersaring di `useState` terpisah sering memicu angka tidak sinkron. Satu sumber kebenaran (`cart` di `App.tsx`) menjamin sisa stok katalog dan total struk selalu cocok di setiap siklus render.',
     flowSummary:
-      'Event Klik / Tombol F2 ──▶ Update State Cart ──▶ Hitung Derived Summary Otomatis ──▶ Submit Terkunci (isSubmitting + try/finally)',
+      'Event Klik / Ketik Input ──▶ Setter Immutabel di App.tsx ──▶ Hitung Derived State (filter, subtotal, PPN 11%, kembalian) ──▶ Render Ulang Katalog & Struk',
     components: [
       {
-        component: 'useState & Derived State',
-        purpose: 'Menyimpan satu sumber kebenaran (`cart`), lalu menghitung subtotal & pajak otomatis di setiap render.',
+        component: 'App.tsx (Lifting State Up)',
+        purpose: 'Menyimpan satu sumber kebenaran (`searchQuery`, `cart`, `cashText`) dan membagikannya turun lewat Props read-only.',
       },
       {
-        component: 'useEffect + AbortController & Cleanup',
-        purpose: 'Memuat katalog saat komponen tampil dan membersihkan listener keyboard F2 tanpa kebocoran memori.',
+        component: 'PanelBox, CatalogPanel & CartPanel',
+        purpose: 'Komponen presentasi modular memakai `children`, callback props, `key={item.sku}`, dan Controlled Input.',
       },
       {
-        component: '4 Kondisi UI (Loading, Error, Empty, Ready)',
-        purpose: 'Memberi umpan balik jujur kepada kasir di setiap keadaan jaringan.',
+        component: 'Tailwind CSS v4 (min-w-0 & tabular-nums)',
+        purpose: 'Layout kasir responsif 1 kolom (HP) → 2 kolom (laptop) dengan peta kelas status utuh dan kolom angka Rupiah sejajar.',
+      },
+    ],
+  },
+  12: {
+    whatWeBuild:
+      'Aplikasi kasir multi-halaman TokoKarsa POS (`belajar-web/kasir-react-lanjut/`) yang terhubung ke API tiruan `json-server@0.17.4` (`:4000`), lengkap dengan Custom Hook `AbortController`, `useReducer` + Context, React Router + 404, 4 kondisi UI, anti double-submit, form `react-hook-form`, serta Error Boundary & `React.lazy`/`Suspense`.',
+    whyItMatters:
+      'Sebelum membangun API server sungguhan di Blok D, siswa perlu menguasai pola ketahanan antarmuka nyata: jaringan lambat, klik ganda, navigasi lintas halaman tanpa kehilangan keranjang, serta pemisahan logika dari tampilan.',
+    flowSummary:
+      'React Router (/ , /produk/:id, /tambah-produk, /riwayat, *) ──▶ Custom Hook (useEffect + AbortController) ──▶ API Tiruan json-server (:4000) ──▶ CartContext (useReducer) & UI 4 Kondisi',
+    components: [
+      {
+        component: 'useProductSearch & CartContext (useReducer)',
+        purpose: 'Menyinkronkan katalog dengan debounce + pembatalan AbortController serta memusatkan seluruh aturan perubahan keranjang.',
+      },
+      {
+        component: 'React Router, 4 Kondisi UI & react-hook-form',
+        purpose: 'Memisahkan halaman transaksi, detail produk, form tambah barang, riwayat, serta fallback 404 tanpa reload halaman penuh.',
+      },
+      {
+        component: 'PosErrorBoundary & React.lazy/Suspense',
+        purpose: 'Menangkap error render agar tidak muncul layar putih dan memecah bundle halaman riwayat agar muat awal lebih cepat.',
       },
     ],
   },

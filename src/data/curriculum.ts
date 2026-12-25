@@ -602,70 +602,121 @@ export const PHASE_META: PhaseMeta[] = [
     "id": 11,
     "blockId": "C",
     "status": "ready",
-    "edition": "migrated",
+    "edition": "new",
     "layer": "Blok C · Frontend Modern",
-    "title": "React Dasar & Styling Tailwind",
+    "title": "React Dasar",
     "shortTitle": "React Dasar",
-    "subtitle": "JSX, komponen, props, useState, list rendering & key stabil, controlled form, lifting state, serta Tailwind CSS. Memuat simulator, tantangan, misi, praktik laptop, dan kuis dari Fase 03 lama.",
+    "subtitle": "Memahami paradigma deklaratif React & setup Vite, aturan JSX dan pemecahan komponen, Props & children, useState (updater function, immutability, batching), conditional/list rendering dengan key stabil & derived state, controlled form, lifting state up & Thinking in React, hingga styling modern dengan Tailwind CSS v4.",
     "estimatedMinutes": 1320,
-    "posMilestone": "Layar kasir React interaktif dengan data dummy & Tailwind CSS",
+    "posMilestone": "Layar kasir React + Tailwind (data dummy, tanpa backend)",
     "hasSimulator": true,
     "simulatorId": "react-state",
-    "submoduleCount": 4,
-    "labStepCount": 3,
-    "quizCount": 8,
+    "submoduleCount": 8,
+    "labStepCount": 4,
+    "quizCount": 10,
     "submodules": [
       {
         "id": "f11-m1",
         "code": "11.1",
-        "title": "Cara Kerja React: UI = f(state), JSX, Reconciliation & Props"
+        "title": "Kenapa React & Setup Vite (UI = f(state))"
+      },
+      {
+        "id": "f11-m2",
+        "code": "11.2",
+        "title": "JSX & Komponen Fungsional"
+      },
+      {
+        "id": "f11-m3",
+        "code": "11.3",
+        "title": "Props & Komposisi dengan children"
       },
       {
         "id": "f11-m4",
         "code": "11.4",
-        "title": "useState, Updater Function, Batching & Lifting State Up"
+        "title": "State & Event (useState, Updater Function & Batching)"
       },
       {
         "id": "f11-m5",
         "code": "11.5",
-        "title": "Derived State, List Rendering (key Stabil) & Controlled Forms"
+        "title": "Conditional Rendering, List Rendering (key Stabil) & Derived State"
+      },
+      {
+        "id": "f11-m6",
+        "code": "11.6",
+        "title": "Controlled Form & Validasi Input Kasir"
+      },
+      {
+        "id": "f11-m7",
+        "code": "11.7",
+        "title": "Lifting State Up & Thinking in React"
       },
       {
         "id": "f11-m8",
         "code": "11.8",
-        "title": "Alur Kerja Tailwind CSS, Inspeksi DevTools & Blueprint Kasir"
+        "title": "Styling dengan Tailwind CSS v4 & Inspeksi DevTools"
       }
     ]
   },
   {
     "id": 12,
     "blockId": "C",
-    "status": "partial",
+    "status": "ready",
+    "edition": "new",
     "layer": "Blok C · Frontend Modern",
     "title": "React Lanjutan",
     "shortTitle": "React Lanjutan",
-    "subtitle": "useEffect & cleanup, custom hooks, useReducer, Context/Zustand, routing, 4 kondisi UI, dan SPA vs Next.js. Saat ini berisi materi awal hasil pemindahan dari kurikulum lama.",
+    "subtitle": "Menguasai pola React tingkat lanjut untuk aplikasi kasir multi-halaman: useEffect & cleanup, Custom Hooks, useReducer keranjang, Context & pengenalan Zustand, React Router + halaman 404, 4 kondisi UI & anti double-submit, form react-hook-form, Error Boundary/lazy/Suspense/performa dasar, serta perbandingan jujur React SPA vs Next.js.",
     "estimatedMinutes": 1320,
-    "posMilestone": "Aplikasi kasir multi-halaman dengan API tiruan",
+    "posMilestone": "Aplikasi kasir multi-halaman TokoKarsa dengan API tiruan (json-server)",
     "hasSimulator": false,
-    "submoduleCount": 3,
-    "labStepCount": 1,
-    "quizCount": 1,
+    "submoduleCount": 9,
+    "labStepCount": 4,
+    "quizCount": 10,
     "submodules": [
       {
         "id": "f12-m1",
         "code": "12.1",
-        "title": "useEffect, Dependency Array, Cleanup & Custom Hooks"
+        "title": "useEffect & Cleanup (Sinkronisasi Dunia Luar & AbortController)"
+      },
+      {
+        "id": "f12-m2",
+        "code": "12.2",
+        "title": "Custom Hooks & Rules of Hooks"
+      },
+      {
+        "id": "f12-m3",
+        "code": "12.3",
+        "title": "useReducer untuk State Kompleks (Reducer Keranjang)"
       },
       {
         "id": "f12-m4",
         "code": "12.4",
-        "title": "Routing, State Global & Panduan Jujur: React SPA vs Next.js"
+        "title": "Context API & Pengenalan Zustand (State Global Terkendali)"
+      },
+      {
+        "id": "f12-m5",
+        "code": "12.5",
+        "title": "Routing Multi-Halaman (React Router, Detail Dinamis & 404)"
       },
       {
         "id": "f12-m6",
         "code": "12.6",
         "title": "4 Kondisi UI Produksi & Penguncian Anti Double-Submit"
+      },
+      {
+        "id": "f12-m7",
+        "code": "12.7",
+        "title": "Form Serius dengan react-hook-form & Validasi"
+      },
+      {
+        "id": "f12-m8",
+        "code": "12.8",
+        "title": "Error Boundary, lazy/Suspense & Performa Dasar (memo, useMemo)"
+      },
+      {
+        "id": "f12-m9",
+        "code": "12.9",
+        "title": "React SPA vs Next.js (Panduan Arsitektur Jujur)"
       }
     ]
   },

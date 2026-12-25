@@ -932,29 +932,6 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'f11-m8': {
-    plainExplanation:
-      'Daripada bolak-balik berpindah antara file HTML dan file .css terpisah sambil memikirkan nama class baru terus-menerus, industri modern banyak memakai Tailwind CSS. Tailwind menyediakan kelas-kelas kecil siap rangkai langsung di elemen (seperti flex, gap-4, p-4, rounded-xl) sehingga kita bisa merakit kerangka visual kasir TokoKarsa POS dengan cepat dan konsisten.',
-    reassurance:
-      'Jangan berusaha menghafal semua kelas Tailwind di kepala! Bahkan engineer senior pun hanya memakai ~25 kelas harian yang itu-itu saja (p-4, flex, items-center, justify-between, grid, gap-4, text-sm, font-semibold, rounded-lg, border). Sisanya tinggal lihat pola.',
-    glossary: [
-      {
-        term: 'Utility-First CSS (Tailwind)',
-        plainMeaning:
-          'Gaya mendesain tampilan dengan merangkai kelas-kelas fungsi kecil langsung pada elemen HTML/JSX.',
-      },
-      {
-        term: 'tabular-nums',
-        plainMeaning:
-          'Pengaturan huruf angka agar lebar angka 1 sama persis dengan angka 8, sehingga deretan nominal Rupiah di struk kasir lurus sejajar ke bawah.',
-      },
-      {
-        term: 'Layout Shift',
-        plainMeaning:
-          'Gejala tombol atau teks bergeser loncat-loncat saat angka bertambah panjang—dicegah dengan lebar kolom tetap dan tabular-nums.',
-      },
-    ],
-  },
 
   // ============================================================================
   // FASE 09 — JAVASCRIPT MODERN & ASYNCHRONOUS
@@ -1329,158 +1306,486 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
   },
 
   // ============================================================================
-  // FASE 03 — REKAYASA FRONTEND REACT & ARSITEKTUR STATE
+  // FASE 11 — REACT DASAR
   // ============================================================================
   'f11-m1': {
     plainExplanation:
-      'Kalau memakai DOM manual (Fase 00.5), setiap kali 1 barang masuk keranjang kita harus repot mencari dan mengubah teks HTML di 5 tempat berbeda secara manual. React membalik cara kerja itu: Anda cukup mendeklarasikan rumus "kalau datanya (state) begini, bentuk tampilannya begini", lalu React otomatis memperbarui bagian layar yang berubah saja!',
+      'Kalau memakai JavaScript DOM manual (F07), setiap kali 1 barang masuk keranjang kita harus repot mencari dan mengubah teks HTML di banyak tempat. React membalik cara kerja itu lewat rumus UI = f(state): kamu cukup menjelaskan bentuk tampilan untuk suatu kondisi data, lalu React otomatis memperbarui bagian layar yang berubah saja.',
     reassurance:
-      'Sintaks tag HTML di dalam file TypeScript React (.tsx) disebut JSX. Jangan kaget melihat HTML bercampur kurung kurawal {product.name}—kurung kurawal itu hanyalah jendela kecil untuk menyisipkan nilai variabel JavaScript ke tengah tampilan.',
+      'Vite adalah alat pembuat proyek React modern yang sangat cepat. Kamu hanya perlu satu perintah create vite untuk mendapatkan folder kerja siap pakai.',
     glossary: [
       {
-        term: 'Komponen React',
+        term: 'Deklaratif (UI = f(state))',
         plainMeaning:
-          'Potongan Lego antarmuka berupa fungsi TypeScript (diawali huruf besar, misal PosLayout) yang mengembalikan tampilan JSX.',
+          'Gaya menulis kode dengan mendeskripsikan hasil tampilan berdasarkan data saat ini, bukan memberi perintah ubah DOM satu per satu.',
       },
+      {
+        term: 'Virtual DOM',
+        plainMeaning:
+          'Representasi pohon tampilan ringan di memori yang dipakai React untuk membandingkan kondisi lama dan baru.',
+      },
+      {
+        term: 'Reconciliation (Diffing)',
+        plainMeaning:
+          'Proses cerdas React mencari bagian mana saja yang benar-benar berubah agar hanya bagian itu yang disentuh di layar asli.',
+      },
+      {
+        term: 'Vite & HMR',
+        plainMeaning:
+          'Alat pengembangan cepat yang langsung memperbarui tampilan di browser begitu file disimpan (Hot Module Replacement).',
+      },
+    ],
+  },
+  'f11-m2': {
+    plainExplanation:
+      'JSX terlihat seperti HTML yang ditulis di dalam file TypeScript (.tsx). Sebenarnya JSX adalah jalan pintas agar kita mudah mendeskripsikan tampilan—di balik layar, Vite mengubah setiap tag JSX menjadi objek JavaScript biasa.',
+    reassurance:
+      'Aturan yang paling sering bikin salah ketik di minggu pertama hanya 3: nama komponen harus diawali huruf besar, atribut class ditulis className, dan atribut for ditulis htmlFor.',
+    glossary: [
       {
         term: 'JSX (.tsx)',
         plainMeaning:
-          'Penulisan mirip HTML di dalam kode TypeScript. Memakai className (bukan class) dan kurung kurawal { } untuk menampilkan data dinamis.',
+          'Sintaks mirip HTML di dalam kode TypeScript. Kurung kurawal { } dipakai untuk menyisipkan data atau ekspresi JavaScript.',
       },
+      {
+        term: 'PascalCase',
+        plainMeaning:
+          'Aturan penulisan huruf besar di awal setiap kata (contoh: ProductCard) yang wajib dipakai untuk nama komponen React.',
+      },
+      {
+        term: 'React Fragment (<>...</>)',
+        plainMeaning:
+          'Pembungkus tak terlihat agar komponen bisa mengembalikan beberapa elemen sejajar tanpa menambah <div> ekstra.',
+      },
+      {
+        term: 'Auto-Escaping',
+        plainMeaning:
+          'Pengaman otomatis React yang mengubah karakter khusus seperti < dan > menjadi teks biasa agar aman di layar.',
+      },
+    ],
+  },
+  'f11-m3': {
+    plainExplanation:
+      'Props adalah cara komponen induk mengirim data atau fungsi turun ke komponen anak, mirip argumen pada fungsi biasa. Sementara children adalah wadah khusus agar komponen pembungkus (seperti kotak panel) bisa diisi tampilan apa saja.',
+    reassurance:
+      'Ingat satu aturan emas: komponen anak boleh membaca props, tetapi tidak boleh mengubah isi props. Kalau butuh mengubah data, panggil fungsi callback kiriman induk.',
+    glossary: [
       {
         term: 'Props (Properties)',
         plainMeaning:
-          'Data atau fungsi titipan yang dikirim searah dari komponen Induk (App) turun ke komponen Anak (PosLayout).',
+          'Objek data dan fungsi yang dikirim satu arah dari komponen Induk turun ke komponen Anak.',
       },
       {
-        term: 'Reconciliation',
+        term: 'One-Way Data Flow',
         plainMeaning:
-          'Kecerdasan React membandingkan tampilan lama vs tampilan baru di memori, lalu hanya mengecat ulang bagian DOM yang benar-benar berubah.',
+          'Pola aliran data searah dari atas ke bawah (Induk → Anak), sedangkan laporan klik naik lewat callback (Anak → Induk).',
+      },
+      {
+        term: 'Read-Only',
+        plainMeaning:
+          'Sifat hanya-baca: komponen anak tidak boleh mengubah nilai props yang diterimanya.',
+      },
+      {
+        term: 'children (ReactNode)',
+        plainMeaning:
+          'Prop bawaan React yang menampung isi bebas di antara tag pembuka dan penutup sebuah komponen pembungkus.',
       },
     ],
   },
   'f11-m4': {
     plainExplanation:
-      'Variabel biasa di dalam komponen React akan terhapus kembali ke awal setiap kali layar digambar ulang. Agar React mengingat perubahan data (seperti isi keranjang belanja atau kata pencarian saat ini) sekaligus memicu layar ikut ter-update, kita wajib menyimpannya di dalam ingatan khusus React bernama useState.',
+      'Variabel biasa di dalam komponen akan ter-reset ke awal setiap kali layar digambar ulang. Hook useState adalah ingatan resmi milik React yang menjaga nilai data tetap hidup sekaligus memberi tahu React untuk menggambar ulang layar saat nilainya berubah.',
     reassurance:
-      'Jika dua komponen berdampingan sama-sama butuh data keranjang yang sama (misal Katalog di kiri menambah barang, Struk di kanan menampilkan daftarnya), simpanlah useState-nya di komponen Induk bersama mereka (App.tsx), lalu bagikan turun lewat Props!',
+      'Jika ingin menambah, mengubah, atau menghapus isi array keranjang, selalu buat array baru memakai spread ([...prev, item]), .map(), atau .filter(). Hindari .push() agar React sadar ada perubahan!',
     glossary: [
       {
-        term: 'State (useState)',
+        term: 'useState',
         plainMeaning:
-          'Ingatan hidup milik komponen React. Setiap kali diubah lewat fungsi setter-nya (setCart), React otomatis menggambar ulang tampilan.',
+          'Hook React untuk menyimpan data hidup komponen; mengembalikan pasangan [nilaiSaatIni, fungsiPengubah].',
       },
       {
-        term: 'Updater Function ( prev => ... )',
+        term: 'Immutability',
         plainMeaning:
-          'Cara teraman mengubah state berdasarkan nilai terakhirnya, misal setCart(prev => addItemToCart(prev, product)).',
+          'Kebiasaan tidak mengubah array/objek lama secara langsung, melainkan selalu membuat salinan baru.',
       },
       {
-        term: 'State Batching',
+        term: 'Functional Updater',
         plainMeaning:
-          'Efisiensi React menggabungkan beberapa perubahan state sekaligus dalam satu klik menjadi satu kali gambar ulang layar saja.',
+          'Bentuk pemanggilan setter memakai fungsi (prev) => ... agar selalu membaca nilai state paling mutakhir.',
       },
       {
-        term: 'Lifting State Up',
+        term: 'Automatic Batching',
         plainMeaning:
-          'Memindahkan lokasi useState naik ke komponen Induk terdekat agar dua komponen Anak bisa berbagi sumber kebenaran data yang sama.',
+          'Efisiensi React menggabungkan beberapa pembaruan state dalam satu klik menjadi satu kali gambar ulang layar.',
       },
     ],
   },
   'f11-m5': {
     plainExplanation:
-      'Kesalahan pemula paling sering di React adalah membuat terlalu banyak useState untuk hal yang sebenarnya bisa dihitung langsung! Misalnya: kalau sudah punya state cart (daftar isi keranjang), jangan buat useState lagi untuk totalHarga atau jumlahBarang—cukup hitung langsung dari cart di setiap render (Derived State) supaya angkanya mustahil selisih.',
+      'Di layar kasir, tampilan berubah mengikuti isi keranjang (kosong vs berisi) dan menampilkan daftar produk memakai .map(). Sub-modul ini juga mengajarkan trik anti-bug terbesar pemula: jangan membuat useState baru untuk nilai yang bisa dihitung langsung dari state yang sudah ada.',
     reassurance:
-      'Saat menampilkan daftar barang dengan .map() di React, selalu pasang atribut key={item.sku} atau key={item.id} memakai kode unik asli barangnya (jangan pakai nomor urut index 0, 1, 2) agar React tidak salah mengenali baris saat ada barang yang dihapus atau difilter.',
+      'Selalu pasang key={item.sku} (atau item.id) pada hasil .map()—jangan gunakan indeks 0, 1, 2—supaya identitas tiap baris tidak tertukar saat ada item dihapus.',
     glossary: [
       {
-        term: 'Derived State (State Turunan)',
+        term: 'Conditional Rendering',
         plainMeaning:
-          'Nilai yang dihitung langsung dari state utama saat render (seperti hasil filter pencarian atau subtotal keranjang) tanpa perlu useState tambahan.',
+          'Menampilkan potongan UI berbeda berdasarkan kondisi data memakai operator ternary (? :) atau && yang tegas boolean.',
       },
       {
-        term: 'Prop key pada List',
+        term: 'Prop key Stabil',
         plainMeaning:
-          'Label KTP unik di tiap baris hasil .map() supaya React tahu persis baris mana yang bertambah, pindah, atau dihapus.',
+          'Identitas unik permanen dari data asli (seperti sku atau id) untuk tiap baris hasil .map().',
       },
       {
-        term: 'Controlled Input',
+        term: 'Derived State',
         plainMeaning:
-          'Kotak input HTML yang nilai tampilannya (value) dan aksi ketiknya (onChange) dikendalikan penuh oleh state React.',
+          'Nilai turunan seperti subtotal, PPN, atau daftar hasil filter yang dihitung langsung saat render tanpa useState tambahan.',
+      },
+      {
+        term: 'Bug Angka 0',
+        plainMeaning:
+          'Jebakan menulis {cart.length && <List />} yang mencetak angka 0 di layar saat keranjang kosong.',
+      },
+    ],
+  },
+  'f11-m6': {
+    plainExplanation:
+      'Controlled Form adalah cara React mengendalikan penuh kotak input: teks yang muncul di kotak berasal dari state (value), dan setiap ketikan pengguna langsung disimpan kembali ke state (onChange). Dengan begitu validasi uang tunai dan tombol Reset bekerja sangat mudah.',
+    reassurance:
+      'Simpan input nominal uang sebagai teks (string) agar nyaman dihapus sampai kosong, lalu bersihkan digit angkanya saat menghitung kembalian.',
+    glossary: [
+      {
+        term: 'Controlled Component',
+        plainMeaning:
+          'Elemen form HTML (seperti <input>) yang nilainya diatur penuh oleh state React lewat pasangan value dan onChange.',
+      },
+      {
+        term: 'event.preventDefault()',
+        plainMeaning:
+          'Perintah di handler onSubmit untuk mencegah browser me-refresh halaman sehingga data keranjang tidak hilang.',
+      },
+      {
+        term: 'Sanitasi Input',
+        plainMeaning:
+          'Membersihkan teks ketikan (misal menghapus huruf, spasi, dan titik dari "Rp 50.000") sebelum diubah ke angka.',
+      },
+      {
+        term: 'type="button"',
+        plainMeaning:
+          'Atribut eksplisit untuk tombol non-submit di dalam <form> agar tidak tidak sengaja mengirim form saat diklik.',
+      },
+    ],
+  },
+  'f11-m7': {
+    plainExplanation:
+      'Saat dua komponen berdampingan (misal Katalog di kiri dan Struk di kanan) membutuhkan data keranjang yang sama, React menyarankan Lifting State Up: naikkan state ke induk bersama terdekat (App), lalu bagikan turun lewat props.',
+    reassurance:
+      'Cobalah Simulator Re-Render tepat di bawah materi 11.7. Kamu akan melihat sendiri satu state cart di Inspektor menggerakkan kedua panel secara serentak!',
+    glossary: [
+      {
+        term: 'Thinking in React',
+        plainMeaning:
+          'Lima langkah resmi merancang antarmuka React: pecah komponen, buat versi statis, cari state minimal, pilih pemilik state, lalu sambungkan callback.',
+      },
+      {
+        term: 'Lifting State Up',
+        plainMeaning:
+          'Memindahkan state naik ke komponen induk terdekat agar beberapa komponen anak berbagi data yang sama.',
+      },
+      {
+        term: 'Single Source of Truth',
+        plainMeaning:
+          'Prinsip menyimpan satu versi kebenaran data saja di aplikasi supaya dua panel mustahil menampilkan angka berbeda.',
+      },
+      {
+        term: 'Sibling Components',
+        plainMeaning:
+          'Dua komponen anak sejajar yang berada di bawah satu komponen induk yang sama.',
+      },
+    ],
+  },
+  'f11-m8': {
+    plainExplanation:
+      'Tailwind CSS v4 memungkinkan kita menata tampilan React langsung lewat kelas-kelas pendek siap rangkai seperti flex, grid, gap-4, dan p-5. Semua kelas tersebut tetap memetakan langsung ke properti CSS yang sudah kamu pelajari di F03–F04.',
+    reassurance:
+      'Kamu tidak perlu menghafal ratusan kelas Tailwind. Biasakan memakai ~25 kelas harian serta dua kelas wajib aplikasi kasir: min-w-0 dan tabular-nums.',
+    glossary: [
+      {
+        term: 'Tailwind CSS v4',
+        plainMeaning:
+          'Kerangka utilitas CSS modern yang dipasang ke Vite lewat plugin @tailwindcss/vite dan satu baris @import "tailwindcss";.',
+      },
+      {
+        term: 'min-w-0',
+        plainMeaning:
+          'Kelas penyelamat pada anak Grid/Flex agar teks panjang bisa menyusut rapi tanpa mendorong kolom meluber keluar layar.',
+      },
+      {
+        term: 'tabular-nums',
+        plainMeaning:
+          'Pengaturan agar lebar setiap digit angka 0–9 sama persis sehingga kolom harga Rupiah lurus sejajar ke bawah.',
+      },
+      {
+        term: 'Purge Bug (Kelas Dinamis)',
+        plainMeaning:
+          'Bug warna hilang saat build akibat merakit kelas lewat template string seperti bg-${warna}-500; solusinya tulis nama kelas utuh di objek peta.',
       },
     ],
   },
   'f12-m1': {
     plainExplanation:
-      'Tugas utama komponen React adalah menghitung tampilan secara murni. Namun kadang komponen perlu menyentuh "dunia luar" di luar JSX—misalnya memasang pendengar tombol keyboard F2 di window browser atau memanggil data awal dari server. Pintu khusus untuk berinteraksi dengan dunia luar setelah layar tergambar itulah yang disebut useEffect.',
+      'Komponen React utamanya menggambar tampilan dari data. Namun kadang komponen perlu berhubungan dengan "dunia luar"—seperti memanggil API tiruan (fetch), memasang pendengar tombol keyboard F2, atau menjalankan timer jeda ketikan. Pintu khusus untuk menyinkronkan komponen dengan dunia luar itu adalah useEffect.',
     reassurance:
-      'Ingat selalu pasangan bersih-bersih (Cleanup): kalau di dalam useEffect Anda memasang pendengar tombol keyboard (addEventListener), wajib kembalikan fungsi pencabutnya (removeEventListener) supaya pendengarnya tidak menumpuk ganda!',
+      'Biasakan selalu memasangkan cleanup function (return () => ...): jika efek memasang listener atau menjalankan fetch, cleanup akan mencabut listener atau membatalkan request lama agar tidak menumpuk atau saling menimpa.',
     glossary: [
       {
         term: 'Side Effect (useEffect)',
         plainMeaning:
-          'Kode penghubung ke sistem luar React (seperti event keyboard window, timer, atau jaringan) yang dijalankan seusai komponen tampil di layar.',
+          'Kode penghubung ke sistem di luar React (jaringan, keyboard global, timer) yang dijalankan sesudah tampilan digambar.',
       },
       {
         term: 'Dependency Array [ ... ]',
         plainMeaning:
-          'Daftar pemicu di argumen kedua useEffect; efek hanya dijalankan ulang jika nilai di dalam daftar kurung siku itu berubah.',
+          'Daftar variabel pemicu di argumen kedua useEffect; efek hanya dijalankan ulang jika nilai di dalamnya berubah.',
       },
       {
         term: 'Cleanup Function',
         plainMeaning:
-          'Fungsi pembersih yang dikembalikan oleh useEffect untuk mencabut listener atau membatalkan timer saat komponen ditutup.',
+          'Fungsi pembersih yang dikembalikan useEffect untuk mencabut listener, menghentikan timer, atau membatalkan fetch lama.',
+      },
+      {
+        term: 'AbortController',
+        plainMeaning:
+          'Alat bawaan browser untuk membatalkan request fetch yang masih berjalan agar respons lama tidak menimpa hasil terbaru.',
       },
       {
         term: 'useRef',
         plainMeaning:
-          'Pengait langsung ke elemen HTML asli di layar (misal kotak input barcode) agar kita bisa memanggil inputRef.current?.focus().',
-      },
-      {
-        term: 'Custom Hook (use...)',
-        plainMeaning:
-          'Fungsi buatan sendiri berawalan kata "use" (seperti useBarcodeShortcut) untuk merapikan logika useEffect agar komponen utama tetap bersih.',
+          'Wadah rujukan langsung ke elemen HTML asli (misal kotak input barcode) atau nilai kecil tanpa memicu render ulang.',
       },
     ],
   },
-  'f12-m6': {
+  'f12-m2': {
     plainExplanation:
-      'Di aplikasi mainan, orang sering cuma memikirkan tampilan saat data berhasil muncul. Di aplikasi kasir sungguhan ketika Wi-Fi toko melambat, ada 4 kondisi layar yang wajib ditangani jelas: Sedang Memuat (Loading), Gagal Jaringan (Error + tombol Coba Lagi), Data Kosong (Empty), dan Data Siap (Success) — plus mengunci tombol "Bayar Sekarang" saat sedang memproses agar kasir yang panik menekan 2 kali tidak menagih pelanggan dua kali!',
+      'Saat dua atau tiga halaman sama-sama membutuhkan logika useState dan useEffect yang persis sama—misalnya pencarian produk dengan jeda ketikan dan AbortController—kita merapikannya menjadi satu fungsi sendiri berawalan "use", yang disebut Custom Hook.',
     reassurance:
-      'Mengunci tombol dengan atribut disabled={isSubmitting} terlihat sepele, tapi di industri finansial dan kasir, satu baris kecil ini mencegah kerugian nyata akibat transaksi ganda.',
+      'Ingat satu aturan emas: Custom Hook hanya berbagi logika (resep), bukan berbagi state global. Dua komponen yang memanggilnya tetap punya data terpisah.',
     glossary: [
       {
-        term: '4 UI States (Loading, Error, Empty, Success)',
+        term: 'Custom Hook (use...)',
         plainMeaning:
-          'Empat wajah wajib setiap komponen pemanggil data agar pengguna tidak pernah menatap layar putih kosong tanpa kepastian.',
+          'Fungsi buatan sendiri berawalan kata "use" + huruf kapital yang membungkus hook React agar bisa dipakai ulang di banyak komponen.',
       },
       {
-        term: 'Double-Submit Guard',
+        term: 'Rules of Hooks',
         plainMeaning:
-          'Penguncian tombol kirim selama permintaan ke server masih berjalan agar klik beruntun tidak mengirim pesanan berkali-kali.',
+          'Aturan wajib memanggil hook hanya di tingkat teratas komponen/hook lain, tidak pernah di dalam if, loop, atau event handler.',
+      },
+      {
+        term: 'Debounce',
+        plainMeaning:
+          'Menunda eksekusi pencarian beberapa ratus milidetik setelah ketikan terakhir agar API tidak dibanjiri request tiap huruf.',
+      },
+      {
+        term: 'Isolasi State',
+        plainMeaning:
+          'Setiap komponen pemanggil Custom Hook mendapatkan salinan state sendiri yang tidak saling menimpa.',
+      },
+    ],
+  },
+  'f12-m3': {
+    plainExplanation:
+      'Saat aturan perubahan keranjang makin banyak (tambah barang dengan batas stok, ubah jumlah jadi 0 otomatis hapus, diskon persen, kosongkan), useReducer membantu menyatukan semuanya ke satu fungsi murni bernama reducer.',
+    reassurance:
+      'Anggap reducer seperti petugas pencatat yang rapi: komponen tidak mengubah keranjang sendiri, melainkan mengirim slip perintah (dispatch action) dan reducer menghitung kondisi baru.',
+    glossary: [
+      {
+        term: 'useReducer',
+        plainMeaning:
+          'Hook React untuk mengelola state kompleks lewat satu fungsi pembaru terpusat (state, action) => nextState.',
+      },
+      {
+        term: 'Reducer (Fungsi Murni)',
+        plainMeaning:
+          'Fungsi tanpa efek samping yang tidak memutasi state lama, selalu mengembalikan objek/array baru.',
+      },
+      {
+        term: 'Action',
+        plainMeaning:
+          'Objek perintah dengan properti type (dan data tambahan bila perlu), misalnya { type: "CLEAR_CART" }.',
+      },
+      {
+        term: 'dispatch',
+        plainMeaning:
+          'Fungsi kiriman dari useReducer untuk menyerahkan sebuah action agar diproses oleh reducer.',
       },
     ],
   },
   'f12-m4': {
     plainExplanation:
-      'Saat aplikasi membesar punya banyak halaman (Kasir, Laporan Owner, Pengaturan), bagaimana browser berpindah halaman secara instan tanpa berkedip putih? Kita mengenal Client-Side Routing, kapan benar-benar butuh penyimpanan global (Context/Zustand), serta perbandingan jujur kapan memakai React Vite (SPA) seperti proyek kasir kita versus memakai Next.js.',
+      'Jika data seperti keranjang atau shift kasir harus dipakai lintas banyak halaman, mengoper props menembus banyak lapis komponen terasa melelahkan (Prop Drilling). React Context menyiarkan data lewat Provider, sedangkan Zustand menawarkan store ringan dengan selector agar komponen tidak ikut render ulang sia-sia.',
     reassurance:
-      'Untuk aplikasi operasional internal seperti dashboard admin dan mesin kasir POS yang tidak butuh dicari lewat Google Search (SEO), arsitektur React Vite + Express terpisah yang sedang Anda rakit ini justru sangat ideal, ringan, dan tegas batas tanggung jawabnya.',
+      'Untuk aplikasi kecil–menengah, Context + useReducer sudah sangat cukup. Kenali Zustand agar kamu siap saat aplikasi mulai punya banyak komponen yang sering berubah.',
     glossary: [
       {
-        term: 'SPA (Single-Page Application)',
+        term: 'Prop Drilling',
         plainMeaning:
-          'Aplikasi web (seperti rakitan React Vite kita) yang memuat satu kerangka halaman di awal, lalu berganti tampilan mulus lewat JavaScript tanpa reload penuh.',
+          'Mengoper props melewati banyak komponen perantara yang sebenarnya tidak membutuhkan data tersebut.',
       },
       {
-        term: 'Prop Drilling vs React Context',
+        term: 'Context API (Provider)',
         plainMeaning:
-          'Prop Drilling adalah mengoper props melewati banyak lapisan komponen; Context memungkinkan data seperti profil user login diakses langsung oleh komponen dalam.',
+          'Mekanisme bawaan React untuk membagikan satu data ke seluruh komponen di dalam cabang <Provider>.',
       },
       {
-        term: 'SSR (Server-Side Rendering / Next.js)',
+        term: 'Zustand',
         plainMeaning:
-          'Merakit HTML penuh di server sebelum dikirim ke browser—penting untuk portal berita atau toko online publik yang mengandalkan pencarian Google.',
+          'Library state global ringan tanpa wajib Provider yang memungkinkan komponen memantau irisan data spesifik lewat selector.',
+      },
+      {
+        term: 'Selector',
+        plainMeaning:
+          'Fungsi kecil seperti (s) => s.count yang memilih sebagian kecil state sehingga perubahan data lain tidak memicu render ulang.',
+      },
+    ],
+  },
+  'f12-m5': {
+    plainExplanation:
+      'Aplikasi kasir sungguhan terbagi menjadi beberapa halaman (Kasir, Detail Produk, Tambah Produk, Riwayat). React Router mengganti tampilan halaman mengikuti URL browser secara instan tanpa memuat ulang seluruh file HTML, sehingga keranjang di memori tetap aman.',
+    reassurance:
+      'Jangan lupa menyediakan rute catch-all path="*" di paling bawah sebagai halaman 404 ramah supaya pengunjung tidak pernah melihat layar kosong saat salah ketik URL.',
+    glossary: [
+      {
+        term: 'Client-Side Routing',
+        plainMeaning:
+          'Perpindahan halaman lewat JavaScript dan History API browser tanpa me-reload seluruh dokumen dari server.',
+      },
+      {
+        term: 'Outlet',
+        plainMeaning:
+          'Slot penampung di dalam layout bersama tempat halaman anak React Router ditampilkan.',
+      },
+      {
+        term: 'useParams()',
+        plainMeaning:
+          'Hook React Router untuk membaca potongan dinamis dari URL, seperti id pada /produk/:id.',
+      },
+      {
+        term: 'Catch-all Route (path="*")',
+        plainMeaning:
+          'Rute penangkap seluruh alamat URL yang tidak terdaftar agar menampilkan halaman 404 yang rapi.',
+      },
+    ],
+  },
+  'f12-m6': {
+    plainExplanation:
+      'Di dunia nyata, koneksi Wi-Fi toko tidak selalu cepat. Setiap layar pemanggil API wajib menangani 4 kondisi secara jelas (Memuat, Error + tombol Coba Lagi, Kosong, dan Sukses), sekaligus mengunci tombol Bayar saat sedang memproses agar klik ganda tidak mengirim dua pesanan.',
+    reassurance:
+      'Satu blok finally { setIsSubmitting(false); } terlihat sepele, tapi itulah penyelamat agar tombol Bayar tidak membeku mati selamanya ketika koneksi putus.',
+    glossary: [
+      {
+        term: '4 Kondisi UI',
+        plainMeaning:
+          'Empat wajah layar wajib saat mengambil data API: loading, error (dengan retry), empty, dan success.',
+      },
+      {
+        term: 'Happy Path Bias',
+        plainMeaning:
+          'Kebiasaan merancang tampilan hanya untuk skenario ideal ketika data cepat dan tidak pernah gagal.',
+      },
+      {
+        term: 'Double-Submit',
+        plainMeaning:
+          'Terkirimnya pesanan yang sama lebih dari sekali akibat pengguna panik mengklik tombol saat loading.',
+      },
+      {
+        term: 'Blok finally',
+        plainMeaning:
+          'Bagian try/catch yang pasti dijalankan baik sukses maupun gagal, ideal untuk membuka kembali kunci tombol.',
+      },
+    ],
+  },
+  'f12-m7': {
+    plainExplanation:
+      'Saat formulir punya banyak kolom (SKU, nama, harga, stok), membuat satu useState untuk tiap kolom terasa panjang. react-hook-form merapikan registrasi input, validasi aturan, pesan error, dan status submit dengan re-render minimal.',
+    reassurance:
+      'Kamu tetap memakai pengetahuan validasi dari F11, hanya saja sekarang react-hook-form mengotomatiskan pengecekannya saat form dikirim.',
+    glossary: [
+      {
+        term: 'react-hook-form',
+        plainMeaning:
+          'Library pengelola formulir React yang ringan dan minim re-render berbasis ref.',
+      },
+      {
+        term: 'register()',
+        plainMeaning:
+          'Fungsi untuk menghubungkan elemen input ke react-hook-form beserta aturan validasinya (required, pattern, min).',
+      },
+      {
+        term: 'handleSubmit()',
+        plainMeaning:
+          'Pembungkus event submit yang menjalankan validasi dulu dan hanya memanggil onValid bila semua kolom lolos.',
+      },
+      {
+        term: 'valueAsNumber',
+        plainMeaning:
+          'Opsi pada register() agar nilai input angka langsung dibaca sebagai number, bukan teks string.',
+      },
+    ],
+  },
+  'f12-m8': {
+    plainExplanation:
+      'Saat aplikasi mulai besar, kita butuh 3 pengaman tambahan: Error Boundary agar satu error render tidak mengubah seluruh layar jadi putih, React.lazy + Suspense agar halaman sekunder baru diunduh saat dibuka, serta pemahaman jujur kapan memo/useMemo perlu dipakai.',
+    reassurance:
+      'Jangan membungkus semua komponen dengan memo/useMemo sejak hari pertama. Ukur dulu bila memang terasa lambat pada daftar besar atau perhitungan berat.',
+    glossary: [
+      {
+        term: 'Error Boundary',
+        plainMeaning:
+          'Class Component khusus React untuk menangkap error render pada komponen anak dan menampilkan UI cadangan aman.',
+      },
+      {
+        term: 'React.lazy & Suspense',
+        plainMeaning:
+          'Pasangan fitur untuk memuat kode halaman secara bertahap (Code Splitting) sambil menampilkan tampilan tunggu.',
+      },
+      {
+        term: 'React.memo',
+        plainMeaning:
+          'Pembungkus komponen agar melewati render ulang bila props yang diterima belum berubah.',
+      },
+      {
+        term: 'useMemo',
+        plainMeaning:
+          'Hook untuk menyimpan sementara hasil perhitungan berat agar tidak dihitung ulang selama dependensi tetap sama.',
+      },
+    ],
+  },
+  'f12-m9': {
+    plainExplanation:
+      'React + Vite (SPA) dan Next.js sama-sama memakai React. Bedanya, SPA merakit tampilan sepenuhnya di browser (sederhana dan ideal untuk aplikasi kasir internal), sedangkan Next.js bisa merender HTML di server terlebih dahulu (unggul untuk toko online publik yang mengandalkan Google Search/SEO).',
+    reassurance:
+      'Kamu tidak tertinggal jika memilih React + Vite untuk proyek kasir POS TokoKarsa. Arsitektur yang paling sederhana dan sesuai kebutuhan selalu merupakan pilihan insinyur yang matang.',
+    glossary: [
+      {
+        term: 'SPA (CSR)',
+        plainMeaning:
+          'Single-Page Application / Client-Side Rendering: HTML awal ringkas lalu JavaScript menggambar UI di browser.',
+      },
+      {
+        term: 'SSR & RSC (Next.js)',
+        plainMeaning:
+          'Server-Side Rendering / React Server Components: merender HTML di server sebelum dikirim ke browser untuk SEO & muat awal cepat.',
+      },
+      {
+        term: 'Direktif "use client"',
+        plainMeaning:
+          'Penanda di baris atas file Next.js yang menyatakan komponen memakai hook interaktif atau API browser.',
+      },
+      {
+        term: 'Hydration Mismatch',
+        plainMeaning:
+          'Error saat HTML yang dirender server berbeda dengan hasil render pertama browser (misal akibat new Date() atau localStorage).',
       },
     ],
   },

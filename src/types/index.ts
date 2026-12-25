@@ -146,6 +146,8 @@ export interface ScratchRubricRule {
   allPatterns?: string[];
   /** Setiap grup wajib cocok minimal satu pola (AND antar grup, OR di dalam grup). */
   patternGroups?: string[][];
+  /** Semua pola regex (case-insensitive) wajib cocok. */
+  allRegexPatterns?: string[];
   forbiddenPatterns?: string[];
 }
 

@@ -67,7 +67,7 @@ export function PhaseSimulatorHost({
       case 'async-ts':
         return <Phase2AsyncTsSimulator onInteract={onInteract} eventLoopOnly={phaseId === 9} />;
       case 'react-state':
-        return <Phase3ReactStateSimulator onInteract={onInteract} />;
+        return <Phase3ReactStateSimulator onInteract={onInteract} basicStateOnly={phaseId === 11} />;
       case 'rest-api':
         return <Phase4RestApiSimulator onInteract={onInteract} />;
       case 'postgres-acid':

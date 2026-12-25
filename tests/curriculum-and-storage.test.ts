@@ -992,8 +992,8 @@ test('S05 renumbering yields 24 phases with all new IDs, 60 mapped submodules, g
     }
   }
 
-  assert.equal(readyCount, 19);
-  assert.equal(partialCount, 5);
+  assert.equal(readyCount, 20);
+  assert.equal(partialCount, 4);
   assert.equal(draftCount, 0);
 
   const primaryTargets = Object.values(LEGACY_PRIMARY_SUBMODULE_MAP);
@@ -1182,6 +1182,11 @@ test('S06-fix: legacy v4 (10-phase) progress without completedSubmodules migrate
     { targetSchema: 'curriculum-24' }
   );
   assert.equal(fallbackF10?.activeSubmoduleId, 'f10-m1');
+  const fallbackF12 = migrateProgress(
+    { version: 5, activePhaseId: 12, activeSubmoduleId: 'f12-m99', phases: {} },
+    { targetSchema: 'curriculum-24' }
+  );
+  assert.equal(fallbackF12?.activeSubmoduleId, 'f12-m1');
 
   // calculatePhaseBreakdown ignores phantom migrated submodule IDs not in phase metadata
   const f00Meta = PHASE_META.find((m) => m.id === 0)!;
@@ -3888,4 +3893,875 @@ test('S15-fix-B regressions: F09 anti-false-pass/09.6 no await/r7 quotes, F10 Ze
   assert.ok(/main\.wadah\s*>\s*\.kartu-bagian:first-child\s*\{[^}]*margin-top:/i.test(labsRaw));
   const f04Tentang = HANDS_ON_LABS[4]!.steps[2].fileSnippets?.find((s) => s.filePath.endsWith('tentang.html'));
   assert.ok(f04Tentang && f04Tentang.code.includes('href="./kasir.html"'));
+});
+
+test('F11 (S16a) meets Definition of Done: 8 submodules, 24 runnable TS exercises without JSX, zero F12+ leaks, Tailwind v4 lab, challenge, scratch mission, and 10 balanced quiz questions', async () => {
+  const phase11 = await loadPhase(11);
+  const meta11 = PHASE_META.find((m) => m.id === 11)!;
+  assert.equal(phase11.status, 'ready');
+  assert.equal(meta11.edition, 'new');
+  assert.equal(phase11.blockId, 'C');
+  assert.equal(phase11.simulatorId, 'react-state');
+  assert.equal(phase11.submodules.length, 8);
+  assert.equal(phase11.handsOnLab.steps.length, 4);
+  assert.equal(phase11.quiz.length, 10);
+  assert.ok(PHASE_ARCHITECTURE_GUIDES[11]);
+  assert.ok(HANDS_ON_LABS[11]);
+
+  // Simulator only on 11.7 (index 6)
+  for (let i = 0; i < phase11.submodules.length; i++) {
+    assert.equal(Boolean(phase11.submodules[i].includeSimulator), i === 6);
+  }
+
+  const forbiddenF12Plus = [
+    /\buseEffect\b/,
+    /\bAbortController\b/,
+    /\buseBarcodeShortcut\b/,
+    /\buseProductSearch\b/,
+    /\buseReducer\b/,
+    /\buseRef\b/,
+    /\buseMemo\b/,
+    /\buseCallback\b/,
+    /\bReact\.memo\b/,
+    /\bSuspense\b/,
+    /\bErrorBoundary\b/,
+    /\bcreateContext\b/,
+    /\buseContext\b/,
+    /\bZustand\b/i,
+    /\bReact Router\b/i,
+    /\bBrowserRouter\b/,
+    /\breact-hook-form\b/i,
+    /\bNext\.js\b/i,
+    /\bSSR\b/,
+    /\bRSC\b/,
+    /\bHydration\b/i,
+    /\b4 Kondisi UI\b/i,
+    /\bHTTP 503\b/i,
+    /\bfetch\s*\(/,
+    /\bisSubmitting\b/,
+    /\bExpress\b/,
+    /\bPostgreSQL\b/i,
+    /\bZod\b/i,
+    /\bDocker\b/i,
+    /\bJWT\b/,
+  ];
+
+  // Check Phase Architecture Guide for F11
+  const archText = JSON.stringify(PHASE_ARCHITECTURE_GUIDES[11]);
+  for (const pattern of forbiddenF12Plus) {
+    assert.equal(pattern.test(archText), false, `F11 architecture guide should not leak ${pattern}`);
+  }
+
+  let f11ExerciseCount = 0;
+  for (let idx = 0; idx < phase11.submodules.length; idx++) {
+    const sub = phase11.submodules[idx];
+    const guide = BEGINNER_SUBMODULE_GUIDES[sub.id];
+    assert.ok(guide, `Missing beginner guide for F11 submodule ${sub.id}`);
+    assert.ok(guide.glossary.length >= 4, `F11 ${sub.id} glossary should have >= 4 entries`);
+    assert.ok((sub.pitfalls?.length ?? 0) >= 2, `F11 ${sub.id} must have >= 2 pitfalls`);
+    assert.ok((sub.exercises?.length ?? 0) >= 3, `F11 ${sub.id} must have >= 3 exercises`);
+
+    const guideText = JSON.stringify(guide);
+    for (const pattern of forbiddenF12Plus) {
+      assert.equal(pattern.test(guideText), false, `F11 guide ${sub.id} should not leak ${pattern}`);
+    }
+
+    const subText = [
+      sub.title,
+      sub.summary,
+      ...sub.paragraphs,
+      sub.analogy ?? '',
+      ...(sub.bullets ?? []),
+      sub.dissectedCode.lines.map((l) => `${l.code} ${l.explanation} ${l.whyUsed}`).join('\n'),
+      ...(sub.pitfalls ?? []).map((p) => `${p.title} ${p.mistake} ${p.industryFix}`),
+    ].join('\n');
+    for (const pattern of forbiddenF12Plus) {
+      assert.equal(pattern.test(subText), false, `F11 ${sub.id} should not leak ${pattern}`);
+    }
+
+    // Internal progression checks: no useState before 11.4 (idx 3), no Tailwind before 11.8 (idx 7)
+    const dissectedCodeOnly = stripCommentsForRubric(
+      sub.dissectedCode.lines.map((l) => l.code).join('\n')
+    );
+    if (idx <= 2) {
+      assert.equal(/\buseState\b/.test(dissectedCodeOnly), false, `F11 ${sub.id} must not use useState before 11.4`);
+    }
+    if (idx <= 6) {
+      assert.equal(/\bTailwind\b/i.test(subText), false, `F11 ${sub.id} must not introduce Tailwind before 11.8`);
+    }
+
+    const diffs = (sub.exercises ?? []).map((e) => e.difficulty);
+    for (let i = 1; i < diffs.length; i++) {
+      assert.ok(diffs[i] >= diffs[i - 1], `F11 ${sub.id} difficulties must be non-decreasing: ${JSON.stringify(diffs)}`);
+    }
+
+    for (const ex of sub.exercises ?? []) {
+      f11ExerciseCount++;
+      assert.equal(ex.language, 'typescript', `F11 ${ex.id} must declare language: 'typescript'`);
+
+      const solOnly = stripCommentsForRubric(ex.solution);
+      const startOnly = stripCommentsForRubric(ex.starterCode);
+      // No raw JSX tags in runnable sandbox exercises
+      const rawJsxPattern = /<\/?(?:div|span|button|input|form|ul|li|p|h[1-6]|section|article|main|aside|header|label)\b|<>/i;
+      assert.equal(rawJsxPattern.test(solOnly), false, `F11 ${ex.id} solution must not contain raw JSX`);
+      assert.equal(rawJsxPattern.test(startOnly), false, `F11 ${ex.id} starterCode must not contain raw JSX`);
+      assert.equal(/:\s*any\b|\bas\s+any\b|<any>/.test(solOnly), false, `F11 ${ex.id} must not use any`);
+
+      for (const pattern of forbiddenF12Plus) {
+        assert.equal(pattern.test(solOnly), false, `F11 ${ex.id} solution should not leak ${pattern}`);
+      }
+
+      const solLogs = await executeInTestVmAsync(ex.solution, { stripTypeScript: true });
+      const solCmp = compareExpectedOutput(solLogs, ex.expectedOutput);
+      assert.equal(solCmp.passed, true, `F11 ${ex.id} solution mismatch: ${solCmp.mismatchSummary ?? 'unknown'}`);
+
+      const startLogs = await executeInTestVmAsync(ex.starterCode, { stripTypeScript: true });
+      assert.equal(
+        compareExpectedOutput(startLogs, ex.expectedOutput).passed,
+        false,
+        `F11 ${ex.id} starterCode must not pass`
+      );
+    }
+  }
+  assert.equal(f11ExerciseCount, 24);
+
+  // Challenge validation: ordered b1..b6 & sufficient widthCh
+  const blankOrder = phase11.challenge.lines.flatMap((l) =>
+    l.parts.filter((p) => p.type === 'blank').map((p) => p.blankId)
+  );
+  assert.deepEqual(blankOrder, ['b1', 'b2', 'b3', 'b4', 'b5', 'b6']);
+  for (const blank of Object.values(phase11.challenge.blanks)) {
+    const minNeeded = Math.max(blank.placeholder.length, blank.acceptedAnswers[0].length) + 2;
+    assert.ok(
+      (blank.widthCh ?? 0) >= minNeeded,
+      `F11 blank ${blank.id} widthCh (${blank.widthCh}) should be >= ${minNeeded}`
+    );
+  }
+
+  // Scratch mission validation: 8 rules, starter 0/8, solution raw & stripped 8/8, comment-only 0/8, flexible quotes/vars, anti-cheat
+  const starterStripped = stripCommentsForRubric(
+    phase11.scratchMission.starterCode,
+    phase11.scratchMission.fileName
+  ).toLowerCase();
+  const solutionRaw = phase11.scratchMission.solutionCode.toLowerCase();
+  const solutionStripped = stripCommentsForRubric(
+    phase11.scratchMission.solutionCode,
+    phase11.scratchMission.fileName
+  ).toLowerCase();
+  assert.equal(phase11.scratchMission.rules.length, 8);
+  for (const rule of phase11.scratchMission.rules) {
+    assert.equal(evaluateScratchRule(starterStripped, rule), false, `F11 scratch starter must fail ${rule.id}`);
+    assert.equal(evaluateScratchRule(solutionRaw, rule), true, `F11 scratch solution raw must pass ${rule.id}`);
+    assert.equal(evaluateScratchRule(solutionStripped, rule), true, `F11 scratch solution stripped must pass ${rule.id}`);
+  }
+  const f11CommentOnly = stripCommentsForRubric(
+    '// const [cart, setCart] = useState([]); setCart((prev) => [...prev]); .filter( .reduce( value={q} onChange={(e) => setQ(e.target.value)} .map( key={item.sku} className="grid min-w-0 tabular-nums" interface CartItem {}',
+    phase11.scratchMission.fileName
+  ).toLowerCase();
+  for (const rule of phase11.scratchMission.rules) {
+    assert.equal(evaluateScratchRule(f11CommentOnly, rule), false, `F11 comment-only must fail ${rule.id}`);
+  }
+  const f11R2 = phase11.scratchMission.rules.find((r) => r.id === 'r2')!;
+  const f11R6 = phase11.scratchMission.rules.find((r) => r.id === 'r6')!;
+  const f11R8 = phase11.scratchMission.rules.find((r) => r.id === 'r8')!;
+  assert.equal(evaluateScratchRule('setkeranjang((prev) => [...prev, item]);', f11R2), true);
+  assert.equal(evaluateScratchRule('items.map((product) => <li key={product.id}></li>)', f11R6), true);
+  assert.equal(evaluateScratchRule('interface product { sku: string; } const x: any = 1;', f11R8), false);
+  assert.equal(evaluateScratchRule('interface product { sku: string; } useeffect(() => {}, []);', f11R8), false);
+  for (const pattern of forbiddenF12Plus) {
+    assert.equal(pattern.test(phase11.scratchMission.solutionCode), false, `F11 scratch should not leak ${pattern}`);
+  }
+
+  // Lab invariants: PS 5.1 safe, no echo >, has TAMBAHKAN DI BAGIAN BAWAH, consistent SKUs, zero F12+/any
+  const labAllText = JSON.stringify(phase11.handsOnLab);
+  const labFlatText = labAllText.replace(/\\"/g, '"');
+  for (const kw of ['kasir-react-tokokarsa', '@tailwindcss/vite', '@import "tailwindcss";', 'KPI-01', 'TEH-01', 'ROT-01', 'SUS-01', 'tabular-nums', 'min-w-0']) {
+    assert.ok(labFlatText.includes(kw), `F11 lab must mention ${kw}`);
+  }
+  for (const pattern of forbiddenF12Plus) {
+    assert.equal(pattern.test(labAllText), false, `F11 lab should not leak ${pattern}`);
+  }
+  const labCmds = phase11.handsOnLab.steps
+    .flatMap((s) => s.terminalBlocks ?? [])
+    .map((b) => b.command)
+    .join('\n');
+  assert.equal(labCmds.includes('&&'), false, 'F11 lab PowerShell commands must not use &&');
+  assert.equal(/echo\s+.*>/i.test(labCmds), false, 'F11 lab commands must not use echo ... >');
+  assert.ok(
+    phase11.handsOnLab.steps.some((s) =>
+      (s.fileSnippets ?? []).some((sn) => sn.actionLabel === 'TAMBAHKAN DI BAGIAN BAWAH')
+    ),
+    'F11 lab must use TAMBAHKAN DI BAGIAN BAWAH badge when appending to existing file'
+  );
+  for (const step of phase11.handsOnLab.steps) {
+    for (const snip of step.fileSnippets ?? []) {
+      if (snip.language === 'ts' || snip.language === 'tsx') {
+        assert.equal(
+          /:\s*any\b|\bas\s+any\b|<any>/.test(stripCommentsForRubric(snip.code, snip.filePath)),
+          false,
+          `F11 lab ${step.id} (${snip.filePath}) must not use any`
+        );
+      }
+    }
+  }
+
+  // Quiz validation: zero leaks, balanced 2/3/3/2, balanced option lengths
+  const quizCounts = [0, 0, 0, 0];
+  let correctIsStrictlyLongestCount = 0;
+  for (const q of phase11.quiz) {
+    quizCounts[q.correctIndex]++;
+    const qText = [q.question, q.codeSnippet ?? '', ...q.options, q.explanation].join('\n');
+    for (const pattern of forbiddenF12Plus) {
+      assert.equal(pattern.test(qText), false, `F11 quiz ${q.id} should not leak ${pattern}`);
+    }
+    const correctLen = q.options[q.correctIndex].length;
+    const otherMaxLen = Math.max(...q.options.filter((_, i) => i !== q.correctIndex).map((o) => o.length));
+    if (correctLen > otherMaxLen) {
+      correctIsStrictlyLongestCount++;
+    }
+  }
+  assert.deepEqual(quizCounts, [2, 3, 3, 2], `F11 quiz distribution must be 2/3/3/2, got ${JSON.stringify(quizCounts)}`);
+  assert.ok(
+    correctIsStrictlyLongestCount <= 4,
+    `F11 quiz correct option is strictly longest in ${correctIsStrictlyLongestCount}/10 questions (should be <= 4)`
+  );
+});
+
+test('F12 (S16b) meets Definition of Done: 9 submodules, 27 runnable TS exercises without JSX, zero Blok D+ leaks, json-server lab, challenge, scratch mission, and 10 balanced quiz questions', async () => {
+  const [phase11, phase12] = await Promise.all([loadPhase(11), loadPhase(12)]);
+  const meta12 = PHASE_META.find((m) => m.id === 12)!;
+  assert.equal(phase12.status, 'ready');
+  assert.equal(meta12.edition, 'new');
+  assert.equal(phase12.blockId, 'C');
+  // Simulator React tetap di F11, tidak boleh dipindah ke F12
+  assert.equal(phase11.simulatorId, 'react-state');
+  assert.equal(phase12.simulatorId, undefined);
+  assert.equal(meta12.hasSimulator, false);
+  assert.equal(phase12.submodules.length, 9);
+  assert.equal(phase12.handsOnLab.steps.length, 4);
+  assert.equal(phase12.quiz.length, 10);
+  assert.ok(PHASE_ARCHITECTURE_GUIDES[12]);
+  assert.ok(HANDS_ON_LABS[12]);
+
+  for (const sub of phase12.submodules) {
+    assert.equal(Boolean(sub.includeSimulator), false, `F12 ${sub.id} must not mount simulator`);
+  }
+
+  const forbiddenBlokDPlus = [
+    /\bExpress\b/,
+    /\bPostgreSQL\b/i,
+    /\bPostgres\b/i,
+    /\bSELECT\s+.+\s+FROM\b/i,
+    /\bCREATE\s+TABLE\b/i,
+    /\bSQL\b/,
+    /\bJWT\b/,
+    /\bbcrypt\b/i,
+    /\bTanStack\s+Query\b/i,
+    /\bZod\b/i,
+    /\bDocker\b/i,
+    /\bCI\/CD\b/i,
+    /\bIdempotency\s+Key\b/i,
+    /\bFase\s+4\b/i,
+  ];
+
+  const archText = JSON.stringify(PHASE_ARCHITECTURE_GUIDES[12]);
+  for (const pattern of forbiddenBlokDPlus) {
+    assert.equal(pattern.test(archText), false, `F12 architecture guide should not leak ${pattern}`);
+  }
+
+  let f12ExerciseCount = 0;
+  for (const sub of phase12.submodules) {
+    const guide = BEGINNER_SUBMODULE_GUIDES[sub.id];
+    assert.ok(guide, `Missing beginner guide for F12 submodule ${sub.id}`);
+    assert.ok(guide.glossary.length >= 4, `F12 ${sub.id} glossary should have >= 4 entries`);
+    assert.ok((sub.pitfalls?.length ?? 0) >= 2, `F12 ${sub.id} must have >= 2 pitfalls`);
+    assert.ok((sub.exercises?.length ?? 0) >= 3, `F12 ${sub.id} must have >= 3 exercises`);
+
+    const guideText = JSON.stringify(guide);
+    for (const pattern of forbiddenBlokDPlus) {
+      assert.equal(pattern.test(guideText), false, `F12 guide ${sub.id} should not leak ${pattern}`);
+    }
+
+    const subText = [
+      sub.title,
+      sub.summary,
+      ...sub.paragraphs,
+      sub.analogy ?? '',
+      ...(sub.bullets ?? []),
+      sub.dissectedCode.lines.map((l) => `${l.code} ${l.explanation} ${l.whyUsed}`).join('\n'),
+      ...(sub.pitfalls ?? []).map((p) => `${p.title} ${p.mistake} ${p.industryFix}`),
+    ].join('\n');
+    for (const pattern of forbiddenBlokDPlus) {
+      assert.equal(pattern.test(subText), false, `F12 ${sub.id} should not leak ${pattern}`);
+    }
+
+    const diffs = (sub.exercises ?? []).map((e) => e.difficulty);
+    for (let i = 1; i < diffs.length; i++) {
+      assert.ok(diffs[i] >= diffs[i - 1], `F12 ${sub.id} difficulties must be non-decreasing: ${JSON.stringify(diffs)}`);
+    }
+
+    for (const ex of sub.exercises ?? []) {
+      f12ExerciseCount++;
+      assert.equal(ex.language, 'typescript', `F12 ${ex.id} must declare language: 'typescript'`);
+
+      const solOnly = stripCommentsForRubric(ex.solution);
+      const startOnly = stripCommentsForRubric(ex.starterCode);
+      const rawJsxPattern = /<\/?(?:div|span|button|input|form|ul|li|p|h[1-6]|section|article|main|aside|header|label|nav|Route|Routes|Suspense)\b|<>/i;
+      assert.equal(rawJsxPattern.test(solOnly), false, `F12 ${ex.id} solution must not contain raw JSX`);
+      assert.equal(rawJsxPattern.test(startOnly), false, `F12 ${ex.id} starterCode must not contain raw JSX`);
+      assert.equal(/:\s*any\b|\bas\s+any\b|<any>/.test(solOnly), false, `F12 ${ex.id} must not use any`);
+
+      for (const pattern of forbiddenBlokDPlus) {
+        assert.equal(pattern.test(solOnly), false, `F12 ${ex.id} solution should not leak ${pattern}`);
+      }
+
+      const solLogs = await executeInTestVmAsync(ex.solution, { stripTypeScript: true });
+      const solCmp = compareExpectedOutput(solLogs, ex.expectedOutput);
+      assert.equal(solCmp.passed, true, `F12 ${ex.id} solution mismatch: ${solCmp.mismatchSummary ?? 'unknown'}`);
+
+      const startLogs = await executeInTestVmAsync(ex.starterCode, { stripTypeScript: true });
+      assert.equal(
+        compareExpectedOutput(startLogs, ex.expectedOutput).passed,
+        false,
+        `F12 ${ex.id} starterCode must not pass`
+      );
+    }
+  }
+  assert.equal(f12ExerciseCount, 27);
+
+  // Challenge validation: ordered b1..b6 & sufficient widthCh
+  const blankOrder = phase12.challenge.lines.flatMap((l) =>
+    l.parts.filter((p) => p.type === 'blank').map((p) => p.blankId)
+  );
+  assert.deepEqual(blankOrder, ['b1', 'b2', 'b3', 'b4', 'b5', 'b6']);
+  for (const blank of Object.values(phase12.challenge.blanks)) {
+    const minNeeded = Math.max(blank.placeholder.length, blank.acceptedAnswers[0].length) + 2;
+    assert.ok(
+      (blank.widthCh ?? 0) >= minNeeded,
+      `F12 blank ${blank.id} widthCh (${blank.widthCh}) should be >= ${minNeeded}`
+    );
+  }
+
+  // Scratch mission validation: 8 rules, starter 0/8, solution raw & stripped 8/8, comment-only 0/8, flexible quotes, anti-cheat
+  const starterStripped = stripCommentsForRubric(
+    phase12.scratchMission.starterCode,
+    phase12.scratchMission.fileName
+  ).toLowerCase();
+  const solutionRaw = phase12.scratchMission.solutionCode.toLowerCase();
+  const solutionStripped = stripCommentsForRubric(
+    phase12.scratchMission.solutionCode,
+    phase12.scratchMission.fileName
+  ).toLowerCase();
+  assert.equal(phase12.scratchMission.rules.length, 8);
+  for (const rule of phase12.scratchMission.rules) {
+    assert.equal(evaluateScratchRule(starterStripped, rule), false, `F12 scratch starter must fail ${rule.id}`);
+    assert.equal(evaluateScratchRule(solutionRaw, rule), true, `F12 scratch solution raw must pass ${rule.id}`);
+    assert.equal(evaluateScratchRule(solutionStripped, rule), true, `F12 scratch solution stripped must pass ${rule.id}`);
+  }
+  const f12CommentOnly = stripCommentsForRubric(
+    '// useEffect AbortController return () => controller.abort() useReducer dispatch switch ( case "loading" "error" "empty" "success" isSubmitting disabled={ finally <Routes <Route path="*" function useCatalog !res.ok AbortError interface Product {}',
+    phase12.scratchMission.fileName
+  ).toLowerCase();
+  for (const rule of phase12.scratchMission.rules) {
+    assert.equal(evaluateScratchRule(f12CommentOnly, rule), false, `F12 comment-only must fail ${rule.id}`);
+  }
+  const f12R3 = phase12.scratchMission.rules.find((r) => r.id === 'r3')!;
+  const f12R5 = phase12.scratchMission.rules.find((r) => r.id === 'r5')!;
+  const f12R8 = phase12.scratchMission.rules.find((r) => r.id === 'r8')!;
+  assert.equal(evaluateScratchRule('const a="loading"; const b=\'error\'; const c="empty"; const d=\'success\';', f12R3), true);
+  assert.equal(evaluateScratchRule("<routes><route path='*' /></routes>", f12R5), true);
+  assert.equal(evaluateScratchRule('interface product { sku: string; } const x: any = 1;', f12R8), false);
+  for (const pattern of forbiddenBlokDPlus) {
+    assert.equal(pattern.test(phase12.scratchMission.solutionCode), false, `F12 scratch should not leak ${pattern}`);
+  }
+
+  // Lab invariants: PS 5.1 safe, no echo >, has TAMBAHKAN DI BAGIAN BAWAH, json-server@0.17.4, consistent SKUs, zero Blok D+ / any
+  const labAllText = JSON.stringify(phase12.handsOnLab);
+  const labFlatText = labAllText.replace(/\\"/g, '"');
+  for (const kw of ['kasir-react-lanjut', 'json-server@0.17.4', 'KPI-01', 'TEH-01', 'ROT-01', 'SUS-01', 'db.json', 'http://localhost:4000']) {
+    assert.ok(labFlatText.includes(kw), `F12 lab must mention ${kw}`);
+  }
+  for (const pattern of forbiddenBlokDPlus) {
+    assert.equal(pattern.test(labAllText), false, `F12 lab should not leak ${pattern}`);
+  }
+  const labCmds = phase12.handsOnLab.steps
+    .flatMap((s) => s.terminalBlocks ?? [])
+    .map((b) => b.command)
+    .join('\n');
+  assert.equal(labCmds.includes('&&'), false, 'F12 lab PowerShell commands must not use &&');
+  assert.equal(/echo\s+.*>/i.test(labCmds), false, 'F12 lab commands must not use echo ... >');
+  assert.ok(
+    phase12.handsOnLab.steps.some((s) =>
+      (s.fileSnippets ?? []).some((sn) => sn.actionLabel === 'TAMBAHKAN DI BAGIAN BAWAH')
+    ),
+    'F12 lab must use TAMBAHKAN DI BAGIAN BAWAH badge when appending to existing file'
+  );
+  for (const step of phase12.handsOnLab.steps) {
+    for (const snip of step.fileSnippets ?? []) {
+      if (snip.language === 'ts' || snip.language === 'tsx') {
+        assert.equal(
+          /:\s*any\b|\bas\s+any\b|<any>/.test(stripCommentsForRubric(snip.code, snip.filePath)),
+          false,
+          `F12 lab ${step.id} (${snip.filePath}) must not use any`
+        );
+      }
+    }
+  }
+
+  // Quiz validation: zero Blok D+ leaks, balanced 2/3/3/2, balanced option lengths
+  const quizCounts = [0, 0, 0, 0];
+  let correctIsStrictlyLongestCount = 0;
+  for (const q of phase12.quiz) {
+    quizCounts[q.correctIndex]++;
+    const qText = [q.question, q.codeSnippet ?? '', ...q.options, q.explanation].join('\n');
+    for (const pattern of forbiddenBlokDPlus) {
+      assert.equal(pattern.test(qText), false, `F12 quiz ${q.id} should not leak ${pattern}`);
+    }
+    const correctLen = q.options[q.correctIndex].length;
+    const otherMaxLen = Math.max(...q.options.filter((_, i) => i !== q.correctIndex).map((o) => o.length));
+    if (correctLen > otherMaxLen) {
+      correctIsStrictlyLongestCount++;
+    }
+  }
+  assert.deepEqual(quizCounts, [2, 3, 3, 2], `F12 quiz distribution must be 2/3/3/2, got ${JSON.stringify(quizCounts)}`);
+  assert.ok(
+    correctIsStrictlyLongestCount <= 4,
+    `F12 quiz correct option is strictly longest in ${correctIsStrictlyLongestCount}/10 questions (should be <= 4)`
+  );
+});
+
+test('S16-fix-A regressions: stripBasicTypeScript edge cases, simulator stock guard, F11 alignment/anti-mutation/rubric/quiz balance, and f11-lab-4 macOS/Linux track', async () => {
+  const fs = await import('node:fs');
+
+  // 1. stripBasicTypeScript edge cases
+  assert.equal(stripBasicTypeScript('const y = x as number + 1;'), 'const y = x + 1;');
+  assert.equal(stripBasicTypeScript("const s = true ? x as string : 'no';"), "const s = true ? x : 'no';");
+  assert.equal(stripBasicTypeScript('const t = `${x as string}`;'), 'const t = `${x}`;');
+  assert.equal(stripBasicTypeScript('const cmp = a<b && c>(0);'), 'const cmp = a<b && c>(0);');
+  assert.equal(
+    stripBasicTypeScript('const b = box<{ id: number }>({ id: 1 });'),
+    'const b = box({ id: 1 });'
+  );
+  assert.equal(
+    stripBasicTypeScript('const res = ok ? getA(x) : { id: 1 };'),
+    'const res = ok ? getA(x) : { id: 1 };'
+  );
+
+  // Runtime execution checks for all new TS patterns
+  const tsEdgeProgram = `
+    const x: unknown = 5;
+    const y = x as number + 1;
+    console.log('y:' + y);
+
+    const label = true ? x as string : 'no';
+    console.log('label:' + label);
+
+    const tpl = \`nilai:\${x as number + 2}\`;
+    console.log(tpl);
+
+    const a = 1;
+    const b = 2;
+    const c = 3;
+    console.log('cmp:' + (a<b && c>(0)));
+
+    function box<T>(val: T): T {
+      return val;
+    }
+    const boxed = box<{ id: number }>({ id: 1 });
+    console.log('boxed:' + boxed.id);
+
+    const svc = {
+      hitung(n: number): number {
+        return n * 3;
+      },
+      async load(id: number): Promise<number> {
+        return id + 10;
+      },
+    };
+    console.log('hitung:' + svc.hitung(4));
+    console.log('load:' + (await svc.load(5)));
+
+    const obj = { p: 7, q: 8 };
+    const { p, q }: { p: number; q: number } = obj;
+    const [k, v]: [string, number] = ['sku', 9];
+    console.log('destr:' + (p + q) + ':' + k + ':' + v);
+
+    class Kasir {
+      count: number = 0;
+      private items: string[] = [];
+      constructor(public sku: string, private readonly label: string) {
+        this.items.push(sku);
+      }
+      add(n: number): void {
+        this.count += n;
+      }
+      info(): string {
+        return this.sku + ':' + this.label + ':' + this.count + ':' + this.items.length;
+      }
+    }
+    const kasir = new Kasir('KPI-01', 'Kopi');
+    kasir.add(2);
+    console.log('class:' + kasir.info());
+
+    interface Config {
+      mode: string;
+    }
+    const cfg = { mode: 'kasir' } satisfies Config;
+    console.log('satisfies:' + cfg.mode);
+
+    export default function salam(nama: string): string {
+      return 'halo:' + nama;
+    }
+    console.log(salam('Karsa'));
+
+    const arr: Array<{ qty: number } | undefined> = [{ qty: 4 }];
+    console.log('nonNull:' + arr.find((item) => item !== undefined)!.qty);
+
+    const flag = false;
+    console.log('neg1:' + (!flag));
+    console.log('neg2:' + (!!flag));
+    console.log('neq1:' + (1 != 2));
+    console.log('neq2:' + (1 !== 1));
+    const invert = (f: boolean): boolean => {
+      return !f;
+    };
+    console.log('neg3:' + invert(false));
+    console.log('regex:' + /ok!/.test('ok!'));
+  `;
+  const edgeLogs = await executeInTestVmAsync(tsEdgeProgram, { stripTypeScript: true });
+  const edgeCmp = compareExpectedOutput(edgeLogs, [
+    'y:6',
+    'label:5',
+    'nilai:7',
+    'cmp:true',
+    'boxed:1',
+    'hitung:12',
+    'load:15',
+    'destr:15:sku:9',
+    'class:KPI-01:Kopi:2:1',
+    'satisfies:kasir',
+    'halo:Karsa',
+    'nonNull:4',
+    'neg1:true',
+    'neg2:false',
+    'neq1:true',
+    'neq2:false',
+    'neg3:true',
+    'regex:true',
+  ]);
+  assert.equal(edgeCmp.passed, true, `stripBasicTypeScript edge cases failed: ${edgeCmp.mismatchSummary ?? ''}`);
+
+  // 2. Phase3ReactStateSimulator basicStateOnly stock limit guard
+  const simRaw = fs.readFileSync('src/components/simulators/Phase3ReactStateSimulator.tsx', 'utf8');
+  assert.ok(simRaw.includes('disabled={item.qty >= maxStock}'), 'Simulator basic cart + button must disable at maxStock');
+  assert.ok(
+    simRaw.includes('if (!current || (delta > 0 && current.qty >= maxStock)) return;'),
+    'Simulator changeBasicQty must guard before calling setBasicCart/setRenderCount'
+  );
+
+  // 3. F11 exercises: alignment & anti-false-pass / anti-mutation
+  const phase11 = await loadPhase(11);
+  const f11m1ex2 = phase11.submodules[0].exercises!.find((e) => e.id === 'f11-m1-ex2')!;
+  assert.equal(f11m1ex2.instruction.includes('toLocaleString'), false);
+  assert.equal(f11m1ex2.instruction.includes('<itemCount> item | Total Rp'), false);
+  assert.ok(f11m1ex2.instruction.includes('item: <itemCount> | total: <total>'));
+
+  const f11m4ex1 = phase11.submodules[3].exercises!.find((e) => e.id === 'f11-m4-ex1')!;
+  assert.equal(f11m4ex1.instruction.includes('simulateBatch'), false);
+  assert.ok(f11m4ex1.instruction.includes('runQueue'));
+  const hardcodeNum = f11m4ex1.starterCode.replace('[initial + 1]', '[3]');
+  assert.equal(
+    compareExpectedOutput(await executeInTestVmAsync(hardcodeNum, { stripTypeScript: true }), f11m4ex1.expectedOutput).passed,
+    false,
+    'f11-m4-ex1 must reject hardcoded [3]'
+  );
+  const hardcodeFn = f11m4ex1.starterCode.replace('[initial + 1]', '[() => 3]');
+  assert.equal(
+    compareExpectedOutput(await executeInTestVmAsync(hardcodeFn, { stripTypeScript: true }), f11m4ex1.expectedOutput).passed,
+    false,
+    'f11-m4-ex1 must reject hardcoded [() => 3]'
+  );
+
+  const f11m4ex3 = phase11.submodules[3].exercises!.find((e) => e.id === 'f11-m4-ex3')!;
+  const m4ex3Mutated = f11m4ex3.solution.replace(
+    'item.sku === sku ? { ...item, qty: Math.min(item.qty + delta, maxStock) } : item',
+    'item.sku === sku ? ((item.qty = Math.min(item.qty + delta, maxStock)), item) : item'
+  );
+  assert.equal(
+    compareExpectedOutput(await executeInTestVmAsync(m4ex3Mutated, { stripTypeScript: true }), f11m4ex3.expectedOutput).passed,
+    false,
+    'f11-m4-ex3 must reject in-place item mutation'
+  );
+
+  const f11m7ex3 = phase11.submodules[6].exercises!.find((e) => e.id === 'f11-m7-ex3')!;
+  const m7ex3MutatedPush = f11m7ex3.solution
+    .replace(
+      'cart = cart.map((item) =>\n        item.sku === sku ? { ...item, qty: item.qty + 1 } : item\n      );',
+      'existing.qty += 1;'
+    )
+    .replace(
+      'cart = [...cart, { sku: product.sku, price: product.price, qty: 1 }];',
+      'cart.push({ sku: product.sku, price: product.price, qty: 1 });'
+    )
+    .replace(
+      'cart = cart.filter((item) => item.sku !== sku);',
+      'const idx = cart.findIndex((i) => i.sku === sku); if (idx >= 0) cart.splice(idx, 1);'
+    );
+  assert.equal(
+    compareExpectedOutput(await executeInTestVmAsync(m7ex3MutatedPush, { stripTypeScript: true }), f11m7ex3.expectedOutput).passed,
+    false,
+    'f11-m7-ex3 must reject in-place push/qty/splice mutations'
+  );
+
+  // 4. F11 scratchMission rubric flexibility & strictness
+  const f11R2 = phase11.scratchMission.rules.find((r) => r.id === 'r2')!;
+  const f11R6 = phase11.scratchMission.rules.find((r) => r.id === 'r6')!;
+  const f11R8 = phase11.scratchMission.rules.find((r) => r.id === 'r8')!;
+  assert.equal(evaluateScratchRule('setcart((old) => [...old, item]);', f11R2), true);
+  assert.equal(evaluateScratchRule('setdaftar((prev) => prev.map((x) => x));', f11R2), true);
+  assert.equal(evaluateScratchRule('setcart([...cart, item]);', f11R2), false);
+
+  assert.equal(evaluateScratchRule('items.map((barang) => <li key={barang.sku} />)', f11R6), true);
+  assert.equal(evaluateScratchRule('items.map((menu) => <li key={menu.id} />)', f11R6), true);
+  assert.equal(evaluateScratchRule('items.map((barang, index) => <li key={index} />)', f11R6), false);
+
+  assert.equal(evaluateScratchRule('type payload = record<string, any>;', f11R8), false);
+  assert.equal(evaluateScratchRule('type payload = any[];', f11R8), false);
+  assert.equal(evaluateScratchRule('type payload = array<any>;', f11R8), false);
+  assert.equal(evaluateScratchRule('interface product { name: string; } const note = "banyak company";', f11R8), true);
+
+  // 5. F11 quiz length balance (neither strictly longest nor strictly shortest biased)
+  const counts = [0, 0, 0, 0];
+  let longestCount = 0;
+  let shortestCount = 0;
+  for (const q of phase11.quiz) {
+    counts[q.correctIndex]++;
+    const correctLen = q.options[q.correctIndex].length;
+    const otherLens = q.options.filter((_, i) => i !== q.correctIndex).map((o) => o.length);
+    if (correctLen > Math.max(...otherLens)) longestCount++;
+    if (correctLen < Math.min(...otherLens)) shortestCount++;
+  }
+  assert.deepEqual(counts, [2, 3, 3, 2]);
+  assert.ok(longestCount <= 4, `F11 quiz correct answer strictly longest in ${longestCount}/10 (must be <= 4)`);
+  assert.ok(shortestCount <= 4, `F11 quiz correct answer strictly shortest in ${shortestCount}/10 (must be <= 4)`);
+
+  // 6. Lab F11 f11-lab-4 macOS/Linux alternativeTrack
+  const lab4 = HANDS_ON_LABS[11]!.steps.find((s) => s.id === 'f11-lab-4')!;
+  assert.ok(lab4.alternativeTrack, 'f11-lab-4 must provide alternativeTrack');
+  assert.equal(lab4.alternativeTrack!.secondaryLabel, 'macOS / Linux');
+  const altCmds = lab4.alternativeTrack!.secondaryTerminalBlocks.map((b) => b.command).join('\n');
+  assert.ok(altCmds.includes('npx tsc --noEmit'));
+  assert.ok(altCmds.includes('npm run dev'));
+});
+
+test('S16-fix-B regressions: F12 instructions, anti-mutation, try/finally, challenge b6, scratch rubrics, quiz balance, AddProductPage, CartContext, Zustand v5 currying, and Lab F12 fixes', async () => {
+  const phase12 = await loadPhase(12);
+
+  // 1. Exact error messages & output format in instructions
+  const f12m7ex2 = phase12.submodules[6].exercises!.find((e) => e.id === 'f12-m7-ex2')!;
+  for (const msg of [
+    '"Format SKU harus ABC-01"',
+    '"Nama minimal 3 huruf"',
+    '"Harga harus lebih dari 0"',
+    '"Stok tidak boleh negatif"',
+  ]) {
+    assert.ok(f12m7ex2.instruction.includes(msg), `f12-m7-ex2 instruction must include ${msg}`);
+  }
+  const f12m6ex2 = phase12.submodules[5].exercises!.find((e) => e.id === 'f12-m6-ex2')!;
+  const f12m6ex3 = phase12.submodules[5].exercises!.find((e) => e.id === 'f12-m6-ex3')!;
+  assert.ok(f12m6ex2.instruction.includes("'BLOCKED'"), 'f12-m6-ex2 instruction must specify BLOCKED');
+  assert.ok(
+    f12m6ex3.instruction.includes("'ERROR:' + err.message"),
+    "f12-m6-ex3 instruction must specify 'ERROR:' + err.message"
+  );
+
+  // 2. Anti-mutation checks on f12-m3-ex1, f12-m3-ex2, f12-m4-ex2
+  const f12m3ex1 = phase12.submodules[2].exercises!.find((e) => e.id === 'f12-m3-ex1')!;
+  const m3ex1Mutated = f12m3ex1.starterCode
+    .replace(
+      "case 'ADD_ITEM':\n      // TODO: tambah baru atau naikkan qty sampai maxStock\n      return state;",
+      `case 'ADD_ITEM': {
+        const arr = state as CartItem[];
+        const found = arr.find((i) => i.sku === action.sku);
+        if (found) {
+          if (found.qty < found.maxStock) found.qty += 1;
+          return arr;
+        }
+        arr.push({ sku: action.sku, price: action.price, qty: 1, maxStock: action.maxStock });
+        return arr;
+      }`
+    )
+    .replace(
+      "case 'CLEAR_CART':\n      // TODO: kembalikan array kosong\n      return state;",
+      "case 'CLEAR_CART': (state as CartItem[]).length = 0; return state;"
+    );
+  assert.equal(
+    compareExpectedOutput(await executeInTestVmAsync(m3ex1Mutated, { stripTypeScript: true }), f12m3ex1.expectedOutput).passed,
+    false,
+    'f12-m3-ex1 must reject direct push/qty/length mutation'
+  );
+
+  const f12m3ex2 = phase12.submodules[2].exercises!.find((e) => e.id === 'f12-m3-ex2')!;
+  const m3ex2Mutated = f12m3ex2.solution.replace(
+    'i.sku === action.sku ? { ...i, qty: Math.min(action.qty, i.maxStock) } : i',
+    'i.sku === action.sku ? (((i as { qty: number }).qty = Math.min(action.qty, i.maxStock)), i) : i'
+  );
+  assert.equal(
+    compareExpectedOutput(await executeInTestVmAsync(m3ex2Mutated, { stripTypeScript: true }), f12m3ex2.expectedOutput).passed,
+    false,
+    'f12-m3-ex2 must reject in-place qty mutation'
+  );
+
+  const f12m4ex2 = phase12.submodules[3].exercises!.find((e) => e.id === 'f12-m4-ex2')!;
+  const m4ex2Mutated = f12m4ex2.solution.replace(
+    'state = { ...state, ...updater(state) };',
+    'Object.assign(state, updater(state));'
+  );
+  assert.equal(
+    compareExpectedOutput(await executeInTestVmAsync(m4ex2Mutated, { stripTypeScript: true }), f12m4ex2.expectedOutput).passed,
+    false,
+    'f12-m4-ex2 must reject Object.assign in-place state mutation'
+  );
+
+  // 3. Anti-false-pass on f12-m6-ex2 without try/finally
+  const m6ex2NoFinally = f12m6ex2.solution.replace(
+    `try {
+      sentCount++;
+      await sendOrder();
+      return 'OK';
+    } finally {
+      isSubmitting = false;
+    }`,
+    `sentCount++;
+    await sendOrder();
+    isSubmitting = false;
+    return 'OK';`
+  );
+  assert.equal(
+    compareExpectedOutput(await executeInTestVmAsync(m6ex2NoFinally, { stripTypeScript: true }), f12m6ex2.expectedOutput).passed,
+    false,
+    'f12-m6-ex2 must fail when lock is not released inside finally'
+  );
+
+  // 4. Challenge PosAdvancedFlow.tsx line 6 (b6) does not leak </Suspense>
+  const challengeText = phase12.challenge.lines
+    .map((l) => l.parts.map((p) => (p.type === 'text' ? p.value : '')).join(''))
+    .join('\n');
+  assert.equal(challengeText.includes('</Suspense>'), false, 'F12 challenge line 6 must not leak </Suspense>');
+
+  // 5. Scratch mission F12 rubrics: r1, r2, r6, r8
+  const r1 = phase12.scratchMission.rules.find((r) => r.id === 'r1')!;
+  const r2 = phase12.scratchMission.rules.find((r) => r.id === 'r2')!;
+  const r6 = phase12.scratchMission.rules.find((r) => r.id === 'r6')!;
+  const r8 = phase12.scratchMission.rules.find((r) => r.id === 'r8')!;
+
+  assert.equal(evaluateScratchRule('useeffect(() => { const c = new abortcontroller(); return () => c.abort(); }, []);', r1), true);
+  assert.equal(evaluateScratchRule('useeffect(() => { const c = new abortcontroller(); return (): void => { c.abort(); }; }, []);', r1), true);
+  assert.equal(evaluateScratchRule('useeffect(() => { const c = new abortcontroller(); return function () { c.abort(); }; }, []);', r1), true);
+  assert.equal(evaluateScratchRule('useeffect(() => { const c = new abortcontroller(); return c.abort(); }, []);', r1), false);
+
+  assert.equal(evaluateScratchRule('const [s, dispatch] = usereducer(r, []); switch(a.type) { case "x": return s; }', r2), true);
+  assert.equal(evaluateScratchRule('const [s, dispatch] = usereducer(r, []); switch (a.type) { case "x": return s; }', r2), true);
+
+  assert.equal(evaluateScratchRule('const user = "budi";', r6), false);
+  assert.equal(evaluateScratchRule('const user = { name: "budi" };', r6), false);
+  assert.equal(evaluateScratchRule('function user() { return "budi"; }', r6), false);
+  assert.equal(evaluateScratchRule('function usecatalog(q: string) { return q; }', r6), true);
+  assert.equal(evaluateScratchRule('const usecatalog = (q: string) => ({ q });', r6), true);
+  assert.equal(evaluateScratchRule('const ctx = createcontext(null);', r6), true);
+  assert.equal(evaluateScratchRule('const val = usecontext(ctx);', r6), true);
+
+  assert.equal(evaluateScratchRule('type payload = record<string, any>;', r8), false);
+  assert.equal(evaluateScratchRule('type payload = record<string,any>;', r8), false);
+  assert.equal(evaluateScratchRule('type payload = any[];', r8), false);
+  assert.equal(evaluateScratchRule('type payload = array<any>;', r8), false);
+  assert.equal(evaluateScratchRule('interface product { name: string; }', r8), true);
+
+  // 6. Quiz F12 length balance (A-D exact 2/3/3/2, neither longest nor shortest biased)
+  const qCounts = [0, 0, 0, 0];
+  let qLongest = 0;
+  let qShortest = 0;
+  for (const q of phase12.quiz) {
+    qCounts[q.correctIndex]++;
+    const cLen = q.options[q.correctIndex].length;
+    const otherLens = q.options.filter((_, i) => i !== q.correctIndex).map((o) => o.length);
+    if (cLen > Math.max(...otherLens)) qLongest++;
+    if (cLen < Math.min(...otherLens)) qShortest++;
+  }
+  assert.deepEqual(qCounts, [2, 3, 3, 2]);
+  assert.ok(qLongest <= 4, `F12 quiz correct answer strictly longest in ${qLongest}/10 (must be <= 4)`);
+  assert.ok(qShortest <= 4, `F12 quiz correct answer strictly shortest in ${qShortest}/10 (must be <= 4)`);
+
+  // 7. Dissected code checks (f12-m3, f12-m4 Zustand v5 currying, f12-m7 AddProductForm)
+  const m3Code = phase12.submodules[2].dissectedCode.lines.map((l) => l.code).join('\n');
+  assert.ok(m3Code.includes('if (action.maxStock <= 0) return state;'));
+  assert.ok(m3Code.includes('const nextQty = Math.min(action.qty, target.maxStock);'));
+  assert.ok(m3Code.includes('if (nextQty <= 0)'));
+
+  const m4Code = phase12.submodules[3].dissectedCode.lines.map((l) => l.code).join('\n');
+  assert.ok(m4Code.includes('create<PosStore>()((set) =>'), 'f12-m4 must use Zustand v5 currying syntax');
+
+  const m7Code = phase12.submodules[6].dissectedCode.lines.map((l) => l.code).join('\n');
+  for (const token of ['Number.isNaN', 'required:', 'validate:', 'try {', '} catch (err: unknown) {']) {
+    assert.ok(m7Code.includes(token), `f12-m7 dissectedCode must include ${token}`);
+  }
+
+  // 8. Lab F12 checks
+  const lab1 = HANDS_ON_LABS[12]!.steps.find((s) => s.id === 'f12-lab-1')!;
+  const lab2 = HANDS_ON_LABS[12]!.steps.find((s) => s.id === 'f12-lab-2')!;
+  const lab3 = HANDS_ON_LABS[12]!.steps.find((s) => s.id === 'f12-lab-3')!;
+  const lab4 = HANDS_ON_LABS[12]!.steps.find((s) => s.id === 'f12-lab-4')!;
+
+  const lab1Cmds = (lab1.terminalBlocks ?? []).map((b) => b.command).join('\n');
+  assert.equal(lab1Cmds.includes('zustand@5'), false, 'f12-lab-1 must not install unused zustand@5');
+  assert.ok(
+    (lab1.fileSnippets ?? []).some(
+      (s) =>
+        s.filePath.includes('package.json') &&
+        s.code.includes('"api": "json-server --watch db.json --port 4000"')
+    ),
+    'f12-lab-1 must include dedicated package.json scripts snippet with api script'
+  );
+
+  const cashierCode = lab3.fileSnippets!.find((s) => s.filePath.endsWith('CashierPage.tsx'))!.code;
+  assert.ok(cashierCode.includes('disabled={product.stock <= 0}'));
+
+  const addProductCode = lab3.fileSnippets!.find((s) => s.filePath.endsWith('AddProductPage.tsx'))!.code;
+  for (const token of ['Number.isNaN', 'required:', 'validate:', 'try {', '} catch (err: unknown) {']) {
+    assert.ok(addProductCode.includes(token), `AddProductPage.tsx must include ${token}`);
+  }
+
+  // Execute extracted cartReducer from CartContext.tsx to verify zero-stock guard & no ghost qty: 0
+  const cartCtxCode = lab2.fileSnippets!.find((s) => s.filePath.endsWith('CartContext.tsx'))!.code;
+  const reducerStart = cartCtxCode.indexOf('export type CartAction =');
+  const reducerEnd = cartCtxCode.indexOf('interface CartContextValue');
+  assert.ok(reducerStart >= 0 && reducerEnd > reducerStart);
+  const reducerSlice = cartCtxCode.slice(reducerStart, reducerEnd);
+  const reducerTestProgram = `
+    interface Product { readonly id: number; readonly sku: string; readonly name: string; readonly price: number; readonly stock: number; }
+    interface CartItem { readonly id: number; readonly sku: string; readonly name: string; readonly unitPrice: number; readonly qty: number; readonly maxStock: number; }
+    ${reducerSlice}
+    const zeroStock = cartReducer([], { type: 'ADD_ITEM', product: { id: 9, sku: 'HAB-01', name: 'Habis', price: 10000, stock: 0 } });
+    const withZeroMax: readonly CartItem[] = [{ id: 1, sku: 'KPI-01', name: 'Kopi', unitPrice: 45000, qty: 1, maxStock: 0 }];
+    const afterClampZero = cartReducer(withZeroMax, { type: 'UPDATE_QTY', sku: 'KPI-01', qty: 5 });
+    const afterZeroQty = cartReducer([{ id: 2, sku: 'TEH-01', name: 'Teh', unitPrice: 22000, qty: 2, maxStock: 5 }], { type: 'UPDATE_QTY', sku: 'TEH-01', qty: 0 });
+    console.log('zeroStockLen:' + zeroStock.length);
+    console.log('clampZeroLen:' + afterClampZero.length);
+    console.log('zeroQtyLen:' + afterZeroQty.length);
+  `;
+  const reducerLogs = await executeInTestVmAsync(reducerTestProgram, { stripTypeScript: true });
+  const reducerCmp = compareExpectedOutput(reducerLogs, [
+    'zeroStockLen:0',
+    'clampZeroLen:0',
+    'zeroQtyLen:0',
+  ]);
+  assert.equal(reducerCmp.passed, true, `CartContext cartReducer regression failed: ${reducerCmp.mismatchSummary ?? ''}`);
+
+  // lab 4 macOS / Linux alternativeTrack
+  assert.ok(lab4.alternativeTrack, 'f12-lab-4 must provide alternativeTrack');
+  assert.equal(lab4.alternativeTrack!.secondaryLabel, 'macOS / Linux');
+  const lab4AltCmds = lab4.alternativeTrack!.secondaryTerminalBlocks.map((b) => b.command).join('\n');
+  assert.ok(lab4AltCmds.includes('npx tsc --noEmit'));
+  assert.ok(lab4AltCmds.includes('npm run api'));
+  assert.ok(lab4AltCmds.includes('npm run dev'));
 });

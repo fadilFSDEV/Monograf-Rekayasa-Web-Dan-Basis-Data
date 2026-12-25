@@ -184,7 +184,13 @@ export function evaluateScratchRule(
         group.length === 0 ||
         group.some((p) => codeWithoutCommentsLower.includes(p.toLowerCase()))
     );
-  return anyOk && allOk && forbiddenOk && groupsOk;
+  const regexOk =
+    !rule.allRegexPatterns ||
+    rule.allRegexPatterns.length === 0 ||
+    rule.allRegexPatterns.every((pattern) =>
+      new RegExp(pattern, 'i').test(codeWithoutCommentsLower)
+    );
+  return anyOk && allOk && forbiddenOk && groupsOk && regexOk;
 }
 
 export function normalizeChallengeToken(value: string): string {
@@ -599,8 +605,8 @@ function stripParamTypes(paramList: string): string {
     let p = raw.trim();
     if (!p) return raw;
 
-    // Strip parameter modifiers like readonly/public/private/protected
-    p = p.replace(/^(?:readonly|public|private|protected)\s+/, '');
+    // Strip parameter modifiers like readonly/public/private/protected (including combinations)
+    p = p.replace(/^(?:(?:readonly|public|private|protected)\s+)+/, '');
 
     // Handle destructured param: ({ name, price }: Product) = ...
     if (p.startsWith('{') || p.startsWith('[')) {
@@ -868,6 +874,973 @@ function findVarTypeAnnotationEnd(
     : null;
 }
 
+const REGEX_PRECEDING_KEYWORDS = new Set([
+  'return',
+  'case',
+  'throw',
+  'in',
+  'of',
+  'typeof',
+  'void',
+  'delete',
+  'new',
+  'else',
+  'yield',
+  'await',
+  'do',
+]);
+
+const JS_PREFIX_KEYWORDS = new Set([
+  'return',
+  'throw',
+  'case',
+  'yield',
+  'await',
+  'typeof',
+  'void',
+  'delete',
+  'in',
+  'instanceof',
+  'of',
+  'new',
+  'else',
+  'do',
+]);
+
+const JS_NON_METHOD_KEYWORDS = new Set([
+  'if',
+  'for',
+  'while',
+  'switch',
+  'catch',
+  'with',
+  'function',
+  'return',
+  'else',
+  'do',
+  'try',
+  'finally',
+  'typeof',
+  'delete',
+  'void',
+  'throw',
+  'new',
+  'case',
+  'await',
+  'yield',
+  'class',
+  'const',
+  'let',
+  'var',
+  'import',
+  'export',
+]);
+
+const AS_DISALLOWED_PREV_KEYWORDS = new Set([
+  'const',
+  'let',
+  'var',
+  'function',
+  'class',
+  'import',
+  'export',
+  'from',
+  'return',
+  'case',
+  'throw',
+  'new',
+  'typeof',
+  'void',
+  'delete',
+  'in',
+  'of',
+  'await',
+  'yield',
+]);
+
+const TYPE_PREFIX_KEYWORDS = new Set([
+  'readonly',
+  'keyof',
+  'typeof',
+  'unique',
+  'abstract',
+  'new',
+]);
+
+const CLASS_JS_MODIFIERS = new Set(['static', 'async', 'get', 'set']);
+const CLASS_TS_MODIFIERS = new Set([
+  'public',
+  'private',
+  'protected',
+  'readonly',
+  'override',
+  'declare',
+  'abstract',
+]);
+const PARAM_PROP_MODIFIERS = new Set(['public', 'private', 'protected', 'readonly']);
+
+function isRegexStart(outSoFar: string): boolean {
+  let j = outSoFar.length - 1;
+  while (j >= 0 && /\s/.test(outSoFar[j])) j--;
+  if (j < 0) return true;
+  const ch = outSoFar[j];
+  if ('([{,;:?=!&|^~+-*%<>'.includes(ch)) return true;
+  if (/[A-Za-z0-9_$]/.test(ch)) {
+    let start = j;
+    while (start > 0 && /[A-Za-z0-9_$]/.test(outSoFar[start - 1])) start--;
+    const word = outSoFar.slice(start, j + 1);
+    return REGEX_PRECEDING_KEYWORDS.has(word);
+  }
+  return false;
+}
+
+function skipRegexLiteral(code: string, slashIdx: number): number {
+  let i = slashIdx + 1;
+  let inCharClass = false;
+  while (i < code.length) {
+    const ch = code[i];
+    if (ch === '\\' && i + 1 < code.length) {
+      i += 2;
+      continue;
+    }
+    if (ch === '\n') return slashIdx + 1;
+    if (ch === '[') inCharClass = true;
+    else if (ch === ']') inCharClass = false;
+    else if (ch === '/' && !inCharClass) {
+      i++;
+      while (i < code.length && /[a-z]/i.test(code[i])) i++;
+      return i;
+    }
+    i++;
+  }
+  return slashIdx + 1;
+}
+
+function getPrecedingWord(text: string): string {
+  const m = /([A-Za-z_$][A-Za-z0-9_$]*)$/.exec(text);
+  return m ? m[1] : '';
+}
+
+function findMatchingTypeAngle(code: string, start: number): number {
+  if (code[start] !== '<') return -1;
+  let angle = 1;
+  let paren = 0;
+  let brace = 0;
+  let bracket = 0;
+  let inSingle = false;
+  let inDouble = false;
+  let inTemplate = false;
+  let i = start + 1;
+
+  while (i < code.length) {
+    const ch = code[i];
+    const next = code[i + 1] ?? '';
+    const prev = code[i - 1] ?? '';
+
+    if (inSingle) {
+      if (ch === '\\') {
+        i += 2;
+        continue;
+      }
+      if (ch === "'") inSingle = false;
+      i++;
+      continue;
+    }
+    if (inDouble) {
+      if (ch === '\\') {
+        i += 2;
+        continue;
+      }
+      if (ch === '"') inDouble = false;
+      i++;
+      continue;
+    }
+    if (inTemplate) {
+      if (ch === '\\') {
+        i += 2;
+        continue;
+      }
+      if (ch === '`') inTemplate = false;
+      i++;
+      continue;
+    }
+    if (ch === '/' && next === '/') {
+      while (i < code.length && code[i] !== '\n') i++;
+      continue;
+    }
+    if (ch === '/' && next === '*') {
+      const end = code.indexOf('*/', i + 2);
+      if (end === -1) return -1;
+      i = end + 2;
+      continue;
+    }
+    if (ch === "'") {
+      inSingle = true;
+      i++;
+      continue;
+    }
+    if (ch === '"') {
+      inDouble = true;
+      i++;
+      continue;
+    }
+    if (ch === '`') {
+      inTemplate = true;
+      i++;
+      continue;
+    }
+
+    // Reject JS runtime operators inside generic type arguments
+    if (
+      (ch === '&' && next === '&') ||
+      (ch === '|' && next === '|') ||
+      (ch === '?' && next === '?') ||
+      (ch === '=' && next === '=') ||
+      (ch === '!' && next === '=') ||
+      (ch === '<' && next === '=') ||
+      (ch === '>' && next === '=') ||
+      ch === '+' ||
+      ch === '*' ||
+      ch === '/' ||
+      ch === '%' ||
+      ch === '^' ||
+      ch === '~' ||
+      ch === '!'
+    ) {
+      return -1;
+    }
+    if (ch === '=' && next !== '>') {
+      return -1;
+    }
+    if (ch === '-' && !/[0-9]/.test(next)) {
+      return -1;
+    }
+    if (ch === ';' && brace === 0) {
+      return -1;
+    }
+
+    if (ch === '(') paren++;
+    else if (ch === ')') {
+      if (paren === 0) return -1;
+      paren--;
+    } else if (ch === '{') brace++;
+    else if (ch === '}') {
+      if (brace === 0) return -1;
+      brace--;
+    } else if (ch === '[') bracket++;
+    else if (ch === ']') {
+      if (bracket === 0) return -1;
+      bracket--;
+    } else if (ch === '<') {
+      angle++;
+    } else if (ch === '>') {
+      if (prev === '=') {
+        i++;
+        continue;
+      }
+      angle--;
+      if (angle === 0) {
+        if (paren !== 0 || brace !== 0 || bracket !== 0) return -1;
+        return code.slice(start + 1, i).trim().length > 0 ? i : -1;
+      }
+    }
+    i++;
+  }
+  return -1;
+}
+
+function findTypeExpressionEnd(code: string, start: number): number {
+  const skipHorizWs = (idx: number): number => {
+    let j = idx;
+    while (j < code.length && (code[j] === ' ' || code[j] === '\t' || code[j] === '\r')) j++;
+    return j;
+  };
+  const skipAllWs = (idx: number): number => {
+    let j = idx;
+    while (j < code.length && /\s/.test(code[j])) j++;
+    return j;
+  };
+
+  const parseType = (pos: number): number => {
+    let j = skipAllWs(pos);
+    if (j >= code.length) return -1;
+
+    // Optional leading union/intersection bar on multiline types
+    if (
+      (code[j] === '|' && code[j + 1] !== '|' && code[j + 1] !== '=') ||
+      (code[j] === '&' && code[j + 1] !== '&' && code[j + 1] !== '=')
+    ) {
+      j = skipAllWs(j + 1);
+    }
+
+    let lastEnd = -1;
+
+    while (j < code.length) {
+      // Skip prefix type keywords (readonly, keyof, typeof, unique, abstract, new)
+      while (j < code.length) {
+        const kwMatch = /^([A-Za-z_$][\w$]*)\s+/.exec(code.slice(j));
+        if (kwMatch && TYPE_PREFIX_KEYWORDS.has(kwMatch[1])) {
+          j += kwMatch[0].length;
+          j = skipAllWs(j);
+          continue;
+        }
+        break;
+      }
+
+      const ch = code[j];
+      let atomEnd = -1;
+
+      if (ch === '(') {
+        const closeParen = findMatchingDelim(code, j, '(', ')');
+        if (closeParen === -1) return -1;
+        atomEnd = closeParen + 1;
+        const afterParen = skipHorizWs(atomEnd);
+        if (code[afterParen] === '=' && code[afterParen + 1] === '>') {
+          const retEnd = parseType(afterParen + 2);
+          if (retEnd === -1) return -1;
+          atomEnd = retEnd;
+        }
+      } else if (ch === '{') {
+        const closeBrace = findMatchingDelim(code, j, '{', '}');
+        if (closeBrace === -1) return -1;
+        atomEnd = closeBrace + 1;
+      } else if (ch === '[') {
+        const closeBracket = findMatchingDelim(code, j, '[', ']');
+        if (closeBracket === -1) return -1;
+        atomEnd = closeBracket + 1;
+      } else if (ch === "'" || ch === '"' || ch === '`') {
+        let k = j + 1;
+        while (k < code.length) {
+          if (code[k] === '\\') {
+            k += 2;
+            continue;
+          }
+          if (code[k] === ch) {
+            atomEnd = k + 1;
+            break;
+          }
+          k++;
+        }
+        if (atomEnd === -1) return -1;
+      } else if (/[0-9]/.test(ch) || (ch === '-' && /[0-9]/.test(code[j + 1] ?? ''))) {
+        let k = ch === '-' ? j + 1 : j;
+        while (k < code.length && /[0-9._]/.test(code[k])) k++;
+        atomEnd = k;
+      } else if (/[A-Za-z_$]/.test(ch)) {
+        let k = j + 1;
+        while (k < code.length && /[A-Za-z0-9_$]/.test(code[k])) k++;
+        // Qualified type name like React.ReactNode
+        while (code[k] === '.' && /[A-Za-z_$]/.test(code[k + 1] ?? '')) {
+          k += 2;
+          while (k < code.length && /[A-Za-z0-9_$]/.test(code[k])) k++;
+        }
+        // Generic type arguments directly attached (no space, avoids confusing `<` comparison)
+        if (code[k] === '<') {
+          const angleEnd = findMatchingTypeAngle(code, k);
+          if (angleEnd !== -1) {
+            k = angleEnd + 1;
+          }
+        }
+        atomEnd = k;
+      } else {
+        return lastEnd;
+      }
+
+      // Postfix array [] or indexed access ['sku']
+      while (atomEnd < code.length && code[atomEnd] === '[') {
+        const closeBracket = findMatchingDelim(code, atomEnd, '[', ']');
+        if (closeBracket === -1) break;
+        atomEnd = closeBracket + 1;
+      }
+
+      lastEnd = atomEnd;
+
+      // Union (|) or Intersection (&) continuation (not ||, &&, |=, &=)
+      const nextSameLine = skipHorizWs(atomEnd);
+      const nextAnyLine = skipAllWs(atomEnd);
+      let opIdx = -1;
+      if (
+        (code[nextSameLine] === '|' &&
+          code[nextSameLine + 1] !== '|' &&
+          code[nextSameLine + 1] !== '=') ||
+        (code[nextSameLine] === '&' &&
+          code[nextSameLine + 1] !== '&' &&
+          code[nextSameLine + 1] !== '=')
+      ) {
+        opIdx = nextSameLine;
+      } else if (
+        nextAnyLine > nextSameLine &&
+        ((code[nextAnyLine] === '|' &&
+          code[nextAnyLine + 1] !== '|' &&
+          code[nextAnyLine + 1] !== '=') ||
+          (code[nextAnyLine] === '&' &&
+            code[nextAnyLine + 1] !== '&' &&
+            code[nextAnyLine + 1] !== '='))
+      ) {
+        opIdx = nextAnyLine;
+      }
+
+      if (opIdx !== -1) {
+        j = skipAllWs(opIdx + 1);
+        continue;
+      }
+      break;
+    }
+
+    return lastEnd;
+  };
+
+  return parseType(start);
+}
+
+function findFieldInitializerEnd(body: string, start: number): number {
+  let paren = 0;
+  let brace = 0;
+  let bracket = 0;
+  let inSingle = false;
+  let inDouble = false;
+  let inTemplate = false;
+  const tplDepths: number[] = [];
+
+  for (let i = start; i < body.length; i++) {
+    const ch = body[i];
+    if (inSingle) {
+      if (ch === '\\') i++;
+      else if (ch === "'") inSingle = false;
+      continue;
+    }
+    if (inDouble) {
+      if (ch === '\\') i++;
+      else if (ch === '"') inDouble = false;
+      continue;
+    }
+    if (inTemplate) {
+      if (ch === '\\') i++;
+      else if (ch === '`') inTemplate = false;
+      else if (ch === '$' && body[i + 1] === '{') {
+        i++;
+        inTemplate = false;
+        tplDepths.push(0);
+      }
+      continue;
+    }
+    if (ch === '/' && body[i + 1] === '/') {
+      while (i < body.length && body[i] !== '\n') i++;
+      if (i < body.length && body[i] === '\n') i--;
+      continue;
+    }
+    if (ch === '/' && body[i + 1] === '*') {
+      const end = body.indexOf('*/', i + 2);
+      i = end !== -1 ? end + 1 : body.length;
+      continue;
+    }
+    if (ch === "'") {
+      inSingle = true;
+      continue;
+    }
+    if (ch === '"') {
+      inDouble = true;
+      continue;
+    }
+    if (ch === '`') {
+      inTemplate = true;
+      continue;
+    }
+    if (ch === '{' && tplDepths.length > 0) {
+      tplDepths[tplDepths.length - 1]++;
+      continue;
+    }
+    if (ch === '}' && tplDepths.length > 0) {
+      if (tplDepths[tplDepths.length - 1] > 0) {
+        tplDepths[tplDepths.length - 1]--;
+      } else {
+        tplDepths.pop();
+        inTemplate = true;
+      }
+      continue;
+    }
+    if (ch === '(') paren++;
+    else if (ch === ')') paren = Math.max(0, paren - 1);
+    else if (ch === '{') brace++;
+    else if (ch === '}') brace = Math.max(0, brace - 1);
+    else if (ch === '[') bracket++;
+    else if (ch === ']') bracket = Math.max(0, bracket - 1);
+    else if (paren === 0 && brace === 0 && bracket === 0) {
+      if (ch === ';') return i + 1;
+      if (ch === '\n' && !isTypeContinuationAcrossNewline(body, i)) {
+        return i;
+      }
+    }
+  }
+  return body.length;
+}
+
+function injectConstructorAssignments(bodyContent: string, assignments: string[]): string {
+  if (assignments.length === 0) return bodyContent;
+  const assignBlock = assignments.map((a) => `this.${a} = ${a};`).join(' ');
+  // Find top-level `super(...)` statement inside constructor body
+  let i = 0;
+  let brace = 0;
+  let inSingle = false;
+  let inDouble = false;
+  let inTemplate = false;
+  while (i < bodyContent.length) {
+    const ch = bodyContent[i];
+    if (inSingle) {
+      if (ch === '\\') i += 2;
+      else {
+        if (ch === "'") inSingle = false;
+        i++;
+      }
+      continue;
+    }
+    if (inDouble) {
+      if (ch === '\\') i += 2;
+      else {
+        if (ch === '"') inDouble = false;
+        i++;
+      }
+      continue;
+    }
+    if (inTemplate) {
+      if (ch === '\\') i += 2;
+      else {
+        if (ch === '`') inTemplate = false;
+        i++;
+      }
+      continue;
+    }
+    if (ch === '/' && bodyContent[i + 1] === '/') {
+      while (i < bodyContent.length && bodyContent[i] !== '\n') i++;
+      continue;
+    }
+    if (ch === '/' && bodyContent[i + 1] === '*') {
+      const end = bodyContent.indexOf('*/', i + 2);
+      i = end !== -1 ? end + 2 : bodyContent.length;
+      continue;
+    }
+    if (ch === "'") {
+      inSingle = true;
+      i++;
+      continue;
+    }
+    if (ch === '"') {
+      inDouble = true;
+      i++;
+      continue;
+    }
+    if (ch === '`') {
+      inTemplate = true;
+      i++;
+      continue;
+    }
+    if (ch === '{') {
+      brace++;
+      i++;
+      continue;
+    }
+    if (ch === '}') {
+      brace = Math.max(0, brace - 1);
+      i++;
+      continue;
+    }
+    if (brace === 0 && !/[A-Za-z0-9_$.]/.test(bodyContent[i - 1] ?? '')) {
+      const superMatch = /^super\s*\(/.exec(bodyContent.slice(i));
+      if (superMatch) {
+        const parenStart = i + superMatch[0].length - 1;
+        const parenEnd = findMatchingDelim(bodyContent, parenStart, '(', ')');
+        if (parenEnd !== -1) {
+          let insertPos = parenEnd + 1;
+          while (
+            insertPos < bodyContent.length &&
+            (bodyContent[insertPos] === ' ' || bodyContent[insertPos] === '\t')
+          ) {
+            insertPos++;
+          }
+          if (bodyContent[insertPos] === ';') insertPos++;
+          return `${bodyContent.slice(0, insertPos)} ${assignBlock}${bodyContent.slice(insertPos)}`;
+        }
+      }
+    }
+    i++;
+  }
+  return ` ${assignBlock}${bodyContent}`;
+}
+
+function stripClassBody(body: string): string {
+  let out = '';
+  let i = 0;
+
+  const skipWsAndComments = () => {
+    while (i < body.length) {
+      const ch = body[i];
+      if (/\s/.test(ch)) {
+        out += ch;
+        i++;
+        continue;
+      }
+      if (ch === '/' && body[i + 1] === '/') {
+        while (i < body.length && body[i] !== '\n') {
+          out += body[i];
+          i++;
+        }
+        continue;
+      }
+      if (ch === '/' && body[i + 1] === '*') {
+        const end = body.indexOf('*/', i + 2);
+        if (end !== -1) {
+          out += body.slice(i, end + 2);
+          i = end + 2;
+          continue;
+        }
+      }
+      if (ch === ';') {
+        out += ch;
+        i++;
+        continue;
+      }
+      break;
+    }
+  };
+
+  while (i < body.length) {
+    skipWsAndComments();
+    if (i >= body.length) break;
+
+    const keptModifiers: string[] = [];
+    let pos = i;
+
+    // Collect TS/JS modifiers only when followed by another member token (not : = ( ;)
+    while (pos < body.length) {
+      const modMatch = /^([A-Za-z]+)\s+(?=[A-Za-z_$#[*])/.exec(body.slice(pos));
+      if (!modMatch) break;
+      const word = modMatch[1];
+      if (CLASS_JS_MODIFIERS.has(word)) {
+        keptModifiers.push(word);
+        pos += modMatch[0].length;
+        continue;
+      }
+      if (CLASS_TS_MODIFIERS.has(word)) {
+        pos += modMatch[0].length;
+        continue;
+      }
+      break;
+    }
+
+    // Handle static initialization block: static { ... }
+    if (keptModifiers.length === 1 && keptModifiers[0] === 'static' && body[pos] === '{') {
+      const closeBrace = findMatchingDelim(body, pos, '{', '}');
+      if (closeBrace !== -1) {
+        out += `static ${body.slice(pos, closeBrace + 1)}`;
+        i = closeBrace + 1;
+        continue;
+      }
+    }
+
+    const nameMatch = /^([A-Za-z_$#][\w$]*)/.exec(body.slice(pos));
+    if (!nameMatch) {
+      out += body[i];
+      i++;
+      continue;
+    }
+    const memberName = nameMatch[1];
+    let afterName = pos + memberName.length;
+    while (afterName < body.length && (body[afterName] === ' ' || body[afterName] === '\t')) {
+      afterName++;
+    }
+
+    // Optional generic type params on method: foo<T>(...)
+    let methodCursor = afterName;
+    if (body[methodCursor] === '<') {
+      const angleEnd = findMatchingDelim(body, methodCursor, '<', '>');
+      if (angleEnd !== -1) {
+        methodCursor = angleEnd + 1;
+        while (
+          methodCursor < body.length &&
+          (body[methodCursor] === ' ' || body[methodCursor] === '\t')
+        ) {
+          methodCursor++;
+        }
+      }
+    }
+
+    // Constructor or Method
+    if (body[methodCursor] === '(') {
+      const parenEnd = findMatchingDelim(body, methodCursor, '(', ')');
+      if (parenEnd !== -1) {
+        const rawParams = body.slice(methodCursor + 1, parenEnd);
+        let afterParen = parenEnd + 1;
+        while (
+          afterParen < body.length &&
+          /\s/.test(body[afterParen])
+        ) {
+          afterParen++;
+        }
+        // Optional return type annotation
+        if (body[afterParen] === ':') {
+          const typeEnd = findTypeExpressionEnd(body, afterParen + 1);
+          if (typeEnd !== -1) {
+            afterParen = typeEnd;
+            while (afterParen < body.length && /\s/.test(body[afterParen])) afterParen++;
+          } else {
+            const braceIdx = findTopLevelChar(body, '{', afterParen + 1);
+            if (braceIdx !== -1) afterParen = braceIdx;
+          }
+        }
+        if (body[afterParen] === '{') {
+          const bodyEnd = findMatchingDelim(body, afterParen, '{', '}');
+          if (bodyEnd !== -1) {
+            const cleanedParams = stripParamTypes(rawParams);
+            let innerBody = body.slice(afterParen + 1, bodyEnd);
+            innerBody = stripClassSyntax(innerBody);
+            if (memberName === 'constructor') {
+              const paramProps: string[] = [];
+              for (const rawParam of splitTopLevelCommas(rawParams)) {
+                const trimmed = rawParam.trim();
+                const propMatch =
+                  /^((?:(?:public|private|protected|readonly)\s+)+)(?:[A-Za-z_$][\w$]*)/.exec(
+                    trimmed
+                  );
+                if (propMatch) {
+                  const modWords = propMatch[1].trim().split(/\s+/);
+                  if (modWords.some((w) => PARAM_PROP_MODIFIERS.has(w))) {
+                    const idMatch = /^([A-Za-z_$][\w$]*)/.exec(
+                      trimmed.slice(propMatch[1].length)
+                    );
+                    if (idMatch) paramProps.push(idMatch[1]);
+                  }
+                }
+              }
+              innerBody = injectConstructorAssignments(innerBody, paramProps);
+              out += `constructor(${cleanedParams}) {${innerBody}}`;
+            } else {
+              const modPrefix = keptModifiers.length > 0 ? `${keptModifiers.join(' ')} ` : '';
+              out += `${modPrefix}${memberName}(${cleanedParams}) {${innerBody}}`;
+            }
+            i = bodyEnd + 1;
+            continue;
+          }
+        }
+      }
+    }
+
+    // Class field: optional ? or !, optional : Type, optional = init
+    let fieldCursor = afterName;
+    if (body[fieldCursor] === '?' || body[fieldCursor] === '!') {
+      fieldCursor++;
+      while (fieldCursor < body.length && (body[fieldCursor] === ' ' || body[fieldCursor] === '\t')) {
+        fieldCursor++;
+      }
+    }
+
+    const modPrefix = keptModifiers.length > 0 ? `${keptModifiers.join(' ')} ` : '';
+    if (body[fieldCursor] === ':') {
+      const ann = findVarTypeAnnotationEnd(body, fieldCursor + 1);
+      if (ann) {
+        if (ann.kind === 'eq') {
+          const initEnd = findFieldInitializerEnd(body, ann.end + 1);
+          out += `${modPrefix}${memberName} ${body.slice(ann.end, initEnd)}`;
+          i = initEnd;
+          continue;
+        }
+        // Type-only field declaration (no initializer) -> drop entirely
+        i = ann.kind === 'delim' ? ann.end + 1 : ann.end;
+        continue;
+      }
+    }
+
+    if (body[fieldCursor] === '=') {
+      const initEnd = findFieldInitializerEnd(body, fieldCursor + 1);
+      out += `${modPrefix}${memberName} ${body.slice(fieldCursor, initEnd)}`;
+      i = initEnd;
+      continue;
+    }
+
+    // Bare field without type or initializer (e.g. `private count;`)
+    if (body[fieldCursor] === ';' || body[fieldCursor] === '\n') {
+      i = body[fieldCursor] === ';' ? fieldCursor + 1 : fieldCursor;
+      continue;
+    }
+
+    out += body[i];
+    i++;
+  }
+
+  return out;
+}
+
+function stripClassSyntax(code: string): string {
+  let out = '';
+  let i = 0;
+  let inSingle = false;
+  let inDouble = false;
+  let inTemplate = false;
+  const tplDepths: number[] = [];
+
+  while (i < code.length) {
+    const ch = code[i];
+    if (inSingle) {
+      out += ch;
+      if (ch === '\\' && i + 1 < code.length) {
+        out += code[i + 1];
+        i += 2;
+        continue;
+      }
+      if (ch === "'") inSingle = false;
+      i++;
+      continue;
+    }
+    if (inDouble) {
+      out += ch;
+      if (ch === '\\' && i + 1 < code.length) {
+        out += code[i + 1];
+        i += 2;
+        continue;
+      }
+      if (ch === '"') inDouble = false;
+      i++;
+      continue;
+    }
+    if (inTemplate) {
+      out += ch;
+      if (ch === '\\' && i + 1 < code.length) {
+        out += code[i + 1];
+        i += 2;
+        continue;
+      }
+      if (ch === '`') inTemplate = false;
+      else if (ch === '$' && code[i + 1] === '{') {
+        out += '{';
+        i += 2;
+        inTemplate = false;
+        tplDepths.push(0);
+        continue;
+      }
+      i++;
+      continue;
+    }
+    if (ch === '/' && code[i + 1] === '/') {
+      while (i < code.length && code[i] !== '\n') {
+        out += code[i];
+        i++;
+      }
+      continue;
+    }
+    if (ch === '/' && code[i + 1] === '*') {
+      const end = code.indexOf('*/', i + 2);
+      if (end !== -1) {
+        out += code.slice(i, end + 2);
+        i = end + 2;
+        continue;
+      }
+    }
+    if (ch === '{' && tplDepths.length > 0) {
+      tplDepths[tplDepths.length - 1]++;
+      out += ch;
+      i++;
+      continue;
+    }
+    if (ch === '}' && tplDepths.length > 0) {
+      if (tplDepths[tplDepths.length - 1] > 0) {
+        tplDepths[tplDepths.length - 1]--;
+      } else {
+        tplDepths.pop();
+        inTemplate = true;
+      }
+      out += ch;
+      i++;
+      continue;
+    }
+
+    const prevCh = code[i - 1] ?? '';
+    if (!/[A-Za-z0-9_$.]/.test(prevCh)) {
+      const classMatch = /^class(?=\s|\{)/.exec(code.slice(i));
+      if (classMatch) {
+        let cursor = i + classMatch[0].length;
+        let headerOut = 'class';
+        const skipWs = (idx: number): number => {
+          let j = idx;
+          while (j < code.length && /\s/.test(code[j])) j++;
+          return j;
+        };
+        const ws1 = skipWs(cursor);
+        // Optional class name
+        const nameMatch = /^([A-Za-z_$][\w$]*)/.exec(code.slice(ws1));
+        if (nameMatch && nameMatch[1] !== 'extends' && nameMatch[1] !== 'implements') {
+          headerOut += ` ${nameMatch[1]}`;
+          cursor = ws1 + nameMatch[1].length;
+          // Strip optional class generic params: class Box<T>
+          const afterNameWs = skipWs(cursor);
+          if (code[afterNameWs] === '<') {
+            const angleEnd = findMatchingDelim(code, afterNameWs, '<', '>');
+            if (angleEnd !== -1) cursor = angleEnd + 1;
+          }
+        } else {
+          cursor = ws1;
+        }
+
+        // Optional extends Base<T>
+        const ws2 = skipWs(cursor);
+        const extendsMatch = /^extends\s+/.exec(code.slice(ws2));
+        if (extendsMatch) {
+          let baseStart = ws2 + extendsMatch[0].length;
+          const baseMatch = /^([A-Za-z_$][\w$.]*)/.exec(code.slice(baseStart));
+          if (baseMatch) {
+            headerOut += ` extends ${baseMatch[1]}`;
+            cursor = baseStart + baseMatch[1].length;
+            const afterBaseWs = skipWs(cursor);
+            if (code[afterBaseWs] === '<') {
+              const angleEnd = findMatchingDelim(code, afterBaseWs, '<', '>');
+              if (angleEnd !== -1) cursor = angleEnd + 1;
+            }
+          }
+        }
+
+        // Optional implements ... up to '{'
+        const ws3 = skipWs(cursor);
+        const implMatch = /^implements\s+/.exec(code.slice(ws3));
+        if (implMatch) {
+          let scan = ws3 + implMatch[0].length;
+          let angle = 0;
+          let paren = 0;
+          let bracket = 0;
+          while (scan < code.length) {
+            const c = code[scan];
+            if (c === '<') angle++;
+            else if (c === '>' && angle > 0) angle--;
+            else if (c === '(') paren++;
+            else if (c === ')' && paren > 0) paren--;
+            else if (c === '[') bracket++;
+            else if (c === ']' && bracket > 0) bracket--;
+            else if (c === '{' && angle === 0 && paren === 0 && bracket === 0) break;
+            scan++;
+          }
+          cursor = scan;
+        }
+
+        const braceStart = skipWs(cursor);
+        if (code[braceStart] === '{') {
+          const braceEnd = findMatchingDelim(code, braceStart, '{', '}');
+          if (braceEnd !== -1) {
+            const cleanedBody = stripClassBody(code.slice(braceStart + 1, braceEnd));
+            out += `${headerOut} {${cleanedBody}}`;
+            i = braceEnd + 1;
+            continue;
+          }
+        }
+      }
+    }
+
+    if (ch === "'") inSingle = true;
+    else if (ch === '"') inDouble = true;
+    else if (ch === '`') inTemplate = true;
+    out += ch;
+    i++;
+  }
+
+  return out;
+}
+
 function stripTypeBlocks(code: string): string {
   let out = '';
   let i = 0;
@@ -982,9 +1955,10 @@ function stripTypeBlocks(code: string): string {
         }
       }
 
-      const exportMatch = /^export\s+(?=(?:async\s+)?(?:function|const|let|var|class|interface|type)\b)/.exec(
-        code.slice(i)
-      );
+      const exportMatch =
+        /^export\s+(?:default\s+)?(?=(?:async\s+)?(?:function|const|let|var|class|interface|type)\b)/.exec(
+          code.slice(i)
+        );
       if (exportMatch) {
         i += exportMatch[0].length;
         forceStmtStart = true;
@@ -1007,6 +1981,7 @@ function stripVariableAnnotations(code: string): string {
   let inSingle = false;
   let inDouble = false;
   let inTemplate = false;
+  const tplDepths: number[] = [];
 
   while (i < code.length) {
     const ch = code[i];
@@ -1040,6 +2015,13 @@ function stripVariableAnnotations(code: string): string {
         continue;
       }
       if (ch === '`') inTemplate = false;
+      else if (ch === '$' && code[i + 1] === '{') {
+        out += '{';
+        i += 2;
+        inTemplate = false;
+        tplDepths.push(0);
+        continue;
+      }
       i++;
       continue;
     }
@@ -1058,10 +2040,54 @@ function stripVariableAnnotations(code: string): string {
         continue;
       }
     }
+    if (ch === '{' && tplDepths.length > 0) {
+      tplDepths[tplDepths.length - 1]++;
+      out += ch;
+      i++;
+      continue;
+    }
+    if (ch === '}' && tplDepths.length > 0) {
+      if (tplDepths[tplDepths.length - 1] > 0) {
+        tplDepths[tplDepths.length - 1]--;
+      } else {
+        tplDepths.pop();
+        inTemplate = true;
+      }
+      out += ch;
+      i++;
+      continue;
+    }
 
     const prevCh = code[i - 1] ?? '';
     if (!/[A-Za-z0-9_$]/.test(prevCh)) {
-      const declMatch = /^(const|let|var)\s+(\w+)\s*:\s*/.exec(code.slice(i));
+      // Typed destructuring: const { a, b }: { a: number; b: number } = obj;
+      const destructMatch = /^(const|let|var)\s+(?=[{\[])/.exec(code.slice(i));
+      if (destructMatch) {
+        const patternStart = i + destructMatch[0].length;
+        const openCh = code[patternStart];
+        const closeCh = openCh === '{' ? '}' : ']';
+        const patternEnd = findMatchingDelim(code, patternStart, openCh, closeCh);
+        if (patternEnd !== -1) {
+          let afterPat = patternEnd + 1;
+          while (afterPat < code.length && (code[afterPat] === ' ' || code[afterPat] === '\t')) {
+            afterPat++;
+          }
+          if (code[afterPat] === ':') {
+            const result = findVarTypeAnnotationEnd(code, afterPat + 1);
+            if (result) {
+              const pattern = code.slice(patternStart, patternEnd + 1);
+              out +=
+                result.kind === 'eq'
+                  ? `${destructMatch[1]} ${pattern} `
+                  : `${destructMatch[1]} ${pattern}`;
+              i = result.end;
+              continue;
+            }
+          }
+        }
+      }
+
+      const declMatch = /^(const|let|var)\s+(\w+)\s*!?\s*:\s*/.exec(code.slice(i));
       if (declMatch) {
         const afterColon = i + declMatch[0].length;
         const result = findVarTypeAnnotationEnd(code, afterColon);
@@ -1092,6 +2118,7 @@ function stripFunctionSignatures(code: string): string {
   let inSingle = false;
   let inDouble = false;
   let inTemplate = false;
+  const tplDepths: number[] = [];
 
   const skipWs = (idx: number): number => {
     let j = idx;
@@ -1131,6 +2158,13 @@ function stripFunctionSignatures(code: string): string {
         continue;
       }
       if (ch === '`') inTemplate = false;
+      else if (ch === '$' && code[i + 1] === '{') {
+        out += '{';
+        i += 2;
+        inTemplate = false;
+        tplDepths.push(0);
+        continue;
+      }
       i++;
       continue;
     }
@@ -1148,6 +2182,23 @@ function stripFunctionSignatures(code: string): string {
         i = end + 2;
         continue;
       }
+    }
+    if (ch === '{' && tplDepths.length > 0) {
+      tplDepths[tplDepths.length - 1]++;
+      out += ch;
+      i++;
+      continue;
+    }
+    if (ch === '}' && tplDepths.length > 0) {
+      if (tplDepths[tplDepths.length - 1] > 0) {
+        tplDepths[tplDepths.length - 1]--;
+      } else {
+        tplDepths.pop();
+        inTemplate = true;
+      }
+      out += ch;
+      i++;
+      continue;
     }
 
     const prevCh = code[i - 1] ?? '';
@@ -1170,15 +2221,65 @@ function stripFunctionSignatures(code: string): string {
             let afterParen = skipWs(parenEnd + 1);
             // Optional return type annotation: ): ReturnType {
             if (code[afterParen] === ':') {
-              const braceIdx = findTopLevelChar(code, '{', afterParen + 1);
-              if (braceIdx !== -1) {
-                afterParen = braceIdx;
+              const typeEnd = findTypeExpressionEnd(code, afterParen + 1);
+              if (typeEnd !== -1 && code[skipWs(typeEnd)] === '{') {
+                afterParen = skipWs(typeEnd);
+              } else {
+                const braceIdx = findTopLevelChar(code, '{', afterParen + 1);
+                if (braceIdx !== -1) {
+                  afterParen = braceIdx;
+                }
               }
             }
             const namePart = fnMatch[1] ?? '';
             out += `function${namePart}(${cleanedParams}) `;
             i = afterParen;
             continue;
+          }
+        }
+      }
+
+      // Object method shorthand: { hitung(x: number): number { ... } } / { async load(id: number): Promise<number> { ... } }
+      let prevNonWsIdx = out.length - 1;
+      while (prevNonWsIdx >= 0 && /\s/.test(out[prevNonWsIdx])) prevNonWsIdx--;
+      const prevNonWs = prevNonWsIdx >= 0 ? out[prevNonWsIdx] : '';
+      if (
+        prevNonWs === '' ||
+        prevNonWs === '{' ||
+        prevNonWs === ',' ||
+        prevNonWs === ';' ||
+        prevNonWs === '}'
+      ) {
+        const methMatch = /^(?:(async|get|set)\s+)?([A-Za-z_$][\w$]*)\s*/.exec(code.slice(i));
+        if (methMatch && !JS_NON_METHOD_KEYWORDS.has(methMatch[2])) {
+          let cursor = i + methMatch[0].length;
+          if (code[cursor] === '<') {
+            const angleEnd = findMatchingDelim(code, cursor, '<', '>');
+            if (angleEnd !== -1) cursor = skipWs(angleEnd + 1);
+          }
+          if (code[cursor] === '(') {
+            const parenEnd = findMatchingDelim(code, cursor, '(', ')');
+            if (parenEnd !== -1) {
+              let afterParen = skipWs(parenEnd + 1);
+              let validMethod = false;
+              if (code[afterParen] === '{') {
+                validMethod = true;
+              } else if (code[afterParen] === ':') {
+                const typeEnd = findTypeExpressionEnd(code, afterParen + 1);
+                if (typeEnd !== -1 && code[skipWs(typeEnd)] === '{') {
+                  afterParen = skipWs(typeEnd);
+                  validMethod = true;
+                }
+              }
+              if (validMethod) {
+                const rawParams = code.slice(cursor + 1, parenEnd);
+                const cleanedParams = stripParamTypes(rawParams);
+                const modPart = methMatch[1] ? `${methMatch[1]} ` : '';
+                out += `${modPart}${methMatch[2]}(${cleanedParams}) `;
+                i = afterParen;
+                continue;
+              }
+            }
           }
         }
       }
@@ -1241,12 +2342,13 @@ function stripFunctionSignatures(code: string): string {
   return out;
 }
 
-function stripAsAssertions(code: string): string {
+function stripNonNullAssertions(code: string): string {
   let out = '';
   let i = 0;
   let inSingle = false;
   let inDouble = false;
   let inTemplate = false;
+  const tplDepths: number[] = [];
 
   while (i < code.length) {
     const ch = code[i];
@@ -1280,6 +2382,13 @@ function stripAsAssertions(code: string): string {
         continue;
       }
       if (ch === '`') inTemplate = false;
+      else if (ch === '$' && code[i + 1] === '{') {
+        out += '{';
+        i += 2;
+        inTemplate = false;
+        tplDepths.push(0);
+        continue;
+      }
       i++;
       continue;
     }
@@ -1298,46 +2407,297 @@ function stripAsAssertions(code: string): string {
         continue;
       }
     }
-
-    const asMatch = /^\s+as\s+/.exec(code.slice(i));
-    if (asMatch) {
-      const prev = code[i - 1] ?? '';
-      if (/[A-Za-z0-9_$)'"\]}]/.test(prev)) {
-        let j = i + asMatch[0].length;
-        // Skip type expression until delimiter ; , ) ] } newline or && ||
-        let angle = 0;
-        let paren = 0;
-        let brace = 0;
-        let bracket = 0;
-        while (j < code.length) {
-          const c = code[j];
-          if (c === '<') angle++;
-          else if (c === '>' && angle > 0) angle--;
-          else if (c === '(') paren++;
-          else if (c === ')') {
-            if (paren === 0) break;
-            paren--;
-          } else if (c === '{') brace++;
-          else if (c === '}') {
-            if (brace === 0) break;
-            brace--;
-          } else if (c === '[') bracket++;
-          else if (c === ']') {
-            if (bracket === 0) break;
-            bracket--;
-          } else if (
-            angle === 0 &&
-            paren === 0 &&
-            brace === 0 &&
-            bracket === 0 &&
-            (c === ';' || c === ',' || c === '\n' || c === '.')
-          ) {
-            break;
-          }
-          j++;
-        }
-        i = j;
+    if (ch === '/' && isRegexStart(out)) {
+      const end = skipRegexLiteral(code, i);
+      if (end > i + 1) {
+        out += code.slice(i, end);
+        i = end;
         continue;
+      }
+    }
+    if (ch === '{' && tplDepths.length > 0) {
+      tplDepths[tplDepths.length - 1]++;
+      out += ch;
+      i++;
+      continue;
+    }
+    if (ch === '}' && tplDepths.length > 0) {
+      if (tplDepths[tplDepths.length - 1] > 0) {
+        tplDepths[tplDepths.length - 1]--;
+      } else {
+        tplDepths.pop();
+        inTemplate = true;
+      }
+      out += ch;
+      i++;
+      continue;
+    }
+
+    if (ch === '!' && code[i + 1] !== '=') {
+      const prev = out.length > 0 ? out[out.length - 1] : '';
+      if (prev === ')' || prev === ']') {
+        i++;
+        continue;
+      }
+      if (/[A-Za-z0-9_$]/.test(prev)) {
+        const word = getPrecedingWord(out);
+        if (!JS_PREFIX_KEYWORDS.has(word)) {
+          i++;
+          continue;
+        }
+      }
+    }
+
+    if (ch === "'") inSingle = true;
+    else if (ch === '"') inDouble = true;
+    else if (ch === '`') inTemplate = true;
+    out += ch;
+    i++;
+  }
+  return out;
+}
+
+function stripAsAndSatisfiesAssertions(code: string): string {
+  let out = '';
+  let i = 0;
+  let inSingle = false;
+  let inDouble = false;
+  let inTemplate = false;
+  const tplDepths: number[] = [];
+
+  while (i < code.length) {
+    const ch = code[i];
+    if (inSingle) {
+      out += ch;
+      if (ch === '\\' && i + 1 < code.length) {
+        out += code[i + 1];
+        i += 2;
+        continue;
+      }
+      if (ch === "'") inSingle = false;
+      i++;
+      continue;
+    }
+    if (inDouble) {
+      out += ch;
+      if (ch === '\\' && i + 1 < code.length) {
+        out += code[i + 1];
+        i += 2;
+        continue;
+      }
+      if (ch === '"') inDouble = false;
+      i++;
+      continue;
+    }
+    if (inTemplate) {
+      out += ch;
+      if (ch === '\\' && i + 1 < code.length) {
+        out += code[i + 1];
+        i += 2;
+        continue;
+      }
+      if (ch === '`') inTemplate = false;
+      else if (ch === '$' && code[i + 1] === '{') {
+        out += '{';
+        i += 2;
+        inTemplate = false;
+        tplDepths.push(0);
+        continue;
+      }
+      i++;
+      continue;
+    }
+    if (ch === '/' && code[i + 1] === '/') {
+      while (i < code.length && code[i] !== '\n') {
+        out += code[i];
+        i++;
+      }
+      continue;
+    }
+    if (ch === '/' && code[i + 1] === '*') {
+      const end = code.indexOf('*/', i + 2);
+      if (end !== -1) {
+        out += code.slice(i, end + 2);
+        i = end + 2;
+        continue;
+      }
+    }
+    if (ch === '/' && isRegexStart(out)) {
+      const end = skipRegexLiteral(code, i);
+      if (end > i + 1) {
+        out += code.slice(i, end);
+        i = end;
+        continue;
+      }
+    }
+    if (ch === '{' && tplDepths.length > 0) {
+      tplDepths[tplDepths.length - 1]++;
+      out += ch;
+      i++;
+      continue;
+    }
+    if (ch === '}' && tplDepths.length > 0) {
+      if (tplDepths[tplDepths.length - 1] > 0) {
+        tplDepths[tplDepths.length - 1]--;
+      } else {
+        tplDepths.pop();
+        inTemplate = true;
+      }
+      out += ch;
+      i++;
+      continue;
+    }
+
+    const asMatch = /^\s+(?:as|satisfies)\s+/.exec(code.slice(i));
+    if (asMatch) {
+      const prev = out.length > 0 ? out[out.length - 1] : '';
+      const lineStart = out.lastIndexOf('\n') + 1;
+      const lineSoFar = out.slice(lineStart).trimStart();
+      const prevWord = getPrecedingWord(out);
+      const isImportOrExportAlias =
+        /^import\b/.test(lineSoFar) || /^export\s*(?:\*|\{)/.test(lineSoFar);
+      if (
+        /[A-Za-z0-9_$)'"\]}]/.test(prev) &&
+        !AS_DISALLOWED_PREV_KEYWORDS.has(prevWord) &&
+        !isImportOrExportAlias
+      ) {
+        let j = i;
+        let matchedAny = false;
+        while (true) {
+          const nextMatch = /^\s+(?:as|satisfies)\s+/.exec(code.slice(j));
+          if (!nextMatch) break;
+          const typeStart = j + nextMatch[0].length;
+          const typeEnd = findTypeExpressionEnd(code, typeStart);
+          if (typeEnd === -1 || typeEnd <= typeStart) break;
+          matchedAny = true;
+          j = typeEnd;
+        }
+        if (matchedAny) {
+          i = j;
+          continue;
+        }
+      }
+    }
+
+    if (ch === "'") inSingle = true;
+    else if (ch === '"') inDouble = true;
+    else if (ch === '`') inTemplate = true;
+    out += ch;
+    i++;
+  }
+  return out;
+}
+
+function stripGenericCallTypeArgs(code: string): string {
+  let out = '';
+  let i = 0;
+  let inSingle = false;
+  let inDouble = false;
+  let inTemplate = false;
+  const tplDepths: number[] = [];
+
+  const skipWs = (idx: number): number => {
+    let j = idx;
+    while (j < code.length && /\s/.test(code[j])) j++;
+    return j;
+  };
+
+  while (i < code.length) {
+    const ch = code[i];
+    if (inSingle) {
+      out += ch;
+      if (ch === '\\' && i + 1 < code.length) {
+        out += code[i + 1];
+        i += 2;
+        continue;
+      }
+      if (ch === "'") inSingle = false;
+      i++;
+      continue;
+    }
+    if (inDouble) {
+      out += ch;
+      if (ch === '\\' && i + 1 < code.length) {
+        out += code[i + 1];
+        i += 2;
+        continue;
+      }
+      if (ch === '"') inDouble = false;
+      i++;
+      continue;
+    }
+    if (inTemplate) {
+      out += ch;
+      if (ch === '\\' && i + 1 < code.length) {
+        out += code[i + 1];
+        i += 2;
+        continue;
+      }
+      if (ch === '`') inTemplate = false;
+      else if (ch === '$' && code[i + 1] === '{') {
+        out += '{';
+        i += 2;
+        inTemplate = false;
+        tplDepths.push(0);
+        continue;
+      }
+      i++;
+      continue;
+    }
+    if (ch === '/' && code[i + 1] === '/') {
+      while (i < code.length && code[i] !== '\n') {
+        out += code[i];
+        i++;
+      }
+      continue;
+    }
+    if (ch === '/' && code[i + 1] === '*') {
+      const end = code.indexOf('*/', i + 2);
+      if (end !== -1) {
+        out += code.slice(i, end + 2);
+        i = end + 2;
+        continue;
+      }
+    }
+    if (ch === '/' && isRegexStart(out)) {
+      const end = skipRegexLiteral(code, i);
+      if (end > i + 1) {
+        out += code.slice(i, end);
+        i = end;
+        continue;
+      }
+    }
+    if (ch === '{' && tplDepths.length > 0) {
+      tplDepths[tplDepths.length - 1]++;
+      out += ch;
+      i++;
+      continue;
+    }
+    if (ch === '}' && tplDepths.length > 0) {
+      if (tplDepths[tplDepths.length - 1] > 0) {
+        tplDepths[tplDepths.length - 1]--;
+      } else {
+        tplDepths.pop();
+        inTemplate = true;
+      }
+      out += ch;
+      i++;
+      continue;
+    }
+
+    const prevCh = code[i - 1] ?? '';
+    if (!/[A-Za-z0-9_$]/.test(prevCh) && /[A-Za-z_$]/.test(ch)) {
+      const idMatch = /^([A-Za-z_$]\w*)/.exec(code.slice(i));
+      if (idMatch && !JS_NON_METHOD_KEYWORDS.has(idMatch[1])) {
+        const afterIdent = i + idMatch[1].length;
+        if (code[afterIdent] === '<') {
+          const angleEnd = findMatchingTypeAngle(code, afterIdent);
+          if (angleEnd !== -1 && code[skipWs(angleEnd + 1)] === '(') {
+            out += idMatch[1];
+            i = angleEnd + 1;
+            continue;
+          }
+        }
       }
     }
 
@@ -1352,13 +2712,14 @@ function stripAsAssertions(code: string): string {
 
 export function stripBasicTypeScript(code: string): string {
   const withoutBlocks = stripTypeBlocks(code);
-  const withoutVars = stripVariableAnnotations(withoutBlocks);
+  const withoutClasses = stripClassSyntax(withoutBlocks);
+  const withoutVars = stripVariableAnnotations(withoutClasses);
   const withoutFns = stripFunctionSignatures(withoutVars);
-  const withoutAs = stripAsAssertions(withoutFns);
-  // Strip leftover generic type argument on calls like ambilPertama<Product>(...) or fetchJson<T>(...)
-  return withoutAs
+  const withoutNonNull = stripNonNullAssertions(withoutFns);
+  const withoutAs = stripAsAndSatisfiesAssertions(withoutNonNull);
+  const withoutGenerics = stripGenericCallTypeArgs(withoutAs);
+  return withoutGenerics
     .replace(/\bcatch\s*\(\s*(\w+)\s*:\s*[^)]+\)/g, 'catch ($1)')
-    .replace(/\b([A-Za-z_$]\w*)<([A-Za-z_$][A-Za-z0-9_<>\[\],\s|&.'"]*)>(?=\s*\()/g, '$1')
     .replace(/\breadonly\s+(?=[A-Za-z_$]\w*\s*(?:\??\s*:|=))/g, '');
 }
 
