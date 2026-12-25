@@ -8,25 +8,25 @@ export const PHASE_F01: RawPhaseModule = {
   title: 'Cara Kerja Internet & Browser',
   shortTitle: 'Internet & Browser',
   subtitle:
-    'Memahami hubungan client–server (request–response), anatomi URL, domain & DNS, HTTP versi ringan (GET/POST, status 200/404/500, HTTPS), pengenalan DevTools (Elements, Console, Network), dan alur lengkap dari mengetik URL hingga halaman tampil di layar.',
+    'Cara kerja client-server (request-response), bagian URL, domain dan DNS, dasar HTTP dan HTTPS, DevTools browser, serta alur muat halaman web.',
   estimatedMinutes: 480,
   posMilestone:
-    'Investigasi 1 situs nyata di DevTools (catatan 5 request & status code)',
+    'Investigasi 1 situs di DevTools (catatan 5 request & status code)',
   objectives: [
-    'Menjelaskan peran Client, Server, Request, dan Response saat pengguna membuka sebuah halaman web.',
-    'Membedah bagian-bagian URL (protokol, domain, path, query, dan fragment #) serta menjelaskan fungsi DNS menerjemahkan domain ke alamat IP.',
-    'Membedakan HTTP GET dan POST secara sederhana, membaca arti status code 200, 404, dan 500, serta memahami alasan wajib memakai HTTPS.',
-    'Menggunakan tiga tab utama Browser DevTools (Elements, Console, dan Network) untuk memeriksa situs nyata dengan aman.',
-    'Merangkum urutan lengkap yang terjadi sejak mengetik URL hingga halaman selesai tampil di layar (DNS, TCP, TLS, HTML, aset pendukung, dan render).',
-    'Menyelesaikan proyek mini investigasi 1 situs nyata di DevTools dan mencatat 5 request beserta status code-nya.',
+    'Menjelaskan peran Client, Server, Request, dan Response saat membuka halaman web.',
+    'Mengenali bagian URL (protokol, domain, path, query, fragment #) dan peran DNS mengubah domain ke alamat IP.',
+    'Membedakan HTTP GET dan POST, membaca status code 200, 404, dan 500, serta fungsi HTTPS.',
+    'Memakai tiga tab utama DevTools (Elements, Console, dan Network) untuk memeriksa situs.',
+    'Merangkum urutan dari mengetik URL sampai halaman tampil (DNS, TCP, TLS, HTML, CSS/JS/gambar, render).',
+    'Mencatat hasil investigasi 1 situs di DevTools berisi 5 request dan status code-nya.',
   ],
   submodules: [
     {
       id: 'f01-m1',
       code: '01.1',
-      title: 'Client & Server: Pola Request–Response',
+      title: 'Client, Server, Request & Response',
       summary:
-        'Setelah sub-modul ini kamu bisa menjelaskan peran Client dan Server serta pola percakapan Request–Response saat sebuah halaman web dibuka.',
+        'Setelah sub-modul ini kamu bisa menjelaskan peran Client dan Server serta pola Request-Response saat halaman web dibuka.',
       estimatedMinutes: 85,
       paragraphs: [
         'Di Fase 00 kita sudah bahas tiga bagian aplikasi web: Frontend di browser, Backend di server, dan Database. Sekarang kita lihat bagaimana browser di laptopmu berkomunikasi dengan server lewat internet. Pola ini disebut Client-Server.',
@@ -43,8 +43,8 @@ export const PHASE_F01: RawPhaseModule = {
         'Satu halaman web biasanya memicu banyak request sekaligus (HTML, CSS, JS, dan gambar).',
       ],
       table: {
-        caption: 'Tabel 1.1 - Peran Empat Komponen Komunikasi Web',
-        headers: ['Istilah', 'Peran di Internet', 'Analogi Pesan Antar', 'Contoh di TokoKarsa POS'],
+        caption: 'Tabel 1.1 - Komponen Komunikasi Web',
+        headers: ['Istilah', 'Peran', 'Analogi', 'Contoh'],
         rows: [
           ['Client', 'Pihak peminta data/halaman', 'Pelanggan di rumah', 'Browser di laptop kasir'],
           ['Request', 'Pesan permintaan dari Client', 'Daftar pesanan yang dikirim', 'Meminta halaman katalog kopi'],
@@ -53,10 +53,10 @@ export const PHASE_F01: RawPhaseModule = {
         ],
       },
       dissectedCode: {
-        title: 'Bedah 5 Langkah Request–Response Saat Membuka Katalog TokoKarsa',
+        title: 'Alur Request dan Response Saat Membuka Katalog',
         language: 'text',
         caption:
-          'Klik tiap baris untuk melihat alur percakapan dari browser kasir ke server dan kembali ke layar.',
+          'Klik tiap baris untuk melihat alur permintaan dari browser ke server.',
         lines: [
           {
             code: '1. [Client] Kasir membuka alamat katalog TokoKarsa di browser',
@@ -174,18 +174,18 @@ export const PHASE_F01: RawPhaseModule = {
         {
           title: 'Mengira 1 kali klik tautan selalu hanya 1 request',
           mistake:
-            'Terkejut saat nanti melihat puluhan baris muncul sekaligus di tab Network (fitur pemeriksa jaringan di browser yang akan dipelajari di 01.4) ketika membuka satu halaman sederhana.',
+            'Bingung saat melihat puluhan baris muncul sekaligus di tab Network (yang akan dipelajari di 01.4) ketika membuka satu halaman sederhana.',
           industryFix:
-            'Pahami sejak awal bahwa satu halaman web memanggil banyak aset terpisah seperti HTML, CSS, JavaScript, dan gambar.',
+            'Satu halaman web memanggil banyak file terpisah seperti HTML, CSS, JavaScript, dan gambar.',
         },
       ],
     },
     {
       id: 'f01-m2',
       code: '01.2',
-      title: 'Anatomi URL, Domain & DNS',
+      title: 'Bagian URL, Domain & DNS',
       summary:
-        'Setelah sub-modul ini kamu bisa membedah bagian-bagian URL (protokol, domain, path, query, dan fragment #) serta menjelaskan peran DNS menerjemahkan domain ke alamat IP.',
+        'Setelah sub-modul ini kamu bisa mengenali bagian URL (protokol, domain, path, query, fragment #) dan peran DNS mengubah domain ke alamat IP.',
       estimatedMinutes: 95,
       paragraphs: [
         'Setiap halaman di internet punya alamat unik bernama URL (Uniform Resource Locator). Contohnya https://tokokarsa.id/katalog/kopi?kategori=arabika&halaman=2#promo. Alamat ini terdiri dari lima bagian dengan fungsi masing-masing.',
@@ -203,21 +203,21 @@ export const PHASE_F01: RawPhaseModule = {
         'DNS menerjemahkan nama domain menjadi alamat IP.',
       ],
       table: {
-        caption: 'Tabel 1.2 - Anatomi URL TokoKarsa POS',
-        headers: ['Bagian URL', 'Contoh Potongan', 'Fungsi Utama', 'Dikirim ke Server?'],
+        caption: 'Tabel 1.2 - Bagian URL',
+        headers: ['Bagian', 'Contoh', 'Fungsi', 'Dikirim ke Server?'],
         rows: [
           ['Protokol', 'https://', 'Menentukan aturan & keamanan jalur kirim', 'Dipakai untuk koneksi'],
-          ['Domain / Host', 'tokokarsa.id', 'Nama situs tujuan yang mudah diingat manusia', 'Ya (diterjemahkan DNS)'],
+          ['Domain / Host', 'tokokarsa.id', 'Nama situs tujuan', 'Ya (diterjemahkan DNS)'],
           ['Path', '/katalog/kopi', 'Menunjuk lokasi halaman di dalam situs', 'Ya'],
           ['Query String', '?kategori=arabika&halaman=2', 'Mengirim filter tambahan (pasangan kunci=nilai)', 'Ya'],
           ['Fragment / Hash', '#promo', 'Penanda posisi/bagian lokal di layar browser', 'Tidak (lokal saja)'],
         ],
       },
       dissectedCode: {
-        title: 'Bedah URL & Penerjemahan DNS Langkah demi Langkah',
+        title: 'Contoh Bagian URL dan Proses DNS',
         language: 'text',
         caption:
-          'Klik tiap baris untuk memahami arti setiap potongan URL serta cara DNS menemukan alamat angka server.',
+          'Klik tiap baris untuk melihat fungsi tiap bagian URL dan cara DNS mencari alamat IP.',
         lines: [
           {
             code: 'https://  -> Protokol aman (HTTPS)',
@@ -228,18 +228,18 @@ export const PHASE_F01: RawPhaseModule = {
               'Melindungi data pengguna selama perjalanan di jaringan internet.',
           },
           {
-            code: 'tokokarsa.id  -> Domain (nama ramah manusia)',
+            code: 'tokokarsa.id  -> Domain',
             syntaxFocus: 'Domain / Host',
             explanation:
-              'Nama situs tujuan yang jauh lebih mudah diingat dan diketik dibandingkan deretan angka IP.',
+              'Nama situs tujuan yang lebih mudah diingat dan diketik dibanding deretan angka IP.',
             whyUsed:
-              'Pengguna cukup menghafal merek toko tanpa menghafal alamat angka server.',
+              'Pengguna cukup menghafal nama situs tanpa menghafal alamat angka server.',
           },
           {
             code: 'DNS lookup: tokokarsa.id -> 203.0.113.10',
             syntaxFocus: 'Peran DNS & Alamat IP (contoh dokumentasi)',
             explanation:
-              'Browser bertanya ke buku telepon DNS untuk mendapatkan alamat IP numerik tempat server tokokarsa.id berada. (203.0.113.10 adalah contoh alamat IP khusus dokumentasi.)',
+              'Browser bertanya ke server DNS untuk mendapatkan alamat IP tempat server tokokarsa.id berada. (203.0.113.10 adalah contoh alamat IP khusus dokumentasi.)',
             whyUsed:
               'Jaringan internet mengarahkan paket data berdasarkan alamat IP, bukan berdasarkan nama kata.',
           },
@@ -306,7 +306,7 @@ export const PHASE_F01: RawPhaseModule = {
           ],
           hints: [
             'Contoh Domain adalah tokokarsa.id; contoh Alamat IP dokumentasi adalah 203.0.113.10.',
-            'Sistem buku telepon internet yang menghubungkan keduanya disebut DNS.',
+            'Sistem yang menghubungkan nama domain dengan alamat IP disebut DNS.',
           ],
           solution:
             'console.log("Nama mudah diingat manusia:", "Domain");\nconsole.log("Alamat angka milik server:", "Alamat IP");\nconsole.log("Penerjemah domain ke alamat IP:", "DNS");',
@@ -378,12 +378,12 @@ export const PHASE_F01: RawPhaseModule = {
     {
       id: 'f01-m3',
       code: '01.3',
-      title: 'HTTP Versi Ringan: GET, POST, Status Code & HTTPS',
+      title: 'Dasar HTTP, Status Code & HTTPS',
       summary:
-        'Setelah sub-modul ini kamu bisa membedakan HTTP GET dan POST, membaca arti status code 200, 404, dan 500, serta memahami mengapa HTTPS wajib dipakai.',
+        'Setelah sub-modul ini kamu bisa membedakan HTTP GET dan POST, membaca status code 200, 404, dan 500, serta memahami fungsi HTTPS.',
       estimatedMinutes: 100,
       paragraphs: [
-        'Setelah DNS dapat alamat IP server, browser dan server pakai aturan pesan yang sama yaitu HTTP (HyperText Transfer Protocol). Setiap pesan HTTP punya header (info ringkas di bagian atas seperti metode, alamat, dan status) sebelum isi utamanya. Di Fase 01 ini kita bahas versi ringannya dulu; metode lain dan detail header dipelajari lebih jauh di Fase 13.',
+        'Setelah DNS dapat alamat IP server, browser dan server pakai aturan pesan yang sama yaitu HTTP (HyperText Transfer Protocol). Setiap pesan HTTP punya header (info ringkas di bagian atas seperti method, alamat, dan status) sebelum isi utamanya. Di sini kita bahas dasarnya dulu; method lain dan detail header dipelajari lebih jauh di Fase 13.',
         'Setiap request HTTP membawa kata kerja (method). Dua yang paling dasar adalah GET dan POST. GET dipakai untuk membaca atau meminta halaman dan data tanpa mengubah isi server, contohnya membuka katalog produk. POST dipakai untuk mengirim data baru ke server, contohnya mengirim form pesanan atau form login kasir.',
         'Setiap balasan server membawa Status Code 3 angka. Tiga angka paling sering muncul: 200 (OK, berhasil), 404 (Not Found, halaman atau data tidak ditemukan), dan 500 (Internal Server Error, ada gangguan di program server). Cara cepat membacanya lihat angka depan: 2xx berhasil, 4xx masalah di permintaan atau alamat, dan 5xx masalah di server.',
         'Huruf S pada HTTPS (HyperText Transfer Protocol Secure) berarti koneksi dienkripsi memakai TLS (dibahas di 01.5). HTTP polos mengirim data terbuka sehingga rawan diintip di Wi-Fi publik. Dengan HTTPS, password dan data pesanan berubah jadi teks acak saat lewat jaringan. Coba sendiri: cek bilah alamat browser saat buka situs bank atau marketplace, pastikan pakai https://.',
@@ -398,8 +398,8 @@ export const PHASE_F01: RawPhaseModule = {
         'Metode HTTP lain dan detail header akan dibahas lengkap di Fase 13.',
       ],
       table: {
-        caption: 'Tabel 1.3 - Ringkasan HTTP Versi Ringan',
-        headers: ['Konsep HTTP', 'Arti Singkat', 'Contoh Nyata di TokoKarsa POS'],
+        caption: 'Tabel 1.3 - Ringkasan HTTP dan HTTPS',
+        headers: ['Istilah', 'Arti', 'Contoh'],
         rows: [
           ['GET', 'Meminta / membaca halaman atau data', 'Membuka halaman katalog produk kopi'],
           ['POST', 'Mengirim data baru ke server', 'Mengirim formulir pesanan atau login kasir'],
@@ -410,10 +410,10 @@ export const PHASE_F01: RawPhaseModule = {
         ],
       },
       dissectedCode: {
-        title: 'Bedah Contoh Pesan HTTP Sederhana (GET, POST & Status Code)',
+        title: 'Contoh Pesan HTTP (GET, POST & Status Code)',
         language: 'http',
         caption:
-          'Setiap baris di bawah adalah contoh potongan terpisah (bukan satu percakapan berurutan) untuk mengenalkan bentuk dasar permintaan, balasan, dan awalan HTTPS.',
+          'Tiap baris adalah contoh terpisah untuk mengenalkan bentuk request, status balasan, dan HTTPS.',
         lines: [
           {
             code: 'GET /katalog HTTP/1.1',
@@ -453,7 +453,7 @@ export const PHASE_F01: RawPhaseModule = {
             explanation:
               'Permintaan dari browser sudah sampai ke server, tetapi terjadi kesalahan di dalam program server saat mengolahnya.',
             whyUsed:
-              'Memberi sinyal jujur bahwa masalah berasal dari sisi server, bukan salah ketik pengguna.',
+              'Menandai bahwa masalah berasal dari sisi server, bukan salah ketik pengguna.',
           },
           {
             code: 'https://tokokarsa.id/login',
@@ -573,9 +573,9 @@ export const PHASE_F01: RawPhaseModule = {
     {
       id: 'f01-m4',
       code: '01.4',
-      title: 'Mengenal DevTools Browser (Elements, Console & Network)',
+      title: 'DevTools Browser (Elements, Console, Network)',
       summary:
-        'Setelah sub-modul ini kamu bisa membuka DevTools di browser dan menggunakan tiga tab utamanya (Elements, Console, Network) untuk mengintip cara kerja situs nyata secara aman.',
+        'Setelah sub-modul ini kamu bisa membuka DevTools di browser dan memakai tiga tab utamanya (Elements, Console, Network) untuk memeriksa request situs.',
       estimatedMinutes: 110,
       windowsPowerShellNote:
         'Di Chrome atau Edge pada Windows, buka DevTools dengan menekan tombol F12 (di beberapa laptop tekan Fn + F12), atau kombinasi Ctrl + Shift + I, atau klik kanan di mana saja pada halaman lalu pilih Inspect. Jika tab Network terlihat kosong, tekan Ctrl + R atau F5 agar browser memuat ulang halaman sambil merekam request.',
@@ -596,18 +596,18 @@ export const PHASE_F01: RawPhaseModule = {
       ],
       table: {
         caption: 'Tabel 1.4 - Tiga Tab Utama DevTools',
-        headers: ['Tab DevTools', 'Yang Dilihat', 'Kapan Dipakai Pemula', 'Catatan Penting'],
+        headers: ['Tab', 'Isi', 'Kegunaan', 'Catatan'],
         rows: [
-          ['Elements (Firefox: Inspector)', 'Susunan kerangka HTML & tampilan halaman', 'Mengintip struktur judul, tombol & gambar', 'Aman diutak-atik; kembali normal saat refresh'],
-          ['Console', 'Pesan log, peringatan & error merah halaman', 'Mengecek apakah ada error di halaman web', 'Bisa mencoba hitungan dasar seperti 1 + 1'],
-          ['Network', 'Daftar request HTTP (Name, Status, Type, Time)', 'Melihat file yang dimuat & angka 200/404/500', 'Harus dibuka dulu lalu refresh (Ctrl + R)'],
+          ['Elements (Firefox: Inspector)', 'Susunan kerangka HTML & tampilan halaman', 'Melihat struktur judul, tombol & gambar', 'Sementara; kembali normal saat refresh'],
+          ['Console', 'Pesan log, peringatan & error halaman', 'Mengecek error di halaman web', 'Bisa mencoba hitungan dasar seperti 1 + 1'],
+          ['Network', 'Daftar request HTTP (Name, Status, Type, Time)', 'Melihat file yang dimuat & status 200/404/500', 'Buka dulu tabnya lalu refresh (Ctrl + R)'],
         ],
       },
       dissectedCode: {
-        title: 'Bedah Contoh Baris Nyata pada Tab Network DevTools',
+        title: 'Contoh Daftar Request di Tab Network DevTools',
         language: 'text',
         caption:
-          'Klik tiap baris untuk melatih mata membaca kolom Name | Status | Type | Time di tab Network.',
+          'Klik tiap baris untuk membaca kolom Name, Status, Type, dan Time di tab Network.',
         lines: [
           {
             code: 'index.html     | 200 | document   | 45 ms',
@@ -751,7 +751,7 @@ export const PHASE_F01: RawPhaseModule = {
     {
       id: 'f01-m5',
       code: '01.5',
-      title: 'Apa yang Terjadi Saat Mengetik URL Hingga Halaman Tampil',
+      title: 'Alur Muat Halaman Web dari URL ke Layar',
       summary:
         'Setelah sub-modul ini kamu bisa merangkum urutan lengkap dari saat mengetik URL sampai halaman tampil (DNS, TCP, TLS, HTML, CSS/JS/gambar, render) dan menebak tahap mana yang bermasalah saat terjadi error.',
       estimatedMinutes: 90,
@@ -770,8 +770,8 @@ export const PHASE_F01: RawPhaseModule = {
         'Mengenali urutan ini membantu mendiagnosis masalah: salah domain (DNS), halaman tidak ada (404), gangguan server (500).',
       ],
       table: {
-        caption: 'Tabel 1.5 - 6 Tahap & Gejala Jika Gagal',
-        headers: ['Tahap', 'Aktivitas Utama', 'Jika Gagal / Gejala Umum'],
+        caption: 'Tabel 1.5 - 6 Tahap Muat Halaman dan Gejala Error',
+        headers: ['Tahap', 'Proses', 'Gejala Jika Gagal'],
         rows: [
           ['1. DNS', 'Menerjemahkan domain ke alamat IP', 'Salah ketik domain atau internet terputus (offline)'],
           ['2. TCP', 'Membuka jalur koneksi yang andal', 'Server tujuan mati/tidak merespons atau timeout'],
@@ -782,16 +782,16 @@ export const PHASE_F01: RawPhaseModule = {
         ],
       },
       dissectedCode: {
-        title: 'Bedah Kronologi 6 Tahap Saat Mengetik https://tokokarsa.id',
+        title: '6 Tahap Saat Membuka https://tokokarsa.id',
         language: 'text',
         caption:
-          'Klik tiap baris untuk mengikuti perjalanan satu alamat web dari keyboard hingga tampil utuh di layar.',
+          'Klik tiap baris untuk melihat urutan proses dari mengetik URL sampai halaman tampil.',
         lines: [
           {
             code: 'Tahap 1 [DNS]    tokokarsa.id -> 203.0.113.10',
             syntaxFocus: 'Pencarian alamat IP',
             explanation:
-              'Browser menerjemahkan nama domain ramah manusia menjadi alamat IP tujuan memakai buku telepon DNS.',
+              'Browser menerjemahkan nama domain menjadi alamat IP tujuan lewat DNS.',
             whyUsed:
               'Komputer di internet wajib tahu alamat angka server sebelum bisa mengirim pesan.',
           },
@@ -815,9 +815,9 @@ export const PHASE_F01: RawPhaseModule = {
             code: 'Tahap 4 [HTML]   GET / -> HTTP 200 (terima kerangka HTML)',
             syntaxFocus: 'Permintaan dokumen utama',
             explanation:
-              'Melalui jalur aman, browser mengirim GET dan menerima file HTML pertama sebagai cetak biru isi halaman.',
+              'Melalui jalur aman, browser mengirim GET dan menerima file HTML pertama sebagai kerangka isi halaman.',
             whyUsed:
-              'HTML menjadi panduan pertama yang memberi tahu isi teks serta daftar aset lain yang dibutuhkan.',
+              'HTML memberi tahu isi teks serta daftar file lain yang perlu diminta.',
           },
           {
             code: 'Tahap 5 [Aset]   Ambil file CSS, JS & gambar produk',
@@ -910,7 +910,7 @@ export const PHASE_F01: RawPhaseModule = {
         {
           title: 'Tidak mengaitkan pesan error dengan tahapnya',
           mistake:
-            'Langsung panik dan me-restart router setiap kali melihat status 404 atau 500 di layar.',
+            'Langsung me-restart router setiap kali melihat status 404 atau 500 di layar.',
           industryFix:
             'Cek Tabel 1.5: 404 cek alamat URL, 500 masalah di server, domain tidak ditemukan cek ejaan atau DNS.',
         },
@@ -918,11 +918,11 @@ export const PHASE_F01: RawPhaseModule = {
     },
   ],
   challenge: {
-    title: 'Lengkapi Anatomi URL & Percakapan HTTP Ringan TokoKarsa',
+    title: 'Lengkapi Bagian URL & Pesan HTTP TokoKarsa',
     fileName: 'bedah-http-tokokarsa.http',
     language: 'http',
     context:
-      'Lengkapi 6 bagian kosong pada skenario URL dan pesan HTTP versi ringan berikut: protokol aman, method baca katalog, status sukses, method kirim pesanan baru, status halaman tidak ditemukan, serta status gangguan server.',
+      'Lengkapi 6 bagian kosong pada skenario URL dan pesan HTTP berikut: protokol aman, method baca katalog, status sukses, method kirim pesanan baru, status halaman tidak ditemukan, serta status gangguan server.',
     lines: [
       {
         lineNumber: 1,
@@ -1038,10 +1038,10 @@ export const PHASE_F01: RawPhaseModule = {
     ],
   },
   scratchMission: {
-    title: 'Susun Laporan Investigasi Situs Nyata di DevTools',
-    milestoneName: 'Milestone 01 · Laporan Investigasi Situs Nyata di DevTools',
+    title: 'Laporan Investigasi Situs di DevTools',
+    milestoneName: 'Milestone 01 · Laporan Investigasi Situs di DevTools',
     scenario:
-      'Tulis laporan singkat hasil investigasi 1 situs nyata (atau contoh TokoKarsa) yang mencatat URL berprotokol aman, peran DNS, catatan request pembacaan data (GET), arti status 200, 404, dan 500, serta tab DevTools yang dipakai memeriksa request tersebut.',
+      'Tulis laporan singkat hasil investigasi 1 situs (atau contoh TokoKarsa) yang mencatat URL berprotokol https://, peran DNS, request GET, arti status 200, 404, dan 500, serta tab DevTools yang dipakai.',
     fileName: 'laporan-investigasi-devtools.txt',
     requirements: [
       'Cantumkan URL lengkap yang memakai protokol aman https://.',
@@ -1057,7 +1057,7 @@ export const PHASE_F01: RawPhaseModule = {
         instruction:
           'Tuliskan URL situs yang diamati dengan awalan https:// serta satu kalimat tentang peran DNS menerjemahkan nama domain ke alamat IP.',
         whyItMatters:
-          'Setiap investigasi jaringan dimulai dari memastikan alamat tujuan yang benar dan bagaimana browser menemukannya.',
+          'Memastikan alamat tujuan dan cara browser menemukannya.',
         syntaxTip: 'URL target: "https://example.com"\nDNS menerjemahkan domain menjadi alamat IP server.',
         ruleIds: ['r1', 'r2'],
       },
@@ -1067,7 +1067,7 @@ export const PHASE_F01: RawPhaseModule = {
         instruction:
           'Sebutkan bahwa pengamatan dilakukan di tab Network, lalu tulis contoh baris request pembacaan data (GET /) dengan status 200.',
         whyItMatters:
-          'Membiasakan mencatat method, path, dan status code nyata seperti saat debugging di pekerjaan sesungguhnya.',
+          'Membiasakan mencatat method, path, dan status code saat debugging.',
         syntaxTip: 'Diamati lewat tab Network DevTools.\nRequest 1: GET / -> status 200 (document)',
         ruleIds: ['r3', 'r4', 'r7'],
       },
@@ -1077,7 +1077,7 @@ export const PHASE_F01: RawPhaseModule = {
         instruction:
           'Tambahkan catatan singkat kapan status 404 muncul dan kapan status 500 muncul.',
         whyItMatters:
-          'Memahami perbedaan 404 dan 500 membuatmu langsung tahu apakah masalah ada di alamat yang diminta atau di sisi server.',
+          'Membedakan masalah alamat yang diminta (404) dan masalah di server (500).',
         syntaxTip: 'Status 404: halaman tidak ditemukan.\nStatus 500: gangguan di sisi server.',
         ruleIds: ['r5', 'r6'],
       },
@@ -1087,15 +1087,15 @@ export const PHASE_F01: RawPhaseModule = {
         instruction:
           'Tambahkan satu kalimat penutup mengenai urutan DNS -> TCP -> TLS -> HTML -> CSS/JS/gambar -> Render.',
         whyItMatters:
-          'Menyatukan seluruh materi Fase 01 dalam bahasamu sendiri memastikan konsep benar-benar menempel.',
+          'Merangkum seluruh alur Fase 01 dalam bahasamu sendiri.',
         syntaxTip: 'Alur: DNS -> TCP -> TLS -> HTML -> CSS/JS/gambar -> Render.',
         ruleIds: ['r8'],
       },
     ],
     starterCode:
-      '# Laporan Investigasi Situs Nyata\n# Ikuti Langkah 1 sampai 4 pada panel panduan di sebelah kiri.\n# Tuliskan catatanmu dengan kata-katamu sendiri di bawah baris ini.\n',
+      '# Laporan Investigasi Situs\n# Ikuti Langkah 1 sampai 4 pada panel panduan di sebelah kiri.\n# Tuliskan catatanmu dengan kata-katamu sendiri di bawah baris ini.\n',
     solutionCode:
-      '# Laporan Investigasi Situs Nyata\nURL target: "https://tokokarsa.id/katalog"\nPeran DNS: menerjemahkan domain tokokarsa.id ke alamat IP (contoh: 203.0.113.10).\n\nHasil pengamatan pada tab Network di DevTools:\n1. GET /katalog -> status 200 (document)\n2. GET /style.css -> status 200 (stylesheet)\n3. GET /app.js -> status 200 (script)\n4. GET /logo.png -> status 200 (png)\n5. GET /halaman-salah -> status 404 (document)\n\nCatatan arti status code:\n- Status 200: permintaan berhasil diproses.\n- Status 404: halaman atau alamat tidak ditemukan.\n- Status 500: terjadi gangguan di sisi server.\n\nRingkasan alur: DNS -> TCP -> TLS -> HTML -> CSS, JS, gambar -> Render.',
+      '# Laporan Investigasi Situs\nURL target: "https://tokokarsa.id/katalog"\nPeran DNS: menerjemahkan domain tokokarsa.id ke alamat IP (contoh: 203.0.113.10).\n\nHasil pengamatan pada tab Network di DevTools:\n1. GET /katalog -> status 200 (document)\n2. GET /style.css -> status 200 (stylesheet)\n3. GET /app.js -> status 200 (script)\n4. GET /logo.png -> status 200 (png)\n5. GET /halaman-salah -> status 404 (document)\n\nCatatan arti status code:\n- Status 200: permintaan berhasil diproses.\n- Status 404: halaman atau alamat tidak ditemukan.\n- Status 500: terjadi gangguan di sisi server.\n\nRingkasan alur: DNS -> TCP -> TLS -> HTML -> CSS, JS, gambar -> Render.',
     rules: [
       {
         id: 'r1',
@@ -1140,7 +1140,7 @@ export const PHASE_F01: RawPhaseModule = {
       },
     ],
     expectedOutput: [
-      'Laporan investigasi situs nyata lengkap:',
+      'Laporan investigasi situs lengkap:',
       '  - URL berprotokol aman (https://) & peran DNS',
       '  - Pengamatan tab Network DevTools dengan request GET & status 200',
       '  - Penjelasan status 404 (tidak ditemukan) & 500 (gangguan server)',
@@ -1196,12 +1196,12 @@ export const PHASE_F01: RawPhaseModule = {
       options: [
         'Mewarnai halaman web supaya rapi',
         'Menghapus pesan error 404 secara otomatis',
-        'Menerjemahkan nama domain ramah manusia (seperti tokokarsa.id) menjadi alamat IP numerik',
+        'Menerjemahkan nama domain (seperti tokokarsa.id) menjadi alamat IP',
         'Menyimpan foto produk agar tidak pecah',
       ],
       correctIndex: 2,
       explanation:
-        'DNS berperan seperti buku telepon internet yang menerjemahkan nama domain menjadi deretan angka alamat IP sehingga browser tahu ke komputer mana request harus dikirim.',
+        'DNS menerjemahkan nama domain menjadi deretan angka alamat IP sehingga browser tahu ke server mana request dikirim.',
     },
     {
       id: 'f01-q5',
@@ -1223,7 +1223,7 @@ export const PHASE_F01: RawPhaseModule = {
         'Seorang pengunjung mengetik alamat https://tokokarsa.id/halaman-keliru lalu muncul angka 404 Not Found. Apa artinya?',
       options: [
         'Koneksi Wi-Fi rumah pasti mati total',
-        'Server TokoKarsa meledak dan harus dibeli ulang',
+        'Server TokoKarsa sedang down',
         'Server berhasil dihubungi, tetapi alamat halaman yang diminta tidak ditemukan',
         'Halaman tersebut terlalu aman sehingga tidak boleh dibuka',
       ],
@@ -1262,12 +1262,12 @@ export const PHASE_F01: RawPhaseModule = {
     {
       id: 'f01-q9',
       question:
-        'Jika seorang pemula mengubah teks judul sebuah website lewat tab Elements (Inspector di Firefox) pada DevTools, apa yang terjadi pada situs aslinya?',
+        'Jika kamu mengubah teks judul sebuah website lewat tab Elements (Inspector di Firefox) pada DevTools, apa yang terjadi pada website tersebut?',
       options: [
-        'Situs asli di server langsung berubah untuk semua orang di dunia',
-        'Situs asli rusak permanen',
+        'Website di server langsung berubah untuk semua pengguna',
+        'Website di server rusak permanen',
         'Tidak ada yang berubah di server; perubahan hanya sementara di browser sendiri dan kembali normal saat di-refresh',
-        'Akun pemilik situs otomatis menerima pesan peringatan',
+        'Pemilik situs otomatis menerima pesan peringatan',
       ],
       correctIndex: 2,
       explanation:

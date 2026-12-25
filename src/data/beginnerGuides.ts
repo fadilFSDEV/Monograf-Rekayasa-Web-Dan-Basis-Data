@@ -75,70 +75,70 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
   // ============================================================================
   'f01-m1': {
     plainExplanation:
-      'Tiap kali kamu membuka website, browser di laptop atau ponsel mengirim pesan permintaan (Request) ke komputer server. Server mengolah permintaan itu lalu mengirim balasannya (Response). Pola tanya-jawab ini disebut Client-Server.',
+      'Tiap kali kamu membuka website, browser mengirim permintaan (Request) ke server. Server mengolahnya lalu mengirim balasan (Response). Pola ini disebut Client-Server.',
     reassurance:
-      'Satu halaman web biasanya terdiri dari beberapa file terpisah. Jadi wajar kalau membuka satu halaman langsung memicu banyak request sekaligus untuk HTML, CSS, JS, dan gambar.',
+      'Satu halaman web terdiri dari beberapa file terpisah, jadi wajar kalau browser langsung mengirim beberapa request untuk HTML, CSS, JS, dan gambar.',
     glossary: [
       {
         term: 'Client',
         plainMeaning:
-          'Pihak yang meminta halaman web, umumnya browser (Chrome, Edge, Firefox) di laptop atau ponsel pengguna.',
+          'Pihak yang meminta halaman web, umumnya browser (Chrome, Edge, Firefox) di laptop atau ponsel.',
       },
       {
         term: 'Server',
         plainMeaning:
-          'Komputer di pusat data yang aktif 24 jam untuk menerima permintaan dan mengirim balik data atau halaman.',
+          'Komputer yang aktif terus untuk menerima permintaan dan mengirim data atau halaman.',
       },
       {
         term: 'Request',
         plainMeaning:
-          'Pesan permintaan yang dikirim oleh browser (Client) ke Server.',
+          'Pesan permintaan yang dikirim browser (Client) ke Server.',
       },
       {
         term: 'Response',
         plainMeaning:
-          'Pesan balasan yang dikirim balik oleh Server ke browser setelah permintaan diproses.',
+          'Pesan balasan yang dikirim Server ke browser setelah permintaan diproses.',
       },
     ],
   },
   'f01-m2': {
     plainExplanation:
-      'URL adalah alamat lengkap halaman di internet: protokol (https://), domain (tokokarsa.id), path (/katalog/kopi), query string (?kategori=arabika&halaman=2), dan fragment (#promo). Karena komputer memakai alamat angka (IP), DNS bertugas menerjemahkan nama domain ke alamat IP.',
+      'URL adalah alamat halaman di internet: protokol (https://), domain (tokokarsa.id), path (/katalog/kopi), query string (?kategori=arabika&halaman=2), dan fragment (#promo). DNS bertugas mengubah nama domain menjadi alamat IP angka milik server.',
     reassurance:
-      'Tidak perlu menghafal nomor IP server mana pun. Cukup kenali bagian-bagian URL dan ingat bahwa bagian di belakang tanda # hanya dibaca browser, tidak dikirim ke server.',
+      'Tidak perlu menghafal nomor IP server. Cukup pahami bagian URL dan ingat bagian di belakang tanda # tidak dikirim ke server.',
     glossary: [
       {
         term: 'URL',
         plainMeaning:
-          'Uniform Resource Locator: alamat lengkap lokasi sebuah halaman atau file di internet.',
+          'Uniform Resource Locator: alamat lengkap halaman atau file di internet.',
       },
       {
         term: 'Domain',
         plainMeaning:
-          'Nama situs yang mudah diingat manusia, misalnya tokokarsa.id.',
+          'Nama situs tujuan, misalnya tokokarsa.id.',
       },
       {
         term: 'Alamat IP',
         plainMeaning:
-          'Identitas angka unik milik server di jaringan internet (contoh dokumentasi: 203.0.113.10).',
+          'Alamat angka milik server di jaringan internet (contoh dokumentasi: 203.0.113.10).',
       },
       {
         term: 'DNS (Domain Name System)',
         plainMeaning:
-          'Sistem yang menerjemahkan nama domain menjadi alamat IP numerik.',
+          'Sistem yang menerjemahkan nama domain menjadi alamat IP.',
       },
       {
         term: 'Query String & Fragment (#)',
         plainMeaning:
-          'Query diawali ? untuk mengirim filter ke server (dipisahkan & bila banyak). Fragment diawali # dan hanya dipakai browser untuk menggulir layar.',
+          'Query diawali ? untuk mengirim filter ke server (dipisah & jika banyak). Fragment diawali # dan hanya dipakai browser untuk menggulir halaman.',
       },
     ],
   },
   'f01-m3': {
     plainExplanation:
-      'HTTP adalah aturan format pesan antara browser dan server. Di Fase 01 cukup kenali dua method utama: GET untuk membaca data dan POST untuk mengirim data baru. Balasan server membawa Status Code 3 angka: 200 sukses, 404 tidak ditemukan, 500 gangguan server. Huruf S pada HTTPS berarti pesan dienkripsi.',
+      'HTTP adalah aturan format pesan antara browser dan server. Di sini kita bahas dua method dasar: GET untuk membaca data dan POST untuk mengirim data baru. Status code 3 angka menandai hasil: 200 berhasil, 404 tidak ditemukan, 500 gangguan server. Huruf S pada HTTPS berarti koneksi dienkripsi.',
     reassurance:
-      'Di awal cukup kuasai GET vs POST, angka 200/404/500, dan arti HTTPS. Detail header dan metode lain dibahas di Fase 13.',
+      'Cukup pahami GET vs POST, status 200/404/500, dan HTTPS dulu. Detail header dan method lain dibahas di Fase 13.',
     glossary: [
       {
         term: 'HTTP',
@@ -148,78 +148,78 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       {
         term: 'Header HTTP',
         plainMeaning:
-          'Bagian informasi ringkas di atas pesan HTTP (seperti metode, alamat tujuan, dan status) sebelum isi utama.',
+          'Informasi ringkas di bagian atas pesan HTTP (seperti method, alamat tujuan, dan status) sebelum isi utama.',
       },
       {
         term: 'GET vs POST',
         plainMeaning:
-          'GET dipakai untuk membaca halaman atau data; POST dipakai untuk mengirim data baru seperti form pesanan atau login.',
+          'GET untuk membaca halaman atau data; POST untuk mengirim data baru seperti form pesanan atau login.',
       },
       {
         term: 'Status Code (200 / 404 / 500)',
         plainMeaning:
-          'Kode 3 digit balasan server: 200 (2xx) berhasil, 404 (4xx) tidak ditemukan, dan 500 (5xx) gangguan di server.',
+          'Kode balasan server: 200 (2xx) berhasil, 404 (4xx) tidak ditemukan, dan 500 (5xx) gangguan di server.',
       },
       {
         term: 'HTTPS (TLS)',
         plainMeaning:
-          'HTTP dengan enkripsi TLS supaya data tidak mudah diintip di jaringan Wi-Fi publik.',
+          'HTTP dengan enkripsi TLS supaya data tidak terbaca di jaringan publik.',
       },
     ],
   },
   'f01-m4': {
     plainExplanation:
-      'DevTools adalah alat inspeksi bawaan Chrome, Edge, dan Firefox (buka lewat F12 atau Ctrl + Shift + I). Fokus dulu pada tiga tab: Elements (struktur HTML), Console (log/error), dan Network (daftar request HTTP dan status code-nya).',
+      'DevTools adalah alat bawaan Chrome, Edge, dan Firefox (buka lewat F12 atau Ctrl + Shift + I). Tiga tab utama yang dipakai di awal: Elements (struktur HTML), Console (log/error), dan Network (daftar request HTTP dan status code).',
     reassurance:
-      'Perubahan di DevTools hanya sementara di browsermu sendiri dan kembali normal begitu halaman di-refresh.',
+      'Perubahan di DevTools hanya sementara di browsermu dan hilang saat halaman di-refresh.',
     glossary: [
       {
         term: 'DevTools (Developer Tools)',
         plainMeaning:
-          'Alat bawaan browser untuk mengecek struktur halaman, log error, dan daftar request jaringan.',
+          'Alat bawaan browser untuk mengecek struktur halaman, log error, dan request jaringan.',
       },
       {
         term: 'Tab Elements (Firefox: Inspector)',
         plainMeaning:
-          'Tab untuk melihat susunan HTML dan tampilan halaman yang sedang dibuka.',
+          'Tab untuk melihat susunan HTML dan tampilan halaman.',
       },
       {
         term: 'Tab Console',
         plainMeaning:
-          'Tab untuk membaca catatan log, error halaman, dan mencoba hitungan sederhana.',
+          'Tab untuk melihat pesan log, error, dan mencoba hitungan sederhana.',
       },
       {
         term: 'Tab Network',
         plainMeaning:
-          'Tab yang merekam request HTTP beserta kolom Name, Status, Type, dan Time (perlu muat ulang dengan Ctrl + R).',
+          'Tab yang mencatat request HTTP lengkap dengan kolom Name, Status, Type, dan Time (muat ulang dengan Ctrl + R).',
       },
       {
         term: 'Disable cache',
         plainMeaning:
-          'Opsi di tab Network agar browser mengambil ulang file penuh dari server saat refresh, bukan dari salinan lama.',
+          'Opsi di tab Network agar browser mengambil file terbaru dari server saat refresh.',
       },
     ],
   },
   'f01-m5': {
     plainExplanation:
-      'Sub-modul ini merangkai alur lengkap sejak kamu mengetik URL sampai halaman tampil: DNS cari IP, TCP buka koneksi, TLS pasang enkripsi HTTPS, ambil HTML awal, unduh CSS/JS/gambar, lalu Render ke layar.',
+      'Alur lengkap sejak mengetik URL sampai halaman tampil: DNS cari IP, TCP buka koneksi, TLS pasang enkripsi HTTPS, ambil HTML, unduh CSS/JS/gambar, lalu Render ke layar.',
     reassurance:
-      'Pahami urutan garis besarnya saja. Begitu urutannya jelas, lebih gampang menebak tahap mana yang bermasalah saat muncul error.',
+      'Pahami urutan besarnya saja supaya lebih mudah menebak tahap mana yang bermasalah saat muncul error.',
     glossary: [
       {
         term: 'TCP (Transmission Control Protocol)',
         plainMeaning:
-          'Aturan koneksi supaya potongan data sampai ke tujuan dengan utuh dan berurutan.',
+          'Aturan koneksi agar potongan data sampai utuh dan berurutan.',
       },
       {
         term: 'TLS (Transport Layer Security)',
         plainMeaning:
-          'Lapisan keamanan yang mengecek sertifikat situs dan mengenkripsi koneksi HTTPS.',
+          'Lapisan keamanan yang memeriksa sertifikat situs dan mengenkripsi koneksi HTTPS.',
       },
       {
         term: 'Sertifikat Keamanan',
         plainMeaning:
-          'Identitas digital milik situs web yang diperiksa browser saat koneksi HTTPS dimulai.',
+          'Identitas digital situs yang diperiksa browser saat koneksi HTTPS dimulai.',
       },
       {
         term: 'Aset Pendukung (CSS, JS, gambar)',
@@ -229,7 +229,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       {
         term: 'Render',
         plainMeaning:
-          'Tahap browser menggabungkan HTML, CSS, dan JavaScript lalu menggambar halaman di layar.',
+          'Tahap browser menggabungkan HTML, CSS, dan JavaScript lalu menampilkan halaman di layar.',
       },
     ],
   },
@@ -3167,7 +3167,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       {
         term: 'Kurikulum Spiral',
         plainMeaning:
-          'Topik penting dikenalkan versi ringannya dulu, lalu diperdalam di fase berikutnya.',
+          'Topik penting dikenalkan dasarnya dulu, lalu diperdalam di fase berikutnya.',
       },
       {
         term: 'Milestone',
@@ -3279,9 +3279,9 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
   },
   'f00-m5': {
     plainExplanation:
-      'Di Fase 00 kamu cukup mengenal 6 perintah terminal dasar: cek posisi folder, lihat isi folder, buat folder baru, masuk/keluar folder, dan bersihkan layar. Ditambah tombol Tab dan Ctrl + C.',
+      'Di sini kamu cukup mengenal 6 perintah terminal: cek posisi folder, lihat isi folder, buat folder, masuk/keluar folder, dan bersihkan layar, ditambah tombol Tab dan Ctrl + C.',
     reassurance:
-      'Perintah pwd dan dir hanya membaca info, tidak mengubah atau menghapus file apa pun.',
+      'Perintah pwd dan dir hanya membaca info, tidak mengubah atau menghapus file.',
     glossary: [
       {
         term: 'Terminal / CLI',
@@ -3291,7 +3291,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       {
         term: 'GUI',
         plainMeaning:
-          'Graphical User Interface: tampilan dengan ikon dan jendela yang dioperasikan dengan mouse.',
+          'Graphical User Interface: tampilan ikon dan jendela yang dioperasikan dengan mouse.',
       },
       {
         term: 'Prompt',
@@ -3301,12 +3301,12 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       {
         term: 'Tab Completion',
         plainMeaning:
-          'Menekan Tab setelah beberapa huruf awal agar terminal otomatis melengkapi nama folder atau file.',
+          'Menekan Tab setelah beberapa huruf awal agar terminal melengkapi nama folder atau file.',
       },
       {
         term: 'Ctrl + C',
         plainMeaning:
-          'Tombol pintas di terminal untuk menghentikan perintah yang sedang jalan atau macet.',
+          'Tombol pintas di terminal untuk menghentikan perintah yang sedang berjalan.',
       },
       {
         term: 'PowerShell',
@@ -3317,14 +3317,14 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
   },
   'f00-m6': {
     plainExplanation:
-      'Developer bertemu error hampir tiap hari. Di sub-modul ini kamu belajar membaca inti pesan error dalam tiga langkah, mencari solusi di Google atau MDN tanpa menyertakan path pribadi, dan memakai AI sebagai tutor.',
+      'Sub-modul ini membahas cara membaca inti pesan error dalam tiga langkah, mencari solusi di Google atau MDN tanpa path pribadi, dan bertanya ke AI dengan konteks yang jelas.',
     reassurance:
-      'Mencari solusi di Google atau bertanya ke AI itu normal selama kamu tetap membaca dan memahami penyebabnya.',
+      'Mencari solusi di Google atau bertanya ke AI itu hal biasa selama kamu tetap membaca penyebab error-nya.',
     glossary: [
       {
         term: 'Pesan Error',
         plainMeaning:
-          'Info dari komputer tentang bagian mana yang tidak cocok dan di mana lokasinya.',
+          'Info dari komputer tentang bagian mana yang tidak cocok dan lokasinya.',
       },
       {
         term: 'MDN Web Docs',
@@ -3334,12 +3334,12 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       {
         term: 'Prompt AI',
         plainMeaning:
-          'Teks pertanyaan atau instruksi yang kamu ketik ke AI (berbeda dari prompt terminal di 00.5).',
+          'Teks pertanyaan atau instruksi yang diketik ke AI (berbeda dari prompt terminal di 00.5).',
       },
       {
-        term: 'Tutor AI vs Joki AI',
+        term: 'Konteks Error',
         plainMeaning:
-          'Tutor AI menjelaskan penyebab error supaya kamu paham; Joki AI langsung memberi jawaban akhir.',
+          'Tiga hal yang sebaiknya disertakan saat bertanya: tujuan, kode/perintah yang dicoba, dan pesan error.',
       },
       {
         term: 'Path Pribadi',

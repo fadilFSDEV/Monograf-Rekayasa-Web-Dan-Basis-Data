@@ -3,53 +3,53 @@ import type { LabArchitectureOverview, PhaseId } from '../types';
 export const PHASE_ARCHITECTURE_GUIDES: Partial<Record<PhaseId, LabArchitectureOverview>> = {
   0: {
     whatWeBuild:
-      'Lingkungan kerja lokal pertama (VS Code + 3 ekstensi wajib + Node.js LTS terverifikasi node -v) serta proyek mini struktur folder belajar-web/ yang disusun sepenuhnya lewat terminal.',
+      'Lingkungan kerja lokal (VS Code, 3 ekstensi dasar, Node.js LTS yang dicek dengan node -v) dan folder belajar-web/ yang dibuat lewat terminal.',
     whyItMatters:
-      'Tanpa memahami folder, ekstensi, relatif path, editor, Node.js, dan terminal dasar, pemula akan sering terhenti pada error di lingkungan direktori (file tidak ditemukan atau perintah tidak dikenal) sebelum sempat belajar HTML maupun JavaScript.',
+      'Tanpa paham folder, ekstensi, path relatif, editor, Node.js, dan terminal, kamu bakal sering berhenti di error file tidak ditemukan atau perintah tidak dikenal sebelum mulai belajar HTML dan JavaScript.',
     flowSummary:
-      'Kenali File & Path ──▶ Pasang VS Code & Node.js LTS (node -v) ──▶ Navigasi Terminal (mkdir/cd/dir) ──▶ Folder belajar-web/ Siap Dipakai',
+      'File & Path ──▶ VS Code & Node.js LTS (node -v) ──▶ Terminal (mkdir/cd/dir) ──▶ Folder belajar-web/ Siap',
     components: [
       {
-        component: 'Sistem File & Path Relatif',
-        purpose: 'Memahami ekstensi (termasuk di Windows), file tersembunyi, dan alamat ./ maupun ../ antar folder.',
+        component: 'File & Path Relatif',
+        purpose: 'Memahami ekstensi file (termasuk di Windows), file tersembunyi, dan path ./ atau ../.',
       },
       {
-        component: 'VS Code + Ekstensi Wajib',
-        purpose: 'Meja kerja kode dengan Prettier, Live Server, ESLint, dan Format on Save aktif.',
+        component: 'VS Code & Ekstensi',
+        purpose: 'Editor kode dengan Prettier, Live Server, ESLint, dan Format on Save aktif.',
       },
       {
-        component: 'Runtime Node.js LTS',
-        purpose: 'Mesin penjalan JavaScript stabil di laptop yang wajib siap sebelum masuk proyek mini Fase 05 (Kasir Console).',
+        component: 'Node.js LTS',
+        purpose: 'Runtime JavaScript di laptop yang dipakai mulai Fase 05 (Kasir Console).',
       },
       {
-        component: 'Terminal PowerShell Dasar',
-        purpose: 'Menavigasi folder dan membaca pesan error satu perintah per baris.',
+        component: 'Terminal PowerShell',
+        purpose: 'Berpindah folder dan membaca pesan error satu perintah per baris.',
       },
     ],
   },
   1: {
     whatWeBuild:
-      'Pemahaman utuh cara kerja internet dan browser serta laporan investigasi 1 situs nyata di DevTools (mencatat minimal 5 request beserta status code-nya di belajar-web/catatan/investigasi-devtools.txt).',
+      'Pemahaman cara kerja internet dan browser serta laporan investigasi 1 situs di DevTools (catatan minimal 5 request dan status code di belajar-web/catatan/investigasi-devtools.txt).',
     whyItMatters:
-      'Sebelum menulis HTML, CSS, atau JavaScript, kamu perlu tahu bahwa halaman web bekerja lewat pola Request-Response antara browser dan server, dan DevTools dipakai untuk melihatnya langsung.',
+      'Sebelum menulis HTML, CSS, atau JavaScript, kamu perlu tahu bahwa halaman web bekerja lewat pola request-response antara browser dan server, dan DevTools dipakai untuk memeriksanya langsung.',
     flowSummary:
-      'Ketik URL ──▶ DNS & Koneksi Aman (TCP/TLS) ──▶ Request–Response HTTP (GET/POST) ──▶ Inspeksi Nyata di DevTools (Elements, Console, Network)',
+      'Ketik URL ──▶ DNS, TCP & TLS ──▶ Request-Response HTTP (GET/POST) ──▶ DevTools (Elements, Console, Network)',
     components: [
       {
-        component: 'Pola Client–Server',
-        purpose: 'Memahami siapa yang meminta data (browser) dan siapa yang melayani jawaban (server).',
+        component: 'Client & Server',
+        purpose: 'Memahami pihak yang meminta data (browser) dan pihak yang mengirim balasan (server).',
       },
       {
-        component: 'Anatomi URL & DNS',
-        purpose: 'Membedah protokol, domain, path, query, serta fragment # dan peran DNS menerjemahkan domain ke alamat IP.',
+        component: 'URL & DNS',
+        purpose: 'Memahami protokol, domain, path, query, fragment #, dan fungsi DNS mengubah domain ke alamat IP.',
       },
       {
-        component: 'HTTP Versi Ringan & HTTPS',
-        purpose: 'Membedakan GET vs POST, arti status 200/404/500, dan fungsi enkripsi HTTPS di jaringan publik.',
+        component: 'HTTP & HTTPS',
+        purpose: 'Membedakan GET dan POST, status 200/404/500, dan enkripsi HTTPS.',
       },
       {
         component: 'Browser DevTools',
-        purpose: 'Menginspeksi struktur (Elements), log/error (Console), dan lalu lintas request nyata (Network) dengan aman.',
+        purpose: 'Memeriksa struktur (Elements), log/error (Console), dan daftar request (Network).',
       },
     ],
   },

@@ -75,7 +75,7 @@ export function CodeDissector({ block, resetKey }: CodeDissectorProps) {
             {showAllMode ? (
               <>
                 <Code2 className="h-3.5 w-3.5" strokeWidth={1.5} />
-                Mode Bedah Interaktif
+                Lihat per Baris
               </>
             ) : (
               <>
@@ -165,7 +165,7 @@ export function CodeDissector({ block, resetKey }: CodeDissectorProps) {
 
               <div>
                 <p className="font-mono text-[11px] uppercase tracking-wider text-app-brand">
-                  Sintaks / Token Kunci
+                  Fokus Baris
                 </p>
                 <p className="mt-1 font-mono text-xs font-semibold text-app-ink">
                   {activeLine.syntaxFocus}
@@ -174,7 +174,7 @@ export function CodeDissector({ block, resetKey }: CodeDissectorProps) {
 
               <div>
                 <p className="font-mono text-[11px] uppercase tracking-wider text-app-muted">
-                  Makna &amp; Cara Kerja
+                  Penjelasan
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-app-body">
                   {activeLine.explanation}
@@ -183,7 +183,7 @@ export function CodeDissector({ block, resetKey }: CodeDissectorProps) {
 
               <div className="rounded-lg border border-app-brand/25 bg-app-brand/[0.06] p-3">
                 <p className="font-mono text-[11px] uppercase tracking-wider text-app-brand">
-                  Mengapa Dipakai di Industri
+                  Alasan
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-app-body">
                   {activeLine.whyUsed}
@@ -217,11 +217,11 @@ export function CodeDissector({ block, resetKey }: CodeDissectorProps) {
                 </div>
                 <div className="space-y-1.5 text-xs leading-relaxed md:col-span-7">
                   <p className="text-app-body">
-                    <span className="font-semibold text-app-ink">Makna:</span>{' '}
+                    <span className="font-semibold text-app-ink">Penjelasan:</span>{' '}
                     {line.explanation}
                   </p>
                   <p className="text-app-muted">
-                    <span className="font-semibold text-app-brand">Alasan Produksi:</span>{' '}
+                    <span className="font-semibold text-app-brand">Alasan:</span>{' '}
                     {line.whyUsed}
                   </p>
                 </div>

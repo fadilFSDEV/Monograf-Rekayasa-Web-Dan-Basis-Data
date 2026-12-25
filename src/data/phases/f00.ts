@@ -8,17 +8,17 @@ export const PHASE_F00: RawPhaseModule = {
   title: 'Orientasi, Komputer & Alat Kerja',
   shortTitle: 'Orientasi & Alat Kerja',
   subtitle:
-    'Mengenal website dan aplikasi web, peta belajar 24 fase, dasar file/folder/path, instalasi VS Code & Node.js LTS, terminal dasar dari nol, serta cara membaca pesan error dan bertanya ke AI sebagai tutor.',
+    'Mengenal website dan aplikasi web, peta 24 fase, file/folder/path, instalasi VS Code & Node.js LTS, dasar terminal, membaca pesan error, dan cara bertanya ke AI.',
   estimatedMinutes: 420,
   posMilestone:
     'Folder belajar-web/ dibuat lewat terminal + VS Code & Node.js LTS terpasang',
   objectives: [
-    'Membedakan website statis dan aplikasi web serta menjelaskan peran Frontend, Backend, dan Database pada alur TokoKarsa POS.',
-    'Memahami peta perjalanan 6 blok (24 fase), ekspektasi waktu belajar yang realistis, dan alur 5 tab pada web belajar ini.',
-    'Mengelola file, folder, ekstensi file, file tersembunyi, path absolut vs relatif, dan aturan penamaan file yang rapi.',
-    'Memasang dan mengonfigurasi VS Code (beserta ekstensi wajib dan Format on Save) serta memasang Node.js LTS lalu memverifikasinya dengan node -v.',
-    'Menavigasi folder dan membuat struktur proyek memakai terminal PowerShell dasar.',
-    'Membaca pesan error, mencari solusi di internet, dan memakai AI sebagai tutor.',
+    'Membedakan website statis dan aplikasi web serta peran Frontend, Backend, dan Database di TokoKarsa POS.',
+    'Memahami susunan 6 blok (24 fase), target waktu belajar, dan alur 5 tab pada web ini.',
+    'Mengelola file, folder, ekstensi, file tersembunyi, path absolut vs relatif, dan aturan nama file.',
+    'Memasang VS Code (3 ekstensi dasar dan Format on Save) serta Node.js LTS lalu mengeceknya dengan node -v.',
+    'Berpindah folder dan membuat struktur proyek lewat terminal PowerShell.',
+    'Membaca pesan error, mencari solusi di Google/MDN, dan bertanya ke AI dengan konteks yang jelas.',
   ],
   submodules: [
     {
@@ -45,7 +45,7 @@ export const PHASE_F00: RawPhaseModule = {
       ],
       table: {
         caption: 'Tabel 0.1 - Tiga Lapisan Utama Aplikasi Web',
-        headers: ['Lapisan', 'Analogi Restoran', 'Berjalan Di Mana', 'Contoh Peran di TokoKarsa POS'],
+        headers: ['Lapisan', 'Analogi', 'Lokasi', 'Peran di TokoKarsa POS'],
         rows: [
           ['Frontend', 'Ruang Makan', 'Browser pengguna', 'Menampilkan daftar produk, keranjang, dan tombol Bayar'],
           ['Backend', 'Dapur', 'Server (komputer pusat)', 'Memeriksa sisa stok, menghitung diskon, dan memvalidasi bayar'],
@@ -53,10 +53,10 @@ export const PHASE_F00: RawPhaseModule = {
         ],
       },
       dissectedCode: {
-        title: 'Bedah Alur 5 Langkah Saat Kasir Klik Tombol "Bayar"',
+        title: 'Alur 5 Langkah Saat Kasir Klik "Bayar"',
         language: 'text',
         caption:
-          'Klik tiap baris untuk melihat perjalanan satu transaksi dari layar kasir sampai tersimpan di gudang data.',
+          'Klik tiap baris untuk melihat perjalanan satu transaksi dari layar kasir sampai tersimpan di database.',
         lines: [
           {
             code: '1. [Frontend] Kasir klik tombol "Bayar" untuk 2 Kopi Arabika',
@@ -64,7 +64,7 @@ export const PHASE_F00: RawPhaseModule = {
             explanation:
               'Frontend menangkap klik pengguna di layar kasir lalu merangkum daftar barang yang hendak dibeli.',
             whyUsed:
-              'Menjadi titik masuk interaksi manusia yang ramah dan mudah digunakan.',
+              'Titik masuk interaksi pengguna di layar browser.',
           },
           {
             code: '2. [Frontend -> Backend] Kirim permintaan checkout ke server',
@@ -72,7 +72,7 @@ export const PHASE_F00: RawPhaseModule = {
             explanation:
               'Browser membungkus daftar pesanan dan mengirimkannya sebagai pesan ke server Backend.',
             whyUsed:
-              'Browser tidak boleh dipercaya menghitung total akhir atau mengubah stok sendirian.',
+              'Browser tidak boleh menghitung total akhir atau mengubah stok sendirian.',
           },
           {
             code: '3. [Backend -> Database] Cek sisa stok & ambil harga resmi',
@@ -96,7 +96,7 @@ export const PHASE_F00: RawPhaseModule = {
             explanation:
               'Backend membalas dengan nomor struk dan total resmi, lalu Frontend menampilkan status Lunas di layar.',
             whyUsed:
-              'Memberi kepastian visual kepada kasir bahwa transaksi benar-benar selesai.',
+              'Menunjukkan ke kasir bahwa transaksi sudah selesai.',
           },
         ],
       },
@@ -196,7 +196,7 @@ export const PHASE_F00: RawPhaseModule = {
       paragraphs: [
         'Banyak pemula berhenti di minggu kedua karena salah ekspektasi. Mereka mengira bisa membuat aplikasi full-stack lengkap (tampilan Frontend, server Backend, dan Database) dalam satu akhir pekan. Faktanya, membangun web dari nol sampai online butuh ratusan jam latihan bertahap. Di kurikulum ini perkiraannya sekitar 425 jam termasuk latihan dan proyek mini. Bingung, lupa sintaks, atau kena error kecil itu hal biasa bagi semua developer, termasuk yang sudah bertahun-tahun kerja.',
         'Kurikulum ini dibagi menjadi 6 Blok berisi 24 fase (F00 sampai F23). Kita mulai dari Blok A (Fondasi: komputer, alat kerja, internet) dan Blok B (Frontend Dasar: HTML, CSS, layout, logika JavaScript, DOM, Git, dan deploy statis pertama ke URL publik). Setelah itu baru masuk ke Blok C (React & TypeScript), Blok D (Backend Express & PostgreSQL), Blok E (Produksi & Testing), dan Blok F (Proyek Akhir TokoKarsa POS & Karier).',
-        'Pendekatannya spiral: topik sulit tidak langsung dibahas penuh dalam satu hari, tapi dikenalkan versi ringannya dulu lalu diperdalam di fase berikutnya. TokoKarsa POS juga dibangun bertahap, mulai dari folder di terminal, halaman HTML sederhana, halaman responsif, kalkulator kasir di console, aplikasi React, sampai web full-stack.',
+        'Pendekatannya spiral: topik sulit tidak langsung dibahas penuh dalam satu hari, tapi dikenalkan dasarnya dulu lalu diperdalam di fase berikutnya. TokoKarsa POS juga dibangun bertahap, mulai dari folder di terminal, halaman HTML sederhana, halaman responsif, kalkulator kasir di console, aplikasi React, sampai web full-stack.',
         'Coba sendiri: lihat lima tab di atas ruang belajar ini (01 Materi, 02 Latihan Kode, 03 Buat dari Nol, 04 Praktik di Laptop, 05 Kuis & Catatan). Sebelum lanjut, buka Beranda sebentar untuk melihat susunan 6 blok A sampai F.',
       ],
       analogy:
@@ -210,7 +210,7 @@ export const PHASE_F00: RawPhaseModule = {
       ],
       table: {
         caption: 'Tabel 0.2 - Peta 6 Blok Kurikulum',
-        headers: ['Blok', 'Rentang Fase', 'Fokus Belajar', 'Hasil Nyata (Milestone)'],
+        headers: ['Blok', 'Fase', 'Fokus', 'Target Hasil'],
         rows: [
           ['Blok A · Fondasi', 'F00–F01', 'Alat kerja, terminal, cara kerja internet & browser', 'Folder belajar-web/ & investigasi situs di DevTools'],
           ['Blok B · Frontend Dasar', 'F02–F08', 'HTML, CSS, layout, logika JS I–II, DOM, Git & deploy', 'Website TokoKarsa statis & keranjang JS online pertama'],
@@ -221,50 +221,50 @@ export const PHASE_F00: RawPhaseModule = {
         ],
       },
       dissectedCode: {
-        title: 'Bedah Rutinitas Belajar untuk 1 Sub-Modul',
+        title: 'Urutan Belajar per Sub-Modul',
         language: 'text',
         caption:
-          'Ikuti urutan 5 langkah ini di setiap sub-modul agar tidak terjebak sekadar membaca tanpa bisa praktik.',
+          'Ikuti 5 langkah ini di tiap sub-modul agar tidak cuma membaca tanpa praktik.',
         lines: [
           {
             code: '01. Baca "Pengantar Singkat" & Glosarium istilah baru',
-            syntaxFocus: 'Pahami konteks awam',
+            syntaxFocus: 'Gambaran awal',
             explanation:
-              'Mengenal gambaran besar dan arti kata teknis sebelum masuk ke penjelasan lebih rinci.',
+              'Kenali arti istilah teknis dulu sebelum masuk ke penjelasan lebih rinci.',
             whyUsed:
-              'Mencegah rasa kewalahan saat bertemu istilah baru di paragraf konsep.',
+              'Lebih mudah mengikuti paragraf konsep kalau istilahnya sudah dikenal.',
           },
           {
-            code: '02. Pahami konsep inti & klik "Bedah Baris demi Baris"',
-            syntaxFocus: 'Pola pikir bertahap',
+            code: '02. Pahami konsep inti & klik "Pembahasan Kode"',
+            syntaxFocus: 'Baca bertahap',
             explanation:
-              'Membaca potongan contoh perlahan satu baris demi satu baris sampai tahu fungsi tiap bagian.',
+              'Baca contoh satu per satu sampai tahu fungsi tiap barisnya.',
             whyUsed:
-              'Melatih ketelitian membaca kode, bukan sekadar menyalin mentah.',
+              'Melatih ketelitian membaca kode, bukan sekadar menyalin.',
           },
           {
             code: '03. Kerjakan seluruh Latihan Kecil tanpa langsung lihat solusi',
             syntaxFocus: 'Latihan aktif (active recall)',
             explanation:
-              'Mencoba menjawab atau menulis sendiri terlebih dahulu, memakai petunjuk bila buntu.',
+              'Coba jawab atau tulis sendiri dulu, pakai petunjuk kalau mentok.',
             whyUsed:
-              'Keterampilan pemrograman terbentuk saat mencoba sendiri dan memperbaiki kesalahan.',
+              'Terbiasa menulis kode dan memperbaiki kesalahan sendiri.',
           },
           {
             code: '04. Lanjutkan ke Tantangan Kode, Buat dari Nol & Praktik Laptop',
-            syntaxFocus: 'Transfer ke komputer nyata',
+            syntaxFocus: 'Praktik di laptop',
             explanation:
-              'Menerapkan pemahaman pada file dan terminal di laptopmu.',
+              'Terapkan materi di file dan terminal laptopmu.',
             whyUsed:
-              'Membiasakan alur kerja menggunakan editor kode dan terminal layaknya seorang developer.',
+              'Membiasakan pakai editor kode dan terminal secara langsung.',
           },
           {
             code: '05. Uji diri di Kuis & tulis 2 kalimat ringkasan di Catatan',
             syntaxFocus: 'Evaluasi mandiri',
             explanation:
-              'Memastikan konsep inti benar-benar menempel sebelum berpindah ke sub-modul berikutnya.',
+              'Cek pemahaman sebelum lanjut ke sub-modul berikutnya.',
             whyUsed:
-              'Menjelaskan ulang dengan kata sendiri membantu mengecek apakah konsepnya sudah benar-benar dipahami.',
+              'Menulis ulang dengan kata sendiri menguji apakah konsepnya sudah paham.',
           },
         ],
       },
@@ -349,9 +349,9 @@ export const PHASE_F00: RawPhaseModule = {
     {
       id: 'f00-m3',
       code: '00.3',
-      title: 'Dasar Komputer untuk Programmer',
+      title: 'File, Folder & Path',
       summary:
-        'Setelah sub-modul ini kamu bisa memahami struktur folder, membaca ekstensi file (termasuk file tersembunyi), membedakan path absolut dan relatif, serta memberi nama file yang rapi.',
+        'Setelah sub-modul ini kamu bisa memahami struktur folder, membaca ekstensi file (termasuk file tersembunyi), membedakan path absolut dan relatif, serta aturan penamaan file.',
       estimatedMinutes: 80,
       windowsPowerShellNote:
         'Windows secara bawaan menyembunyikan ekstensi file sehingga file bernama kasir.js.txt sering terlihat seperti kasir.js. Di Windows 10 File Explorer: klik tab View lalu centang "File name extensions". Di Windows 11: klik menu View -> Show -> centang "File name extensions" (dan bila perlu "Hidden items").',
@@ -383,10 +383,10 @@ export const PHASE_F00: RawPhaseModule = {
         ],
       },
       dissectedCode: {
-        title: 'Bedah Struktur Pohon Folder & Penulisan Path Relatif',
+        title: 'Contoh Susunan Folder dan Path Relatif',
         language: 'text',
         caption:
-          'Pahami cara membaca diagram folder dan bagaimana path ./ maupun ../ bekerja dari posisi file saat ini.',
+          'Cara membaca diagram folder dan penulisan path ./ maupun ../ dari posisi file saat ini.',
         lines: [
           {
             code: 'belajar-web/',
@@ -398,9 +398,9 @@ export const PHASE_F00: RawPhaseModule = {
           },
           {
             code: '├── catatan/rencana-belajar.txt',
-            syntaxFocus: 'Subfolder catatan/ & nama file rapi',
+            syntaxFocus: 'Subfolder catatan/',
             explanation:
-              'File rencana-belajar.txt berada di dalam subfolder catatan/. Tidak ada spasi maupun huruf kapital yang rawan error.',
+              'File rencana-belajar.txt berada di dalam subfolder catatan/. Tanpa spasi atau huruf kapital.',
             whyUsed:
               'Memisahkan dokumen catatan dari file gambar atau latihan kode.',
           },
@@ -408,7 +408,7 @@ export const PHASE_F00: RawPhaseModule = {
             code: '├── gambar/logo-tokokarsa.png',
             syntaxFocus: 'Subfolder gambar/ & ekstensi .png',
             explanation:
-              'Menyimpan aset gambar di folder khusus dengan ekstensi gambar asli.',
+              'Menyimpan aset gambar di folder khusus dengan ekstensi .png.',
             whyUsed:
               'Saat gambar bertambah banyak, folder utama tetap bersih dan mudah dibaca.',
           },
@@ -461,12 +461,12 @@ export const PHASE_F00: RawPhaseModule = {
         },
         {
           id: 'f00-m3-ex2',
-          title: 'Rapikan Nama File Sesuai Standar Programmer',
+          title: 'Rapikan Nama File',
           instruction:
-            'Ubah dua nama file berantakan berikut menjadi huruf kecil semua dan ganti spasi dengan tanda hubung (-) tanpa mengubah ekstensinya:\n1) "Daftar Produk.html"\n2) "Foto Kopi.png"',
+            'Ubah dua nama file berikut menjadi huruf kecil semua dan ganti spasi dengan tanda hubung (-) tanpa mengubah ekstensinya:\n1) "Daftar Produk.html"\n2) "Foto Kopi.png"',
           difficulty: 2,
           starterCode:
-            '// Tulis nama file versi rapi (huruf kecil, pakai tanda hubung)\nconsole.log("File 1:", "???");\nconsole.log("File 2:", "???");\n',
+            '// Tulis nama file dengan huruf kecil dan tanda hubung\nconsole.log("File 1:", "???");\nconsole.log("File 2:", "???");\n',
           expectedOutput: [
             'File 1: daftar-produk.html',
             'File 2: foto-kopi.png',
@@ -525,7 +525,7 @@ export const PHASE_F00: RawPhaseModule = {
     {
       id: 'f00-m4',
       code: '00.4',
-      title: 'Instal & Mengenal VS Code & Node.js LTS',
+      title: 'Instalasi VS Code & Node.js LTS',
       summary:
         'Setelah sub-modul ini kamu bisa memasang VS Code beserta ekstensi wajib, mengaktifkan Format on Save, serta memasang Node.js LTS dan memverifikasinya dengan perintah node -v.',
       estimatedMinutes: 80,
@@ -547,23 +547,23 @@ export const PHASE_F00: RawPhaseModule = {
         'Aktifkan Format on Save dengan Default Formatter Prettier, lalu tekan Ctrl + S sampai titik putih di tab hilang.',
       ],
       table: {
-        caption: 'Tabel 0.4 - Shortcut & Ekstensi Awal VS Code',
-        headers: ['Shortcut / Ekstensi', 'Jenis', 'Fungsi', 'Tips Pemula'],
+        caption: 'Tabel 0.4 - Shortcut & Ekstensi VS Code',
+        headers: ['Shortcut / Ekstensi', 'Jenis', 'Fungsi', 'Catatan'],
         rows: [
           ['Ctrl + S', 'Shortcut', 'Menyimpan file yang sedang dibuka', 'Cek titik putih di tab; jika hilang berarti sudah tersimpan'],
           ['Ctrl + `', 'Shortcut', 'Membuka/menutup Terminal bawaan VS Code', 'Tombol ` berada di bawah Esc, sebelah kiri angka 1'],
           ['Ctrl + P', 'Shortcut', 'Mencari & membuka file dengan cepat', 'Tidak perlu klik banyak folder saat proyek membesar'],
-          ['Ctrl + Z', 'Shortcut', 'Membatalkan perubahan terakhir (Undo)', 'Penyelamat cepat bila tidak sengaja menghapus baris'],
+          ['Ctrl + Z', 'Shortcut', 'Membatalkan perubahan terakhir (Undo)', 'Mengembalikan baris yang tidak sengaja terhapus'],
           ['Prettier', 'Ekstensi', 'Merapikan indentasi & tanda kutip otomatis', 'Padukan dengan pengaturan Format on Save aktif'],
           ['Live Server', 'Ekstensi', 'Membuka file HTML & auto-refresh browser', 'Akan langsung dipakai mulai Fase 02'],
           ['ESLint', 'Ekstensi', 'Menandai bug & salah ketik aturan kode', 'Berguna saat mulai menulis JavaScript di Fase 05+'],
         ],
       },
       dissectedCode: {
-        title: 'Bedah Perintah Verifikasi VS Code & Node.js LTS di PowerShell',
+        title: 'Cek Instalasi VS Code & Node.js di PowerShell',
         language: 'powershell',
         caption:
-          'Jalankan satu baris demi satu baris untuk memastikan kedua alat kerja utama siap dipakai.',
+          'Jalankan tiap baris perintah untuk memastikan VS Code dan Node.js sudah terpasang.',
         lines: [
           {
             code: 'node -v',
@@ -571,7 +571,7 @@ export const PHASE_F00: RawPhaseModule = {
             explanation:
               'Meminta Node.js menampilkan nomor versinya. Tanda -v adalah singkatan dari version.',
             whyUsed:
-              'Membuktikan mesin penjalan JavaScript siap dipakai untuk proyek mini Fase 05 (Kasir Console) dan seterusnya.',
+              'Memastikan Node.js siap dipakai mulai Fase 05 (Kasir Console) dan seterusnya.',
           },
           {
             code: '# Contoh output: v22.14.0',
@@ -587,15 +587,15 @@ export const PHASE_F00: RawPhaseModule = {
             explanation:
               'npm ikut terpasang otomatis bersama Node.js. Di macOS/Linux atau terminal lain, perintah ini langsung mencetak angka versi.',
             whyUsed:
-              'Di kemudian hari (Blok C & D), npm dipakai untuk memasang paket proyek web seperti React.',
+              'Di Blok C & D, npm dipakai untuk memasang paket proyek seperti React.',
           },
           {
             code: 'npm.cmd -v',
-            syntaxFocus: 'Alternatif aman di Windows PowerShell',
+            syntaxFocus: 'Alternatif di Windows PowerShell',
             explanation:
               'Jika PowerShell memblokir npm.ps1 karena kebijakan ExecutionPolicy, memanggil npm.cmd menjalankan perintah npm tanpa hambatan.',
             whyUsed:
-              'Solusi paling aman untuk pengguna Windows tanpa perlu mengutak-atik izin keamanan sistem.',
+              'Menghindari blokir script di Windows tanpa mengubah izin keamanan sistem.',
           },
           {
             code: 'code -v',
@@ -611,7 +611,7 @@ export const PHASE_F00: RawPhaseModule = {
             explanation:
               'Titik (.) berarti folder saat ini. Perintah ini langsung membuka folder tempat kursor terminal berdiri ke dalam VS Code.',
             whyUsed:
-              'Kebiasaan harian programmer agar panel Explorer VS Code langsung menampilkan folder proyek yang tepat.',
+              'Membuka folder proyek aktif langsung ke Explorer VS Code.',
           },
         ],
       },
@@ -725,7 +725,7 @@ export const PHASE_F00: RawPhaseModule = {
       ],
       table: {
         caption: 'Tabel 0.5 - Dasar-Dasar Terminal',
-        headers: ['Perintah PowerShell', 'Padanan macOS / Linux', 'Arti & Fungsi', 'Contoh Pemakaian'],
+        headers: ['PowerShell', 'macOS / Linux', 'Fungsi', 'Contoh'],
         rows: [
           ['pwd', 'pwd', 'Print Working Directory: cetak alamat folder aktif', 'pwd'],
           ['dir (atau ls)', 'ls', 'Lihat daftar file dan subfolder di folder aktif', 'dir'],
@@ -748,7 +748,7 @@ export const PHASE_F00: RawPhaseModule = {
             explanation:
               'Menampilkan alamat lengkap folder aktif saat ini agar folder proyekmu nanti tidak nyasar di tempat yang sulit dicari.',
             whyUsed:
-              'Kebiasaan profesional pertama sebelum membuat file atau menjalankan perintah instalasi apa pun.',
+              'Pastikan kamu berada di folder yang benar sebelum membuat folder baru.',
           },
           {
             code: 'mkdir belajar-web',
@@ -772,7 +772,7 @@ export const PHASE_F00: RawPhaseModule = {
             explanation:
               'Membuat subfolder catatan di dalam belajar-web/.',
             whyUsed:
-              'Menyediakan tempat rapi khusus rangkuman belajar harian.',
+              'Menyimpan catatan belajar terpisah dari file kode.',
           },
           {
             code: 'mkdir latihan',
@@ -888,7 +888,7 @@ export const PHASE_F00: RawPhaseModule = {
       code: '00.6',
       title: 'Cara Belajar & Mencari Bantuan',
       summary:
-        'Setelah sub-modul ini kamu bisa membaca pesan error, mencari solusi di Google/MDN tanpa menyertakan path pribadi, dan memakai AI sebagai tutor.',
+        'Setelah sub-modul ini kamu bisa membaca pesan error, mencari solusi di Google/MDN tanpa menyertakan path pribadi, dan bertanya ke AI dengan tepat.',
       estimatedMinutes: 60,
       windowsPowerShellNote:
         'Saat menyalin pesan error dari PowerShell untuk dicari di Google atau ditanyakan ke AI, hapus dulu nama pengguna atau folder pribadi (seperti C:\\Users\\Budi) agar privasi tetap terjaga dan hasil pencarian jauh lebih tepat.',
@@ -899,13 +899,13 @@ export const PHASE_F00: RawPhaseModule = {
         'Di tab 04 Praktik di Laptop (langkah 4), kamu akan mencoba membuka folder yang tidak ada untuk melihat langsung bentuk pesan error di PowerShell.',
       ],
       analogy:
-        'Pesan error itu seperti lampu indikator di dasbor mobil yang menunjukkan bagian mana yang perlu dicek. AI tutor seperti pelatih renang yang mengoreksi gerakanmu dari pinggir kolam. Kalau pelatihnya yang disuruh berenang (joki), kamu tidak akan bisa berenang sendiri.',
+        'Pesan error itu seperti lampu indikator di dasbor mobil yang memberi tahu bagian mana yang bermasalah. Jangan langsung ditutup, baca dulu bagian yang ditunjuk.',
       bullets: [
         'Pesan error menunjukkan bagian yang belum cocok, bukan tanda laptop rusak.',
         'Coba baca dan cek sendiri sekitar 10-15 menit sebelum mencari jawaban.',
         'Saat mencari di Google, hapus path pribadi (seperti C:\\Users\\Budi) dan salin inti pesan error plus nama alatnya.',
         'MDN Web Docs adalah rujukan utama untuk HTML, CSS, dan JavaScript.',
-        'Pakai AI sebagai tutor: sertakan tujuan, percobaanmu, dan pesan error, lalu minta penjelasan konsepnya.',
+        'Saat bertanya ke AI, sertakan tujuan, kode/perintah yang dijalankan, dan pesan error-nya.',
       ],
       table: {
         caption: 'Tabel 0.6 - Perbandingan Cara Bertanya ke AI',
@@ -997,22 +997,22 @@ export const PHASE_F00: RawPhaseModule = {
         },
         {
           id: 'f00-m6-ex3',
-          title: 'Bedakan Prompt AI Gaya Tutor vs Gaya Joki',
+          title: 'Bedakan Cara Bertanya ke AI',
           instruction:
-            'Catatan: berbeda dengan prompt terminal di 00.5 (alamat folder di kiri kursor), "prompt AI" adalah teks instruksi atau pertanyaan yang kita ketik ke AI. Ganti masing-masing ??? dengan kata: Tutor atau Joki.',
+            'Berbeda dengan prompt terminal di 00.5, prompt AI adalah pertanyaan atau instruksi yang kamu ketik ke AI. Ganti masing-masing ??? dengan: Tepat atau Kurang Tepat.',
           difficulty: 2,
           starterCode:
-            '// Ganti ??? dengan Tutor atau Joki\nconsole.log("Buatkan seluruh jawaban latihan 00.5 tanpa penjelasan:", "???");\nconsole.log("Ini perintah saya & errornya, jelaskan kenapa salah:", "???");\n',
+            '// Ganti ??? dengan Tepat atau Kurang Tepat\nconsole.log("Buatkan seluruh jawaban latihan 00.5 tanpa penjelasan:", "???");\nconsole.log("Ini perintah saya & errornya, jelaskan kenapa salah:", "???");\n',
           expectedOutput: [
-            'Buatkan seluruh jawaban latihan 00.5 tanpa penjelasan: Joki',
-            'Ini perintah saya & errornya, jelaskan kenapa salah: Tutor',
+            'Buatkan seluruh jawaban latihan 00.5 tanpa penjelasan: Kurang Tepat',
+            'Ini perintah saya & errornya, jelaskan kenapa salah: Tepat',
           ],
           hints: [
-            'Meminta jawaban jadi tanpa berusaha atau tanpa meminta penjelasan adalah gaya Joki.',
-            'Menyertakan percobaan sendiri + error dan meminta penjelasan konsep adalah gaya Tutor.',
+            'Langsung meminta jawaban jadi tanpa konteks atau penjelasan termasuk Kurang Tepat.',
+            'Menyertakan perintah yang dicoba, pesan error, dan meminta penjelasan termasuk Tepat.',
           ],
           solution:
-            'console.log("Buatkan seluruh jawaban latihan 00.5 tanpa penjelasan:", "Joki");\nconsole.log("Ini perintah saya & errornya, jelaskan kenapa salah:", "Tutor");',
+            'console.log("Buatkan seluruh jawaban latihan 00.5 tanpa penjelasan:", "Kurang Tepat");\nconsole.log("Ini perintah saya & errornya, jelaskan kenapa salah:", "Tepat");',
         },
       ],
       pitfalls: [
@@ -1028,7 +1028,7 @@ export const PHASE_F00: RawPhaseModule = {
           mistake:
             'Menulis pertanyaan seperti "laptop saya error, gimana dong?" tanpa menyebutkan perintah apa yang diketik atau pesan merahnya.',
           industryFix:
-            'Selalu sertakan tiga hal saat bertanya: apa tujuanmu, apa yang barusan kamu ketik, dan isi pesan error aslinya (tanpa path pribadi).',
+            'Selalu sertakan tiga hal saat bertanya: tujuan, perintah yang dijalankan, dan pesan error-nya (tanpa path pribadi).',
         },
         {
           title: 'Menyalin kode dari AI tanpa memahami artinya',
@@ -1158,10 +1158,10 @@ export const PHASE_F00: RawPhaseModule = {
     ],
   },
   scratchMission: {
-    title: 'Rakit Skrip Struktur Folder Proyek belajar-web/ dari Nol',
-    milestoneName: 'Milestone 00 · Proyek Mini belajar-web/ lewat Terminal',
+    title: 'Membuat Folder belajar-web/ lewat Terminal',
+    milestoneName: 'Milestone 00 · Folder belajar-web/ lewat Terminal',
     scenario:
-      'Susun urutan perintah Windows PowerShell (satu perintah per baris, tanpa &&) untuk membuat folder proyek belajar-web/ lengkap dengan tiga subfolder rapi (catatan, latihan, dan gambar), memeriksa isinya, kembali ke folder induk, serta mengecek versi Node.js LTS.',
+      'Susun urutan perintah Windows PowerShell (satu perintah per baris, tanpa &&) untuk membuat folder belajar-web/ dengan tiga subfolder (catatan, latihan, dan gambar), memeriksa isinya, kembali ke folder induk, serta mengecek versi Node.js LTS.',
     fileName: 'setup-belajar-web.ps1',
     requirements: [
       'Buat folder induk belajar-web memakai mkdir belajar-web.',
@@ -1182,7 +1182,7 @@ export const PHASE_F00: RawPhaseModule = {
       },
       {
         stepNumber: 2,
-        title: 'Buat Tiga Subfolder Rapi',
+        title: 'Buat Tiga Subfolder',
         instruction:
           'Buat tiga subfolder bernama catatan, latihan, dan gambar masing-masing pada satu baris terpisah.',
         whyItMatters:
@@ -1284,7 +1284,7 @@ export const PHASE_F00: RawPhaseModule = {
     {
       id: 'f00-q2',
       question:
-        'Manakah contoh yang paling tepat menggambarkan sebuah aplikasi web (bukan sekadar website statis)?',
+        'Manakah contoh aplikasi web (bukan website statis)?',
       options: [
         'Halaman brosur berisi alamat toko dan jam operasional tetap',
         'Poster pengumuman promo yang isinya sama untuk semua pengunjung',
@@ -1298,7 +1298,7 @@ export const PHASE_F00: RawPhaseModule = {
     {
       id: 'f00-q3',
       question:
-        'Pendekatan belajar mana yang paling sehat dan efektif bagi pemula total?',
+        'Cara belajar mana yang paling efektif untuk pemula?',
       options: [
         'Menghafal semua teori sampai Fase 23 dulu baru mulai mencoba mengetik',
         'Belajar konsisten 1–2 jam per hari sambil mengerjakan latihan dan proyek mini',
@@ -1397,7 +1397,7 @@ export const PHASE_F00: RawPhaseModule = {
     {
       id: 'f00-q10',
       question:
-        'Manakah contoh cara terbaik menggunakan AI sebagai tutor saat bertemu pesan error di terminal?',
+        'Manakah cara bertanya ke AI yang paling tepat saat bertemu pesan error di terminal?',
       options: [
         'Menulis: "Saya error, tolong kerjakan seluruh proyek saya."',
         'Menghapus pesan error lalu meminta AI menebak masalahnya',
@@ -1406,7 +1406,7 @@ export const PHASE_F00: RawPhaseModule = {
       ],
       correctIndex: 2,
       explanation:
-        'AI membantu belajar paling cepat bila diperlakukan sebagai tutor: beri konteks yang jelas dan pahami penjelasan penyebab errornya.',
+        'Sertakan konteks yang jelas (tujuan, perintah, dan pesan error) lalu pahami penjelasan penyebab errornya.',
     },
   ],
 };

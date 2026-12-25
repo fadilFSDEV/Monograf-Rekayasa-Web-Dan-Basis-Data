@@ -56,7 +56,7 @@ export const PHASE_META: PhaseMeta[] = [
     "layer": "Blok A · Fondasi",
     "title": "Orientasi, Komputer & Alat Kerja",
     "shortTitle": "Orientasi & Alat Kerja",
-    "subtitle": "Mengenal website dan aplikasi web, peta belajar 24 fase, dasar file/folder/path, instalasi VS Code & Node.js LTS, terminal dasar dari nol, serta cara membaca pesan error dan bertanya ke AI sebagai tutor.",
+    "subtitle": "Mengenal website dan aplikasi web, peta 24 fase, file/folder/path, instalasi VS Code & Node.js LTS, dasar terminal, membaca pesan error, dan cara bertanya ke AI.",
     "estimatedMinutes": 420,
     "posMilestone": "Folder belajar-web/ dibuat lewat terminal + VS Code & Node.js LTS terpasang",
     "hasSimulator": false,
@@ -77,12 +77,12 @@ export const PHASE_META: PhaseMeta[] = [
       {
         "id": "f00-m3",
         "code": "00.3",
-        "title": "Dasar Komputer untuk Programmer"
+        "title": "File, Folder & Path"
       },
       {
         "id": "f00-m4",
         "code": "00.4",
-        "title": "Instal & Mengenal VS Code & Node.js LTS"
+        "title": "Instalasi VS Code & Node.js LTS"
       },
       {
         "id": "f00-m5",
@@ -104,9 +104,9 @@ export const PHASE_META: PhaseMeta[] = [
     "layer": "Blok A · Fondasi",
     "title": "Cara Kerja Internet & Browser",
     "shortTitle": "Internet & Browser",
-    "subtitle": "Memahami hubungan client–server (request–response), anatomi URL, domain & DNS, HTTP versi ringan (GET/POST, status 200/404/500, HTTPS), pengenalan DevTools (Elements, Console, Network), dan alur lengkap dari mengetik URL hingga halaman tampil di layar.",
+    "subtitle": "Cara kerja client-server (request-response), bagian URL, domain dan DNS, dasar HTTP dan HTTPS, DevTools browser, serta alur muat halaman web.",
     "estimatedMinutes": 480,
-    "posMilestone": "Investigasi 1 situs nyata di DevTools (catatan 5 request & status code)",
+    "posMilestone": "Investigasi 1 situs di DevTools (catatan 5 request & status code)",
     "hasSimulator": false,
     "submoduleCount": 5,
     "labStepCount": 4,
@@ -115,27 +115,27 @@ export const PHASE_META: PhaseMeta[] = [
       {
         "id": "f01-m1",
         "code": "01.1",
-        "title": "Client & Server: Pola Request–Response"
+        "title": "Client, Server, Request & Response"
       },
       {
         "id": "f01-m2",
         "code": "01.2",
-        "title": "Anatomi URL, Domain & DNS"
+        "title": "Bagian URL, Domain & DNS"
       },
       {
         "id": "f01-m3",
         "code": "01.3",
-        "title": "HTTP Versi Ringan: GET, POST, Status Code & HTTPS"
+        "title": "Dasar HTTP, Status Code & HTTPS"
       },
       {
         "id": "f01-m4",
         "code": "01.4",
-        "title": "Mengenal DevTools Browser (Elements, Console & Network)"
+        "title": "DevTools Browser (Elements, Console, Network)"
       },
       {
         "id": "f01-m5",
         "code": "01.5",
-        "title": "Apa yang Terjadi Saat Mengetik URL Hingga Halaman Tampil"
+        "title": "Alur Muat Halaman Web dari URL ke Layar"
       }
     ]
   },

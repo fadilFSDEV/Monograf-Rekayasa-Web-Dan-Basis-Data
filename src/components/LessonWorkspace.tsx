@@ -360,7 +360,7 @@ export function LessonWorkspace({
           <section className="space-y-3">
             <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-app-danger">
               <AlertTriangle className="h-4 w-4" strokeWidth={1.5} />
-              Kesalahan Umum yang Sering Terjadi
+              Kesalahan Umum
             </p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {activeSub.pitfalls.map((pitfall, idx) => (
