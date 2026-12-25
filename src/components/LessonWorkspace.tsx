@@ -161,7 +161,7 @@ export function LessonWorkspace({
           <div className="mt-4 flex items-start gap-3 rounded-xl border border-app-border bg-app-surface p-4">
             <Compass className="mt-0.5 h-4 w-4 shrink-0 text-app-brand" strokeWidth={1.5} />
             <p className="text-sm leading-7 text-app-body">
-              <span className="font-semibold text-app-brand">Ringkasan Inti: </span>
+              <span className="font-semibold text-app-brand">Ringkasan: </span>
               {activeSub.summary}
             </p>
           </div>
@@ -174,9 +174,6 @@ export function LessonWorkspace({
                 <BookOpen className="h-4 w-4" strokeWidth={1.5} />
                 <span>Pengantar Singkat</span>
               </div>
-              <span className="text-[11px] text-app-muted">
-                Penjelasan ramah pemula sebelum detail teknis
-              </span>
             </div>
 
             <p className="text-[15px] leading-[1.85] text-app-ink">
@@ -194,7 +191,7 @@ export function LessonWorkspace({
               <div className="space-y-2.5 pt-1">
                 <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-app-brand">
                   <BookMarked className="h-3.5 w-3.5" strokeWidth={1.5} />
-                  Glosarium Istilah ({beginnerGuide.glossary.length} istilah)
+                  Glosarium ({beginnerGuide.glossary.length})
                 </p>
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   {beginnerGuide.glossary.map((item, idx) => (
@@ -216,7 +213,7 @@ export function LessonWorkspace({
           <section className="space-y-4 rounded-xl border border-app-border bg-app-surface/80 p-5">
             <div className="flex items-center gap-2 text-xs font-semibold text-app-brand">
               <Layers className="h-4 w-4" strokeWidth={1.5} />
-              <span>Ringkasan Rancangan Sub-Bab {activeSub.code}</span>
+              <span>Rancangan Sub-Bab {activeSub.code}</span>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs leading-relaxed">
@@ -262,7 +259,7 @@ export function LessonWorkspace({
             <Terminal className="mt-0.5 h-4 w-4 shrink-0 text-app-brand" strokeWidth={1.5} />
             <div>
               <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-app-brand">
-                Catatan Pengguna Windows PowerShell &amp; Terminal IDE
+                Catatan Windows (PowerShell)
               </p>
               <p className="mt-1">{activeSub.windowsPowerShellNote}</p>
             </div>
@@ -284,7 +281,7 @@ export function LessonWorkspace({
             </span>
             <div>
               <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-app-brand">
-                Analogi Awam
+                Analogi
               </p>
               <p className="mt-1.5 text-sm leading-7 text-app-body">{activeSub.analogy}</p>
             </div>
@@ -295,7 +292,7 @@ export function LessonWorkspace({
           <div className="rounded-xl border border-app-border bg-app-surface p-5">
             <p className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-app-brand">
               <ListChecks className="h-3.5 w-3.5" strokeWidth={1.5} />
-              Aturan Teknis &amp; Poin Wajib Ingat
+              Poin Penting
             </p>
             <ul className="mt-3 space-y-2.5 text-sm leading-7 text-app-body">
               {activeSub.bullets.map((bullet, idx) => (
@@ -397,7 +394,7 @@ export function LessonWorkspace({
               </span>
               <div>
                 <p className="text-xs font-semibold text-app-ink">
-                  Lab Simulasi Interaktif ({SCORE_WEIGHTS.simulator} poin)
+                  Simulasi Interaktif ({SCORE_WEIGHTS.simulator} poin)
                   <span
                     className={`ml-2 font-mono text-[10px] font-semibold ${
                       progress.simulatorExplored ? 'text-app-success' : 'text-app-muted'

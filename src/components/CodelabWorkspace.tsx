@@ -491,7 +491,7 @@ export function CodelabWorkspace({
           <div className="rounded-md border border-app-border bg-app-surface p-4">
             <div className="flex items-center justify-between border-b border-app-border pb-2">
               <p className="font-mono text-[11px] uppercase tracking-wider text-app-muted">
-                Audit Rubrik Arsitektur (Live)
+                Checklist Syarat
               </p>
               <span className="font-mono text-xs font-semibold text-app-brand">
                 {scratchMatchedCount}/{scratchRubricResults.length} ({scratchScore}%)

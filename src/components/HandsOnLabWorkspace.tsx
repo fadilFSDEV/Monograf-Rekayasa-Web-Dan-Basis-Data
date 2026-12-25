@@ -189,7 +189,7 @@ export function HandsOnLabWorkspace({
           <div className="max-w-3xl">
             <p className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-app-accent">
               <Laptop className="h-3.5 w-3.5" strokeWidth={1.5} />
-              Praktik Mandiri dari Nol di Laptop Anda · Bobot {SCORE_WEIGHTS.lab} Poin
+              Praktik di Laptop · Bobot {SCORE_WEIGHTS.lab} Poin
             </p>
             <h2 className="mt-1 text-2xl font-bold tracking-tight text-app-ink">
               {handsOnLab.title}
@@ -221,7 +221,7 @@ export function HandsOnLabWorkspace({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-app-brand">
                 <Layers className="h-4 w-4 text-app-brand" strokeWidth={1.5} />
-                Cetak Biru Arsitektur Praktik Fase {String(phase.id).padStart(2, '0')}
+                Gambaran Praktik Fase {String(phase.id).padStart(2, '0')}
               </span>
               <span className="font-mono text-[11px] text-app-muted">
                 Semua file ditulis UTUH 100% — tidak ada kode setengah-setengah
@@ -241,7 +241,7 @@ export function HandsOnLabWorkspace({
               </div>
               <div className="rounded-lg border border-app-border bg-app-elevated/55 p-3.5">
                 <p className="font-mono text-[11px] font-semibold uppercase text-app-accent">
-                  2. Kenapa Arsitektur Industri Mewajibkan Ini?
+                  2. Kenapa Standar Industri Menyarankan Ini?
                 </p>
                 <p className="mt-1 text-app-body">{archOverview.whyItMatters}</p>
               </div>
@@ -666,7 +666,7 @@ export function HandsOnLabWorkspace({
                 {step.practicalTips && step.practicalTips.length > 0 && (
                   <div className="mt-4 rounded-lg border border-app-accent/40 bg-app-accent-soft p-3.5 text-xs leading-relaxed text-app-body">
                     <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-app-accent">
-                      Catatan Ramah Pemula (Supaya Tidak Terjebak):
+                      Tips:
                     </p>
                     <ul className="mt-1.5 space-y-1">
                       {step.practicalTips.map((tip, tIdx) => (
