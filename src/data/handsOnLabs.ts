@@ -7,7 +7,7 @@ export const HANDS_ON_LABS: Partial<Record<PhaseId, HandsOnLab>> = {
   0: {
     title: 'Siapkan VS Code, Node.js LTS & Bangun Folder belajar-web/ lewat Terminal',
     subtitle:
-      'Praktik mandiri pertama di laptopmu: memasang dua alat kerja utama (VS Code dan Node.js LTS), mengatur Windows File Explorer, membuat struktur folder belajar-web/ hanya lewat terminal PowerShell, serta berlatih membaca pesan error dengan tenang.',
+      'Praktik pertama di laptop: pasang VS Code dan Node.js LTS, atur File Explorer Windows, buat folder belajar-web/ lewat PowerShell, dan coba membaca pesan error.',
     projectFolderStatus:
       'Tahap 00 · Persiapan Alat Kerja & Proyek Mini Folder belajar-web/ (belum menulis kode web)',
     folderTree: `belajar-web/
@@ -28,7 +28,7 @@ export const HANDS_ON_LABS: Partial<Record<PhaseId, HandsOnLab>> = {
           'Memverifikasi alat kerja sejak Fase 00 mencegah hambatan teknis mendadak saat mulai menulis halaman HTML di Fase 02 maupun proyek mini Kasir Console Node.js di Fase 05.',
         terminalBlocks: [
           {
-            label: 'Blok 1 (PowerShell Baru) — Verifikasi Node.js LTS, npm & VS Code',
+            label: 'Blok 1 (PowerShell Baru) - Verifikasi Node.js LTS, npm & VS Code',
             shellType: 'powershell',
             command: `node -v
 npm.cmd -v
@@ -65,7 +65,7 @@ code -v`,
           ],
         },
         practicalTips: [
-          'Jika muncul pesan "node is not recognized", kemungkinan besar jendela terminal dibuka sebelum instalasi Node.js selesai — tutup lalu buka ulang terminal (atau restart laptop bila perlu).',
+          'Jika muncul pesan "node is not recognized", kemungkinan besar jendela terminal dibuka sebelum instalasi Node.js selesai. Tutup lalu buka ulang terminal (atau restart laptop bila perlu).',
           'Nomor versi yang tampil tidak harus sama persis; selama diawali huruf v (contoh v22.14.0) dan bukan teks merah error, instalasi sudah berhasil.',
         ],
         verification:
@@ -79,7 +79,7 @@ code -v`,
           'Menyalakan "File name extensions" melindungi pemula dari ekstensi ganda tersembunyi (kasir.js.txt), sedangkan Format on Save membuat setiap file rapi otomatis sejak hari pertama.',
         terminalBlocks: [
           {
-            label: 'Blok 1 (Opsional PowerShell) — Pasang 3 Ekstensi Wajib via Perintah',
+            label: 'Blok 1 (Opsional PowerShell) - Pasang 3 Ekstensi Wajib via Perintah',
             shellType: 'powershell',
             command: `code --install-extension esbenp.prettier-vscode
 code --install-extension ritwickdey.LiveServer
@@ -114,10 +114,10 @@ code --install-extension dbaeumer.vscode-eslint`,
         title: 'Bangun Proyek Mini Folder belajar-web/ Sepenuhnya lewat Terminal',
         goal: 'Membuat folder induk belajar-web beserta 3 subfolder rapi (catatan, latihan, gambar) hanya memakai perintah terminal baris demi baris tanpa mouse dan tanpa &&.',
         whyArchitecturally:
-          'Membiasakan navigasi terminal (pwd, mkdir, cd, dir, cd ..) membangun rasa percaya diri fisik sebelum mulai menjalankan server maupun Git di fase berikutnya.',
+          'Latihan navigasi dasar (pwd, mkdir, cd, dir, cd ..) membuat kamu terbiasa memakai terminal sebelum masuk ke server maupun Git nanti.',
         terminalBlocks: [
           {
-            label: 'Blok 1 (PowerShell) — Ketik Satu Baris per Enter',
+            label: 'Blok 1 (PowerShell) - Ketik Satu Baris per Enter',
             shellType: 'powershell',
             command: `pwd
 mkdir belajar-web
@@ -163,7 +163,7 @@ cd belajar-web`,
           },
         ],
         practicalTips: [
-          'Saat kembali masuk di baris terakhir, coba ketik "cd bel" lalu tekan tombol Tab — biarkan terminal melengkapi namanya secara otomatis.',
+          'Saat kembali masuk di baris terakhir, coba ketik "cd bel" lalu tekan tombol Tab supaya terminal melengkapi namanya otomatis.',
         ],
         verification:
           'Perintah dir menampilkan tepat 3 subfolder: catatan, gambar, dan latihan di dalam belajar-web/.',
@@ -171,9 +171,9 @@ cd belajar-web`,
       {
         id: 'f00-lab-4',
         title: 'Buka di VS Code, Buat Catatan Belajar & Latih Membaca 1 Error Terminal',
-        goal: 'Membuka belajar-web/ langsung di VS Code dengan perintah code ., menyimpan satu file catatan tanpa ekstensi ganda, dan sengaja memicu satu error ringan agar terbiasa membacanya tanpa panik.',
+        goal: 'Membuka belajar-web/ di VS Code lewat perintah code ., membuat satu file catatan tanpa ekstensi ganda, dan mencoba satu error ringan di terminal.',
         whyArchitecturally:
-          'Tujuan terakhir Fase 00 adalah memutus rasa takut terhadap layar teks merah di terminal. Begitu kamu tahu cara membaca Cannot find path, error berikutnya tidak lagi terasa menakutkan.',
+          'Mencoba langsung error Cannot find path membuat kamu tahu cara membacanya saat bertemu error serupa di proyek berikutnya.',
         fileSnippets: [
           {
             filePath: 'belajar-web/catatan/rencana-belajar.txt',
@@ -190,7 +190,7 @@ Langkah lanjut: Masuk Fase 01 (Cara Kerja Internet & Browser)`,
         ],
         terminalBlocks: [
           {
-            label: 'Blok 1 (PowerShell) — Buka Folder di VS Code',
+            label: 'Blok 1 (PowerShell) - Buka Folder di VS Code',
             shellType: 'powershell',
             command: `code .`,
             breakdowns: [
@@ -201,16 +201,16 @@ Langkah lanjut: Masuk Fase 01 (Cara Kerja Internet & Browser)`,
             ],
           },
           {
-            label: 'Blok 2 (PowerShell) — Sengaja Latih Membaca 1 Pesan Error Aman',
+            label: 'Blok 2 (PowerShell) - Latihan Membaca 1 Pesan Error Aman',
             shellType: 'powershell',
             command: `cd folder-khayalan
 dir`,
             warningNote:
-              'Perintah cd folder-khayalan memang sengaja akan memunculkan tulisan merah "Cannot find path ... because it does not exist". Tidak ada yang rusak — baca kalimat intinya, lalu ketik dir untuk memeriksa folder apa saja yang benar-benar ada.',
+              'Perintah cd folder-khayalan memang akan memunculkan pesan merah "Cannot find path ... because it does not exist". Tidak ada yang rusak, cukup baca kalimat intinya lalu ketik dir untuk melihat folder yang tersedia.',
             breakdowns: [
               {
                 command: 'cd folder-khayalan',
-                meaning: 'Memicu error PathNotFound yang aman agar kamu terbiasa membaca teks merah tanpa panik.',
+                meaning: 'Memicu error PathNotFound untuk latihan membaca pesan merah di terminal.',
               },
               {
                 command: 'dir',
@@ -252,7 +252,7 @@ dir`,
   1: {
     title: 'Investigasi 1 Situs Nyata di DevTools & Catat 5 Request Pertama',
     subtitle:
-      'Proyek mini Fase 01: membuktikan sendiri teori Client–Server, URL, DNS, dan HTTP (200/404) langsung pada situs nyata menggunakan Browser DevTools (Elements, Console, Network), lalu mencatat minimal 5 request di dalam folder belajar-web/.',
+      'Proyek mini Fase 01: cek langsung pola Client-Server, URL, DNS, dan HTTP (200/404) pada situs nyata lewat DevTools (Elements, Console, Network), lalu catat minimal 5 request di belajar-web/.',
     projectFolderStatus:
       'Tahap 01 · Melanjutkan folder belajar-web/ dari Fase 00 (menambah file catatan investigasi DevTools)',
     folderTree: `belajar-web/
@@ -279,7 +279,7 @@ dir`,
             actionLabel: 'BUAT FILE BARU',
             instruction:
               'Buat file investigasi-devtools.txt di dalam folder belajar-web/catatan/ lewat VS Code, tempel templat berikut, lalu simpan dengan Ctrl + S.',
-            code: `Laporan Investigasi DevTools — Fase 01
+            code: `Laporan Investigasi DevTools - Fase 01
 ======================================
 URL target : https://developer.mozilla.org/id/
 Protokol   : https://
@@ -300,7 +300,7 @@ Status     : ___`,
         ],
         terminalBlocks: [
           {
-            label: 'Blok 1 (PowerShell) — Masuk ke belajar-web & Buka VS Code',
+            label: 'Blok 1 (PowerShell) - Masuk ke belajar-web & Buka VS Code',
             shellType: 'powershell',
             command: `cd belajar-web
 dir
@@ -364,7 +364,7 @@ code .`,
           'Membedakan respons 200 dan 404 secara langsung di DevTools serta terminal menanamkan pemahaman nyata bahwa HTTP bukan sesuatu yang abstrak.',
         terminalBlocks: [
           {
-            label: 'Blok 1 (Opsional PowerShell) — Lihat Header & Status 200 dari Terminal',
+            label: 'Blok 1 (Opsional PowerShell) - Lihat Header & Status 200 dari Terminal',
             shellType: 'powershell',
             command: `curl.exe -I https://example.com`,
             warningNote:
@@ -2225,271 +2225,187 @@ console.log(\`Urutan asli indeks 0 tetap: \${katalog[0].nama}\`);`,
     ],
   },
   // ============================================================================
-  // FASE 00 — INISIALISASI WORKSPACE LOKAL (POSTGRES :5432 + EXPRESS :4000 + VITE :3000)
+  // FASE 16 — MANAJEMEN PRODUK TOKOKARSA FULL-STACK (VITE :5173 ↔ EXPRESS :4000 ↔ PG :5432)
   // ============================================================================
   16: {
-    title: 'Rakit Proyek tokokarsa-pos dari Folder Kosong & Sambungkan 3 Proses Lokal',
+    title: 'Proyek Mini: Manajemen Produk TokoKarsa Full-Stack (React + Express + PostgreSQL + Swagger)',
     subtitle:
-      'Ikuti langkah demi langkah dari nol di laptop Anda (VS Code / IntelliJ + PowerShell). Setiap file dan setiap kotak terminal sudah dipisah rapi—tidak ada langkah yang disembunyikan.',
+      'Menyambungkan seluruh lapisan menjadi satu aplikasi full-stack nyata di folder `belajar-web/tokokarsa-fullstack/`: `server/` (Express 4 berlapis, `pg.Pool`, `.env` fail-fast, CORS whitelist, `/api/v1/products`, OpenAPI 3.1 + Swagger UI `/api/docs`) dan `client/` (Vite `:5173`, React + TS + Tailwind v4, proxy `/api`, CRUD produk 4 kondisi UI, `useSearchParams`, `AbortController`) ke database PostgreSQL `tokokarsa_dev` dari F14–F15.',
     projectFolderStatus:
-      'Tahap 00 · Inisialisasi Workspace Lokal (Vite :3000 ↔ Express :4000 ↔ PostgreSQL :5432)',
-    folderTree: `tokokarsa-pos/
-├── .gitignore
-├── docker-compose.yml        # (Opsional jika memilih Jalur B Docker)
-├── server/                   # Backend Node.js + Express (:4000)
-│   ├── .env                  # DATABASE_URL & rahasia server lokal
-│   ├── package.json          # Skrip dev, db:migrate, db:seed, typecheck
-│   ├── tsconfig.json         # Aturan ketat TypeScript backend
+      'Tahap 16 · Folder `belajar-web/tokokarsa-fullstack/` (3 proses: Vite :5173 ↔ Express :4000 ↔ PostgreSQL :5432)',
+    folderTree: `belajar-web/tokokarsa-fullstack/
+├── .gitignore                        # Abaikan node_modules/, dist/, .env
+├── server/                           # Backend Express 4 + pg (:4000)
+│   ├── .env.example                  # Template aman untuk Git
+│   ├── .env                          # Rahasia lokal (UTF-8, di-.gitignore)
+│   ├── package.json                  # Versi terkunci (express 4.21.2, pg 8.13.3, dll)
+│   ├── tsconfig.json                 # strict: true
 │   └── src/
-│       ├── db.ts             # Kolam koneksi PostgreSQL (pg.Pool)
-│       └── index.ts          # Server Express + CORS + GET /api/health
-└── client/                   # Frontend React + Vite + TypeScript (:3000)
-    ├── package.json
-    ├── vite.config.ts        # Port 3000 + Dev Proxy /api -> localhost:4000
+│       ├── config/env.ts             # Validasi .env fail-fast
+│       ├── db.ts                     # pg.Pool + shutdownDatabase()
+│       ├── utils/errors.ts           # AppError, asyncHandler, errorHandler (4 argumen)
+│       ├── docs/openapi.ts           # Spesifikasi OpenAPI 3.1 nyata
+│       ├── repositories/products.repo.ts
+│       ├── services/products.service.ts
+│       ├── controllers/products.controller.ts
+│       ├── routes/products.routes.ts
+│       └── index.ts                  # Express + CORS + /api/v1 + /api/docs
+└── client/                           # Frontend Vite + React + TS + Tailwind v4 (:5173)
+    ├── .env.example                  # Contoh variabel publik VITE_*
+    ├── package.json                  # Versi terkunci (vite 6.2.0, react 19.0.0, dll)
+    ├── tsconfig.json
+    ├── vite.config.ts                # Port 5173 + proxy /api -> http://localhost:4000
+    ├── index.html
     └── src/
-        └── App.tsx           # Layar cek koneksi 3-proses pertama`,
+        ├── vite-env.d.ts             # Deklarasi tipe Vite untuk impor .css
+        ├── index.css                 # @import "tailwindcss";
+        ├── main.tsx                  # BrowserRouter
+        ├── api/productsApi.ts        # Helper fetch bertipe + res.ok + AbortSignal
+        └── App.tsx                   # CRUD + 4 kondisi UI + useSearchParams + AbortController`,
+    architectureOverview: {
+      whatWeBuild:
+        'Aplikasi Manajemen Produk TokoKarsa end-to-end: UI React (`client/`) berbicara ke API Express 4 berlapis (`server/`) yang menyimpan dan membaca data permanen di PostgreSQL 16 (`tokokarsa_dev`) lengkap dengan dokumentasi interaktif OpenAPI 3.1 di `/api/docs`.',
+      whyItMatters:
+        'Inilah momen penting ketika seluruh fondasi Blok A–D (HTML/CSS/JS, TypeScript, React, Express, PostgreSQL) menyatu menjadi satu web full-stack utuh yang berjalan nyata di laptopmu.',
+      flowSummary:
+        'React (:5173) ──[Vite proxy /api · useSearchParams · AbortController]──▶ Express 4 Lapis + /api/v1 + /api/docs (:4000) ──[pg.Pool $1 / Number()]──▶ PostgreSQL 16 (:5432)',
+      components: [
+        {
+          component: 'server/src/config/env.ts + db.ts',
+          purpose: 'Fail-fast `DATABASE_URL` & `ALLOWED_ORIGIN`, kolam `pg.Pool`, dan *graceful shutdown* `pool.end()`.',
+        },
+        {
+          component: '4 Lapis Backend + OpenAPI /api/docs',
+          purpose: 'Route → Controller → Service → Repository untuk `/api/v1/products`, plus Swagger UI interaktif.',
+        },
+        {
+          component: 'client/ (Vite Proxy + React CRUD)',
+          purpose: '4 kondisi UI (`loading`/`error`/`empty`/`ready`), CRUD soft-delete anti double-submit, `useSearchParams`, dan `AbortController`.',
+        },
+      ],
+    },
     prerequisites: [
-      'Node.js v20 atau v22+ sudah terpasang (cek di terminal dengan `node -v`)',
-      'Git untuk Windows terpasang (cek dengan `git --version`)',
-      'Editor kode VS Code (buka terminal dengan `Ctrl + \\``) atau IntelliJ / WebStorm (`Alt + F12`)',
+      'Node.js v20 atau v22+ terpasang (`node -v`)',
+      'PostgreSQL 16 berjalan di `localhost:5432` dengan user `tokokarsa` dan database `tokokarsa_dev` berisi tabel `categories` & `products` (`KPI-01`, `TEH-01`, `ROT-01`, `SUS-01`) hasil F14–F15',
+      'VS Code terpasang untuk membuat seluruh file konfigurasi (`.env`, `.env.example`, `.gitignore`) dalam UTF-8 murni',
     ],
     steps: [
       {
         id: 'f16-lab-1',
-        title:
-          'Buat Folder Induk, Cabang Git "main" & Siapkan Gudang PostgreSQL 16 (User tokokarsa + DB tokokarsa_dev)',
-        goal: 'Membuat folder induk proyek dengan cabang Git bernama "main", menyalakan mesin PostgreSQL 16 di port 5432, serta membuat akun khusus aplikasi (tokokarsa) dan ruang database (tokokarsa_dev).',
+        title: 'Siapkan Struktur Folder, .env Fail-Fast, pg.Pool & Error Handler',
+        goal: 'Membuat folder `belajar-web/tokokarsa-fullstack/`, memasang paket terkunci di `server/`, serta menyiapkan `.gitignore`, `.env.example`, `.env`, `config/env.ts`, `db.ts`, dan `utils/errors.ts`.',
         whyArchitecturally:
-          'Paket "pg" di Node.js nanti hanyalah kabel telepon (driver), bukan mesin gudangnya. Selain itu, prinsip keamanan Least Privilege mewajibkan aplikasi memakai akun khusus "tokokarsa" (bukan akun superuser "postgres") dan mengunci cabang Git ke nama "main" sejak awal agar sinkron dengan GitHub & CI/CD di Fase 08.',
+          'Fondasi `.env` fail-fast, `pg.Pool`, dan error handler 4-argumen memastikan server langsung menangkap salah konfigurasi pada detik ke-0 dan tidak pernah membocorkan detail error PostgreSQL `500` ke browser.',
         terminalBlocks: [
           {
-            label: 'Blok 1 (PowerShell) — Buat Folder Proyek & Aktifkan Git Cabang "main"',
+            label: 'Blok 1 (PowerShell 5.1) — Buat Folder Proyek Full-Stack (1 Perintah per Baris)',
             shellType: 'powershell',
-            command: `mkdir tokokarsa-pos
-cd tokokarsa-pos
-git init -b main
-git branch -M main`,
+            command: `mkdir belajar-web\\tokokarsa-fullstack
+cd belajar-web\\tokokarsa-fullstack
+mkdir server
+mkdir server\\src
+mkdir server\\src\\config
+mkdir server\\src\\utils
+mkdir server\\src\\docs
+mkdir server\\src\\repositories
+mkdir server\\src\\services
+mkdir server\\src\\controllers
+mkdir server\\src\\routes
+mkdir client
+mkdir client\\src
+mkdir client\\src\\api`,
+            warningNote:
+              'Jangan gunakan `&&` di PowerShell 5.1. Buat file `.gitignore`, `server/.env.example`, dan `server/.env` lewat panel kiri VS Code (UTF-8), JANGAN memakai `echo ... >`!',
             breakdowns: [
               {
-                command: 'mkdir tokokarsa-pos  →  cd tokokarsa-pos',
-                meaning:
-                  'Membuat folder induk baru bernama tokokarsa-pos lalu masuk ke dalamnya.',
+                command: 'mkdir belajar-web\\tokokarsa-fullstack',
+                meaning: 'Membuat folder induk proyek full-stack pertama TokoKarsa.',
               },
               {
-                command: 'git init -b main  →  git branch -M main',
-                meaning:
-                  'Mengaktifkan pencatat sejarah kode (.git) dan memastikan nama cabang utamanya "main" (bukan "master").',
+                command: 'mkdir server\\src\\repositories ...',
+                meaning: 'Menyiapkan struktur 4 lapisan backend (routes, controllers, services, repositories).',
               },
             ],
           },
           {
-            label:
-              'Blok 2 (PowerShell) — Pasang PostgreSQL 16 Windows & Pastikan Port 5432 Menyala',
+            label: 'Blok 2 (PowerShell 5.1) — Pasang Paket Server SETELAH Menyimpan File di Bawah',
             shellType: 'powershell',
-            command: `winget install -e --id PostgreSQL.PostgreSQL.16
-Get-Service *postgres*
-Test-NetConnection -ComputerName localhost -Port 5432`,
-            warningNote:
-              'Jika Anda sudah pernah menginstal PostgreSQL 16 sebelumnya, lewati baris winget install dan cukup jalankan 2 baris pengecekan di bawahnya.',
+            command: `cd server
+npm.cmd install`,
             breakdowns: [
               {
-                command: 'winget install -e --id PostgreSQL.PostgreSQL.16',
-                meaning:
-                  'Memasang mesin resmi PostgreSQL 16 asli Windows yang ringan di RAM tanpa perlu Docker Desktop.',
-              },
-              {
-                command: 'Get-Service *postgres*  &  Test-NetConnection ... -Port 5432',
-                meaning:
-                  'Memastikan servis postgresql-x64-16 berstatus Running dan TcpTestSucceeded bernilai True.',
-              },
-            ],
-          },
-          {
-            label: 'Blok 3 (PowerShell) — Masuk ke Ruang Kendali Admin PostgreSQL (psql.exe)',
-            shellType: 'powershell',
-            command: `& "C:\\Program Files\\PostgreSQL\\16\\bin\\psql.exe" -U postgres -h localhost -p 5432`,
-            warningNote:
-              'Saat diminta "Password for user postgres:", ketik password yang Anda masukkan saat setup PostgreSQL lalu tekan Enter. Layar memang sengaja TIDAK menampilkan huruf atau bintang saat mengetik password! Jika winget selesai diam-diam dan Anda tidak tahu password postgres: (1) coba password kosong / "postgres", atau (2) buka Notepad sebagai Administrator untuk mengedit C:\\Program Files\\PostgreSQL\\16\\data\\pg_hba.conf, ubah sementara kolom method baris 127.0.0.1/32 dan ::1 dari scram-sha-256 menjadi trust, jalankan Restart-Service postgresql-x64-16, masuk psql lalu jalankan ALTER USER postgres WITH PASSWORD \'postgres_lokal\'; — setelah selesai wajib kembalikan ke scram-sha-256 dan restart servis lagi! Tunggu kursor berubah menjadi postgres=# sebelum lanjut ke Blok 4.',
-          },
-          {
-            label:
-              'Blok 4 (Ketik di Dalam Prompt postgres=#) — Buat User "tokokarsa" & Database "tokokarsa_dev"',
-            shellType: 'psql-interactive',
-            command: `CREATE USER tokokarsa WITH PASSWORD 'rahasia_lokal';
-CREATE DATABASE tokokarsa_dev OWNER tokokarsa;
-\\q`,
-            warningNote:
-              'Jangan lupa titik koma (;) di akhir baris SQL! Perintah \\q di baris ketiga akan membawa Anda keluar kembali ke PowerShell biasa (PS C:\\...>).',
-            breakdowns: [
-              {
-                command: "CREATE USER tokokarsa WITH PASSWORD 'rahasia_lokal';",
-                meaning: 'Membuat akun terbatas khusus untuk backend aplikasi TokoKarsa.',
-              },
-              {
-                command: 'CREATE DATABASE tokokarsa_dev OWNER tokokarsa;',
-                meaning:
-                  'Membuat ruang database kosong bernama tokokarsa_dev yang dimiliki oleh akun tokokarsa.',
-              },
-              {
-                command: '\\q',
-                meaning: 'Keluar dari ruang interaktif psql kembali ke terminal PowerShell.',
-              },
-            ],
-          },
-          {
-            label: 'Blok 5 (PowerShell) — Uji Kalimat Kunci DATABASE_URL Langsung',
-            shellType: 'powershell',
-            command: `& "C:\\Program Files\\PostgreSQL\\16\\bin\\psql.exe" "postgresql://tokokarsa:rahasia_lokal@localhost:5432/tokokarsa_dev" -c "SELECT current_user, current_database();"`,
-            breakdowns: [
-              {
-                command: 'psql.exe "postgresql://..." -c "SELECT current_user, current_database();"',
-                meaning:
-                  'Menguji kalimat DATABASE_URL secara langsung, mencetak bukti user tokokarsa & database tokokarsa_dev, lalu otomatis kembali ke PowerShell.',
+                command: 'npm.cmd install',
+                meaning: 'Memasang Express 4.21.2, pg 8.13.3, cors 2.8.5, dotenv 16.4.7, swagger-ui-express 5.0.1, dan TypeScript sesuai versi terkunci.',
               },
             ],
           },
         ],
         alternativeTrack: {
-          primaryLabel: 'Jalur A: Windows Native via winget (Direkomendasikan · Hemat RAM)',
-          secondaryLabel: 'Jalur B: Docker Compose (Khusus Pengguna Docker Desktop)',
-          secondaryFileSnippets: [
-            {
-              filePath: 'tokokarsa-pos/docker-compose.yml',
-              language: 'yaml',
-              actionLabel: 'BUAT FILE BARU',
-              instruction:
-                'Simpan file ini di akar folder tokokarsa-pos/ hanya jika Anda memilih Jalur B (Docker Desktop).',
-              code: `services:
-  postgres:
-    image: postgres:16-alpine
-    container_name: tokokarsa-db
-    ports:
-      - "5432:5432"
-    environment:
-      POSTGRES_USER: tokokarsa
-      POSTGRES_PASSWORD: rahasia_lokal
-      POSTGRES_DB: tokokarsa_dev
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-
-volumes:
-  pgdata:`,
-            },
-          ],
+          primaryLabel: 'Windows (PowerShell 5.1)',
+          secondaryLabel: 'macOS / Linux (Terminal bash)',
           secondaryTerminalBlocks: [
             {
-              label: 'Blok 1 (PowerShell) — Buat Folder Proyek & Nyalakan Kontainer Postgres 16',
-              shellType: 'powershell',
-              command: `mkdir tokokarsa-pos
-cd tokokarsa-pos
-git init -b main
-git branch -M main
-docker compose up -d
-docker ps`,
+              label: 'Blok 1 (bash) — Buat Folder & Pasang Paket Server',
+              shellType: 'bash',
+              command: `mkdir -p belajar-web/tokokarsa-fullstack/server/src/{config,utils,docs,repositories,services,controllers,routes} belajar-web/tokokarsa-fullstack/client/src/api
+cd belajar-web/tokokarsa-fullstack/server`,
             },
             {
-              label: 'Blok 2 (PowerShell) — Verifikasi User & Database di Dalam Kontainer Docker',
-              shellType: 'powershell',
-              command: `docker exec -it tokokarsa-db psql -U tokokarsa -d tokokarsa_dev -c "SELECT current_user, current_database();"`,
-              breakdowns: [
-                {
-                  command: 'docker exec -it tokokarsa-db psql ...',
-                  meaning:
-                    'Menjalankan psql langsung di dalam kontainer tokokarsa-db untuk membuktikan user tokokarsa & database tokokarsa_dev aktif (tanpa perlu install psql.exe di Windows).',
-                },
-              ],
+              label: 'Blok 2 (bash) — Jalankan SETELAH Menyimpan File Config Server',
+              shellType: 'bash',
+              command: `npm install`,
             },
           ],
         },
-        practicalTips: [
-          'Jika muncul pesan "role tokokarsa already exists", artinya akun tersebut sudah pernah Anda buat sebelumnya—itu aman dan tidak perlu dibuat ulang.',
-        ],
-        verification:
-          'Blok 5 mencetak tabel kecil bertuliskan `current_user: tokokarsa` dan `current_database: tokokarsa_dev` tanpa pesan error autentikasi.',
-      },
-      {
-        id: 'f16-lab-2',
-        title:
-          'Pasang Pengaman .gitignore & Siapkan Fondasi Folder server/ (package.json, tsconfig.json, .env)',
-        goal: 'Membuat daftar larangan Git (.gitignore) di akar proyek, lalu menyiapkan folder backend server/ lengkap dengan skrip npm, aturan TypeScript, dan file konfigurasi rahasia .env.',
-        whyArchitecturally:
-          'Menyiapkan tsconfig.json dan skrip "dev" / "db:migrate" / "typecheck" sejak awal memastikan backend Express bisa dijalankan live-reload dengan tsx watch sekaligus lolos pemeriksaan tipe ketat npm run typecheck di setiap fase berikutnya.',
-        terminalBlocks: [
-          {
-            label:
-              'Blok 1 (PowerShell di dalam folder tokokarsa-pos) — Buat Folder server/',
-            shellType: 'powershell',
-            command: `mkdir server`,
-          },
-          {
-            label:
-              'Blok 2 (PowerShell) — Jalankan SETELAH Anda Menyimpan Keempat File di Bawah Ini!',
-            shellType: 'powershell',
-            command: `cd server
-npm install`,
-            warningNote:
-              'Simpan dulu file .gitignore, server/package.json, server/tsconfig.json, dan server/.env di editor kode Anda, BARU jalankan perintah cd server dan npm install ini agar semua paket terpasang rapi sesuai daftar resmi!',
-            breakdowns: [
-              {
-                command: 'cd server  →  npm install',
-                meaning:
-                  'Membaca daftar paket di server/package.json (Express 5, pg, cors, dotenv, TypeScript, tsx) lalu mengunduhnya ke server/node_modules/.',
-              },
-            ],
-          },
-        ],
         fileSnippets: [
           {
-            filePath: 'tokokarsa-pos/.gitignore',
+            filePath: 'belajar-web/tokokarsa-fullstack/.gitignore',
             language: 'gitignore',
             actionLabel: 'BUAT FILE BARU',
             instruction:
-              'Klik kanan folder induk tokokarsa-pos di panel kiri editor -> New File -> beri nama persis .gitignore (diawali titik).',
+              'Buat lewat panel kiri VS Code (UTF-8 murni). Pastikan `.env` tidak pernah ter-commit ke Git.',
             code: `node_modules/
 dist/
 .env
 *.local`,
           },
           {
-            filePath: 'tokokarsa-pos/server/package.json',
+            filePath: 'belajar-web/tokokarsa-fullstack/server/package.json',
             language: 'json',
-            actionLabel: 'TIMPA SELURUH ISI FILE',
-            instruction:
-              'Buat file baru (atau timpa seluruh isinya jika sudah ada dari npm init) di tokokarsa-pos/server/package.json.',
+            actionLabel: 'BUAT FILE BARU',
+            instruction: 'Simpan manifest backend dengan versi paket terkunci.',
             code: `{
-  "name": "tokokarsa-server",
+  "name": "tokokarsa-fullstack-server",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "db:migrate": "tsx src/migrate.ts",
-    "db:seed": "tsx src/seed.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "cors": "^2.8.5",
-    "dotenv": "^16.5.0",
-    "express": "^5.1.0",
-    "pg": "^8.16.0"
+    "cors": "2.8.5",
+    "dotenv": "16.4.7",
+    "express": "4.21.2",
+    "pg": "8.13.3",
+    "swagger-ui-express": "5.0.1"
   },
   "devDependencies": {
-    "@types/cors": "^2.8.18",
-    "@types/express": "^5.0.2",
-    "@types/node": "^22.15.0",
-    "@types/pg": "^8.15.2",
-    "esbuild": "^0.25.0",
-    "tsx": "^4.19.4",
-    "typescript": "^5.8.3"
+    "@types/cors": "2.8.17",
+    "@types/express": "4.17.21",
+    "@types/node": "22.13.10",
+    "@types/pg": "8.11.11",
+    "@types/swagger-ui-express": "4.1.7",
+    "tsx": "4.19.3",
+    "typescript": "5.8.2"
   }
 }`,
           },
           {
-            filePath: 'tokokarsa-pos/server/tsconfig.json',
+            filePath: 'belajar-web/tokokarsa-fullstack/server/tsconfig.json',
             language: 'json',
             actionLabel: 'BUAT FILE BARU',
-            instruction:
-              'Buat file konfigurasi kompiler TypeScript ini di dalam folder tokokarsa-pos/server/.',
+            instruction: 'Aturan TypeScript ketat untuk backend Express.',
             code: `{
   "compilerOptions": {
     "target": "ES2022",
@@ -2506,188 +2422,953 @@ dist/
 }`,
           },
           {
-            filePath: 'tokokarsa-pos/server/.env',
+            filePath: 'belajar-web/tokokarsa-fullstack/server/.env.example',
             language: 'ini',
             actionLabel: 'BUAT FILE BARU',
             instruction:
-              'PENTING: Buat file ini langsung dari panel kiri editor kode (klik kanan folder server -> New File -> ketik .env). JANGAN lewat Klik Kanan -> New Text Document di Windows Explorer agar namanya tidak berubah menjadi .env.txt!',
+              'Template aman yang boleh di-commit ke Git (berisi placeholder tanpa password asli). Buat lewat VS Code UTF-8.',
             code: `PORT=4000
-CLIENT_ORIGIN=http://localhost:3000
-DATABASE_URL=postgresql://tokokarsa:rahasia_lokal@localhost:5432/tokokarsa_dev
-WEBHOOK_SECRET=whsec_tokokarsa_lokal_2026`,
+ALLOWED_ORIGIN=http://localhost:5173
+DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/tokokarsa_dev`,
           },
-        ],
-        practicalTips: [
-          'Jika di Langkah sebelumnya Anda memakai password berbeda untuk user tokokarsa, sesuaikan kata rahasia_lokal pada baris DATABASE_URL di server/.env.',
-        ],
-        verification:
-          'Perintah `npm install` di dalam `tokokarsa-pos/server` selesai dengan `added ... packages` dan folder `server/node_modules` terbentuk.',
-      },
-      {
-        id: 'f16-lab-3',
-        title:
-          'Buat Modul Koneksi Database (src/db.ts) & Nyalakan Server Express Pertama (src/index.ts)',
-        goal: 'Membuat folder server/src/, memisahkan kolam koneksi PostgreSQL ke modul db.ts, lalu menyalakan server Express di port 4000 dengan endpoint pemeriksa kesehatan GET /api/health.',
-        whyArchitecturally:
-          'Memisahkan objek pool ke dalam server/src/db.ts membuat file rute dan layanan transaksi di fase-fase berikutnya bisa mengimpor koneksi database secara bersih tanpa impor melingkar (circular import).',
-        fileSnippets: [
           {
-            filePath: 'tokokarsa-pos/server/src/db.ts',
-            language: 'ts',
+            filePath: 'belajar-web/tokokarsa-fullstack/server/.env',
+            language: 'ini',
             actionLabel: 'BUAT FILE BARU',
             instruction:
-              'Buat subfolder bernama src di dalam server/, lalu buat file db.ts dengan isi lengkap berikut.',
+              'Salin template di atas ke `server/.env` lewat VS Code (UTF-8) lalu sesuaikan password user `tokokarsa` lokalmu. Jangan sampai menjadi `.env.txt`!',
+            code: `PORT=4000
+ALLOWED_ORIGIN=http://localhost:5173
+DATABASE_URL=postgresql://tokokarsa:rahasia_lokal@localhost:5432/tokokarsa_dev`,
+          },
+          {
+            filePath: 'belajar-web/tokokarsa-fullstack/server/src/config/env.ts',
+            language: 'ts',
+            actionLabel: 'BUAT FILE BARU',
+            instruction: 'Modul validasi .env fail-fast saat server startup.',
             code: `import 'dotenv/config';
-import { Pool } from 'pg';
 
-if (!process.env.DATABASE_URL) {
-  throw new Error('DATABASE_URL belum diatur di dalam file server/.env!');
+export interface ServerEnv {
+  port: number;
+  databaseUrl: string;
+  allowedOrigins: string[];
 }
 
-export const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-});`,
+function requireNonEmpty(name: string): string {
+  const value = (process.env[name] ?? '').trim();
+  if (value.length === 0) {
+    throw new Error('[BOOT_FATAL] Environment variable ' + name + ' wajib diisi di server/.env');
+  }
+  return value;
+}
+
+function loadServerEnv(): ServerEnv {
+  const portText = (process.env.PORT ?? '').trim() || '4000';
+  const port = Number(portText);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error('[BOOT_FATAL] PORT tidak valid: ' + portText);
+  }
+
+  const databaseUrl = requireNonEmpty('DATABASE_URL');
+  if (!databaseUrl.startsWith('postgresql://') && !databaseUrl.startsWith('postgres://')) {
+    throw new Error('[BOOT_FATAL] DATABASE_URL wajib diawali postgresql:// atau postgres://');
+  }
+
+  const allowedOrigins = requireNonEmpty('ALLOWED_ORIGIN')
+    .split(',')
+    .map((item) => item.trim())
+    .filter((item) => item.length > 0);
+  if (allowedOrigins.length === 0 || allowedOrigins.includes('*')) {
+    throw new Error('[BOOT_FATAL] ALLOWED_ORIGIN tidak boleh kosong atau wildcard *');
+  }
+
+  return { port, databaseUrl, allowedOrigins };
+}
+
+export const env: ServerEnv = loadServerEnv();`,
           },
           {
-            filePath: 'tokokarsa-pos/server/src/index.ts',
+            filePath: 'belajar-web/tokokarsa-fullstack/server/src/db.ts',
             language: 'ts',
             actionLabel: 'BUAT FILE BARU',
-            instruction:
-              'Buat titik masuk utama server Express di tokokarsa-pos/server/src/index.ts.',
-            code: `import 'dotenv/config';
-import cors from 'cors';
-import express from 'express';
-import { pool } from './db';
+            instruction: 'Kolam koneksi PostgreSQL tunggal dan fungsi shutdown rapi.',
+            code: `import { Pool } from 'pg';
+import { env } from './config/env';
+
+export const pool = new Pool({
+  connectionString: env.databaseUrl,
+  max: 10,
+  idleTimeoutMillis: 30000,
+});
+
+export async function shutdownDatabase(): Promise<void> {
+  await pool.end();
+}`,
+          },
+          {
+            filePath: 'belajar-web/tokokarsa-fullstack/server/src/utils/errors.ts',
+            language: 'ts',
+            actionLabel: 'BUAT FILE BARU',
+            instruction: 'AppError, wrapper asyncHandler Express 4, dan Centralized Error Handler 4-argumen.',
+            code: `import type { NextFunction, Request, RequestHandler, Response } from 'express';
+
+export class AppError extends Error {
+  readonly statusCode: number;
+  readonly code: string;
+  readonly details: string[];
+
+  constructor(statusCode: number, code: string, message: string, details: string[] = []) {
+    super(message);
+    this.statusCode = statusCode;
+    this.code = code;
+    this.details = details;
+  }
+}
+
+type AsyncRouteFn = (req: Request, res: Response, next: NextFunction) => Promise<void>;
+
+export function asyncHandler(fn: AsyncRouteFn): RequestHandler {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    Promise.resolve()
+      .then(() => fn(req, res, next))
+      .catch(next);
+  };
+}
+
+export function errorHandler(
+  err: unknown,
+  _req: Request,
+  res: Response,
+  _next: NextFunction
+): void {
+  if (err instanceof AppError) {
+    res.status(err.statusCode).json({
+      error: {
+        code: err.code,
+        message: err.message,
+        ...(err.details.length > 0 ? { details: err.details } : {}),
+      },
+    });
+    return;
+  }
+
+  if (typeof err === 'object' && err !== null && 'code' in err && typeof err.code === 'string') {
+    if (err.code === '23505') {
+      res.status(409).json({
+        error: { code: 'DUPLICATE_RESOURCE', message: 'SKU produk sudah terdaftar.' },
+      });
+      return;
+    }
+    if (err.code === '23503') {
+      res.status(400).json({
+        error: { code: 'INVALID_REFERENCE', message: 'Kategori produk tidak ditemukan.' },
+      });
+      return;
+    }
+  }
+
+  console.error(
+    JSON.stringify({
+      ts: new Date().toISOString(),
+      level: 'ERROR',
+      event: 'unhandled_error',
+      detail: err instanceof Error ? err.message : 'Unknown error',
+    })
+  );
+  res.status(500).json({
+    error: { code: 'INTERNAL_ERROR', message: 'Terjadi gangguan pada server.' },
+  });
+}`,
+          },
+        ],
+        verification:
+          'Folder `server/node_modules/` terbentuk tanpa error dan seluruh file konfigurasi (`.gitignore`, `.env.example`, `.env`, `env.ts`, `db.ts`, `errors.ts`) tersimpan rapi sebagai UTF-8.',
+      },
+      {
+        id: 'f16-lab-2',
+        title: 'Bangun Backend Berlapis 4 Lapis, OpenAPI 3.1 (/api/docs) & /api/v1/products',
+        goal: 'Membuat Repository, Service, Controller, Route, dokumen OpenAPI 3.1 interaktif di `/api/docs`, lalu menjalankan dan menguji server Express di port `4000`.',
+        whyArchitecturally:
+          'Seluruh SQL `$1/$2`, konversi `BIGINT -> Number(...)`, filter `deleted_at IS NULL`, `ILIKE`, whitelist `ORDER BY`, dan `LIMIT/OFFSET` terpusat di Repository, sementara Swagger UI `/api/docs` membuat API langsung bisa diuji dari browser.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/tokokarsa-fullstack/server/src/repositories/products.repo.ts',
+            language: 'ts',
+            actionLabel: 'BUAT FILE BARU',
+            instruction: 'Satu-satunya lapisan yang memegang pg.Pool dan SQL PostgreSQL.',
+            code: `import type { Pool } from 'pg';
+
+export interface ProductDbRow {
+  id: string;
+  sku: string;
+  name: string;
+  price: string;
+  stock: number;
+  category_id: string;
+}
+
+export interface Product {
+  id: number;
+  sku: string;
+  name: string;
+  price: number;
+  stock: number;
+  categoryId: number;
+}
+
+export interface CategoryOption {
+  id: number;
+  name: string;
+}
+
+export interface ProductListFilter {
+  q?: string;
+  categoryId?: number;
+  sort?: string;
+  order?: string;
+  page: number;
+  limit: number;
+}
+
+export interface ProductListResult {
+  items: Product[];
+  total: number;
+}
+
+export interface CreateProductData {
+  sku: string;
+  name: string;
+  price: number;
+  stock: number;
+  categoryId: number;
+}
+
+export interface UpdateProductData {
+  name?: string;
+  price?: number;
+  stock?: number;
+  categoryId?: number;
+}
+
+const SORT_WHITELIST: Record<string, string> = {
+  sku: 'sku',
+  name: 'name',
+  price: 'price',
+  stock: 'stock',
+};
+
+function mapProductRow(row: ProductDbRow): Product {
+  return {
+    id: Number(row.id),
+    sku: row.sku,
+    name: row.name,
+    price: Number(row.price),
+    stock: row.stock,
+    categoryId: Number(row.category_id),
+  };
+}
+
+export class ProductRepository {
+  private readonly pool: Pool;
+
+  constructor(pool: Pool) {
+    this.pool = pool;
+  }
+
+  async listCategories(): Promise<CategoryOption[]> {
+    const res = await this.pool.query<{ id: string; name: string }>(
+      'SELECT id, name FROM categories ORDER BY id ASC'
+    );
+    return res.rows.map((row) => ({ id: Number(row.id), name: row.name }));
+  }
+
+  async listActive(filter: ProductListFilter): Promise<ProductListResult> {
+    const conditions: string[] = ['deleted_at IS NULL'];
+    const values: Array<string | number> = [];
+
+    const cleanQ = (filter.q ?? '').trim();
+    if (cleanQ.length > 0) {
+      values.push('%' + cleanQ + '%');
+      const idx = values.length;
+      conditions.push('(name ILIKE $' + idx + ' OR sku ILIKE $' + idx + ')');
+    }
+
+    if (typeof filter.categoryId === 'number' && filter.categoryId > 0) {
+      values.push(filter.categoryId);
+      const idx = values.length;
+      conditions.push('category_id = $' + idx);
+    }
+
+    const whereClause = 'WHERE ' + conditions.join(' AND ');
+    const sortCol = SORT_WHITELIST[filter.sort ?? ''] ?? 'sku';
+    const sortDir = filter.order === 'desc' ? 'DESC' : 'ASC';
+    const offset = (filter.page - 1) * filter.limit;
+
+    const countRes = await this.pool.query<{ total: string }>(
+      'SELECT COUNT(*) AS total FROM products ' + whereClause,
+      values
+    );
+
+    const limitIdx = values.length + 1;
+    const offsetIdx = values.length + 2;
+    const dataRes = await this.pool.query<ProductDbRow>(
+      'SELECT id, sku, name, price, stock, category_id FROM products ' +
+        whereClause +
+        ' ORDER BY ' +
+        sortCol +
+        ' ' +
+        sortDir +
+        ' LIMIT $' +
+        limitIdx +
+        ' OFFSET $' +
+        offsetIdx,
+      [...values, filter.limit, offset]
+    );
+
+    return {
+      items: dataRes.rows.map(mapProductRow),
+      total: Number(countRes.rows[0]?.total ?? '0'),
+    };
+  }
+
+  async findActiveBySku(sku: string): Promise<Product | null> {
+    const res = await this.pool.query<ProductDbRow>(
+      'SELECT id, sku, name, price, stock, category_id FROM products WHERE sku = $1 AND deleted_at IS NULL',
+      [sku]
+    );
+    return res.rows[0] ? mapProductRow(res.rows[0]) : null;
+  }
+
+  async create(input: CreateProductData): Promise<Product> {
+    const res = await this.pool.query<ProductDbRow>(
+      'INSERT INTO products (sku, name, price, stock, category_id) VALUES ($1, $2, $3, $4, $5) RETURNING id, sku, name, price, stock, category_id',
+      [input.sku, input.name, input.price, input.stock, input.categoryId]
+    );
+    return mapProductRow(res.rows[0]);
+  }
+
+  async updateBySku(sku: string, input: UpdateProductData): Promise<Product | null> {
+    const sets: string[] = [];
+    const values: Array<string | number> = [];
+
+    if (input.name !== undefined) {
+      values.push(input.name);
+      sets.push('name = $' + values.length);
+    }
+    if (input.price !== undefined) {
+      values.push(input.price);
+      sets.push('price = $' + values.length);
+    }
+    if (input.stock !== undefined) {
+      values.push(input.stock);
+      sets.push('stock = $' + values.length);
+    }
+    if (input.categoryId !== undefined) {
+      values.push(input.categoryId);
+      sets.push('category_id = $' + values.length);
+    }
+
+    if (sets.length === 0) {
+      return this.findActiveBySku(sku);
+    }
+
+    values.push(sku);
+    const skuIdx = values.length;
+    const res = await this.pool.query<ProductDbRow>(
+      'UPDATE products SET ' +
+        sets.join(', ') +
+        ' WHERE sku = $' +
+        skuIdx +
+        ' AND deleted_at IS NULL RETURNING id, sku, name, price, stock, category_id',
+      values
+    );
+    return res.rows[0] ? mapProductRow(res.rows[0]) : null;
+  }
+
+  async softDeleteBySku(sku: string): Promise<Product | null> {
+    const res = await this.pool.query<ProductDbRow>(
+      'UPDATE products SET deleted_at = NOW() WHERE sku = $1 AND deleted_at IS NULL RETURNING id, sku, name, price, stock, category_id',
+      [sku]
+    );
+    return res.rows[0] ? mapProductRow(res.rows[0]) : null;
+  }
+}`,
+          },
+          {
+            filePath: 'belajar-web/tokokarsa-fullstack/server/src/services/products.service.ts',
+            language: 'ts',
+            actionLabel: 'BUAT FILE BARU',
+            instruction: 'Aturan bisnis produk murni tanpa Express dan tanpa SQL.',
+            code: `import type {
+  CategoryOption,
+  CreateProductData,
+  Product,
+  ProductListFilter,
+  ProductRepository,
+  UpdateProductData,
+} from '../repositories/products.repo';
+import { AppError } from '../utils/errors';
+
+export interface PaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasPrev: boolean;
+  hasNext: boolean;
+}
+
+export interface ProductPageResponse {
+  data: Product[];
+  meta: PaginationMeta;
+}
+
+export class ProductService {
+  private readonly repo: ProductRepository;
+
+  constructor(repo: ProductRepository) {
+    this.repo = repo;
+  }
+
+  async listCategories(): Promise<CategoryOption[]> {
+    return this.repo.listCategories();
+  }
+
+  async listProducts(filter: ProductListFilter): Promise<ProductPageResponse> {
+    const safePage = Math.max(1, Math.trunc(filter.page || 1));
+    const safeLimit = Math.min(50, Math.max(1, Math.trunc(filter.limit || 10)));
+    const { items, total } = await this.repo.listActive({
+      ...filter,
+      page: safePage,
+      limit: safeLimit,
+    });
+    const totalPages = Math.max(1, Math.ceil(total / safeLimit));
+    return {
+      data: items,
+      meta: {
+        page: safePage,
+        limit: safeLimit,
+        total,
+        totalPages,
+        hasPrev: safePage > 1,
+        hasNext: safePage < totalPages,
+      },
+    };
+  }
+
+  async createProduct(input: CreateProductData): Promise<Product> {
+    return this.repo.create({
+      ...input,
+      sku: input.sku.trim().toUpperCase(),
+      name: input.name.trim(),
+    });
+  }
+
+  async updateProduct(rawSku: string, input: UpdateProductData): Promise<Product> {
+    const sku = rawSku.trim().toUpperCase();
+    const updated = await this.repo.updateBySku(sku, input);
+    if (!updated) {
+      throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Produk aktif ' + sku + ' tidak ditemukan.');
+    }
+    return updated;
+  }
+
+  async archiveProduct(rawSku: string): Promise<Product> {
+    const sku = rawSku.trim().toUpperCase();
+    const archived = await this.repo.softDeleteBySku(sku);
+    if (!archived) {
+      throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Produk aktif ' + sku + ' tidak ditemukan.');
+    }
+    return archived;
+  }
+}`,
+          },
+          {
+            filePath: 'belajar-web/tokokarsa-fullstack/server/src/controllers/products.controller.ts',
+            language: 'ts',
+            actionLabel: 'BUAT FILE BARU',
+            instruction: 'Penerjemah HTTP dengan validasi manual bertipe (tanpa library tambahan).',
+            code: `import type { Request, Response } from 'express';
+import type { CreateProductData, UpdateProductData } from '../repositories/products.repo';
+import type { ProductService } from '../services/products.service';
+import { AppError } from '../utils/errors';
+
+function validateCreateBody(raw: unknown): CreateProductData {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Body JSON wajib berupa objek.');
+  }
+  const rec = raw as Record<string, unknown>;
+  const details: string[] = [];
+
+  const sku = typeof rec.sku === 'string' ? rec.sku.trim().toUpperCase() : '';
+  if (sku.length < 3) details.push('sku minimal 3 karakter');
+
+  const name = typeof rec.name === 'string' ? rec.name.trim() : '';
+  if (name.length < 3) details.push('name minimal 3 karakter');
+
+  const price = rec.price;
+  if (typeof price !== 'number' || !Number.isInteger(price) || price <= 0) {
+    details.push('price wajib bilangan bulat > 0');
+  }
+
+  const stock = rec.stock;
+  if (typeof stock !== 'number' || !Number.isInteger(stock) || stock < 0) {
+    details.push('stock wajib bilangan bulat >= 0');
+  }
+
+  const categoryId = rec.categoryId;
+  if (typeof categoryId !== 'number' || !Number.isInteger(categoryId) || categoryId <= 0) {
+    details.push('categoryId wajib bilangan bulat > 0');
+  }
+
+  if (details.length > 0) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Data produk tidak valid.', details);
+  }
+
+  return {
+    sku,
+    name,
+    price: price as number,
+    stock: stock as number,
+    categoryId: categoryId as number,
+  };
+}
+
+function validateUpdateBody(raw: unknown): UpdateProductData {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Body JSON wajib berupa objek.');
+  }
+  const rec = raw as Record<string, unknown>;
+  const out: UpdateProductData = {};
+  const details: string[] = [];
+
+  if (rec.name !== undefined) {
+    if (typeof rec.name !== 'string' || rec.name.trim().length < 3) {
+      details.push('name minimal 3 karakter');
+    } else {
+      out.name = rec.name.trim();
+    }
+  }
+  if (rec.price !== undefined) {
+    if (typeof rec.price !== 'number' || !Number.isInteger(rec.price) || rec.price <= 0) {
+      details.push('price wajib bilangan bulat > 0');
+    } else {
+      out.price = rec.price;
+    }
+  }
+  if (rec.stock !== undefined) {
+    if (typeof rec.stock !== 'number' || !Number.isInteger(rec.stock) || rec.stock < 0) {
+      details.push('stock wajib bilangan bulat >= 0');
+    } else {
+      out.stock = rec.stock;
+    }
+  }
+  if (rec.categoryId !== undefined) {
+    if (typeof rec.categoryId !== 'number' || !Number.isInteger(rec.categoryId) || rec.categoryId <= 0) {
+      details.push('categoryId wajib bilangan bulat > 0');
+    } else {
+      out.categoryId = rec.categoryId;
+    }
+  }
+
+  if (details.length > 0) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Data perubahan tidak valid.', details);
+  }
+  return out;
+}
+
+export class ProductController {
+  private readonly service: ProductService;
+
+  constructor(service: ProductService) {
+    this.service = service;
+  }
+
+  async listCategories(_req: Request, res: Response): Promise<void> {
+    const categories = await this.service.listCategories();
+    res.status(200).json({ data: categories });
+  }
+
+  async listProducts(req: Request, res: Response): Promise<void> {
+    const q = typeof req.query.q === 'string' ? req.query.q : undefined;
+    const rawCat = typeof req.query.categoryId === 'string' ? Number(req.query.categoryId) : NaN;
+    const categoryId = Number.isInteger(rawCat) && rawCat > 0 ? rawCat : undefined;
+    const sort = typeof req.query.sort === 'string' ? req.query.sort : undefined;
+    const order = typeof req.query.order === 'string' ? req.query.order : undefined;
+    const page = Number(req.query.page ?? 1) || 1;
+    const limit = Number(req.query.limit ?? 10) || 10;
+
+    const result = await this.service.listProducts({
+      q,
+      categoryId,
+      sort,
+      order,
+      page,
+      limit,
+    });
+    res.status(200).json(result);
+  }
+
+  async createProduct(req: Request, res: Response): Promise<void> {
+    const input = validateCreateBody(req.body);
+    const created = await this.service.createProduct(input);
+    res.status(201).json({ data: created });
+  }
+
+  async updateProduct(req: Request, res: Response): Promise<void> {
+    const input = validateUpdateBody(req.body);
+    const updated = await this.service.updateProduct(String(req.params.sku ?? ''), input);
+    res.status(200).json({ data: updated });
+  }
+
+  async archiveProduct(req: Request, res: Response): Promise<void> {
+    const archived = await this.service.archiveProduct(String(req.params.sku ?? ''));
+    res.status(200).json({ data: archived });
+  }
+}`,
+          },
+          {
+            filePath: 'belajar-web/tokokarsa-fullstack/server/src/routes/products.routes.ts',
+            language: 'ts',
+            actionLabel: 'BUAT FILE BARU',
+            instruction: 'Router Express berversi untuk produk & kategori.',
+            code: `import { Router } from 'express';
+import type { ProductController } from '../controllers/products.controller';
+import { asyncHandler } from '../utils/errors';
+
+export function createProductRouter(controller: ProductController): Router {
+  const router = Router();
+  router.get('/categories', asyncHandler((req, res) => controller.listCategories(req, res)));
+  router.get('/products', asyncHandler((req, res) => controller.listProducts(req, res)));
+  router.post('/products', asyncHandler((req, res) => controller.createProduct(req, res)));
+  router.patch('/products/:sku', asyncHandler((req, res) => controller.updateProduct(req, res)));
+  router.delete('/products/:sku', asyncHandler((req, res) => controller.archiveProduct(req, res)));
+  return router;
+}`,
+          },
+          {
+            filePath: 'belajar-web/tokokarsa-fullstack/server/src/docs/openapi.ts',
+            language: 'ts',
+            actionLabel: 'BUAT FILE BARU',
+            instruction: 'Dokumen kontrak OpenAPI 3.1 nyata untuk Swagger UI /api/docs.',
+            code: `export const openApiSpec = {
+  openapi: '3.1.0',
+  info: {
+    title: 'TokoKarsa Products API',
+    version: '1.0.0',
+    description: 'Kontrak REST API manajemen produk TokoKarsa berversi /api/v1.',
+  },
+  servers: [{ url: 'http://localhost:4000', description: 'Server Express Lokal' }],
+  paths: {
+    '/api/v1/health': {
+      get: {
+        summary: 'Cek kesehatan API dan koneksi PostgreSQL',
+        responses: {
+          '200': { description: 'Server dan database terhubung' },
+          '503': { description: 'Database tidak dapat dihubungi' },
+        },
+      },
+    },
+    '/api/v1/categories': {
+      get: {
+        summary: 'Daftar kategori produk TokoKarsa',
+        responses: { '200': { description: 'Daftar kategori' } },
+      },
+    },
+    '/api/v1/products': {
+      get: {
+        summary: 'Daftar produk aktif (pagination, filter, search & sort)',
+        parameters: [
+          { name: 'q', in: 'query', schema: { type: 'string' }, description: 'Cari nama atau SKU' },
+          { name: 'categoryId', in: 'query', schema: { type: 'integer' } },
+          { name: 'sort', in: 'query', schema: { type: 'string', enum: ['sku', 'name', 'price', 'stock'] } },
+          { name: 'order', in: 'query', schema: { type: 'string', enum: ['asc', 'desc'] } },
+          { name: 'page', in: 'query', schema: { type: 'integer', default: 1 } },
+          { name: 'limit', in: 'query', schema: { type: 'integer', default: 5, maximum: 50 } },
+        ],
+        responses: { '200': { description: 'Daftar produk beserta meta pagination' } },
+      },
+      post: {
+        summary: 'Tambah produk baru',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: { $ref: '#/components/schemas/CreateProductInput' },
+            },
+          },
+        },
+        responses: {
+          '201': { description: 'Produk berhasil dibuat' },
+          '400': { description: 'Validasi gagal' },
+          '409': { description: 'SKU duplikat' },
+        },
+      },
+    },
+    '/api/v1/products/{sku}': {
+      patch: {
+        summary: 'Edit data produk aktif berdasarkan SKU',
+        parameters: [{ name: 'sku', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: {
+          '200': { description: 'Produk diperbarui' },
+          '404': { description: 'Produk aktif tidak ditemukan' },
+        },
+      },
+      delete: {
+        summary: 'Soft-delete (arsipkan) produk aktif berdasarkan SKU',
+        parameters: [{ name: 'sku', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: {
+          '200': { description: 'Produk diarsipkan (deleted_at terisi)' },
+          '404': { description: 'Produk aktif tidak ditemukan' },
+        },
+      },
+    },
+  },
+  components: {
+    schemas: {
+      Product: {
+        type: 'object',
+        required: ['id', 'sku', 'name', 'price', 'stock', 'categoryId'],
+        properties: {
+          id: { type: 'integer', example: 1 },
+          sku: { type: 'string', example: 'KPI-01' },
+          name: { type: 'string', example: 'Kopi Arabika 250g' },
+          price: { type: 'integer', example: 45000 },
+          stock: { type: 'integer', example: 12 },
+          categoryId: { type: 'integer', example: 1 },
+        },
+      },
+      CreateProductInput: {
+        type: 'object',
+        required: ['sku', 'name', 'price', 'stock', 'categoryId'],
+        properties: {
+          sku: { type: 'string', example: 'GUL-01' },
+          name: { type: 'string', example: 'Gula Aren 500g' },
+          price: { type: 'integer', example: 25000 },
+          stock: { type: 'integer', example: 10 },
+          categoryId: { type: 'integer', example: 1 },
+        },
+      },
+      ErrorResponse: {
+        type: 'object',
+        required: ['error'],
+        properties: {
+          error: {
+            type: 'object',
+            required: ['code', 'message'],
+            properties: {
+              code: { type: 'string', example: 'VALIDATION_ERROR' },
+              message: { type: 'string', example: 'Data produk tidak valid.' },
+            },
+          },
+        },
+      },
+    },
+  },
+};`,
+          },
+          {
+            filePath: 'belajar-web/tokokarsa-fullstack/server/src/index.ts',
+            language: 'ts',
+            actionLabel: 'BUAT FILE BARU',
+            instruction: 'Titik masuk server Express: CORS whitelist, structured log, /api/v1, Swagger UI /api/docs, dan graceful shutdown.',
+            code: `import cors from 'cors';
+import express, { type NextFunction, type Request, type Response } from 'express';
+import swaggerUi from 'swagger-ui-express';
+import { env } from './config/env';
+import { ProductController } from './controllers/products.controller';
+import { pool, shutdownDatabase } from './db';
+import { openApiSpec } from './docs/openapi';
+import { ProductRepository } from './repositories/products.repo';
+import { createProductRouter } from './routes/products.routes';
+import { ProductService } from './services/products.service';
+import { errorHandler } from './utils/errors';
 
 const app = express();
-const PORT = Number(process.env.PORT ?? 4000);
-const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN ?? 'http://localhost:3000';
 
-app.use(cors({ origin: CLIENT_ORIGIN, credentials: true }));
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || env.allowedOrigins.includes(origin)) {
+        callback(null, true);
+        return;
+      }
+      callback(new Error('CORS_ORIGIN_BLOCKED'));
+    },
+  })
+);
 app.use(express.json());
 
-app.get('/api/health', async (_req, res) => {
+app.use((req: Request, res: Response, next: NextFunction) => {
+  const startedAt = Date.now();
+  res.on('finish', () => {
+    console.log(
+      JSON.stringify({
+        ts: new Date().toISOString(),
+        level: 'INFO',
+        event: 'http_request',
+        method: req.method,
+        path: req.path,
+        status: res.statusCode,
+        durationMs: Date.now() - startedAt,
+      })
+    );
+  });
+  next();
+});
+
+app.get('/api/v1/health', async (_req, res) => {
   try {
     await pool.query('SELECT 1');
-    res.status(200).json({
-      status: 'ok',
-      service: 'tokokarsa-api',
-      database: 'connected',
-    });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : 'Unknown database error';
-    res.status(503).json({
-      status: 'error',
-      database: 'disconnected',
-      detail: message,
-    });
+    res.status(200).json({ status: 'ok', database: 'connected' });
+  } catch {
+    res.status(503).json({ error: { code: 'DB_UNAVAILABLE', message: 'Database belum aktif.' } });
   }
 });
 
-app.listen(PORT, () => {
-  console.log(\`[SERVER] Express siap di http://localhost:\${PORT}\`);
+app.get('/api/openapi.json', (_req, res) => {
+  res.status(200).json(openApiSpec);
+});
+app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
+
+const productRepo = new ProductRepository(pool);
+const productService = new ProductService(productRepo);
+const productController = new ProductController(productService);
+app.use('/api/v1', createProductRouter(productController));
+
+app.use(errorHandler);
+
+const server = app.listen(env.port, () => {
+  console.log('[SERVER] Express aktif di http://localhost:' + env.port);
+  console.log('[DOCS] Swagger UI aktif di http://localhost:' + env.port + '/api/docs');
+});
+
+async function handleShutdown(): Promise<void> {
+  server.close();
+  await shutdownDatabase();
+  process.exit(0);
+}
+
+process.on('SIGINT', () => {
+  void handleShutdown();
+});
+process.on('SIGTERM', () => {
+  void handleShutdown();
 });`,
           },
         ],
         terminalBlocks: [
           {
-            label:
-              'Blok 1 (Tab Terminal 1 — Posisi di tokokarsa-pos/server) — Cek Tipe & Nyalakan Server',
+            label: 'Blok 1 (Tab Terminal 1 di server/) — Cek Tipe & Nyalakan Express :4000',
             shellType: 'powershell',
-            command: `npm run typecheck
-npm run dev`,
-            warningNote:
-              'Setelah muncul tulisan "[SERVER] Express siap di http://localhost:4000", BIARKAN Tab Terminal 1 ini tetap menyala! Klik ikon "+" di pojok kanan atas panel terminal IDE untuk membuka Tab Terminal 2 baru.',
+            command: `npm.cmd run typecheck
+npm.cmd run dev`,
+            warningNote: 'Biarkan Tab Terminal 1 ini tetap menyala menjaga port 4000!',
           },
           {
-            label: 'Blok 2 (Tab Terminal 2 Baru) — Tes Endpoint /api/health memakai curl.exe',
+            label: 'Blok 2 (Tab Terminal 2 Baru) — Uji /api/v1/products dengan curl.exe & Invoke-RestMethod',
             shellType: 'powershell',
-            command: `curl.exe -i http://localhost:4000/api/health`,
-            breakdowns: [
-              {
-                command: 'curl.exe -i http://localhost:4000/api/health',
-                meaning:
-                  'Memanggil endpoint kesehatan Express memakai curl.exe asli Windows (-i menampilkan kode HTTP 200 OK beserta isi JSON).',
-              },
-            ],
+            command: `curl.exe -i "http://localhost:4000/api/v1/products?limit=2&page=1"
+Invoke-RestMethod -Uri "http://localhost:4000/api/v1/health"`,
           },
         ],
+        alternativeTrack: {
+          primaryLabel: 'Windows (PowerShell 5.1)',
+          secondaryLabel: 'macOS / Linux (Terminal bash)',
+          secondaryTerminalBlocks: [
+            {
+              label: 'Blok 1 (Tab Terminal 1 di server/) — Cek Tipe & Jalankan',
+              shellType: 'bash',
+              command: `npm run typecheck
+npm run dev`,
+            },
+            {
+              label: 'Blok 2 (Tab Terminal 2) — Uji Endpoint',
+              shellType: 'bash',
+              command: `curl -i "http://localhost:4000/api/v1/products?limit=2&page=1"`,
+            },
+          ],
+        },
         verification:
-          'Tab Terminal 2 menampilkan `HTTP/1.1 200 OK` beserta JSON `{"status":"ok","service":"tokokarsa-api","database":"connected"}`.',
+          'Buka `http://localhost:4000/api/docs` di browser: halaman Swagger UI interaktif muncul lengkap dengan tombol **Try it out** untuk `/api/v1/products`, dan `curl.exe` mengembalikan JSON `{ data: [...], meta: {...} }` dengan status `200 OK`.',
       },
       {
-        id: 'f16-lab-4',
-        title:
-          'Rakit Frontend client/ (React + Vite + TypeScript) & Sambungkan Port 3000 ke Port 4000',
-        goal: 'Membuat ruang kerja frontend client/, mengatur vite.config.ts agar berjalan di port 3000 dengan proxy /api ke port 4000, dan merender layar pemantau koneksi 3-proses di browser.',
+        id: 'f16-lab-3',
+        title: 'Siapkan Frontend client/ (Vite :5173 + Tailwind v4 + Proxy /api + Client API)',
+        goal: 'Menyiapkan proyek React + TypeScript + Tailwind CSS v4 dengan proxy `/api` ke `http://localhost:4000`, React Router (`BrowserRouter`), dan helper API `productsApi.ts`.',
         whyArchitecturally:
-          'Dengan mengarahkan "/api" lewat Vite Proxy di vite.config.ts, kode React cukup memanggil fetch("/api/health") seolah berada di satu rumah yang sama—bebas dari blokir CORS maupun masalah pengiriman Cookie sesi lintas port.',
-        terminalBlocks: [
-          {
-            label:
-              'Blok 1 (Tab Terminal 2 — Pastikan berada di folder induk tokokarsa-pos) — Buat Proyek client/',
-            shellType: 'powershell',
-            command: `npm create vite@latest client -- --template react-ts
-cd client
-npm install`,
-            warningNote:
-              'Jika saat menjalankan npm create vite muncul pertanyaan interaktif "Install with npm and start now?", pilih "No" dulu supaya kita bisa menimpa vite.config.ts dan App.tsx di bawah ini. (Kalau sudah terlanjur pilih Yes dan Vite menyala di port 5173, tekan Ctrl + C sekali di tab tersebut untuk mematikannya sebentar).',
-          },
-          {
-            label:
-              'Blok 2 (Tab Terminal 2 di tokokarsa-pos/client) — Jalankan SETELAH Menyimpan 3 File di Bawah!',
-            shellType: 'powershell',
-            command: `npm run typecheck
-npm run dev`,
-            warningNote:
-              'Biarkan Tab Terminal 2 ini tetap menyala menjaga frontend Vite di http://localhost:3000!',
-          },
-        ],
+          'Proxy `/api` di `vite.config.ts` membuat pemanggilan API di development bersifat same-origin bebas error CORS, sedangkan `productsApi.ts` menyatukan guard `!res.ok` dan dukungan `AbortSignal` untuk seluruh operasi CRUD.',
         fileSnippets: [
           {
-            filePath: 'tokokarsa-pos/client/package.json',
+            filePath: 'belajar-web/tokokarsa-fullstack/client/.env.example',
+            language: 'ini',
+            actionLabel: 'BUAT FILE BARU',
+            instruction: 'Hanya boleh memuat nilai publik berawalan VITE_.',
+            code: `VITE_APP_NAME=TokoKarsa POS`,
+          },
+          {
+            filePath: 'belajar-web/tokokarsa-fullstack/client/package.json',
             language: 'json',
-            actionLabel: 'TIMPA SELURUH ISI FILE',
-            instruction:
-              'PENTING: tsconfig.json bawaan Vite berisi "files": [] dengan project references, sehingga "npx tsc --noEmit" TIDAK memeriksa file src/*.tsx! Tambahkan script "typecheck": "tsc -b" (dan "test": "vitest run" yang akan dipakai di Fase 08) di client/package.json.',
+            actionLabel: 'BUAT FILE BARU',
+            instruction: 'Manifest frontend React 19 + Router 7 + Tailwind v4 + Vite 6 terkunci.',
             code: `{
-  "name": "tokokarsa-client",
+  "name": "tokokarsa-fullstack-client",
   "private": true,
   "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
-    "typecheck": "tsc -b",
-    "test": "vitest run",
-    "preview": "vite preview"
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "react-router-dom": "7.1.5"
   },
   "devDependencies": {
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
-    "@vitejs/plugin-react": "^6.0.0",
-    "typescript": "^5.8.3",
-    "vite": "^8.0.0"
+    "@tailwindcss/vite": "4.0.9",
+    "@types/react": "19.0.0",
+    "@types/react-dom": "19.0.0",
+    "@vitejs/plugin-react": "4.3.4",
+    "tailwindcss": "4.0.9",
+    "typescript": "5.8.2",
+    "vite": "6.2.0"
   }
 }`,
           },
           {
-            filePath: 'tokokarsa-pos/client/vite.config.ts',
+            filePath: 'belajar-web/tokokarsa-fullstack/client/tsconfig.json',
+            language: 'json',
+            actionLabel: 'BUAT FILE BARU',
+            instruction: 'Konfigurasi TypeScript ketat untuk client React.',
+            code: `{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true
+  },
+  "include": ["src"]
+}`,
+          },
+          {
+            filePath: 'belajar-web/tokokarsa-fullstack/client/vite.config.ts',
             language: 'ts',
-            actionLabel: 'TIMPA SELURUH ISI FILE',
-            instruction:
-              'Buka file tokokarsa-pos/client/vite.config.ts, hapus seluruh isi bawaannya, dan timpa penuh dengan kode ini.',
-            code: `import { defineConfig } from 'vite';
+            actionLabel: 'BUAT FILE BARU',
+            instruction: 'Jalankan Vite di port 5173 dan teruskan /api ke Express :4000.',
+            code: `import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
   server: {
-    port: 3000,
+    port: 5173,
     proxy: {
       '/api': {
         target: 'http://localhost:4000',
@@ -2698,143 +3379,632 @@ export default defineConfig({
 });`,
           },
           {
-            filePath: 'tokokarsa-pos/client/src/App.tsx',
+            filePath: 'belajar-web/tokokarsa-fullstack/client/index.html',
+            language: 'html',
+            actionLabel: 'BUAT FILE BARU',
+            instruction: 'Dokumen HTML root untuk Vite.',
+            code: `<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TokoKarsa · Manajemen Produk Full-Stack</title>
+  </head>
+  <body class="bg-slate-50 text-slate-900">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>`,
+          },
+          {
+            filePath: 'belajar-web/tokokarsa-fullstack/client/src/vite-env.d.ts',
+            language: 'ts',
+            actionLabel: 'BUAT FILE BARU',
+            instruction: 'Tambahkan deklarasi tipe klien Vite agar `tsc --noEmit` mengenali `import "./index.css"`.',
+            code: `/// <reference types="vite/client" />`,
+          },
+          {
+            filePath: 'belajar-web/tokokarsa-fullstack/client/src/index.css',
+            language: 'css',
+            actionLabel: 'BUAT FILE BARU',
+            instruction: 'Aktifkan Tailwind CSS v4.',
+            code: `@import "tailwindcss";`,
+          },
+          {
+            filePath: 'belajar-web/tokokarsa-fullstack/client/src/main.tsx',
             language: 'tsx',
-            actionLabel: 'TIMPA SELURUH ISI FILE',
-            instruction:
-              'Buka tokokarsa-pos/client/src/App.tsx, hapus semua kode contoh bawaan Vite, dan timpa penuh dengan layar diagnostik Fase 00 berikut.',
-            code: `import { useEffect, useRef, useState } from 'react';
+            actionLabel: 'BUAT FILE BARU',
+            instruction: 'Bungkus App dengan BrowserRouter agar useSearchParams bekerja.',
+            code: `import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter } from 'react-router-dom';
+import App from './App';
+import './index.css';
 
-interface HealthResponse {
-  status: string;
-  service?: string;
-  database: string;
-  detail?: string;
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
+  </StrictMode>
+);`,
+          },
+          {
+            filePath: 'belajar-web/tokokarsa-fullstack/client/src/api/productsApi.ts',
+            language: 'ts',
+            actionLabel: 'BUAT FILE BARU',
+            instruction: 'Helper CRUD bertipe ke /api/v1 dengan guard res.ok dan dukungan AbortSignal.',
+            code: `export interface Product {
+  id: number;
+  sku: string;
+  name: string;
+  price: number;
+  stock: number;
+  categoryId: number;
 }
 
+export interface CategoryOption {
+  id: number;
+  name: string;
+}
+
+export interface PaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasPrev: boolean;
+  hasNext: boolean;
+}
+
+export interface ProductPageResponse {
+  data: Product[];
+  meta: PaginationMeta;
+}
+
+export interface ProductPayload {
+  sku: string;
+  name: string;
+  price: number;
+  stock: number;
+  categoryId: number;
+}
+
+export class ApiClientError extends Error {
+  readonly status: number;
+  readonly code: string;
+
+  constructor(status: number, code: string, message: string) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+async function requestRawJson(url: string, init?: RequestInit): Promise<unknown> {
+  const res = await fetch(url, {
+    ...init,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(init?.headers ?? {}),
+    },
+  });
+  const payload: unknown = await res.json().catch(() => null);
+  if (!res.ok) {
+    const errBody =
+      typeof payload === 'object' && payload !== null
+        ? (payload as { error?: { code?: string; message?: string } })
+        : {};
+    throw new ApiClientError(
+      res.status,
+      errBody.error?.code ?? 'HTTP_ERROR',
+      errBody.error?.message ?? 'Permintaan gagal diproses.'
+    );
+  }
+  return payload;
+}
+
+export async function fetchCategories(): Promise<CategoryOption[]> {
+  const body = (await requestRawJson('/api/v1/categories')) as { data: CategoryOption[] };
+  return body.data;
+}
+
+export async function fetchProducts(
+  queryString: string,
+  signal: AbortSignal
+): Promise<ProductPageResponse> {
+  const url = queryString ? '/api/v1/products?' + queryString : '/api/v1/products';
+  return (await requestRawJson(url, { signal })) as ProductPageResponse;
+}
+
+export async function createProduct(payload: ProductPayload): Promise<Product> {
+  const body = (await requestRawJson('/api/v1/products', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })) as { data: Product };
+  return body.data;
+}
+
+export async function updateProduct(
+  sku: string,
+  payload: Partial<Omit<ProductPayload, 'sku'>>
+): Promise<Product> {
+  const body = (await requestRawJson('/api/v1/products/' + encodeURIComponent(sku), {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  })) as { data: Product };
+  return body.data;
+}
+
+export async function archiveProduct(sku: string): Promise<Product> {
+  const body = (await requestRawJson('/api/v1/products/' + encodeURIComponent(sku), {
+    method: 'DELETE',
+  })) as { data: Product };
+  return body.data;
+}`,
+          },
+        ],
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (Tab Terminal 2 di belajar-web\\tokokarsa-fullstack\\client) — Pasang Paket Client',
+            shellType: 'powershell',
+            command: `cd client
+npm.cmd install`,
+          },
+        ],
+        alternativeTrack: {
+          primaryLabel: 'Windows (PowerShell 5.1)',
+          secondaryLabel: 'macOS / Linux (Terminal bash)',
+          secondaryTerminalBlocks: [
+            {
+              label: 'Blok 1 (Tab Terminal 2) — Pasang Paket Client',
+              shellType: 'bash',
+              command: `cd client
+npm install`,
+            },
+          ],
+        },
+        verification:
+          'Folder `client/node_modules/` terbentuk bersih dan `client/vite.config.ts` mengarah ke port `5173` dengan proxy `/api` → `http://localhost:4000`.',
+      },
+      {
+        id: 'f16-lab-4',
+        title: 'Halaman Manajemen Produk Full-Stack & Verifikasi End-to-End 3 Proses',
+        goal: 'Menulis `client/src/App.tsx` dengan CRUD penuh, 4 kondisi UI, `useSearchParams`, `AbortController`, lalu memverifikasi seluruh alur dari browser `:5173` hingga PostgreSQL `:5432`.',
+        whyArchitecturally:
+          'Menguji aplikasi nyata di DevTools Network, Swagger UI `/api/docs`, dan `psql.exe` membuktikan seluruh perubahan UI benar-benar tersimpan di PostgreSQL dan bertahan saat halaman di-refresh.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/tokokarsa-fullstack/client/src/App.tsx',
+            language: 'tsx',
+            actionLabel: 'BUAT FILE BARU',
+            instruction: 'Halaman utama Manajemen Produk TokoKarsa Full-Stack.',
+            code: `import { useEffect, useState, type FormEvent } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import {
+  archiveProduct,
+  createProduct,
+  fetchCategories,
+  fetchProducts,
+  updateProduct,
+  type CategoryOption,
+  type PaginationMeta,
+  type Product,
+} from './api/productsApi';
+
 export default function App() {
-  const [health, setHealth] = useState<HealthResponse | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const q = searchParams.get('q') ?? '';
+  const categoryId = searchParams.get('categoryId') ?? '';
+  const sort = searchParams.get('sort') ?? 'sku';
+  const order = searchParams.get('order') ?? 'asc';
+  const page = Math.max(1, Number(searchParams.get('page') ?? '1') || 1);
+
+  const [categories, setCategories] = useState<CategoryOption[]>([]);
+  const [items, setItems] = useState<Product[]>([]);
+  const [meta, setMeta] = useState<PaginationMeta>({
+    page: 1,
+    limit: 5,
+    total: 0,
+    totalPages: 1,
+    hasPrev: false,
+    hasNext: false,
+  });
+  const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [lastScanned, setLastScanned] = useState<string>('');
-  const scanInputRef = useRef<HTMLInputElement | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
+
+  const [editingSku, setEditingSku] = useState<string | null>(null);
+  const [sku, setSku] = useState('');
+  const [name, setName] = useState('');
+  const [price, setPrice] = useState('');
+  const [stock, setStock] = useState('');
+  const [formCategoryId, setFormCategoryId] = useState('1');
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch('/api/health')
-      .then(async (res) => {
-        const data = (await res.json()) as HealthResponse;
-        if (!res.ok) {
-          throw new Error(data.detail ?? 'Server mengembalikan status tidak sehat');
-        }
-        setHealth(data);
+    fetchCategories()
+      .then((rows) => {
+        setCategories(rows);
+        if (rows[0]) setFormCategoryId(String(rows[0].id));
       })
-      .catch((err: unknown) => {
-        setErrorMsg(err instanceof Error ? err.message : 'Gagal menghubungi server :4000');
+      .catch(() => {
+        setCategories([]);
       });
   }, []);
 
   useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'F2') {
-        event.preventDefault();
-        scanInputRef.current?.focus();
+    const controller = new AbortController();
+    const params = new URLSearchParams();
+    if (q.trim()) params.set('q', q.trim());
+    if (categoryId) params.set('categoryId', categoryId);
+    params.set('sort', sort);
+    params.set('order', order);
+    params.set('page', String(page));
+    params.set('limit', '5');
+
+    setLoading(true);
+    setErrorMsg(null);
+
+    fetchProducts(params.toString(), controller.signal)
+      .then((res) => {
+        setItems(res.data);
+        setMeta(res.meta);
+        setLoading(false);
+      })
+      .catch((err: unknown) => {
+        if (err instanceof Error && err.name === 'AbortError') return;
+        setErrorMsg(err instanceof Error ? err.message : 'Gagal memuat daftar produk.');
+        setLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [q, categoryId, sort, order, page, reloadTick]);
+
+  const updateFilter = (patch: Record<string, string | null>, resetPage = true) => {
+    const next = new URLSearchParams(searchParams);
+    for (const [key, val] of Object.entries(patch)) {
+      if (val === null || val.trim().length === 0) {
+        next.delete(key);
+      } else {
+        next.set(key, val);
       }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+    }
+    if (resetPage) next.set('page', '1');
+    setSearchParams(next);
+  };
+
+  const resetForm = () => {
+    setEditingSku(null);
+    setSku('');
+    setName('');
+    setPrice('');
+    setStock('');
+    setFormError(null);
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (submitting) return;
+    setFormError(null);
+    setSubmitting(true);
+    try {
+      const payload = {
+        sku: sku.trim().toUpperCase(),
+        name: name.trim(),
+        price: Number(price),
+        stock: Number(stock),
+        categoryId: Number(formCategoryId),
+      };
+      if (editingSku) {
+        const updated = await updateProduct(editingSku, {
+          name: payload.name,
+          price: payload.price,
+          stock: payload.stock,
+          categoryId: payload.categoryId,
+        });
+        setItems((prev) => prev.map((item) => (item.sku === editingSku ? updated : item)));
+      } else {
+        await createProduct(payload);
+        setReloadTick((t) => t + 1);
+      }
+      resetForm();
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : 'Gagal menyimpan produk.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleArchive = async (targetSku: string) => {
+    try {
+      await archiveProduct(targetSku);
+      setItems((prev) => prev.filter((item) => item.sku !== targetSku));
+      setReloadTick((t) => t + 1);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Gagal mengarsipkan produk.');
+    }
+  };
 
   return (
-    <div style={{ maxWidth: 680, margin: '40px auto', fontFamily: 'system-ui, sans-serif', padding: 24 }}>
-      <h1>TokoKarsa POS · Diagnostik Dapur Lokal Fase 00</h1>
-      <p>Memeriksa sambungan nyata Vite (:3000) → Express (:4000) → PostgreSQL (:5432):</p>
-
-      {health && (
-        <div style={{ padding: 16, borderRadius: 10, background: '#dcfce7', color: '#14532d', marginBottom: 20 }}>
-          <strong>3 Proses Lokal Tersambung Utuh!</strong>
-          <div>API Status: {health.status} · Database: {health.database}</div>
+    <main className="mx-auto max-w-5xl space-y-6 p-6">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-4">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">TokoKarsa · Manajemen Produk</h1>
+          <p className="text-sm text-slate-600">
+            React (:5173) ↔ Express 4 /api/v1 (:4000) ↔ PostgreSQL (:5432)
+          </p>
         </div>
-      )}
+        <a
+          href="http://localhost:4000/api/docs"
+          target="_blank"
+          rel="noreferrer"
+          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+        >
+          Buka Swagger UI (/api/docs)
+        </a>
+      </header>
 
-      {errorMsg && (
-        <div style={{ padding: 16, borderRadius: 10, background: '#fee2e2', color: '#7f1d1d', marginBottom: 20 }}>
-          <strong>Koneksi Belum Tersambung:</strong> {errorMsg}
+      <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <h2 className="mb-3 text-base font-semibold">
+          {editingSku ? 'Edit Produk: ' + editingSku : 'Tambah Produk Baru'}
+        </h2>
+        <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-3 sm:grid-cols-6">
+          <input
+            value={sku}
+            onChange={(e) => setSku(e.target.value)}
+            disabled={editingSku !== null}
+            placeholder="SKU (GUL-01)"
+            className="rounded border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-100"
+          />
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Nama produk"
+            className="rounded border border-slate-300 px-3 py-2 text-sm sm:col-span-2"
+          />
+          <input
+            type="number"
+            value={price}
+            onChange={(e) => setPrice(e.target.value)}
+            placeholder="Harga"
+            className="rounded border border-slate-300 px-3 py-2 text-sm"
+          />
+          <input
+            type="number"
+            value={stock}
+            onChange={(e) => setStock(e.target.value)}
+            placeholder="Stok"
+            className="rounded border border-slate-300 px-3 py-2 text-sm"
+          />
+          <select
+            value={formCategoryId}
+            onChange={(e) => setFormCategoryId(e.target.value)}
+            className="rounded border border-slate-300 px-3 py-2 text-sm"
+          >
+            {categories.map((cat) => (
+              <option key={cat.id} value={cat.id}>
+                {cat.name}
+              </option>
+            ))}
+          </select>
+          <div className="flex gap-2 sm:col-span-6">
+            <button
+              type="submit"
+              disabled={submitting}
+              className="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+            >
+              {submitting ? 'Menyimpan...' : editingSku ? 'Simpan Perubahan' : 'Tambah Produk'}
+            </button>
+            {editingSku && (
+              <button
+                type="button"
+                onClick={resetForm}
+                className="rounded border border-slate-300 px-4 py-2 text-sm"
+              >
+                Batal Edit
+              </button>
+            )}
+          </div>
+          {formError && (
+            <p className="text-sm font-medium text-red-700 sm:col-span-6">{formError}</p>
+          )}
+        </form>
+      </section>
+
+      <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+          <input
+            value={q}
+            onChange={(e) => updateFilter({ q: e.target.value })}
+            placeholder="Cari nama atau SKU..."
+            className="rounded border border-slate-300 px-3 py-2 text-sm sm:col-span-2"
+          />
+          <select
+            value={categoryId}
+            onChange={(e) => updateFilter({ categoryId: e.target.value })}
+            className="rounded border border-slate-300 px-3 py-2 text-sm"
+          >
+            <option value="">Semua Kategori</option>
+            {categories.map((cat) => (
+              <option key={cat.id} value={cat.id}>
+                {cat.name}
+              </option>
+            ))}
+          </select>
+          <select
+            value={sort + ':' + order}
+            onChange={(e) => {
+              const [nextSort, nextOrder] = e.target.value.split(':');
+              updateFilter({ sort: nextSort, order: nextOrder });
+            }}
+            className="rounded border border-slate-300 px-3 py-2 text-sm"
+          >
+            <option value="sku:asc">SKU (A–Z)</option>
+            <option value="name:asc">Nama (A–Z)</option>
+            <option value="price:asc">Harga Termurah</option>
+            <option value="price:desc">Harga Termahal</option>
+            <option value="stock:desc">Stok Terbanyak</option>
+          </select>
         </div>
-      )}
 
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          const val = scanInputRef.current?.value.trim().toUpperCase() ?? '';
-          if (val) {
-            setLastScanned(val);
-            if (scanInputRef.current) scanInputRef.current.value = '';
-          }
-        }}
-        style={{ padding: 16, border: '1px solid #cbd5e1', borderRadius: 10 }}
-      >
-        <label htmlFor="barcode-test" style={{ display: 'block', fontWeight: 600, marginBottom: 8 }}>
-          Uji Tangkap Form Barcode Tanpa Reload (Tekan tombol F2 untuk fokus cepat):
-        </label>
-        <input
-          ref={scanInputRef}
-          id="barcode-test"
-          placeholder="Ketik KOPI-001 lalu tekan Enter..."
-          style={{ padding: '8px 12px', width: '70%', marginRight: 8 }}
-        />
-        <button type="submit" style={{ padding: '8px 14px' }}>
-          Simulasi Scan
-        </button>
-        {lastScanned && (
-          <p style={{ marginTop: 10, marginBottom: 0 }}>
-            SKU terakhir tertangkap tanpa reload halaman: <strong>{lastScanned}</strong>
+        {loading && <p className="py-8 text-center text-sm text-slate-500">Memuat katalog...</p>}
+
+        {!loading && errorMsg && (
+          <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+            <p className="font-semibold">Gagal memuat produk</p>
+            <p>{errorMsg}</p>
+            <button
+              type="button"
+              onClick={() => setReloadTick((t) => t + 1)}
+              className="mt-2 rounded bg-red-700 px-3 py-1 text-xs font-medium text-white"
+            >
+              Coba Lagi
+            </button>
+          </div>
+        )}
+
+        {!loading && !errorMsg && items.length === 0 && (
+          <p className="py-8 text-center text-sm text-slate-500">
+            Belum ada produk aktif yang cocok dengan pencarianmu.
           </p>
         )}
-      </form>
-    </div>
+
+        {!loading && !errorMsg && items.length > 0 && (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
+                <tr>
+                  <th className="py-2 pr-3">SKU</th>
+                  <th className="py-2 pr-3">Nama Produk</th>
+                  <th className="py-2 pr-3">Harga</th>
+                  <th className="py-2 pr-3">Stok</th>
+                  <th className="py-2 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {items.map((item) => (
+                  <tr key={item.sku}>
+                    <td className="py-2.5 pr-3 font-mono font-medium">{item.sku}</td>
+                    <td className="py-2.5 pr-3">{item.name}</td>
+                    <td className="py-2.5 pr-3">Rp {item.price.toLocaleString('id-ID')}</td>
+                    <td className="py-2.5 pr-3">{item.stock}</td>
+                    <td className="space-x-2 py-2.5 text-right">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingSku(item.sku);
+                          setSku(item.sku);
+                          setName(item.name);
+                          setPrice(String(item.price));
+                          setStock(String(item.stock));
+                          setFormCategoryId(String(item.categoryId));
+                          setFormError(null);
+                        }}
+                        className="rounded border border-slate-300 px-2.5 py-1 text-xs hover:bg-slate-100"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleArchive(item.sku)}
+                        className="rounded border border-red-200 px-2.5 py-1 text-xs text-red-700 hover:bg-red-50"
+                      >
+                        Arsipkan
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        <div className="flex items-center justify-between border-t border-slate-200 pt-3 text-sm text-slate-600">
+          <span>
+            Halaman {meta.page} dari {meta.totalPages} · Total {meta.total} produk aktif
+          </span>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              disabled={!meta.hasPrev}
+              onClick={() => updateFilter({ page: String(meta.page - 1) }, false)}
+              className="rounded border border-slate-300 px-3 py-1 disabled:opacity-40"
+            >
+              Sebelumnya
+            </button>
+            <button
+              type="button"
+              disabled={!meta.hasNext}
+              onClick={() => updateFilter({ page: String(meta.page + 1) }, false)}
+              className="rounded border border-slate-300 px-3 py-1 disabled:opacity-40"
+            >
+              Berikutnya
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
   );
 }`,
           },
         ],
-        verification:
-          'Buka `http://localhost:3000` di browser: muncul kotak hijau **"3 Proses Lokal Tersambung Utuh! API Status: ok · Database: connected"**, tombol `F2` langsung memindahkan kursor ke kotak input, dan menekan `Enter` tidak me-reload halaman.',
-      },
-      {
-        id: 'f16-lab-5',
-        title: 'Kunci Checkpoint Fase 00 ke Git di Tab Terminal 3',
-        goal: 'Memastikan node_modules dan server/.env tidak bocor ke Git, lalu menyimpan titik aman pertama proyek Anda.',
-        whyArchitecturally:
-          'Menyimpan commit bersih di akhir setiap fase memastikan Anda selalu punya titik balik aman jika di fase berikutnya salah mengedit file.',
         terminalBlocks: [
           {
-            label:
-              'Blok 1 (Buka Tab Terminal 3 Baru di folder induk tokokarsa-pos) — Cek Status & Commit',
+            label: 'Blok 1 (Tab Terminal 2 di client/) — Cek Tipe & Nyalakan Vite :5173',
             shellType: 'powershell',
-            command: `git status
-git add .
-git commit -m "chore(phase-0): initialize full-stack workspace with express and postgres health check"`,
-            warningNote:
-              'Perhatikan daftar git status: pastikan server/.env dan node_modules/ TIDAK muncul di daftar file yang akan di-commit!',
+            command: `npm.cmd run typecheck
+npm.cmd run dev`,
+            warningNote: 'Pastikan Tab Terminal 1 (Express :4000) dan servis PostgreSQL 16 (:5432) tetap menyala!',
+          },
+          {
+            label: 'Blok 2 (Tab Terminal 3) — Cek Data Asli & Soft-Delete di PostgreSQL',
+            shellType: 'powershell',
+            command: `& "C:\\Program Files\\PostgreSQL\\16\\bin\\psql.exe" "postgresql://tokokarsa:rahasia_lokal@localhost:5432/tokokarsa_dev" -c "SELECT sku, name, price, stock, deleted_at FROM products ORDER BY id;"`,
           },
         ],
+        alternativeTrack: {
+          primaryLabel: 'Windows (PowerShell 5.1)',
+          secondaryLabel: 'macOS / Linux (Terminal bash)',
+          secondaryTerminalBlocks: [
+            {
+              label: 'Blok 1 (Tab Terminal 2 di client/) — Cek Tipe & Nyalakan Vite :5173',
+              shellType: 'bash',
+              command: `npm run typecheck
+npm run dev`,
+            },
+            {
+              label: 'Blok 2 (Tab Terminal 3) — Verifikasi Data PostgreSQL',
+              shellType: 'bash',
+              command: `psql "postgresql://tokokarsa:rahasia_lokal@localhost:5432/tokokarsa_dev" -c "SELECT sku, name, price, stock, deleted_at FROM products ORDER BY id;"`,
+            },
+          ],
+        },
         verification:
-          'Perintah `git commit` berhasil mencatat commit pertama pada cabang `[main (root-commit) ...]`.',
+          'Buka `http://localhost:5173`: tambah produk baru (`GUL-01`), refresh browser (data tetap ada!), cari `"kopi"` (URL berubah ke `?q=kopi&page=1`), edit harga, lalu klik **Arsipkan** dan cek `psql` untuk memastikan kolom `deleted_at` terisi (bukan terhapus permanen).',
       },
     ],
     troubleshooting: [
       {
-        errorSignature: 'error: password authentication failed for user "tokokarsa"',
-        cause: 'Password di dalam server/.env tidak sama dengan password saat menjalankan CREATE USER di psql.',
-        fix: 'Samakan password di server/.env, atau masuk kembali ke psql sebagai postgres lalu jalankan: ALTER USER tokokarsa WITH PASSWORD \'rahasia_lokal\';',
+        errorSignature: '[BOOT_FATAL] Environment variable DATABASE_URL wajib diisi di server/.env',
+        cause: 'File `server/.env` belum dibuat, tersembunyi bernama `.env.txt`, atau terbuat memakai `echo ... >` (encoding UTF-16 LE BOM).',
+        fix: 'Buat ulang `server/.env` langsung lewat panel kiri VS Code (UTF-8), salin dari `.env.example`, lalu jalankan `dir server` untuk memastikan namanya persis `.env`.',
       },
       {
-        errorSignature: 'DATABASE_URL belum diatur di dalam file server/.env!',
-        cause: 'File .env terbuat di folder yang salah atau diam-diam bernama .env.txt di Windows.',
-        fix: 'Jalankan perintah `dir server` di PowerShell untuk melihat nama asli filenya. Pastikan namanya persis `.env` di dalam `tokokarsa-pos/server/.env`.',
+        errorSignature: 'CORS policy: blocked by CORS policy (saat memanggil :4000 langsung)',
+        cause: 'Origin frontend (`http://localhost:5173`) belum tercantum pada `ALLOWED_ORIGIN` di `server/.env`.',
+        fix: 'Gunakan path relatif `/api/v1/...` lewat Vite proxy di development, dan pastikan `ALLOWED_ORIGIN=http://localhost:5173` sesuai tanpa spasi atau wildcard `*`.',
       },
       {
-        errorSignature: 'connect ECONNREFUSED 127.0.0.1:4000 (di terminal Vite)',
-        cause: 'Tab Terminal 1 yang menjalankan server Express di port 4000 belum dinyalakan atau tertutup.',
-        fix: 'Buka Tab Terminal 1 di `tokokarsa-pos/server` lalu jalankan `npm run dev`.',
+        errorSignature: 'GET /api/v1/products -> 502 / ECONNREFUSED 127.0.0.1:4000',
+        cause: 'Tab Terminal 1 (`server/`) belum dijalankan atau berhenti karena error startup.',
+        fix: 'Buka Tab Terminal 1, baca pesan errornya, perbaiki bila perlu, lalu jalankan `npm.cmd run dev`.',
+      },
+      {
+        errorSignature: 'TypeError / NaN saat menjumlahkan harga produk di frontend',
+        cause: 'Mapper di backend lupa mengonversi `BIGINT` (`price`, `id`, `COUNT(*)`) memakai `Number(...)`.',
+        fix: 'Periksa `mapProductRow` di `server/src/repositories/products.repo.ts` dan pastikan memakai `Number(row.price)`.',
       },
     ],
   },
@@ -7376,9 +8546,9 @@ npm install -D typescript@5.8.2 tsx@4.19.3 @types/node@22.13.10 @types/express@4
 
 const initialProducts: Product[] = [
   { sku: 'KPI-01', name: 'Kopi Arabika 250g', price: 45000, stock: 8 },
-  { sku: 'TEH-01', name: 'Teh Melati 100g', price: 22000, stock: 6 },
-  { sku: 'ROT-01', name: 'Roti Sourdough', price: 28000, stock: 4 },
-  { sku: 'SUS-01', name: 'Susu Oat Barista 1L', price: 32000, stock: 5 },
+  { sku: 'TEH-01', name: 'Teh Hijau 100g', price: 22000, stock: 6 },
+  { sku: 'ROT-01', name: 'Roti Gandum', price: 18000, stock: 4 },
+  { sku: 'SUS-01', name: 'Susu Oat 1L', price: 35000, stock: 5 },
 ];
 
 let store: Product[] = initialProducts.map((p) => ({ ...p }));
@@ -8237,7 +9407,7 @@ SELECT SUM(price * stock) AS total_inventory_value
 FROM products
 WHERE deleted_at IS NULL;
 
--- Laporan 09: Jumlah SKU & total stok per kategori (INNER JOIN + GROUP BY)
+-- Laporan 09: Jumlah SKU & total stok per kategori (LEFT JOIN + GROUP BY)
 SELECT c.name AS category_name,
        COUNT(p.id) AS product_count,
        COALESCE(SUM(p.stock), 0) AS total_stock
@@ -8393,400 +9563,508 @@ ORDER BY t.invoice_number ASC;
   },
 
   // ============================================================================
-  // FASE 05 — DATABASE POSTGRESQL RELASIONAL, MIGRASI DINAMIS & TRANSAKSI ACID
+  // FASE 15 — DATABASE LANJUTAN (MIGRASI, CTE, SEARCH, INDEX, ACID & BACKUP)
   // ============================================================================
   15: {
-    title: 'Ganti Array Memori dengan PostgreSQL Asli, Migrasi Dinamis & Transaksi ACID FOR UPDATE',
+    title: 'Proyek Mini: Database Produksi TokoKarsa (Migrasi, Trigger Audit, Pencarian, ACID & Backup -f)',
     subtitle:
-      'Saat server di-restart pada Fase 04, perubahan stok kembali ke angka awal karena masih di RAM. Sekarang kita membuat tabel PostgreSQL permanen dengan pengaman CHECK (stock >= 0), skrip migrasi dinamis berpelacak, dan transaksi pengunci stok SELECT ... FOR UPDATE.',
+      'Memperluas folder `belajar-web/database-tokokarsa/` dengan 3 file migrasi berurutan, seed idempoten, laporan CTE + Window Function, VIEW, UPSERT, TRIGGER audit stok, pencarian `pg_trgm` & Full-Text Search, `EXPLAIN (ANALYZE, BUFFERS)`, simulasi locking `FOR UPDATE` 2 jendela, serta backup/restore aman memakai flag `-f` (bebas bug UTF-16 LE BOM PowerShell 5.1).',
     projectFolderStatus:
-      'Tahap 05 · Data Produk & Transaksi Tersimpan Permanen di PostgreSQL 16 (ACID)',
-    folderTree: `tokokarsa-pos/server/
-├── db/
-│   └── migrations/
-│       └── 001_init_pos.sql       # DDL tabel products, orders, order_items + seed produk
-└── src/
-    ├── db.ts
-    ├── migrate.ts                 # Eksekutor semua file .sql berpelacak schema_migrations
-    ├── services/
-    │   └── checkoutService.ts     # Transaksi BEGIN + SELECT FOR UPDATE + COMMIT/ROLLBACK
-    └── routes/
-        └── posRoutes.ts           # Diperbarui penuh membaca/menulis ke PostgreSQL`,
+      'Tahap 15 · Folder `belajar-web/database-tokokarsa/` (SQL murni UTF-8, dijalankan langsung di PostgreSQL 16)',
+    folderTree: `belajar-web/database-tokokarsa/
+├── migrations/
+│   ├── 001_core_schema.sql           # schema_migrations + 5 tabel inti F14 (tanpa DROP TABLE)
+│   ├── 002_stock_audit_trigger.sql   # stock_audit_logs + fungsi & trigger audit stok
+│   └── 003_search_and_indexes.sql    # ekstensi pg_trgm, B-Tree FK/Partial & GIN index
+├── seed/
+│   └── 001_seed_tokokarsa.sql        # Data awal KPI-01, TEH-01, ROT-01, SUS-01, GUL-01, OLD-01
+├── queries/
+│   ├── 01_analytics_upsert_trigger.sql
+│   └── 02_search_explain_acid.sql
+└── backups/                          # Hasil pg_dump -f (.sql & .dump)`,
+    architectureOverview: {
+      whatWeBuild:
+        'Database PostgreSQL 16 TokoKarsa yang siap bertumbuh aman: perubahan tabel lewat migrasi bernomor urut, pencatatan audit otomatis via trigger, pencarian cepat tahan typo, transaksi checkout ACID ber-row-lock, serta cadangan teruji.',
+      whyItMatters:
+        'Inilah standar ketahanan data backend profesional sebelum database dihubungkan ke aplikasi penuh pada fase berikutnya.',
+      flowSummary:
+        'migrations/001..003.sql ──▶ seed/001_seed_tokokarsa.sql ──▶ queries/01..02.sql (CTE, Trigger, GIN, ACID) ──▶ pg_dump -f / pg_restore',
+      components: [
+        {
+          component: 'migrations/ + schema_migrations',
+          purpose: 'Evolusi tabel bertahap tanpa menghapus data transaksi pelanggan.',
+        },
+        {
+          component: 'stock_audit_logs + TRIGGER',
+          purpose: 'Buku besar audit stok otomatis setiap kali kolom `stock` berubah.',
+        },
+        {
+          component: 'pg_dump -f & pg_restore',
+          purpose: 'Cadangan Plain SQL & Custom `-Fc` bebas jebakan UTF-16 LE BOM PowerShell 5.1 dan teruji pada `tokokarsa_restore`.',
+        },
+      ],
+    },
     prerequisites: [
-      'Fase 04 selesai dan servis PostgreSQL 16 menyala di `localhost:5432`',
+      'PostgreSQL 16 berjalan di `localhost:5432` dengan user `tokokarsa` dan database `tokokarsa_dev` (dari F14)',
+      'VS Code terpasang untuk membuat seluruh file `.sql` dalam encoding UTF-8 murni',
     ],
     steps: [
       {
         id: 'f15-lab-1',
-        title:
-          'Tulis File Migrasi SQL Pertama & Data Produk Awal (server/db/migrations/001_init_pos.sql)',
-        goal: 'Merancang skema relasional 3 tabel (products, orders, order_items) dengan tipe INTEGER bulat untuk uang Rupiah, CHECK constraint anti-stok-minus, indeks waktu transaksi, dan 4 produk awal.',
+        title: 'Siapkan Migrasi Berurutan (001–003) & Seed Idempoten',
+        goal: 'Membuat 3 file migrasi SQL berurutan plus 1 file seed idempoten (UTF-8 lewat VS Code) dan menerapkannya ke `tokokarsa_dev` memakai `psql.exe -f`.',
         whyArchitecturally:
-          'Menerapkan CHECK (stock >= 0) dan ON DELETE RESTRICT langsung pada skema PostgreSQL memberikan jaminan integritas data terakhir apabila terjadi kesalahan logika pada aplikasi.',
+          'Setiap file migrasi dijalankan berurutan dan dicatat ke `schema_migrations`, sehingga database dapat diperbarui berulang kali tanpa merusak data transaksi yang sudah ada.',
         fileSnippets: [
           {
-            filePath: 'tokokarsa-pos/server/db/migrations/001_init_pos.sql',
+            filePath: 'belajar-web/database-tokokarsa/migrations/001_core_schema.sql',
             language: 'sql',
             actionLabel: 'BUAT FILE BARU',
             instruction:
-              'Buat folder db di dalam server/, buat subfolder migrations di dalamnya, lalu simpan file 001_init_pos.sql berikut.',
-            code: `CREATE TABLE IF NOT EXISTS products (
-  id SERIAL PRIMARY KEY,
+              'Buat folder `migrations/`, lalu buat file `001_core_schema.sql` langsung di VS Code (UTF-8 murni, jangan pakai `echo ... >`).',
+            code: `CREATE TABLE IF NOT EXISTS schema_migrations (
+  filename TEXT PRIMARY KEY,
+  applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS categories (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS suppliers (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE,
+  phone TEXT NOT NULL,
+  city TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS products (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   sku TEXT NOT NULL UNIQUE,
   name TEXT NOT NULL,
-  price INTEGER NOT NULL CHECK (price >= 0),
+  price BIGINT NOT NULL CHECK (price >= 0),
   stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
-  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  category_id BIGINT NOT NULL REFERENCES categories(id) ON DELETE RESTRICT,
+  supplier_id BIGINT REFERENCES suppliers(id) ON DELETE SET NULL,
+  deleted_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE IF NOT EXISTS orders (
-  id SERIAL PRIMARY KEY,
+CREATE TABLE IF NOT EXISTS transactions (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   invoice_number TEXT NOT NULL UNIQUE,
-  status TEXT NOT NULL DEFAULT 'PAID' CHECK (status IN ('PENDING', 'PAID', 'VOID')),
-  total_amount INTEGER NOT NULL CHECK (total_amount >= 0),
+  cashier_name TEXT NOT NULL,
+  payment_method TEXT NOT NULL CHECK (payment_method IN ('CASH', 'QRIS', 'DEBIT')),
+  total_amount BIGINT NOT NULL CHECK (total_amount >= 0),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE IF NOT EXISTS order_items (
-  id SERIAL PRIMARY KEY,
-  order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE RESTRICT,
-  product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE RESTRICT,
+CREATE TABLE IF NOT EXISTS transaction_items (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  transaction_id BIGINT NOT NULL REFERENCES transactions(id) ON DELETE CASCADE,
+  product_id BIGINT NOT NULL REFERENCES products(id) ON DELETE RESTRICT,
   qty INTEGER NOT NULL CHECK (qty > 0),
-  unit_price INTEGER NOT NULL CHECK (unit_price >= 0),
-  UNIQUE (order_id, product_id)
+  unit_price BIGINT NOT NULL CHECK (unit_price >= 0),
+  UNIQUE (transaction_id, product_id)
 );
 
-CREATE INDEX IF NOT EXISTS idx_orders_created_at ON orders(created_at DESC);
+INSERT INTO schema_migrations (filename)
+VALUES ('001_core_schema.sql')
+ON CONFLICT (filename) DO NOTHING;
+`,
+          },
+          {
+            filePath: 'belajar-web/database-tokokarsa/migrations/002_stock_audit_trigger.sql',
+            language: 'sql',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat file `002_stock_audit_trigger.sql` di dalam `migrations/` (UTF-8 murni lewat VS Code).',
+            code: `CREATE TABLE IF NOT EXISTS stock_audit_logs (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  product_id BIGINT NOT NULL REFERENCES products(id) ON DELETE RESTRICT,
+  old_stock INTEGER NOT NULL,
+  new_stock INTEGER NOT NULL,
+  delta_stock INTEGER NOT NULL,
+  reason TEXT NOT NULL DEFAULT 'UPDATE',
+  changed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 
-INSERT INTO products (sku, name, price, stock)
-VALUES
-  ('KOPI-001', 'Kopi Susu Gula Aren', 18000, 24),
-  ('MATC-002', 'Matcha Latte Dingin', 24000, 15),
-  ('CROI-003', 'Croissant Mentega', 22000, 9),
-  ('TEHM-004', 'Teh Melati Seduh', 12000, 30)
-ON CONFLICT (sku) DO NOTHING;`,
+CREATE OR REPLACE FUNCTION log_stock_change()
+RETURNS TRIGGER AS $$
+BEGIN
+  IF NEW.stock IS DISTINCT FROM OLD.stock THEN
+    INSERT INTO stock_audit_logs (product_id, old_stock, new_stock, delta_stock)
+    VALUES (NEW.id, OLD.stock, NEW.stock, NEW.stock - OLD.stock);
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_audit_product_stock ON products;
+CREATE TRIGGER trg_audit_product_stock
+AFTER UPDATE OF stock ON products
+FOR EACH ROW
+EXECUTE FUNCTION log_stock_change();
+
+INSERT INTO schema_migrations (filename)
+VALUES ('002_stock_audit_trigger.sql')
+ON CONFLICT (filename) DO NOTHING;
+`,
+          },
+          {
+            filePath: 'belajar-web/database-tokokarsa/migrations/003_search_and_indexes.sql',
+            language: 'sql',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat file `003_search_and_indexes.sql` di dalam `migrations/` (UTF-8 murni lewat VS Code).',
+            code: `CREATE EXTENSION IF NOT EXISTS pg_trgm;
+
+CREATE INDEX IF NOT EXISTS idx_products_active_category
+  ON products (category_id)
+  WHERE deleted_at IS NULL;
+
+CREATE INDEX IF NOT EXISTS idx_products_active_stock
+  ON products (stock)
+  WHERE deleted_at IS NULL;
+
+CREATE INDEX IF NOT EXISTS idx_transaction_items_product_id
+  ON transaction_items (product_id);
+
+CREATE INDEX IF NOT EXISTS idx_transactions_created_at
+  ON transactions (created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_products_name_trgm
+  ON products USING GIN (name gin_trgm_ops);
+
+CREATE INDEX IF NOT EXISTS idx_products_name_fts
+  ON products USING GIN (to_tsvector('indonesian', name));
+
+INSERT INTO schema_migrations (filename)
+VALUES ('003_search_and_indexes.sql')
+ON CONFLICT (filename) DO NOTHING;
+`,
+          },
+          {
+            filePath: 'belajar-web/database-tokokarsa/seed/001_seed_tokokarsa.sql',
+            language: 'sql',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat folder `seed/` lalu simpan `001_seed_tokokarsa.sql` (UTF-8 murni). Seluruh `INSERT` aman diulang berkali-kali.',
+            code: `INSERT INTO categories (name)
+VALUES ('Minuman'), ('Makanan'), ('Pemanis')
+ON CONFLICT (name) DO NOTHING;
+
+INSERT INTO suppliers (name, phone, city)
+VALUES ('PT Kopi Nusantara', '0812-1111-2222', 'Bandung'),
+       ('CV Pangan Sehat', '0813-3333-4444', 'Jakarta')
+ON CONFLICT (name) DO NOTHING;
+
+INSERT INTO products (sku, name, price, stock, category_id, supplier_id, deleted_at)
+VALUES ('KPI-01', 'Kopi Arabika 250g', 48000, 12, (SELECT id FROM categories WHERE name = 'Minuman'), (SELECT id FROM suppliers WHERE name = 'PT Kopi Nusantara'), NULL),
+       ('TEH-01', 'Teh Hijau 100g', 22000, 20, (SELECT id FROM categories WHERE name = 'Minuman'), (SELECT id FROM suppliers WHERE name = 'PT Kopi Nusantara'), NULL),
+       ('ROT-01', 'Roti Gandum', 18000, 15, (SELECT id FROM categories WHERE name = 'Makanan'), (SELECT id FROM suppliers WHERE name = 'CV Pangan Sehat'), NULL),
+       ('SUS-01', 'Susu Oat 1L', 35000, 8, (SELECT id FROM categories WHERE name = 'Minuman'), (SELECT id FROM suppliers WHERE name = 'CV Pangan Sehat'), NULL),
+       ('GUL-01', 'Gula Aren 500g', 25000, 10, (SELECT id FROM categories WHERE name = 'Pemanis'), (SELECT id FROM suppliers WHERE name = 'CV Pangan Sehat'), NULL),
+       ('OLD-01', 'Biskuit Musiman', 12000, 0, (SELECT id FROM categories WHERE name = 'Makanan'), (SELECT id FROM suppliers WHERE name = 'CV Pangan Sehat'), '2026-12-01 09:00:00+07')
+ON CONFLICT (sku) DO NOTHING;
+
+INSERT INTO transactions (invoice_number, cashier_name, payment_method, total_amount, created_at)
+VALUES ('INV-2026-001', 'Budi', 'QRIS', 108000, '2026-12-21 09:15:00+07'),
+       ('INV-2026-002', 'Sari', 'CASH', 101000, '2026-12-22 14:30:00+07'),
+       ('INV-2026-003', 'Budi', 'DEBIT', 84000, '2026-12-23 11:05:00+07'),
+       ('INV-2026-004', 'Sari', 'QRIS', 114000, '2026-12-24 16:45:00+07')
+ON CONFLICT (invoice_number) DO NOTHING;
+
+INSERT INTO transaction_items (transaction_id, product_id, qty, unit_price)
+SELECT t.id, p.id, v.qty, v.unit_price
+FROM (VALUES
+  ('INV-2026-001', 'KPI-01', 2, 45000::BIGINT),
+  ('INV-2026-001', 'ROT-01', 1, 18000::BIGINT),
+  ('INV-2026-002', 'TEH-01', 3, 22000::BIGINT),
+  ('INV-2026-002', 'SUS-01', 1, 35000::BIGINT),
+  ('INV-2026-003', 'KPI-01', 1, 48000::BIGINT),
+  ('INV-2026-003', 'ROT-01', 2, 18000::BIGINT),
+  ('INV-2026-004', 'TEH-01', 2, 22000::BIGINT),
+  ('INV-2026-004', 'SUS-01', 2, 35000::BIGINT)
+) AS v(invoice_number, sku, qty, unit_price)
+INNER JOIN transactions t ON t.invoice_number = v.invoice_number
+INNER JOIN products p ON p.sku = v.sku
+ON CONFLICT (transaction_id, product_id) DO NOTHING;
+`,
           },
         ],
-        practicalTips: [
-          'Catatan arsitektur tipe angka pg: SERIAL menggunakan INTEGER 32-bit (hingga 2,14 miliar baris) sehingga driver pg mengembalikannya langsung sebagai number JavaScript. Jika suatu saat Anda memakai BIGSERIAL/BIGINT (64-bit), driver pg mengembalikannya sebagai string karena melebihi batas Number.MAX_SAFE_INTEGER.',
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (PowerShell 5.1) — Buat Folder Sub & Jalankan Migrasi Berurutan',
+            shellType: 'powershell',
+            command: `cd belajar-web\\database-tokokarsa
+mkdir migrations, seed, queries, backups -Force
+psql.exe -U tokokarsa -h localhost -p 5432 -d tokokarsa_dev -f migrations\\001_core_schema.sql
+psql.exe -U tokokarsa -h localhost -p 5432 -d tokokarsa_dev -f migrations\\002_stock_audit_trigger.sql
+psql.exe -U tokokarsa -h localhost -p 5432 -d tokokarsa_dev -f migrations\\003_search_and_indexes.sql
+psql.exe -U tokokarsa -h localhost -p 5432 -d tokokarsa_dev -f seed\\001_seed_tokokarsa.sql`,
+            warningNote:
+              'Jangan pakai `&&` di PowerShell 5.1. Jika `psql.exe` tidak dikenali, pastikan folder `C:\\Program Files\\PostgreSQL\\16\\bin` sudah ada di Environment Variable PATH Windows.',
+          },
         ],
-        verification: 'File `001_init_pos.sql` tersimpan di `server/db/migrations/`.',
+        alternativeTrack: {
+          primaryLabel: 'Windows (PowerShell)',
+          secondaryLabel: 'macOS / Linux',
+          secondaryTerminalBlocks: [
+            {
+              label: 'Blok 1 (Bash/Zsh) — Buat Folder & Jalankan Migrasi Berurutan',
+              shellType: 'bash',
+              command: `cd belajar-web/database-tokokarsa
+mkdir -p migrations seed queries backups
+psql -U tokokarsa -h localhost -p 5432 -d tokokarsa_dev -f migrations/001_core_schema.sql
+psql -U tokokarsa -h localhost -p 5432 -d tokokarsa_dev -f migrations/002_stock_audit_trigger.sql
+psql -U tokokarsa -h localhost -p 5432 -d tokokarsa_dev -f migrations/003_search_and_indexes.sql
+psql -U tokokarsa -h localhost -p 5432 -d tokokarsa_dev -f seed/001_seed_tokokarsa.sql`,
+            },
+          ],
+        },
+        verification:
+          'Query `SELECT filename, applied_at FROM schema_migrations ORDER BY filename;` menampilkan 3 file migrasi (`001`–`003`), dan menjalankan ulang `seed/001_seed_tokokarsa.sql` tidak menimbulkan error.',
       },
       {
         id: 'f15-lab-2',
-        title:
-          'Buat Eksekutor Migrasi Dinamis Berpelacak (server/src/migrate.ts) & Jalankan Migrasi',
-        goal: 'Membuat skrip migrate.ts yang otomatis membaca seluruh file .sql di folder db/migrations/ secara berurutan dan mencatat file mana saja yang sudah pernah terpasang di tabel schema_migrations.',
+        title: 'Uji CTE, Window Function, VIEW, UPSERT & TRIGGER Audit Stok',
+        goal: 'Menjalankan laporan peringkat produk terlaris, membuat `v_active_products`, melakukan restock `KPI-01` via `UPSERT`, lalu membuktikan `stock_audit_logs` terisi otomatis oleh trigger.',
         whyArchitecturally:
-          'Berbeda dengan skrip mainan yang meng-hardcode satu nama file, pemindai dinamis + tabel schema_migrations ini membuat perintah npm run db:migrate aman dijalankan berulang kali ketika kita menambah 002_auth_users.sql di Fase 06!',
+          'Pengujian langsung membuktikan perubahan stok selalu meninggalkan jejak audit dan laporan omzet tetap memakai snapshot `unit_price`.',
         fileSnippets: [
           {
-            filePath: 'tokokarsa-pos/server/src/migrate.ts',
-            language: 'ts',
+            filePath: 'belajar-web/database-tokokarsa/queries/01_analytics_upsert_trigger.sql',
+            language: 'sql',
             actionLabel: 'BUAT FILE BARU',
             instruction:
-              'Buat file migrate.ts di dalam tokokarsa-pos/server/src/ dengan isi lengkap berikut.',
-            code: `import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { pool } from './db';
+              'Buat file `queries/01_analytics_upsert_trigger.sql` langsung di VS Code (UTF-8 murni).',
+            code: `-- 1. CTE + Window Function Ranking Produk Terlaris
+WITH product_sales AS (
+  SELECT ti.product_id,
+         SUM(ti.qty) AS total_qty,
+         SUM(ti.qty * ti.unit_price) AS total_revenue
+  FROM transaction_items ti
+  GROUP BY ti.product_id
+)
+SELECT c.name AS category_name,
+       p.sku,
+       ps.total_qty,
+       ps.total_revenue,
+       ROW_NUMBER() OVER (ORDER BY ps.total_revenue DESC, p.sku ASC) AS overall_rank,
+       RANK() OVER (PARTITION BY c.name ORDER BY ps.total_revenue DESC) AS category_rank
+FROM product_sales ps
+INNER JOIN products p ON p.id = ps.product_id
+INNER JOIN categories c ON c.id = p.category_id
+ORDER BY overall_rank ASC;
 
-const currentDir = path.dirname(fileURLToPath(import.meta.url));
-const migrationsDir = path.resolve(currentDir, '../db/migrations');
+-- 2. VIEW produk aktif (menyaring arsip soft delete)
+CREATE OR REPLACE VIEW v_active_products AS
+SELECT sku, name, price, stock
+FROM products
+WHERE deleted_at IS NULL;
 
-async function runMigrations(): Promise<void> {
-  const client = await pool.connect();
-  try {
-    await client.query(\`
-      CREATE TABLE IF NOT EXISTS schema_migrations (
-        filename TEXT PRIMARY KEY,
-        applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      );
-    \`);
+SELECT sku, name, price, stock
+FROM v_active_products
+ORDER BY sku ASC;
 
-    const files = fs
-      .readdirSync(migrationsDir)
-      .filter((file) => file.endsWith('.sql'))
-      .sort();
+-- 3. UPSERT restock KPI-01 (tambah +5 unit)
+INSERT INTO products (sku, name, price, stock, category_id)
+VALUES ('KPI-01', 'Kopi Arabika 250g', 50000, 5, (SELECT id FROM categories WHERE name = 'Minuman'))
+ON CONFLICT (sku) DO UPDATE
+SET price = EXCLUDED.price,
+    stock = products.stock + EXCLUDED.stock;
 
-    for (const file of files) {
-      const alreadyApplied = await client.query(
-        'SELECT 1 FROM schema_migrations WHERE filename = $1',
-        [file]
-      );
-
-      if ((alreadyApplied.rowCount ?? 0) > 0) {
-        console.log(\`[SKIP] \${file} sudah pernah dijalankan.\`);
-        continue;
-      }
-
-      const sql = fs.readFileSync(path.join(migrationsDir, file), 'utf8');
-      await client.query('BEGIN');
-      await client.query(sql);
-      await client.query('INSERT INTO schema_migrations (filename) VALUES ($1)', [file]);
-      await client.query('COMMIT');
-      console.log(\`[MIGRATED] \${file} berhasil diterapkan!\`);
-    }
-  } catch (err) {
-    await client.query('ROLLBACK');
-    throw err;
-  } finally {
-    client.release();
-    await pool.end();
-  }
-}
-
-runMigrations().catch((err: unknown) => {
-  console.error('[MIGRATION_FAILED]', err);
-  process.exit(1);
-});`,
+-- 4. Cek jejak audit otomatis dari TRIGGER
+SELECT p.sku, l.old_stock, l.new_stock, l.delta_stock, l.changed_at
+FROM stock_audit_logs l
+INNER JOIN products p ON p.id = l.product_id
+ORDER BY l.id DESC
+LIMIT 5;
+`,
           },
         ],
         terminalBlocks: [
           {
-            label: 'Blok 1 (Tab Terminal 3 — Masuk ke tokokarsa-pos/server) — Jalankan Migrasi SQL',
+            label: 'Blok 1 (PowerShell 5.1) — Jalankan Analitik, VIEW, UPSERT & Cek Audit',
             shellType: 'powershell',
-            command: `cd server
-npm run db:migrate`,
+            command: `psql.exe -U tokokarsa -h localhost -p 5432 -d tokokarsa_dev -f queries\\01_analytics_upsert_trigger.sql`,
           },
         ],
+        alternativeTrack: {
+          primaryLabel: 'Windows (PowerShell)',
+          secondaryLabel: 'macOS / Linux',
+          secondaryTerminalBlocks: [
+            {
+              label: 'Blok 1 (Bash/Zsh) — Jalankan Analitik, VIEW, UPSERT & Cek Audit',
+              shellType: 'bash',
+              command: `psql -U tokokarsa -h localhost -p 5432 -d tokokarsa_dev -f queries/01_analytics_upsert_trigger.sql`,
+            },
+          ],
+        },
         verification:
-          'Terminal mencetak `[MIGRATED] 001_init_pos.sql berhasil diterapkan!`. Jika dijalankan sekali lagi, terminal mencetak `[SKIP] 001_init_pos.sql sudah pernah dijalankan.`.',
+          '`KPI-01` muncul peringkat #1 (`138000`), `v_active_products` menyaring `OLD-01`, stok `KPI-01` naik +5, dan tabel `stock_audit_logs` otomatis mencatat baris `delta_stock = 5`.',
       },
       {
         id: 'f15-lab-3',
-        title:
-          'Bangun Layanan Transaksi Checkout ACID Anti-Balapan Stok (server/src/services/checkoutService.ts)',
-        goal: 'Menulis fungsi transaksi database sejati (BEGIN -> urutkan SKU anti-deadlock -> SELECT ... FOR UPDATE -> potong stok -> simpan nota & snapshot unit_price -> COMMIT / ROLLBACK).',
+        title: 'Uji Pencarian pg_trgm/FTS, EXPLAIN ANALYZE & Transaksi ACID FOR UPDATE',
+        goal: 'Membandingkan pencarian tahan salah ketik `kopy`, Full-Text Search, rencana eksekusi `EXPLAIN (ANALYZE, BUFFERS)`, serta transaksi `BEGIN`/`FOR UPDATE`/`ROLLBACK`/`COMMIT`.',
         whyArchitecturally:
-          'Klausa FOR UPDATE mengunci baris produk yang sedang dibeli hingga transaksi selesai, sehingga dua kasir yang menekan tombol Bayar di milidetik bersamaan mustahil menjual stok melebihi sisa gudang.',
+          'Melihat langsung hasil `ROLLBACK` dan `EXPLAIN ANALYZE` memastikan kamu paham bahwa performa serta keamanan konkurensi bukan sekadar teori.',
         fileSnippets: [
           {
-            filePath: 'tokokarsa-pos/server/src/services/checkoutService.ts',
-            language: 'ts',
+            filePath: 'belajar-web/database-tokokarsa/queries/02_search_explain_acid.sql',
+            language: 'sql',
             actionLabel: 'BUAT FILE BARU',
             instruction:
-              'Buat subfolder services di dalam server/src/, lalu buat file checkoutService.ts berikut.',
-            code: `import crypto from 'node:crypto';
-import { pool } from '../db';
-import { AppError } from '../errors/AppError';
+              'Buat file `queries/02_search_explain_acid.sql` langsung di VS Code (UTF-8 murni).',
+            code: `-- 1a. Pencarian 1 kata tahan salah ketik ('kopy') dengan word_similarity()
+-- Catatan PG 16 nyata: similarity('Kopi Arabika 250g', 'kopy') = 3/20 = 0.15 (0 baris!),
+-- sedangkan word_similarity('kopy', 'Kopi Arabika 250g') = 3/7 ≈ 0.43 (>= 0.3).
+SELECT sku, name, word_similarity('kopy', name) AS score
+FROM products
+WHERE deleted_at IS NULL
+  AND word_similarity('kopy', name) >= 0.3
+ORDER BY score DESC;
 
-export interface CheckoutItemInput {
-  sku: string;
-  qty: number;
-}
+-- 1b. Operator % agar index GIN (gin_trgm_ops) benar-benar terpakai (skor 11/20 = 0.55)
+SELECT sku, name, similarity(name, 'kopy arabika') AS score
+FROM products
+WHERE deleted_at IS NULL
+  AND name % 'kopy arabika'
+ORDER BY score DESC;
 
-export interface CheckoutReceiptResult {
-  orderId: number;
-  invoiceNumber: string;
-  status: 'PENDING' | 'PAID';
-  totalAmount: number;
-  createdAt: string;
-}
+-- 2. Full-Text Search urutan kata bebas ('indonesian' bawaan PG 12+; 'simple' tanpa stemming)
+SELECT sku, name
+FROM products
+WHERE deleted_at IS NULL
+  AND to_tsvector('indonesian', name) @@ plainto_tsquery('indonesian', 'arabika kopi')
+ORDER BY sku ASC;
 
-interface LockedProductRow {
-  id: number;
-  sku: string;
-  name: string;
-  price: number;
-  stock: number;
-}
+-- 3. EXPLAIN ANALYZE rentang tanggal SARGable
+-- Catatan: pada tabel contoh kecil (4 baris), PostgreSQL sering tetap memilih Seq Scan
+-- karena seluruh baris muat dalam 1 halaman disk (8 KB) dan lebih cepat daripada membaca index.
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT invoice_number, total_amount
+FROM transactions
+WHERE created_at >= '2026-12-23 00:00:00+07'
+  AND created_at < '2026-12-24 00:00:00+07'
+ORDER BY created_at DESC;
 
-export async function executePosCheckout(
-  rawItems: readonly CheckoutItemInput[],
-  paymentMethod: 'CASH' | 'QRIS' = 'CASH'
-): Promise<CheckoutReceiptResult> {
-  // Gabungkan SKU kembar jika ada, lalu urutkan abjad SKU demi mencegah Deadlock
-  const mergedMap = new Map<string, number>();
-  for (const item of rawItems) {
-    const cleanSku = item.sku.trim().toUpperCase();
-    mergedMap.set(cleanSku, (mergedMap.get(cleanSku) ?? 0) + item.qty);
-  }
+-- 4. Batch anti N+1 (1 query untuk 3 transaksi)
+SELECT transaction_id, product_id, qty, unit_price
+FROM transaction_items
+WHERE transaction_id IN (1, 2, 3)
+ORDER BY transaction_id ASC, product_id ASC;
 
-  const sortedItems = Array.from(mergedMap.entries())
-    .map(([sku, qty]) => ({ sku, qty }))
-    .sort((a, b) => a.sku.localeCompare(b.sku));
+-- 5. Simulasi transaksi ACID anti-deadlock (diakhiri ROLLBACK agar aman diulang)
+BEGIN;
+  SELECT id, sku, stock
+  FROM products
+  WHERE sku IN ('KPI-01', 'ROT-01')
+  ORDER BY sku ASC
+  FOR UPDATE;
 
-  const dbClient = await pool.connect();
-  try {
-    await dbClient.query('BEGIN');
+  UPDATE products
+  SET stock = stock - 1
+  WHERE sku = 'ROT-01' AND stock >= 1;
+ROLLBACK;
 
-    let subtotal = 0;
-    const snapshots: Array<{ productId: number; qty: number; unitPrice: number }> = [];
-
-    for (const item of sortedItems) {
-      const productRes = await dbClient.query<LockedProductRow>(
-        \`SELECT id, sku, name, price, stock
-         FROM products
-         WHERE sku = $1 AND is_active = TRUE
-         FOR UPDATE\`,
-        [item.sku]
-      );
-
-      const product = productRes.rows[0];
-      if (!product) {
-        throw new AppError(
-          404,
-          'SKU_NOT_FOUND',
-          \`Produk dengan SKU \${item.sku} tidak ditemukan.\`
-        );
-      }
-
-      if (product.stock < item.qty) {
-        throw new AppError(
-          409,
-          'OUT_OF_STOCK',
-          \`Stok \${product.name} tidak cukup (tersisa \${product.stock}, diminta \${item.qty}).\`
-        );
-      }
-
-      await dbClient.query('UPDATE products SET stock = stock - $1 WHERE id = $2', [
-        item.qty,
-        product.id,
-      ]);
-
-      subtotal += product.price * item.qty;
-      snapshots.push({
-        productId: product.id,
-        qty: item.qty,
-        unitPrice: product.price,
-      });
-    }
-
-    const taxAmount = Math.round(subtotal * 0.11);
-    const totalAmount = subtotal + taxAmount;
-    const initialStatus: 'PENDING' | 'PAID' =
-      paymentMethod === 'QRIS' ? 'PENDING' : 'PAID';
-    const suffix = crypto.randomBytes(3).toString('hex').toUpperCase();
-    const invoiceNumber = \`INV-\${Date.now()}-\${suffix}\`;
-
-    const orderRes = await dbClient.query<{ id: number; created_at: Date }>(
-      \`INSERT INTO orders (invoice_number, status, total_amount)
-       VALUES ($1, $2, $3)
-       RETURNING id, created_at\`,
-      [invoiceNumber, initialStatus, totalAmount]
-    );
-
-    const orderRow = orderRes.rows[0];
-
-    for (const snap of snapshots) {
-      await dbClient.query(
-        \`INSERT INTO order_items (order_id, product_id, qty, unit_price)
-         VALUES ($1, $2, $3, $4)\`,
-        [orderRow.id, snap.productId, snap.qty, snap.unitPrice]
-      );
-    }
-
-    await dbClient.query('COMMIT');
-
-    return {
-      orderId: orderRow.id,
-      invoiceNumber,
-      status: initialStatus,
-      totalAmount,
-      createdAt: new Date(orderRow.created_at).toISOString(),
-    };
-  } catch (err) {
-    await dbClient.query('ROLLBACK');
-    throw err;
-  } finally {
-    dbClient.release();
-  }
-}`,
-          },
-        ],
-        verification: 'File `checkoutService.ts` tersimpan tanpa peringatan tipe.',
-      },
-      {
-        id: 'f15-lab-4',
-        title:
-          'Hubungkan Penuh posRoutes.ts ke PostgreSQL Asli & Uji Ketahanan Stok Permanen',
-        goal: 'Menimpa server/src/routes/posRoutes.ts agar menghapus TEMP_CATALOG dan membaca/menyimpan seluruh data langsung ke tabel PostgreSQL melalui pool dan executePosCheckout.',
-        fileSnippets: [
-          {
-            filePath: 'tokokarsa-pos/server/src/routes/posRoutes.ts',
-            language: 'ts',
-            actionLabel: 'TIMPA SELURUH ISI FILE',
-            instruction:
-              'Timpa seluruh isi server/src/routes/posRoutes.ts dengan kode yang sudah terhubung penuh ke PostgreSQL ini.',
-            code: `import { Router } from 'express';
-import { pool } from '../db';
-import { AppError } from '../errors/AppError';
-import { executePosCheckout } from '../services/checkoutService';
-
-export const posRouter = Router();
-
-posRouter.get('/products', async (_req, res) => {
-  const result = await pool.query(
-    \`SELECT id, sku, name, price, stock
-     FROM products
-     WHERE is_active = TRUE
-     ORDER BY id ASC\`
-  );
-  res.status(200).json({ data: result.rows });
-});
-
-posRouter.post('/orders', async (req, res) => {
-  const rawItems: unknown = req.body?.items;
-  if (!Array.isArray(rawItems) || rawItems.length === 0) {
-    throw new AppError(400, 'EMPTY_ITEMS', 'Daftar item pesanan tidak boleh kosong.');
-  }
-
-  const cleanItems: Array<{ sku: string; qty: number }> = [];
-  for (const raw of rawItems) {
-    const sku = typeof raw?.sku === 'string' ? raw.sku.trim().toUpperCase() : '';
-    const qty = typeof raw?.qty === 'number' ? raw.qty : Number.NaN;
-    if (!sku || !Number.isInteger(qty) || qty <= 0) {
-      throw new AppError(
-        400,
-        'INVALID_ITEM_PAYLOAD',
-        'Setiap item wajib memiliki kode SKU teks dan qty bilangan bulat positif.'
-      );
-    }
-    cleanItems.push({ sku, qty });
-  }
-
-  const paymentMethod = req.body?.paymentMethod === 'QRIS' ? 'QRIS' : 'CASH';
-  const receipt = await executePosCheckout(cleanItems, paymentMethod);
-  res.status(201).json({ data: receipt });
-});`,
+SELECT sku, stock FROM products WHERE sku = 'ROT-01';
+`,
           },
         ],
         terminalBlocks: [
           {
-            label:
-              'Blok 1 (Tab Terminal 3 di tokokarsa-pos/server) — Cek Tipe & Uji Transaksi Rollback Stok Berlebih',
+            label: 'Blok 1 (PowerShell 5.1) — Jalankan Pencarian, EXPLAIN & Demo ROLLBACK',
             shellType: 'powershell',
-            command: `npm run typecheck
-[IO.File]::WriteAllText("$PWD\\body-overstock.json", '{"items":[{"sku":"CROI-003","qty":999}]}', [Text.UTF8Encoding]::new($false))
-curl.exe -i -X POST http://localhost:4000/api/orders -H "Content-Type: application/json" --data-binary "@body-overstock.json"
-Remove-Item body-overstock.json -ErrorAction SilentlyContinue`,
-            breakdowns: [
-              {
-                command: 'curl.exe --data-binary "@body-overstock.json"',
-                meaning:
-                  'Meminta 999 Croissant (melebihi stok 9). File JSON bebas BOM memastikan PowerShell 5.1 mengirim JSON valid. Server membalas 409 OUT_OF_STOCK dan melakukan ROLLBACK sehingga stok di PostgreSQL tetap utuh 9!',
-              },
-            ],
-          },
-          {
-            label: 'Blok 2 (Tab Terminal 3) — Kembali ke Induk & Simpan Commit Fase 05',
-            shellType: 'powershell',
-            command: `cd ..
-git add .
-git commit -m "feat(phase-5): add postgresql schema migration and acid checkout transaction with row locking"`,
+            command: `psql.exe -U tokokarsa -h localhost -p 5432 -d tokokarsa_dev -f queries\\02_search_explain_acid.sql`,
           },
         ],
+        alternativeTrack: {
+          primaryLabel: 'Windows (PowerShell)',
+          secondaryLabel: 'macOS / Linux',
+          secondaryTerminalBlocks: [
+            {
+              label: 'Blok 1 (Bash/Zsh) — Jalankan Pencarian, EXPLAIN & Demo ROLLBACK',
+              shellType: 'bash',
+              command: `psql -U tokokarsa -h localhost -p 5432 -d tokokarsa_dev -f queries/02_search_explain_acid.sql`,
+            },
+          ],
+        },
+        practicalTips: [
+          'Pada tabel contoh kecil (hanya 4 baris di `transactions`), output `EXPLAIN (ANALYZE, BUFFERS)` di PostgreSQL asli sering tetap menampilkan `Seq Scan`. Itu normal—membaca 1 halaman disk lebih murah daripada melompat ke index; `Index Scan` baru menonjol saat data mencapai ribuan–ratusan ribu baris.',
+          'Ingin melihat `FOR UPDATE` menahan kasir kedua secara nyata? Buka 2 jendela PowerShell yang sama-sama masuk `psql.exe`: di Jendela 1 jalankan `BEGIN; SELECT stock FROM products WHERE sku = \'ROT-01\' FOR UPDATE;`, lalu di Jendela 2 jalankan perintah yang sama—Jendela 2 akan berhenti menunggu sampai Jendela 1 mengetik `COMMIT;` atau `ROLLBACK;`.',
+        ],
         verification:
-          'Buka `http://localhost:3000`, beli 2 Kopi Susu lalu klik **Bayar Sekarang**. Sisa stok Kopi berkurang menjadi `22`—dan walaupun Anda me-restart server Express atau me-refresh browser (`F5`), stoknya tetap `22` karena tersimpan permanen di PostgreSQL!',
+          'Pencarian `kopy` dan `arabika kopi` sama-sama menemukan `KPI-01`, `EXPLAIN (ANALYZE, BUFFERS)` mencetak rencana eksekusi + `Execution Time`, dan stok `ROT-01` tetap `15` sesudah `ROLLBACK`.',
+      },
+      {
+        id: 'f15-lab-4',
+        title: 'Backup Aman (pg_dump -f / -Fc) & Uji Restore ke tokokarsa_restore',
+        goal: 'Mencadangkan `tokokarsa_dev` dalam format Plain SQL (`-f`) dan Custom (`-Fc -f`), lalu menguji pemulihan ke database terpisah `tokokarsa_restore` dengan `pg_restore.exe`.',
+        whyArchitecturally:
+          'Backup hanya dianggap valid setelah berhasil di-restore ke database baru dan jumlah barisnya terbukti cocok.',
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (PowerShell 5.1) — Backup Plain SQL & Custom (-Fc) Memakai Flag -f',
+            shellType: 'powershell',
+            command: `pg_dump.exe -U tokokarsa -h localhost -p 5432 -d tokokarsa_dev -f backups\\tokokarsa_plain.sql
+pg_dump.exe -U tokokarsa -h localhost -p 5432 -Fc -d tokokarsa_dev -f backups\\tokokarsa_custom.dump
+Get-ChildItem backups`,
+            warningNote:
+              'DILARANG menulis `pg_dump.exe ... > backups\\tokokarsa_plain.sql` di Windows PowerShell 5.1! Operator `>` otomatis menghasilkan encoding UTF-16 LE BOM yang gagal dibaca saat restore. Selalu gunakan flag resmi `-f`.',
+          },
+          {
+            label: 'Blok 2 (PowerShell 5.1) — Buat Database Uji & Pulihkan dengan pg_restore.exe',
+            shellType: 'powershell',
+            command: `psql.exe -U postgres -h localhost -p 5432 -c "CREATE DATABASE tokokarsa_restore OWNER tokokarsa;"
+pg_restore.exe -U tokokarsa -h localhost -p 5432 -d tokokarsa_restore backups\\tokokarsa_custom.dump
+psql.exe -U tokokarsa -h localhost -p 5432 -d tokokarsa_restore -c "SELECT COUNT(*) AS products_count FROM products; SELECT COUNT(*) AS tx_count FROM transactions;"`,
+            warningNote:
+              'Selalu pulihkan file backup ke database uji terpisah (`tokokarsa_restore`), jangan langsung menimpa `tokokarsa_dev`. Jika mengulang restore ke `tokokarsa_restore` yang sudah terisi, tambahkan opsi `--clean --if-exists` pada `pg_restore.exe`. Jika `pg_dump.exe` atau `pg_restore.exe` belum dikenali, tambahkan `C:\\Program Files\\PostgreSQL\\16\\bin` ke PATH Windows.',
+          },
+        ],
+        alternativeTrack: {
+          primaryLabel: 'Windows (PowerShell)',
+          secondaryLabel: 'macOS / Linux',
+          secondaryTerminalBlocks: [
+            {
+              label: 'Blok 1 (Bash/Zsh) — Backup Plain SQL & Custom (-Fc) Memakai Flag -f',
+              shellType: 'bash',
+              command: `pg_dump -U tokokarsa -h localhost -p 5432 -d tokokarsa_dev -f backups/tokokarsa_plain.sql
+pg_dump -U tokokarsa -h localhost -p 5432 -Fc -d tokokarsa_dev -f backups/tokokarsa_custom.dump
+ls -lh backups`,
+            },
+            {
+              label: 'Blok 2 (Bash/Zsh) — Buat Database Uji & Pulihkan dengan pg_restore',
+              shellType: 'bash',
+              command: `psql -U postgres -h localhost -p 5432 -c "CREATE DATABASE tokokarsa_restore OWNER tokokarsa;"
+pg_restore -U tokokarsa -h localhost -p 5432 -d tokokarsa_restore backups/tokokarsa_custom.dump
+psql -U tokokarsa -h localhost -p 5432 -d tokokarsa_restore -c "SELECT COUNT(*) AS products_count FROM products; SELECT COUNT(*) AS tx_count FROM transactions;"`,
+            },
+          ],
+        },
+        verification:
+          'Folder `backups/` berisi `tokokarsa_plain.sql` dan `tokokarsa_custom.dump`, dan database `tokokarsa_restore` menampilkan `products_count = 6` serta `tx_count = 4`.',
       },
     ],
     troubleshooting: [
       {
-        errorSignature: 'error: relation "products" does not exist',
-        cause: 'Perintah `npm run db:migrate` di Langkah 02 belum dijalankan.',
-        fix: 'Masuk ke `tokokarsa-pos/server` lalu jalankan `npm run db:migrate`.',
+        errorSignature: 'ERROR: operator class "gin_trgm_ops" does not exist',
+        cause: 'Ekstensi `pg_trgm` belum diaktifkan sebelum membuat index GIN trigram.',
+        fix: 'Pastikan perintah `CREATE EXTENSION IF NOT EXISTS pg_trgm;` di `003_search_and_indexes.sql` sudah dijalankan.',
+      },
+      {
+        errorSignature: 'ERROR: syntax error at or near "\\xFF\\xFE" saat restore backup SQL',
+        cause: 'File backup dibuat memakai operator redirection `>` di PowerShell 5.1 sehingga berformat UTF-16 LE BOM.',
+        fix: 'Hapus file tersebut dan ulangi backup memakai flag resmi `pg_dump.exe ... -f backups\\tokokarsa_plain.sql`.',
+      },
+      {
+        errorSignature: 'ERROR: deadlock detected',
+        cause: 'Dua sesi psql mengunci `KPI-01` dan `ROT-01` dalam urutan terbalik.',
+        fix: 'Pastikan kedua sesi selalu menulis `ORDER BY sku ASC FOR UPDATE`.',
       },
     ],
   },
@@ -10519,7 +11797,7 @@ if (process.env.NODE_ENV === 'production') {
   const currentDir = path.dirname(fileURLToPath(import.meta.url));
   const publicDir = path.resolve(currentDir, '../public');
   app.use(express.static(publicDir));
-  app.use((req, res, next) => {
+  app.use((req: Request, res: Response, next: NextFunction) => {
     if (req.method === 'GET' && !req.path.startsWith('/api')) {
       res.sendFile(path.join(publicDir, 'index.html'));
       return;
@@ -10902,7 +12180,7 @@ if (process.env.NODE_ENV === 'production') {
   const currentDir = path.dirname(fileURLToPath(import.meta.url));
   const publicDir = path.resolve(currentDir, '../public');
   app.use(express.static(publicDir));
-  app.use((req, res, next) => {
+  app.use((req: Request, res: Response, next: NextFunction) => {
     if (req.method === 'GET' && !req.path.startsWith('/api')) {
       res.sendFile(path.join(publicDir, 'index.html'));
       return;

@@ -11,14 +11,14 @@ export const PHASE_F00: RawPhaseModule = {
     'Mengenal website dan aplikasi web, peta belajar 24 fase, dasar file/folder/path, instalasi VS Code & Node.js LTS, terminal dasar dari nol, serta cara membaca pesan error dan bertanya ke AI sebagai tutor.',
   estimatedMinutes: 420,
   posMilestone:
-    'Folder proyek belajar-web/ tersusun rapi hanya lewat terminal + VS Code & Node.js LTS terverifikasi',
+    'Folder belajar-web/ dibuat lewat terminal + VS Code & Node.js LTS terpasang',
   objectives: [
     'Membedakan website statis dan aplikasi web serta menjelaskan peran Frontend, Backend, dan Database pada alur TokoKarsa POS.',
     'Memahami peta perjalanan 6 blok (24 fase), ekspektasi waktu belajar yang realistis, dan alur 5 tab pada web belajar ini.',
     'Mengelola file, folder, ekstensi file, file tersembunyi, path absolut vs relatif, dan aturan penamaan file yang rapi.',
     'Memasang dan mengonfigurasi VS Code (beserta ekstensi wajib dan Format on Save) serta memasang Node.js LTS lalu memverifikasinya dengan node -v.',
-    'Menavigasi folder dan membuat struktur proyek dari nol memakai perintah terminal PowerShell dasar tanpa &&.',
-    'Membaca pesan error dengan tenang, mencari solusi di Google/MDN tanpa path pribadi, dan memakai AI sebagai tutor bukan joki.',
+    'Menavigasi folder dan membuat struktur proyek memakai terminal PowerShell dasar.',
+    'Membaca pesan error, mencari solusi di internet, dan memakai AI sebagai tutor.',
   ],
   submodules: [
     {
@@ -29,22 +29,22 @@ export const PHASE_F00: RawPhaseModule = {
         'Setelah sub-modul ini kamu bisa membedakan website statis dengan aplikasi web serta menjelaskan peran Frontend, Backend, dan Database pada alur TokoKarsa POS (sistem kasir).',
       estimatedMinutes: 60,
       paragraphs: [
-        'Setiap hari kita membuka halaman di internet lewat browser seperti Chrome, Edge, atau Firefox. Secara sederhana, ada dua jenis halaman web yang perlu kamu bedakan sejak hari pertama: website statis dan aplikasi web. Website statis lebih mirip brosur digital yang isinya sama untuk semua pengunjung—contohnya halaman profil TokoKarsa berisi alamat, jam buka, dan daftar menu umum. Sementara aplikasi web jauh lebih hidup karena bisa menerima input pengguna, menghitung aturan bisnis, dan menyimpan data agar tidak hilang—contohnya aplikasi kasir TokoKarsa POS yang mencatat transaksi penjualan dan mengurangi stok secara otomatis.',
-        'Agar aplikasi web bekerja rapi dan aman, para programmer membaginya menjadi tiga bagian besar. Pertama adalah Frontend, yaitu segala tampilan yang dilihat dan disentuh pengguna di dalam browser (tombol Bayar, tabel produk, warna, dan tata letak). Kedua adalah Backend, yaitu program di komputer pusat bernama server yang menerima permintaan dari Frontend, memeriksa aturan seperti stok dan diskon, lalu menentukan jawaban. Ketiga adalah Database, yaitu gudang penyimpanan data permanen tempat daftar produk, harga, dan struk transaksi disimpan rapi agar tetap ada walau komputer dimatikan.',
-        'Browser di laptop atau ponsel pengguna tidak pernah membuka Database secara langsung. Jika browser dibiarkan masuk ke gudang data tanpa penjaga, siapa pun bisa mengubah harga barang sesuka hati. Karena itu semua permintaan wajib melewati Backend terlebih dahulu. Ketika kasir TokoKarsa menekan tombol Bayar, Frontend mengirim pesanan ke Backend, Backend memeriksa stok dan menghitung total di server, Database menyimpan catatan struk baru, lalu Backend mengirim balasan berhasil ke Frontend untuk ditampilkan di layar.',
-        'Coba sendiri: buka satu aplikasi web yang sering kamu pakai (misalnya toko online atau layanan pesan antar). Amati satu tindakan sederhana—seperti memasukkan barang ke keranjang—lalu tebak bagian mana yang tampil di layar (Frontend), aturan apa yang harus dicek di belakang layar (Backend), dan data apa yang wajib disimpan permanen (Database).',
+        'Setiap hari kita membuka halaman di internet lewat browser seperti Chrome, Edge, atau Firefox. Ada dua jenis halaman web yang perlu kamu bedakan: website statis dan aplikasi web. Website statis mirip brosur digital yang isinya sama untuk semua pengunjung, contohnya halaman profil TokoKarsa berisi alamat, jam buka, dan daftar menu. Aplikasi web lebih interaktif karena bisa menerima input pengguna, memproses aturan bisnis, dan menyimpan data agar tidak hilang, contohnya TokoKarsa POS yang mencatat transaksi dan mengurangi stok otomatis.',
+        'Supaya mudah dirawat dan aman, aplikasi web biasanya dibagi menjadi tiga bagian. Pertama Frontend, yaitu tampilan yang dilihat dan dipakai pengguna di browser (tombol Bayar, tabel produk, warna, dan tata letak). Kedua Backend, yaitu program di server yang menerima permintaan dari Frontend, mengecek stok dan diskon, lalu menentukan respons. Ketiga Database, yaitu tempat penyimpanan permanen untuk produk, harga, dan struk transaksi agar data tetap ada walau komputer dimatikan.',
+        'Browser di laptop atau ponsel pengguna tidak pernah membuka Database langsung. Kalau browser dibiarkan mengakses gudang data tanpa perantara, siapa pun bisa mengubah harga barang sendiri. Jadi semua permintaan selalu lewat Backend dulu. Saat kasir menekan tombol Bayar, Frontend mengirim pesanan ke Backend, Backend mengecek stok dan menghitung total di server, Database menyimpan struk baru, lalu Backend mengirim balasan berhasil ke Frontend untuk ditampilkan.',
+        'Coba sendiri: buka satu aplikasi web yang sering kamu pakai, misalnya toko online atau layanan pesan antar. Amati satu aksi seperti memasukkan barang ke keranjang, lalu tebak mana bagian layar (Frontend), aturan yang dicek di belakang (Backend), dan data yang disimpan permanen (Database).',
       ],
       analogy:
-        'Bayangkan TokoKarsa POS seperti sebuah restoran. Ruang Makan tempat pelanggan melihat buku menu dan memesan adalah Frontend. Dapur tempat koki memasak, mengecek ketersediaan bahan, dan menjaga resep rahasia adalah Backend. Sementara Gudang Bahan tempat beras, kopi, dan catatan stok disimpan rapi adalah Database. Pelanggan di ruang makan tidak pernah masuk langsung ke gudang bahan.',
+        'Anggap TokoKarsa POS seperti restoran. Ruang makan tempat pelanggan melihat menu dan memesan adalah Frontend. Dapur tempat koki memasak dan mengecek stok bahan adalah Backend. Gudang tempat bahan dan catatan disimpan adalah Database. Pelanggan tidak masuk langsung ke gudang.',
       bullets: [
-        'Website statis berfungsi seperti brosur informasi; aplikasi web bisa mengolah input dan menyimpan data pengguna.',
-        'Frontend berjalan di browser dan bertugas menampilkan layar serta menangkap klik atau ketikan pengguna.',
+        'Website statis mirip brosur informasi; aplikasi web bisa mengolah input dan menyimpan data pengguna.',
+        'Frontend berjalan di browser untuk menampilkan layar dan menangkap klik atau ketikan pengguna.',
         'Backend berjalan di server untuk memproses aturan bisnis, menghitung nilai resmi, dan menjaga keamanan.',
         'Database menyimpan data secara permanen agar transaksi tidak hilang saat halaman di-refresh atau laptop dimatikan.',
-        'Kamu tidak perlu menghafal seluruh istilah hari ini—semua lapisan ini akan dibangun bertahap dari Blok B hingga Blok D.',
+        'Kamu tidak perlu menghafal semua istilah hari ini, semua lapisan ini dibahas bertahap dari Blok B sampai Blok D.',
       ],
       table: {
-        caption: 'Tabel 0.1 — Tiga Lapisan Utama Aplikasi Web TokoKarsa POS',
+        caption: 'Tabel 0.1 - Tiga Lapisan Utama Aplikasi Web TokoKarsa POS',
         headers: ['Lapisan', 'Analogi Restoran', 'Berjalan Di Mana', 'Contoh Peran di TokoKarsa POS'],
         rows: [
           ['Frontend', 'Ruang Makan', 'Browser pengguna', 'Menampilkan daftar produk, keranjang, dan tombol Bayar'],
@@ -189,27 +189,27 @@ export const PHASE_F00: RawPhaseModule = {
     {
       id: 'f00-m2',
       code: '00.2',
-      title: 'Peta Perjalanan & Ekspektasi Realistis',
+      title: 'Peta Perjalanan & Ekspektasi',
       summary:
         'Setelah sub-modul ini kamu bisa menjelaskan alur 6 blok kurikulum 24 fase, menjaga ekspektasi belajar yang sehat, dan memakai 5 tab web belajar ini dengan efektif.',
       estimatedMinutes: 50,
       paragraphs: [
-        'Banyak pemula menyerah di minggu kedua karena salah ekspektasi: mereka mengira bisa membuat aplikasi full-stack lengkap (aplikasi utuh dari tampilan Frontend, logika Backend, hingga Database) hanya dalam satu akhir pekan. Kenyataannya, menjadi nyaman membangun web dari nol sampai online membutuhkan waktu ratusan jam latihan bertahap—pada kurikulum ini diperkirakan sekitar 425 jam jika digabungkan dengan semua latihan dan proyek mini. Rasa bingung, lupa sintaks (aturan penulisan kode), atau terjebak error kecil adalah hal yang sepenuhnya normal dan dialami oleh semua programmer, termasuk yang sudah bekerja bertahun-tahun.',
-        'Kurikulum ini dibagi menjadi 6 Blok berurutan yang berisi 24 fase (Fase 00 sampai Fase 23). Kita mulai dari Blok A (Fondasi: komputer, alat kerja, internet) dan Blok B (Frontend Dasar: HTML, CSS, layout, logika JavaScript, DOM, serta Git dan deploy statis pertama — menayangkan halaman web ke internet agar bisa dibuka lewat URL publik). Setelah fondasi kuat, baru kita melangkah ke Blok C (React & TypeScript), Blok D (Backend Express & PostgreSQL), Blok E (Produksi & Testing), dan Blok F (Proyek Akhir TokoKarsa POS & Karier).',
-        'Strategi yang dipakai di sini adalah kurikulum spiral: konsep yang sulit tidak dijejalkan sekaligus di satu hari, melainkan dikenalkan versi ringannya dulu lalu diperdalam saat kamu sudah siap. Studi kasus TokoKarsa POS pun tumbuh bertahap—mulai dari folder rapi di terminal, halaman HTML sederhana, halaman responsif, kalkulator kasir di console, aplikasi React, hingga aplikasi full-stack yang aman dan online.',
-        'Coba sendiri: perhatikan lima tab di bagian atas ruang belajar ini (01 Materi, 02 Latihan Kode, 03 Buat dari Nol, 04 Praktik di Laptop, 05 Kuis & Catatan). Sebelum lanjut membaca ke bawah, buka Beranda web belajar ini sebentar dan amati 6 blok A sampai F untuk melihat di mana posisi awalmu saat ini.',
+        'Banyak pemula berhenti di minggu kedua karena salah ekspektasi. Mereka mengira bisa membuat aplikasi full-stack lengkap (tampilan Frontend, server Backend, dan Database) dalam satu akhir pekan. Faktanya, membangun web dari nol sampai online butuh ratusan jam latihan bertahap. Di kurikulum ini perkiraannya sekitar 425 jam termasuk latihan dan proyek mini. Bingung, lupa sintaks, atau kena error kecil itu hal biasa bagi semua developer, termasuk yang sudah bertahun-tahun kerja.',
+        'Kurikulum ini dibagi menjadi 6 Blok berisi 24 fase (F00 sampai F23). Kita mulai dari Blok A (Fondasi: komputer, alat kerja, internet) dan Blok B (Frontend Dasar: HTML, CSS, layout, logika JavaScript, DOM, Git, dan deploy statis pertama ke URL publik). Setelah itu baru masuk ke Blok C (React & TypeScript), Blok D (Backend Express & PostgreSQL), Blok E (Produksi & Testing), dan Blok F (Proyek Akhir TokoKarsa POS & Karier).',
+        'Pendekatannya spiral: topik sulit tidak langsung dibahas penuh dalam satu hari, tapi dikenalkan versi ringannya dulu lalu diperdalam di fase berikutnya. TokoKarsa POS juga dibangun bertahap, mulai dari folder di terminal, halaman HTML sederhana, halaman responsif, kalkulator kasir di console, aplikasi React, sampai web full-stack.',
+        'Coba sendiri: lihat lima tab di atas ruang belajar ini (01 Materi, 02 Latihan Kode, 03 Buat dari Nol, 04 Praktik di Laptop, 05 Kuis & Catatan). Sebelum lanjut, buka Beranda sebentar untuk melihat susunan 6 blok A sampai F.',
       ],
       analogy:
-        'Belajar membuat web mirip seperti belajar mengemudi atau memasak menu restoran lengkap. Kamu tidak langsung diminta masuk jalan tol di jam pertama. Kamu mulai dari mengenal pedal di lapangan kosong, lalu jalan pelan di kompleks, baru melaju di jalan raya. Sedikit demi sedikit tetapi rutin jauh lebih efektif daripada memaksa hafal semuanya semalam suntuk.',
+        'Belajar web mirip belajar mengemudi. Kamu tidak langsung masuk jalan tol di jam pertama. Mulai dari kenal pedal di lapangan kosong, jalan pelan di komplek, baru ke jalan raya. Rutin sebentar tiap hari lebih efektif daripada menghafal semuanya sekaligus.',
       bullets: [
-        'Target realistis: belajar sedikit tapi konsisten (misalnya 1 sampai 2 jam per hari) sambil benar-benar mengetik latihan.',
-        'Kurikulum 24 fase disusun berurutan dari Blok A hingga Blok F agar tidak ada lompatan konsep mendadak.',
-        'Setiap fase memiliki target hasil nyata (milestone) supaya kamu sering merasakan pengalaman berhasil.',
-        'Merasa bingung saat pertama kali melihat konsep baru bukan tanda tidak berbakat—artinya otak sedang membangun jalur belajar baru.',
-        'Gunakan kolom Catatan di tab 05 Kuis & Catatan untuk menulis ringkasan dengan bahasamu sendiri.',
+        'Target realistis: belajar rutin (misalnya 1 sampai 2 jam per hari) sambil mengetik latihannya.',
+        'Kurikulum 24 fase disusun berurutan dari Blok A ke Blok F supaya lompatan materinya wajar.',
+        'Setiap fase punya target hasil (milestone) yang bisa langsung kamu lihat hasilnya.',
+        'Bingung saat bertemu konsep baru itu normal, biasanya hilang setelah dipakai praktik.',
+        'Pakai kolom Catatan di tab 05 Kuis & Catatan untuk menulis ringkasan dengan bahasamu sendiri.',
       ],
       table: {
-        caption: 'Tabel 0.2 — Peta 6 Blok Kurikulum TokoKarsa POS (24 Fase)',
+        caption: 'Tabel 0.2 - Peta 6 Blok Kurikulum TokoKarsa POS (24 Fase)',
         headers: ['Blok', 'Rentang Fase', 'Fokus Belajar', 'Hasil Nyata (Milestone)'],
         rows: [
           ['Blok A · Fondasi', 'F00–F01', 'Alat kerja, terminal, cara kerja internet & browser', 'Folder belajar-web/ & investigasi situs di DevTools'],
@@ -254,9 +254,9 @@ export const PHASE_F00: RawPhaseModule = {
             code: '04. Lanjutkan ke Tantangan Kode, Buat dari Nol & Praktik Laptop',
             syntaxFocus: 'Transfer ke komputer nyata',
             explanation:
-              'Menerapkan pemahaman pada file dan terminal sungguhan di laptopmu.',
+              'Menerapkan pemahaman pada file dan terminal di laptopmu.',
             whyUsed:
-              'Membiasakan tangan bekerja dengan editor dan terminal seperti programmer asli.',
+              'Membiasakan alur kerja menggunakan editor kode dan terminal layaknya seorang developer.',
           },
           {
             code: '05. Uji diri di Kuis & tulis 2 kalimat ringkasan di Catatan',
@@ -264,7 +264,7 @@ export const PHASE_F00: RawPhaseModule = {
             explanation:
               'Memastikan konsep inti benar-benar menempel sebelum berpindah ke sub-modul berikutnya.',
             whyUsed:
-              'Menjelaskan ulang dengan kata sendiri adalah bukti paling jujur bahwa kamu sudah paham.',
+              'Menjelaskan ulang dengan kata sendiri membantu mengecek apakah konsepnya sudah benar-benar dipahami.',
           },
         ],
       },
@@ -356,22 +356,22 @@ export const PHASE_F00: RawPhaseModule = {
       windowsPowerShellNote:
         'Windows secara bawaan menyembunyikan ekstensi file sehingga file bernama kasir.js.txt sering terlihat seperti kasir.js. Di Windows 10 File Explorer: klik tab View lalu centang "File name extensions". Di Windows 11: klik menu View -> Show -> centang "File name extensions" (dan bila perlu "Hidden items").',
       paragraphs: [
-        'Sebelum menulis kode, kamu harus sangat nyaman mengatur file dan folder di komputermu. Komputer menyimpan semua proyek dalam bentuk struktur pohon: ada folder induk (parent), subfolder di dalamnya (child), dan file sebagai isinya. Setiap file punya ekstensi di belakang tanda titik yang memberi tahu komputer jenis isinya—misalnya .html untuk struktur halaman web, .css untuk tampilan/gaya, .js untuk kode JavaScript, .txt untuk catatan biasa, dan .png atau .jpg untuk gambar.',
-        'Ada juga file tersembunyi yang namanya diawali tanda titik, misalnya .gitignore atau .env. Di dunia pemrograman, file berawalan titik biasanya menyimpan pengaturan proyek. Kamu belum perlu mengedit isinya di Fase 00, cukup kenali bahwa keberadaannya normal dan jangan asal dihapus saat merapikan folder.',
-        'Untuk menunjuk lokasi sebuah file, ada dua cara penulisan alamat (path). Path absolut menuliskan alamat lengkap dari akar penyimpanan komputer, contohnya C:\\Users\\Budi\\belajar-web\\index.html. Path relatif menuliskan alamat dihitung dari posisi folder tempat kamu sedang berdiri—memakai tanda titik tunggal (.) untuk folder saat ini dan titik ganda (..) untuk naik satu tingkat ke folder induk. Contohnya ./logo.png berarti file logo.png ada di folder yang sama, sedangkan ../gambar/logo.png berarti naik satu folder dulu lalu masuk ke folder gambar.',
-        'Aturan penamaan file bagi programmer sangat tegas: gunakan huruf kecil semua, hindari spasi (ganti dengan tanda hubung -), dan hindari simbol aneh seperti #, &, atau tanda kutip. Nama seperti daftar-produk.html jauh lebih aman dibanding Daftar Produk #1.html saat dipakai di terminal maupun saat website diunggah ke internet. Coba sendiri: buka File Explorer di Windows, nyalakan tampilan "File name extensions", lalu periksa nama asli beberapa file di folder Downloads milikmu.',
+        'Sebelum menulis kode, biasakan mengatur file dan folder dengan jelas. Komputer menyusun proyek seperti pohon: ada folder induk (parent), subfolder di dalamnya (child), dan file sebagai isinya. Setiap file punya ekstensi di belakang titik untuk menandai jenis isinya. Misalnya .html untuk struktur halaman web, .css untuk tampilan, .js untuk JavaScript, .txt untuk catatan, dan .png atau .jpg untuk gambar.',
+        'Ada juga file tersembunyi yang namanya diawali titik, misalnya .gitignore atau .env. Di proyek pemrograman, file ini biasanya menyimpan pengaturan proyek. Di Fase 00 kamu belum perlu mengeditnya, cukup tahu keberadaannya normal dan jangan asal dihapus.',
+        'Untuk menunjuk lokasi file, ada dua jenis alamat (path). Path absolut menulis alamat lengkap dari akar penyimpanan, misalnya C:\\Users\\Budi\\belajar-web\\index.html. Path relatif dihitung dari posisi folder tempat kamu sekarang berada, memakai satu titik (.) untuk folder saat ini dan dua titik (..) untuk naik satu tingkat ke folder induk. Contohnya ./logo.png artinya logo.png ada di folder yang sama, sedangkan ../gambar/logo.png artinya naik satu folder dulu lalu masuk ke folder gambar.',
+        'Penamaan file sebaiknya pakai huruf kecil semua, tanpa spasi (ganti dengan tanda hubung -), dan tanpa simbol aneh seperti # atau &. Nama daftar-produk.html jauh lebih aman daripada Daftar Produk #1.html saat dipakai di terminal atau diunggah ke internet. Coba sendiri: buka File Explorer, aktifkan "File name extensions", lalu cek nama asli beberapa file di folder Downloads.',
       ],
       analogy:
-        'Bayangkan lemari arsip fisik di gudang TokoKarsa. Lemari utama adalah folder induk, laci dan map di dalamnya adalah subfolder, lembaran dokumen adalah file, dan warna stiker map adalah ekstensi. Path absolut seperti menuliskan alamat lengkap dari kota sampai nomor laci ("Indonesia, Toko Karsa, Lemari 2, Laci Kasir, Nota.txt"). Path relatif seperti petunjuk cepat dari posisi berdirimu sekarang ("ambil di laci sebelah kanan").',
+        'Anggap saja seperti lemari arsip. Lemari utama adalah folder induk, laci adalah subfolder, kertas di dalamnya adalah file, dan warna map adalah ekstensi. Path absolut seperti alamat lengkap dari kota sampai nomor laci. Path relatif cukup petunjuk dari tempatmu berdiri, misalnya "di laci sebelah".',
       bullets: [
-        'Ekstensi file menentukan jenis data: .html (kerangka web), .css (gaya), .js (program JavaScript), .json (data terstruktur), .txt (catatan).',
-        'Selalu nyalakan "File name extensions" di Windows File Explorer agar tidak terjebak ekstensi ganda seperti index.html.txt.',
-        'File berawalan titik (seperti .gitignore atau .env) adalah file pengaturan/tersembunyi proyek—jangan asal dihapus.',
-        'Dalam path relatif: satu titik (.) berarti folder saat ini, dua titik (..) berarti naik satu tingkat ke folder induk.',
-        'Beri nama file/folder dengan huruf kecil dan tanda hubung (-), tanpa spasi (contoh: laporan-harian.txt).',
+        'Ekstensi file menandai jenis data: .html (kerangka web), .css (gaya), .js (JavaScript), .json (data terstruktur), .txt (catatan).',
+        'Nyalakan "File name extensions" di File Explorer Windows agar terhindar dari ekstensi ganda seperti index.html.txt.',
+        'File berawalan titik (seperti .gitignore atau .env) adalah file pengaturan proyek, jangan asal dihapus.',
+        'Pada path relatif: satu titik (.) berarti folder saat ini, dua titik (..) berarti naik satu tingkat ke folder induk.',
+        'Pakai huruf kecil dan tanda hubung (-), tanpa spasi (contoh: laporan-harian.txt).',
       ],
       table: {
-        caption: 'Tabel 0.3 — Ekstensi File yang Paling Sering Ditemui Pemula Web',
+        caption: 'Tabel 0.3 - Ekstensi File yang Sering Ditemui Pemula Web',
         headers: ['Ekstensi', 'Jenis File', 'Contoh Nama Rapi', 'Fungsi di TokoKarsa'],
         rows: [
           ['.html', 'Dokumen HTML', 'index.html', 'Kerangka utama halaman web (dibahas di F02)'],
@@ -511,7 +511,7 @@ export const PHASE_F00: RawPhaseModule = {
           mistake:
             'Membuat folder bernama Belajar Web #1 atau file Halaman Utama (Final).html.',
           industryFix:
-            'Gunakan huruf kecil, angka, dan tanda hubung saja—misalnya belajar-web dan halaman-utama.html.',
+            'Pakai huruf kecil, angka, dan tanda hubung saja, misalnya belajar-web dan halaman-utama.html.',
         },
         {
           title: 'Memakai path absolut C:\\Users\\... di dalam proyek web',
@@ -532,22 +532,22 @@ export const PHASE_F00: RawPhaseModule = {
       windowsPowerShellNote:
         'Setelah memasang Node.js LTS atau VS Code di Windows, tutup seluruh jendela PowerShell / VS Code yang sudah terbuka lalu buka kembali agar sistem mengenali perintah baru. Jika PowerShell menolak perintah npm -v dengan pesan merah "npm.ps1 cannot be loaded because running scripts is disabled", cukup ganti dengan npm.cmd -v (aman tanpa mengubah pengaturan keamanan Windows).',
       paragraphs: [
-        'Untuk membangun aplikasi web, kita membutuhkan dua alat kerja utama di laptop. Pertama adalah VS Code (Visual Studio Code), editor kode gratis dan ringan yang dipakai mayoritas programmer web. Saat memasangnya di Windows dari situs resmi code.visualstudio.com, pastikan opsi "Add to PATH" dan "Add Open with Code" dicentang agar folder proyek mudah dibuka. Alat kedua adalah Node.js, mesin yang memungkinkan komputer menjalankan kode JavaScript di luar browser—alat ini wajib sudah terpasang sebelum kamu masuk ke Fase 05 (proyek mini Kasir Console).',
-        'Saat membuka situs resmi nodejs.org, kamu akan melihat dua pilihan unduhan: versi LTS (Long Term Support) dan versi Current. Selalu pilih versi LTS karena versi inilah yang stabil, teruji, dan didukung jangka panjang untuk belajar maupun produksi. Setelah instalasi selesai, kita mengeceknya lewat Terminal (jendela perintah berbasis teks untuk berbicara langsung dengan komputer — akan kita latih lebih dalam di sub-modul 00.5). Tutup lalu buka ulang jendela terminal, kemudian ketik perintah node -v untuk memastikan muncul nomor versi (misalnya v22.14.0 atau sejenisnya). Kamu juga bisa memeriksa npm (alat pengelola paket bawaan Node.js) dengan perintah npm -v atau npm.cmd -v di Windows.',
-        'Kenali empat bagian utama layar VS Code: bilah Explorer di kiri untuk melihat pohon folder dan file, area Editor di tengah untuk mengetik kode, panel Terminal bawaan di bawah (buka/tutup dengan Ctrl + ` — tombol backtick di sebelah kiri angka 1), serta panel Extensions (Ctrl + Shift + X) untuk memasang alat bantu tambahan. Untuk pemula, cukup pasang tiga ekstensi wajib terlebih dahulu: Prettier (merapikan format kode otomatis), Live Server (menyalakan pratinjau halaman HTML secara langsung), dan ESLint (menandai potensi kesalahan penulisan kode).',
-        'Supaya kamu tidak lelah merapikan spasi dan indentasi (jarak menjorok di awal baris kode) secara manual, buka pengaturan VS Code (Ctrl + ,), lakukan dua hal berikut: (1) cari "Default Formatter" lalu pilih "Prettier - Code formatter", dan (2) cari "Format On Save" lalu centang kotaknya. Biasakan juga melihat tanda titik putih di sebelah nama file pada tab Editor—titik itu menandakan file belum disimpan. Selalu tekan Ctrl + S setiap selesai mengubah file. Coba sendiri: cek apakah VS Code dan Node.js LTS sudah terpasang di laptopmu, lalu ikuti langkah lengkap instalasi dan pengaturan di tab 04 Praktik di Laptop.',
+        'Ada dua alat kerja utama yang perlu dipasang di laptop. Pertama VS Code (Visual Studio Code), editor kode gratis yang umum dipakai developer web. Saat instalasi di Windows dari code.visualstudio.com, centang "Add to PATH" dan "Add Open with Code" supaya folder proyek gampang dibuka dari terminal. Kedua Node.js, mesin untuk menjalankan JavaScript di luar browser. Node.js wajib sudah terpasang sebelum masuk ke Fase 05 (proyek mini Kasir Console).',
+        'Di nodejs.org ada dua pilihan unduhan: LTS (Long Term Support) dan Current. Pilih versi LTS karena lebih stabil dan didukung jangka panjang. Setelah selesai instal, tutup lalu buka ulang terminal (jendela perintah teks, dilatih lebih lanjut di 00.5). Ketik node -v untuk memastikan muncul nomor versi seperti v22.14.0. Kamu juga bisa cek npm (pengelola paket bawaan Node.js) dengan npm -v atau npm.cmd -v di Windows.',
+        'Empat bagian utama layar VS Code: Explorer di kiri untuk daftar folder/file, Editor di tengah untuk menulis kode, Terminal bawaan di bawah (Ctrl + `, tombol di bawah Esc sebelah kiri angka 1), dan Extensions (Ctrl + Shift + X). Untuk awal, cukup pasang tiga ekstensi: Prettier (merapikan format kode), Live Server (pratinjau HTML), dan ESLint (penanda kesalahan kode).',
+        'Agar tidak perlu merapikan spasi dan indentasi manual, buka Settings (Ctrl + ,), ubah "Default Formatter" ke "Prettier - Code formatter", lalu centang "Format On Save". Perhatikan juga tanda titik putih di sebelah nama file pada tab Editor, itu tanda file belum disimpan. Tekan Ctrl + S tiap selesai mengedit. Coba sendiri: cek apakah VS Code dan Node.js LTS sudah terpasang, lalu ikuti langkah instalasinya di tab 04 Praktik di Laptop.',
       ],
       analogy:
-        'Anggap VS Code seperti meja kerja rapi milik seorang koki profesional. Ekstensi adalah peralatan tambahan di rak dinding: Prettier seperti asisten yang otomatis merapikan tata letak begitu kamu selesai memasak (Format on Save), Live Server seperti jendela cicip cepat, dan ESLint seperti alarm kecil bila ada bahan yang hampir salah. Sementara Node.js LTS adalah kompor standar restoran yang sudah teruji stabil—bukan prototipe eksperimental.',
+        'VS Code itu meja kerja utama untuk menulis kode. Prettier merapikan susunan kode tiap kali disimpan, Live Server membuka pratinjau halaman web, dan ESLint memberi peringatan kalau ada potensi salah ketik. Node.js LTS sendiri ibarat kompor standar yang stabil untuk menjalankan JavaScript di terminal.',
       bullets: [
         'Unduh VS Code dari code.visualstudio.com dan centang "Add to PATH" saat instalasi di Windows.',
-        'Unduh Node.js versi LTS (bukan Current) dari nodejs.org karena wajib dipakai mulai Fase 05.',
-        'Verifikasi instalasi di terminal dengan node -v (muncul huruf v diikuti angka versi) dan npm.cmd -v (atau npm -v).',
-        'Tiga ekstensi wajib pemula di VS Code: Prettier, Live Server, dan ESLint.',
-        'Aktifkan Format on Save dengan Default Formatter diatur ke Prettier, dan biasakan tekan Ctrl + S sampai titik putih di tab file hilang.',
+        'Unduh Node.js versi LTS (bukan Current) dari nodejs.org karena dipakai mulai Fase 05.',
+        'Cek instalasi di terminal dengan node -v (muncul huruf v dan nomor versi) serta npm.cmd -v (atau npm -v).',
+        'Tiga ekstensi awal di VS Code: Prettier, Live Server, dan ESLint.',
+        'Aktifkan Format on Save dengan Default Formatter Prettier, lalu tekan Ctrl + S sampai titik putih di tab hilang.',
       ],
       table: {
-        caption: 'Tabel 0.4 — Shortcut & Ekstensi Wajib VS Code untuk Pemula',
+        caption: 'Tabel 0.4 - Shortcut & Ekstensi Awal VS Code',
         headers: ['Shortcut / Ekstensi', 'Jenis', 'Fungsi Harian', 'Tips Pemula'],
         rows: [
           ['Ctrl + S', 'Shortcut', 'Menyimpan file yang sedang dibuka', 'Cek titik putih di tab; jika hilang berarti sudah tersimpan'],
@@ -577,7 +577,7 @@ export const PHASE_F00: RawPhaseModule = {
             code: '# Contoh output: v22.14.0',
             syntaxFocus: 'Contoh hasil output (bukan perintah)',
             explanation:
-              'Tanda # di awal berarti catatan/komentar — jangan diketik sebagai perintah. Baris ini hanya menunjukkan contoh hasil yang akan tampil setelah node -v dijalankan (angka versimu bisa v20.x atau v22.x selama berstatus LTS).',
+              'Tanda # di awal adalah komentar, jadi jangan diketik sebagai perintah. Baris ini hanya contoh hasil setelah node -v dijalankan (versi kamu bisa v20.x atau v22.x selama berstatus LTS).',
             whyUsed:
               'Selama muncul huruf v diikuti angka versi tanpa teks merah, instalasi sudah berhasil.',
           },
@@ -709,22 +709,22 @@ export const PHASE_F00: RawPhaseModule = {
       windowsPowerShellNote:
         'Pada Windows PowerShell 5.1 bawaan, JANGAN menggabungkan dua perintah memakai tanda && (akan muncul error "The token \'&&\' is not a valid statement separator"). Ketik satu perintah per baris lalu tekan Enter. Untuk menyalin atau menempel teks di Terminal VS Code / Windows Terminal modern, gunakan Ctrl + Shift + C dan Ctrl + Shift + V; sedangkan di jendela Windows PowerShell 5.1 klasik, cukup klik kanan atau tekan Ctrl + V untuk menempel.',
       paragraphs: [
-        'Selama ini mungkin kamu terbiasa memakai mouse untuk mengklik folder dan file di File Explorer—cara itu disebut GUI (Graphical User Interface). Programmer tetap memakai File Explorer untuk melihat-lihat, tetapi untuk pekerjaan harian seperti menjalankan Node.js, mengelola proyek, atau memakai Git, kita memakai Terminal atau CLI (Command Line Interface): layar teks tempat kita mengetik perintah singkat yang langsung dieksekusi komputer.',
-        'Setiap kali membuka terminal, perhatikan tulisan di sebelah kiri kursor—itu disebut prompt. Contohnya PS C:\\Users\\Budi\\Downloads>. Bagian tersebut selalu memberi tahu di folder mana kamu sedang berdiri sekarang. Enam perintah dasar yang langsung kamu pakai setiap hari adalah: pwd untuk mencetak posisi folder saat ini, dir (atau ls) untuk melihat daftar isi folder, mkdir nama-folder untuk membuat folder baru, cd nama-folder untuk masuk ke subfolder, cd .. untuk naik satu tingkat ke folder induk, dan clear (atau cls) untuk membersihkan layar yang penuh.',
-        'Kamu tidak perlu mengetik semua nama folder huruf demi huruf. Gunakan trik Tab completion: ketik 2 atau 3 huruf pertama nama folder (misal cd bel) lalu tekan tombol Tab—terminal otomatis melengkapi sisanya! Gunakan panah atas dan bawah pada keyboard untuk memanggil ulang perintah yang sebelumnya sudah diketik. Dan jika suatu saat ada perintah yang berjalan terus atau macet dan kamu ingin menghentikannya, tekan tombol Ctrl + C untuk membatalkannya dengan aman.',
-        'Coba sendiri: buka terminal bawaan VS Code dengan Ctrl + `, ketik pwd untuk melihat posisi awalmu, lalu ketik dir untuk melihat file dan folder apa saja yang berada di sana. Jangan takut merusak apa pun—perintah melihat posisi (pwd) dan melihat daftar isi (dir) tidak mengubah atau menghapus file mana pun.',
+        'Sehari-hari kamu mungkin terbiasa mengklik folder pakai mouse di File Explorer, itu disebut GUI (Graphical User Interface). Developer tetap memakainya, tapi untuk menjalankan Node.js, mengelola proyek, atau memakai Git, kita lebih sering memakai Terminal atau CLI (Command Line Interface): layar teks tempat kita mengetik perintah langsung.',
+        'Perhatikan teks di sebelah kiri kursor, itu disebut prompt (misalnya PS C:\\Users\\Budi\\Downloads>). Bagian itu menunjukkan di folder mana kamu sedang berada. Enam perintah dasar yang paling sering dipakai: pwd (cek posisi folder), dir atau ls (lihat isi folder), mkdir nama-folder (buat folder baru), cd nama-folder (masuk ke subfolder), cd .. (naik satu tingkat), dan clear atau cls (bersihkan layar).',
+        'Kamu tidak perlu mengetik nama folder panjang huruf demi huruf. Ketik 2-3 huruf awal (misalnya cd bel) lalu tekan Tab supaya terminal melengkapinya otomatis. Pakai panah atas/bawah untuk memanggil ulang perintah sebelumnya. Kalau ada proses yang terus jalan atau macet, tekan Ctrl + C untuk menghentikannya.',
+        'Coba sendiri: buka terminal bawaan VS Code dengan Ctrl + `, ketik pwd untuk melihat posisi awal, lalu dir untuk melihat isi folder. Kedua perintah ini hanya membaca info, tidak mengubah atau menghapus file apa pun.',
       ],
       analogy:
-        'Menggunakan File Explorer (GUI) seperti berjalan di gudang dan menunjuk setiap kotak dengan jari. Menggunakan Terminal (CLI) seperti memberi perintah singkat tertulis ke asisten gudang yang sangat cepat: "buat rak baru bernama catatan", "masuk ke rak catatan", "tunjukkan isinya". Satu perintah pendek langsung dikerjakan dalam sekejap tanpa harus membuka banyak jendela.',
+        'Pakai File Explorer (GUI) seperti keliling gudang sambil menunjuk kotak satu-satu. Pakai Terminal (CLI) seperti menulis instruksi pendek ke asisten gudang: "buat rak catatan", "masuk ke catatan", "lihat isinya".',
       bullets: [
-        'Prompt (misalnya PS C:\\Users\\Budi>) selalu menunjukkan posisi folder tempat perintahmu akan dijalankan.',
-        'Gunakan pwd (cek posisi), dir atau ls (lihat isi), mkdir (buat folder), cd (masuk folder), dan cd .. (naik ke folder induk).',
-        'Tekan tombol Tab untuk melengkapi nama folder otomatis agar terhindar dari salah ketik (typo).',
-        'Tekan panah atas untuk memanggil ulang perintah sebelumnya, dan Ctrl + C untuk menghentikan proses yang macet.',
-        'Di Windows PowerShell 5.1, tulis satu perintah per baris lalu tekan Enter—jangan gunakan &&.',
+        'Prompt (misalnya PS C:\\Users\\Budi>) selalu menunjukkan folder aktif saat ini.',
+        'Enam perintah dasar: pwd (posisi), dir/ls (lihat isi), mkdir (buat folder), cd (masuk), dan cd .. (naik ke folder induk).',
+        'Tekan Tab untuk melengkapi nama folder otomatis agar jarang typo.',
+        'Pakai panah atas untuk memanggil ulang perintah lama, dan Ctrl + C untuk menghentikan proses.',
+        'Di Windows PowerShell 5.1, ketik satu perintah per baris lalu Enter, jangan pakai &&.',
       ],
       table: {
-        caption: 'Tabel 0.5 — Kamus Mini Perintah Terminal Dasar',
+        caption: 'Tabel 0.5 - Daftar Perintah Terminal Dasar',
         headers: ['Perintah PowerShell', 'Padanan macOS / Linux', 'Arti & Fungsi', 'Contoh Pemakaian'],
         rows: [
           ['pwd', 'pwd', 'Print Working Directory: cetak alamat folder aktif', 'pwd'],
@@ -888,27 +888,27 @@ export const PHASE_F00: RawPhaseModule = {
       code: '00.6',
       title: 'Cara Belajar & Mencari Bantuan',
       summary:
-        'Setelah sub-modul ini kamu bisa membaca pesan error dengan tenang, membuat kata kunci pencarian Google/MDN yang bersih, dan bertanya ke AI sebagai tutor bukan joki.',
+        'Setelah sub-modul ini kamu bisa membaca pesan error, mencari solusi di Google/MDN tanpa menyertakan path pribadi, dan memakai AI sebagai tutor.',
       estimatedMinutes: 60,
       windowsPowerShellNote:
         'Saat menyalin pesan error dari PowerShell untuk dicari di Google atau ditanyakan ke AI, hapus dulu nama pengguna atau folder pribadi (seperti C:\\Users\\Budi) agar privasi tetap terjaga dan hasil pencarian jauh lebih tepat.',
       paragraphs: [
-        'Hampir setiap pemula langsung merasa panik begitu layar terminal memunculkan tulisan merah. Padahal pesan error bukanlah tanda laptopmu rusak atau kamu tidak berbakat. Pesan error adalah petunjuk paling jujur dari komputer yang memberi tahu bagian mana yang belum cocok. Biasakan membaca pesan error dalam tiga langkah sederhana: (1) cari kalimat inti error-nya (biasanya di baris pertama atau dekat bagian akhir), (2) perhatikan nama perintah atau file yang sedang disebut, dan (3) periksa apakah ada salah eja, posisi folder keliru, atau tanda baca yang kurang.',
-        'Jika setelah mencoba sendiri sekitar 10 sampai 15 menit kamu masih buntu, carilah bantuan di Google atau dokumentasi resmi seperti MDN Web Docs (developer.mozilla.org). Rahasia pencarian yang bagus adalah menulis nama alatnya (misalnya powershell atau javascript) diikuti inti pesan error dalam bahasa Inggris—sambil membuang nama folder pribadi seperti C:\\Users\\Budi\\Downloads. Dengan begitu hasil pencarian langsung mengarah ke solusi yang sama persis dengan masalahmu.',
-        'Di era sekarang kamu juga bisa memanfaatkan AI sebagai teman belajar, tetapi bedakan tegas antara memakai AI sebagai tutor dan sebagai joki. Gaya joki ("kerjakan latihan ini buat saya") terasa cepat di awal, namun membuatmu tidak bisa menulis kode sendiri saat proyek membesar. Gaya tutor jauh lebih sehat: jelaskan apa yang sedang kamu coba, tempel kode atau perintah buatanmu beserta pesan error aslinya, lalu minta AI menjelaskan penyebab salahnya dan memberi petunjuk satu langkah ke depan—bukan langsung seluruh jawaban jadi.',
-        'Coba sendiri: nanti pada langkah 4 tab 04 Praktik di Laptop, kamu akan sengaja mengetik perintah masuk ke folder yang tidak ada (cd folder-khayalan) supaya matamu terbiasa melihat teks merah di PowerShell dan bisa membacanya tanpa rasa panik.',
+        'Tulisan merah di terminal itu wajar dan bukan berarti laptopmu rusak. Pesan error cuma memberi tahu bagian mana yang tidak cocok. Cara membacanya: (1) cari kalimat inti error-nya (biasanya di baris pertama atau paling akhir), (2) lihat nama perintah atau file yang disebut, dan (3) cek apakah ada typo, salah folder, atau tanda baca yang kurang.',
+        'Kalau sudah mencoba 10-15 menit masih buntu, cari di Google atau dokumentasi resmi seperti MDN Web Docs (developer.mozilla.org). Tulis nama alatnya (misalnya powershell atau javascript) lalu tempel inti pesan error dalam bahasa Inggris. Hapus nama folder pribadi seperti C:\\Users\\Budi\\Downloads supaya hasilnya lebih tepat dan privasi terjaga.',
+        'AI juga bisa dipakai belajar, tapi bedakan cara joki dan cara tutor. Gaya joki ("kerjakan latihan ini buat saya") memang cepat, tapi bikin kamu tidak paham saat proyek membesar. Gaya tutor lebih berguna: tulis tujuanmu, tempel perintah atau kode plus pesan error-nya, lalu minta AI menjelaskan penyebab salahnya dan petunjuk langkah berikutnya.',
+        'Coba sendiri: di langkah 4 tab 04 Praktik di Laptop nanti, kamu akan sengaja mengetik cd folder-khayalan supaya terbiasa membaca teks merah di PowerShell.',
       ],
       analogy:
-        'Pesan error itu mirip seperti lampu indikator di dasbor mobil: lampu merah muncul bukan untuk memarahimu, melainkan menunjukkan bagian mana yang perlu dicek oleh mekanik. Sementara AI tutor itu seperti pelatih renang yang berdiri di pinggir kolam mengoreksi gerakan tanganmu—kalau kamu meminta pelatih yang berenang menggantikanmu (joki), kamu tidak akan pernah bisa berenang sendiri.',
+        'Pesan error itu seperti lampu indikator di dasbor mobil yang menunjukkan bagian mana yang perlu dicek. AI tutor seperti pelatih renang yang mengoreksi gerakanmu dari pinggir kolam. Kalau pelatihnya yang disuruh berenang (joki), kamu tidak akan bisa berenang sendiri.',
       bullets: [
-        'Anggap pesan error sebagai petunjuk paling membantu, bukan tanda kegagalan.',
-        'Coba baca dan perbaiki sendiri minimal 10–15 menit sebelum mencari jawaban.',
-        'Saat mencari di Google, buang path pribadi (seperti C:\\Users\\Budi) dan salin inti pesan error plus nama alatnya.',
-        'MDN Web Docs adalah rujukan utama yang tepercaya untuk topik HTML, CSS, dan JavaScript.',
-        'Gunakan AI sebagai tutor: sertakan tujuan, percobaanmu, dan pesan error, lalu minta penjelasan konsepnya.',
+        'Pesan error menunjukkan bagian yang belum cocok, bukan tanda laptop rusak.',
+        'Coba baca dan cek sendiri sekitar 10-15 menit sebelum mencari jawaban.',
+        'Saat mencari di Google, hapus path pribadi (seperti C:\\Users\\Budi) dan salin inti pesan error plus nama alatnya.',
+        'MDN Web Docs adalah rujukan utama untuk HTML, CSS, dan JavaScript.',
+        'Pakai AI sebagai tutor: sertakan tujuan, percobaanmu, dan pesan error, lalu minta penjelasan konsepnya.',
       ],
       table: {
-        caption: 'Tabel 0.6 — Perbandingan Bertanya ke AI: Gaya Joki vs Gaya Tutor',
+        caption: 'Tabel 0.6 - Bertanya ke AI: Gaya Joki vs Gaya Tutor',
         headers: ['Aspek', 'Gaya Joki (Merugikan Pemula)', 'Gaya Tutor (Membuat Cepat Paham)'],
         rows: [
           ['Contoh pertanyaan', '"Buatkan tugas folder belajar-web untuk saya."', '"Saya mau buat folder catatan di dalam belajar-web, tapi muncul Cannot find path. Kenapa ya?"'],
@@ -1021,7 +1021,7 @@ export const PHASE_F00: RawPhaseModule = {
           mistake:
             'Merasa panik dan menutup jendela tanpa sempat membaca inti pesan error di baris pertama.',
           industryFix:
-            'Tarik napas, baca kalimat bahasa Inggris pendek di pesan error tersebut, dan periksa nama perintah atau file yang disebut.',
+            'Baca pesan error bahasa Inggris pendeknya, lalu cek nama perintah atau file yang disebut.',
         },
         {
           title: 'Bertanya terlalu samar tanpa bukti error',
@@ -1358,7 +1358,7 @@ export const PHASE_F00: RawPhaseModule = {
         'Kamu sudah mengubah isi file di VS Code, tetapi hasil yang dijalankan tidak berubah dan masih tampak titik putih kecil di tab nama file. Apa penyebabnya?',
       options: [
         'Ekstensi Prettier sedang rusak',
-        'File belum disimpan — tekan Ctrl + S terlebih dahulu',
+        'File belum disimpan, tekan Ctrl + S dulu',
         'Laptop harus di-restart setiap selesai mengetik',
         'Folder proyek harus diberi spasi',
       ],

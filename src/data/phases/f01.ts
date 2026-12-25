@@ -29,21 +29,21 @@ export const PHASE_F01: RawPhaseModule = {
         'Setelah sub-modul ini kamu bisa menjelaskan peran Client dan Server serta pola percakapan Request–Response saat sebuah halaman web dibuka.',
       estimatedMinutes: 85,
       paragraphs: [
-        'Di Fase 00 kamu sudah mengenal tiga lapisan besar aplikasi web: Frontend di browser, Backend di server, dan Database sebagai gudang data. Sekarang kita melihat bagaimana browser di laptopmu benar-benar berbicara dengan komputer server di tempat lain lewat internet. Pola komunikasi utama yang dipakai seluruh website di dunia disebut Client–Server.',
-        'Dalam pola ini, Client adalah pihak yang meminta layanan—biasanya browser seperti Chrome, Edge, atau Firefox di laptop maupun ponsel pengguna. Server adalah komputer lain yang menyala terus selama 24 jam di pusat data untuk menunggu permintaan masuk, menyiapkan data, lalu mengirim jawaban kembali. Komunikasi antara keduanya selalu berpasangan: Client mengirim Request (permintaan), lalu Server membalas dengan Response (jawaban).',
-        'Satu hal yang sering mengejutkan pemula adalah bahwa membuka satu halaman web biasanya tidak cukup dengan satu request saja. Ketika kasir membuka halaman katalog TokoKarsa POS, browser awalnya meminta satu file kerangka halaman (HTML). Setelah membaca file itu, browser menemukan petunjuk bahwa halaman membutuhkan file gaya (CSS), file logika (JS), serta beberapa gambar produk. Browser pun otomatis mengirim beberapa request tambahan secara paralel (hampir bersamaan) agar seluruh tampilan hadir utuh.',
-        'Coba sendiri: buka satu halaman situs berita atau toko online di browser. Amati apakah teks utamanya muncul lebih dulu sementara gambarnya menyusul sepersekian detik kemudian. Itu bukti nyata bahwa browser sedang mengirim beberapa request terpisah ke server.',
+        'Di Fase 00 kita sudah bahas tiga bagian aplikasi web: Frontend di browser, Backend di server, dan Database. Sekarang kita lihat bagaimana browser di laptopmu berkomunikasi dengan server lewat internet. Pola ini disebut Client-Server.',
+        'Client adalah pihak yang meminta layanan, biasanya browser seperti Chrome, Edge, atau Firefox. Server adalah komputer yang aktif 24 jam untuk menerima permintaan dan mengirim jawaban. Komunikasinya selalu berpasangan: Client mengirim Request (permintaan), lalu Server membalas dengan Response (jawaban).',
+        'Membuka satu halaman web biasanya tidak cukup dengan satu request. Saat kasir membuka katalog TokoKarsa POS, browser meminta file kerangka halaman (HTML) dulu. Setelah membacanya, browser melihat ada file gaya (CSS), logika (JS), dan gambar produk, lalu otomatis mengirim beberapa request tambahan secara paralel (hampir bersamaan).',
+        'Coba sendiri: buka satu situs berita atau toko online. Perhatikan kalau teksnya muncul duluan lalu gambar menyusul sepersekian detik kemudian. Itu tanda browser sedang mengirim beberapa request terpisah.',
       ],
       analogy:
-        'Bayangkan memesan makanan lewat layanan pesan antar. Kamu di rumah adalah Client yang membutuhkan makanan. Daftar pesanan yang kamu kirim adalah Request. Warung atau dapur yang menerima pesanan lalu memasaknya adalah Server. Makanan yang diantar kembali ke rumahmu adalah Response. Satu kali makan siang pun bisa berisi beberapa pesanan terpisah—makanan utama, minuman, dan camilan.',
+        'Mirip pesan makan lewat aplikasi. Kamu adalah Client, pesanan yang dikirim adalah Request, dapur yang memasak adalah Server, dan makanan yang datang adalah Response. Satu kali makan juga bisa terdiri dari beberapa item terpisah.',
       bullets: [
-        'Client adalah perangkat/browser pengguna yang memulai permintaan ke internet.',
-        'Server adalah komputer pelayan yang selalu hidup untuk menerima permintaan dan mengirim jawaban.',
-        'Setiap komunikasi web mengikuti pola berpasangan: Request (minta) lalu Response (jawab).',
-        'Membuka satu halaman web utuh biasanya memicu banyak request sekaligus (HTML, CSS, JS, dan gambar).',
+        'Client adalah perangkat atau browser pengguna yang memulai permintaan.',
+        'Server adalah komputer yang selalu hidup untuk menerima permintaan dan mengirim jawaban.',
+        'Komunikasi web memakai pola Request (minta) lalu Response (jawab).',
+        'Satu halaman web biasanya memicu banyak request sekaligus (HTML, CSS, JS, dan gambar).',
       ],
       table: {
-        caption: 'Tabel 1.1 — Peran Empat Komponen Dasar Komunikasi Web',
+        caption: 'Tabel 1.1 - Peran Empat Komponen Komunikasi Web',
         headers: ['Istilah', 'Peran di Internet', 'Analogi Pesan Antar', 'Contoh di TokoKarsa POS'],
         rows: [
           ['Client', 'Pihak peminta data/halaman', 'Pelanggan di rumah', 'Browser di laptop kasir'],
@@ -188,22 +188,22 @@ export const PHASE_F01: RawPhaseModule = {
         'Setelah sub-modul ini kamu bisa membedah bagian-bagian URL (protokol, domain, path, query, dan fragment #) serta menjelaskan peran DNS menerjemahkan domain ke alamat IP.',
       estimatedMinutes: 95,
       paragraphs: [
-        'Setiap halaman dan file di internet memiliki alamat unik yang disebut URL (Uniform Resource Locator). Bila kita perhatikan alamat seperti https://tokokarsa.id/katalog/kopi?kategori=arabika&halaman=2#promo, sebenarnya URL tersebut bukan satu kalimat acak, melainkan gabungan lima bagian yang masing-masing punya tugas jelas.',
-        'Bagian pertama adalah protokol (https://) yang menentukan aturan komunikasi dan keamanan. Bagian kedua adalah domain atau host (tokokarsa.id) yang menunjukkan nama situs tujuan. Bagian ketiga adalah path (/katalog/kopi) yang menunjuk lokasi halaman atau sumber daya tertentu di dalam situs. Bagian keempat adalah query string yang diawali tanda tanya (?kategori=arabika&halaman=2) untuk mengirim filter pencarian berupa pasangan kunci dan nilai yang dipisahkan tanda &. Bagian kelima adalah fragment atau hash (#promo) yang berfungsi menggeser layar ke bagian tertentu di browser dan TIDAK pernah dikirim ke server.',
-        'Walau manusia nyaman menghafal nama domain seperti tokokarsa.id, komputer di internet sebenarnya berkomunikasi memakai deretan angka unik yang disebut Alamat IP (contoh alamat dokumentasi: 203.0.113.10). Di sinilah DNS (Domain Name System) bekerja. DNS adalah buku telepon raksasa milik internet yang menerjemahkan nama domain ramah manusia menjadi alamat IP numerik agar browser tahu persis ke komputer mana request harus dikirim.',
-        'Coba sendiri: buka satu halaman pencarian produk di toko online mana pun, lalu amati bilah alamat browser. Pisahkan mana bagian protokolnya, mana domainnya, mana path-nya, dan perhatikan apakah muncul tanda tanya (?) berisi kata kunci pencarianmu di bagian query.',
+        'Setiap halaman di internet punya alamat unik bernama URL (Uniform Resource Locator). Contohnya https://tokokarsa.id/katalog/kopi?kategori=arabika&halaman=2#promo. Alamat ini terdiri dari lima bagian dengan fungsi masing-masing.',
+        'Pertama protokol (https://), penentu aturan dan keamanan koneksi. Kedua domain atau host (tokokarsa.id), nama situs tujuan. Ketiga path (/katalog/kopi), lokasi halaman di dalam situs. Keempat query string (?kategori=arabika&halaman=2) untuk mengirim filter berupa pasangan kunci dan nilai yang dipisahkan &. Kelima fragment atau hash (#promo) untuk menggulir layar ke bagian tertentu di browser. Bagian fragment ini TIDAK pernah dikirim ke server.',
+        'Manusia lebih mudah mengingat nama seperti tokokarsa.id, tapi komputer berkomunikasi memakai deretan angka bernama Alamat IP (contoh dokumentasi: 203.0.113.10). DNS (Domain Name System) bertugas menerjemahkan nama domain ke alamat IP supaya browser tahu harus mengirim request ke server mana.',
+        'Coba sendiri: buka halaman pencarian di toko online mana pun, lalu lihat bilah alamat browser. Pisahkan mana protokol, domain, path, dan cek apakah kata kunci pencarianmu muncul setelah tanda tanya (?).',
       ],
       analogy:
-        'URL mirip seperti alamat paket lengkap: protokol adalah cara pengiriman (kurir bersegel), domain adalah nama gedung tujuan, path adalah lantai dan nomor ruangan di gedung itu, query adalah catatan filter tambahan ("tolong pilih kotak warna hijau"), sedangkan fragment (#) adalah catatan pribadi untuk dirimu sendiri setelah paket sampai. Sementara DNS seperti daftar kontak di ponsel: kamu cukup mengetik nama "Toko Karsa", lalu ponsel otomatis mencari nomor telepon angkanya.',
+        'URL mirip alamat lengkap paket: protokol adalah jenis kurir, domain nama gedung, path lantai dan ruangan, query catatan filter tambahan, dan fragment (#) catatan lokal buat dirimu sendiri. DNS mirip daftar kontak di ponsel: kamu pilih nama kontak, ponsel yang cari nomornya.',
       bullets: [
         'Lima bagian URL: protokol (https://), domain (tokokarsa.id), path (/katalog/kopi), query (?kunci=nilai), dan fragment (#promo).',
-        'Pasangan kunci=nilai di query dipisahkan oleh tanda & ketika ada lebih dari satu filter.',
-        'Fragment (#) hanya dibaca oleh browser untuk melompat ke bagian halaman dan TIDAK dikirim ke server.',
-        'Alamat IP adalah identitas angka milik server di internet (contoh IP dokumentasi: 203.0.113.10).',
-        'DNS berperan seperti buku telepon yang menerjemahkan nama domain menjadi alamat IP.',
+        'Pasangan kunci=nilai di query dipisahkan tanda & kalau lebih dari satu.',
+        'Fragment (#) hanya dipakai browser untuk menggulir halaman dan TIDAK dikirim ke server.',
+        'Alamat IP adalah alamat angka milik server (contoh IP dokumentasi: 203.0.113.10).',
+        'DNS menerjemahkan nama domain menjadi alamat IP.',
       ],
       table: {
-        caption: 'Tabel 1.2 — Anatomi Lengkap URL TokoKarsa POS',
+        caption: 'Tabel 1.2 - Anatomi URL TokoKarsa POS',
         headers: ['Bagian URL', 'Contoh Potongan', 'Fungsi Utama', 'Dikirim ke Server?'],
         rows: [
           ['Protokol', 'https://', 'Menentukan aturan & keamanan jalur kirim', 'Dipakai untuk koneksi'],
@@ -274,7 +274,7 @@ export const PHASE_F01: RawPhaseModule = {
           id: 'f01-m2-ex1',
           title: 'Bedah 4 Bagian Utama URL TokoKarsa',
           instruction:
-            'Perhatikan URL: https://tokokarsa.id/katalog/kopi?kategori=arabika — ganti tanda ??? dengan potongan persis dari URL tersebut.',
+            'Perhatikan URL: https://tokokarsa.id/katalog/kopi?kategori=arabika. Ganti tanda ??? dengan potongan persis dari URL tersebut.',
           difficulty: 1,
           starterCode:
             '// Potong bagian URL https://tokokarsa.id/katalog/kopi?kategori=arabika\nconsole.log("Protokol:", "???");\nconsole.log("Domain:", "???");\nconsole.log("Path:", "???");\nconsole.log("Query:", "???");\n',
@@ -383,22 +383,22 @@ export const PHASE_F01: RawPhaseModule = {
         'Setelah sub-modul ini kamu bisa membedakan HTTP GET dan POST, membaca arti status code 200, 404, dan 500, serta memahami mengapa HTTPS wajib dipakai.',
       estimatedMinutes: 100,
       paragraphs: [
-        'Setelah DNS menemukan alamat IP server, browser dan server membutuhkan bahasa aturan yang seragam agar isi pesan bisa saling dipahami. Bahasa itulah yang disebut HTTP (HyperText Transfer Protocol). Setiap pesan HTTP punya bagian header (label atau catatan ringkas di bagian atas pesan seperti metode, alamat, dan status) sebelum isi utamanya. Di Fase 01 ini kita cukup mempelajari versi ringannya yang paling sering muncul sehari-hari; metode HTTP lain serta detail lengkap header akan dipelajari mendalam di Fase 13.',
-        'Setiap request HTTP membawa satu kata kerja (method) yang menjelaskan tujuan permintaan. Dua method utama yang wajib kamu kenal sekarang adalah GET dan POST. GET dipakai untuk meminta atau membaca halaman maupun data tanpa mengubah isi server—contohnya membuka daftar produk atau membaca artikel. POST dipakai untuk mengirim data baru agar diproses atau disimpan oleh server—contohnya mengirim formulir pesanan baru di TokoKarsa atau mengirim formulir login kasir.',
-        'Saat membalas, server selalu menyertakan Status Code berisi 3 angka agar browser langsung tahu hasilnya. Tiga angka paling penting untuk pemula adalah 200 (OK — permintaan berhasil dan data dikirim), 404 (Not Found — alamat halaman atau data yang diminta tidak ditemukan), dan 500 (Internal Server Error — terjadi gangguan di dalam program server). Cara termudah menghafalnya adalah melihat angka pertamanya: kepala 2xx berarti berhasil, kepala 4xx berarti masalah ada di sisi permintaan atau alamat yang dikirim, dan kepala 5xx berarti masalah ada di sisi server.',
-        'Terakhir, perhatikan huruf S di akhir HTTPS (HyperText Transfer Protocol Secure). HTTP polos mengirim pesan secara terbuka sehingga mudah diintip orang lain di jaringan Wi-Fi publik. HTTPS membungkus pesan HTTP dengan enkripsi pengaman (TLS — lapisan keamanan yang dibahas di 01.5) sehingga data penting seperti password kasir dan catatan pesanan berubah menjadi sandi acak selama di perjalanan. Coba sendiri: lihat bilah alamat browser saat membuka situs bank, marketplace, atau web belajar ini—pastikan semuanya memakai HTTPS dan bukan HTTP polos.',
+        'Setelah DNS dapat alamat IP server, browser dan server pakai aturan pesan yang sama yaitu HTTP (HyperText Transfer Protocol). Setiap pesan HTTP punya header (info ringkas di bagian atas seperti metode, alamat, dan status) sebelum isi utamanya. Di Fase 01 ini kita bahas versi ringannya dulu; metode lain dan detail header dipelajari lebih jauh di Fase 13.',
+        'Setiap request HTTP membawa kata kerja (method). Dua yang paling dasar adalah GET dan POST. GET dipakai untuk membaca atau meminta halaman dan data tanpa mengubah isi server, contohnya membuka katalog produk. POST dipakai untuk mengirim data baru ke server, contohnya mengirim form pesanan atau form login kasir.',
+        'Setiap balasan server membawa Status Code 3 angka. Tiga angka paling sering muncul: 200 (OK, berhasil), 404 (Not Found, halaman atau data tidak ditemukan), dan 500 (Internal Server Error, ada gangguan di program server). Cara cepat membacanya lihat angka depan: 2xx berhasil, 4xx masalah di permintaan atau alamat, dan 5xx masalah di server.',
+        'Huruf S pada HTTPS (HyperText Transfer Protocol Secure) berarti koneksi dienkripsi memakai TLS (dibahas di 01.5). HTTP polos mengirim data terbuka sehingga rawan diintip di Wi-Fi publik. Dengan HTTPS, password dan data pesanan berubah jadi teks acak saat lewat jaringan. Coba sendiri: cek bilah alamat browser saat buka situs bank atau marketplace, pastikan pakai https://.',
       ],
       analogy:
-        'Anggap HTTP seperti aturan surat-menyurat resmi. GET seperti mengirim kartu pos untuk meminta brosur katalog gratis, sedangkan POST seperti mengirim amplop formulir pendaftaran berisi data baru. Status code adalah stempel balasan dari kantor tujuan: 200 berarti "beres, ini barangnya", 404 berarti "alamat ruang yang kamu cari tidak ada", dan 500 berarti "maaf, mesin di dapur kami sedang rusak". Sementara HTTPS seperti mengunci surat di dalam amplop baja bergembok agar tidak bisa diintip kurir.',
+        'GET mirip minta brosur katalog, sedangkan POST mirip kirim formulir pendaftaran berisi data baru. Status code itu seperti stempel balasan: 200 oke, 404 alamat tidak ada, 500 ada masalah di dalam kantor tujuan. HTTPS ibarat surat dimasukkan ke amplop tersegel supaya tidak dibaca di jalan.',
       bullets: [
-        'GET dipakai untuk meminta/membaca halaman atau data; POST dipakai untuk mengirim data baru agar diproses atau disimpan.',
-        'Status 200 berarti sukses (OK), 404 berarti tidak ditemukan (Not Found), dan 500 berarti gangguan internal server.',
-        'Aturan cepat kepala angka status: 2xx berhasil, 4xx salah di permintaan/alamat, 5xx gangguan di sisi server.',
-        'HTTPS menambahkan lapisan enkripsi (TLS) di atas HTTP agar data aman saat melewati jaringan Wi-Fi publik.',
-        'Metode HTTP lain dan detail lengkap header akan dipelajari lebih mendalam nanti di Fase 13.',
+        'GET untuk membaca halaman/data; POST untuk mengirim data baru agar diproses atau disimpan.',
+        'Status 200 berarti sukses (OK), 404 tidak ditemukan (Not Found), dan 500 gangguan internal server.',
+        'Pola angka depan status: 2xx berhasil, 4xx masalah di permintaan/alamat, 5xx gangguan di server.',
+        'HTTPS menambahkan enkripsi (TLS) di atas HTTP agar aman dipakai di jaringan Wi-Fi publik.',
+        'Metode HTTP lain dan detail header akan dibahas lengkap di Fase 13.',
       ],
       table: {
-        caption: 'Tabel 1.3 — Ringkasan HTTP Versi Ringan untuk Pemula',
+        caption: 'Tabel 1.3 - Ringkasan HTTP Versi Ringan',
         headers: ['Konsep HTTP', 'Arti Singkat', 'Contoh Nyata di TokoKarsa POS'],
         rows: [
           ['GET', 'Meminta / membaca halaman atau data', 'Membuka halaman katalog produk kopi'],
@@ -559,7 +559,7 @@ export const PHASE_F01: RawPhaseModule = {
           mistake:
             'Percaya begitu saja pada situs mencurigakan hanya karena ada ikon gembok / HTTPS di bilah alamat.',
           industryFix:
-            'HTTPS hanya memastikan data terenkripsi selama di perjalanan—kamu tetap wajib memeriksa kebenaran nama domainnya.',
+            'HTTPS hanya mengenkripsi data di perjalanan. Tetap cek kebenaran nama domainnya.',
         },
         {
           title: 'Menghafal semua kode status sekaligus di hari pertama',
@@ -580,22 +580,22 @@ export const PHASE_F01: RawPhaseModule = {
       windowsPowerShellNote:
         'Di Chrome atau Edge pada Windows, buka DevTools dengan menekan tombol F12 (di beberapa laptop tekan Fn + F12), atau kombinasi Ctrl + Shift + I, atau klik kanan di mana saja pada halaman lalu pilih Inspect. Jika tab Network terlihat kosong, tekan Ctrl + R atau F5 agar browser memuat ulang halaman sambil merekam request.',
       paragraphs: [
-        'Setiap browser modern seperti Chrome, Edge, dan Firefox sudah dilengkapi kotak perkakas bawaan bernama DevTools (Developer Tools). Kamu tidak perlu memasang aplikasi tambahan apa pun untuk memakainya. Anggap saja DevTools sebagai ruang rontgen untuk mengintip struktur halaman, melihat pesan error, dan merekam lalu lintas request nyata dari situs yang sedang kamu buka. Yang terpenting, DevTools sepenuhnya aman dipakai belajar: kalau kamu mengubah sebuah teks di sana, perubahan itu hanya bersifat sementara di browsermu dan tidak pernah merusak situs asli di server.',
-        'Untuk pemula, ada tiga tab DevTools yang paling sering digunakan. Pertama, tab Elements (di Firefox tab ini bernama Inspector) untuk melihat susunan kerangka halaman (HTML) beserta gaya tampilannya—kamu juga bisa memakai ikon panah kecil di pojok kiri atas DevTools untuk menunjuk langsung elemen tertentu di layar. Kedua, tab Console untuk melihat catatan log maupun pesan error merah halaman serta mencoba hitungan sederhana seperti 1 + 1.',
-        'Ketiga, tab Network yang menjadi bintang utama di Fase 01 ini. Tab Network memperlihatkan seluruh daftar HTTP request yang dikirim browser saat memuat halaman. Perhatikan empat kolom penting: Name (nama file atau alamat yang diminta), Status (angka balasan seperti 200 atau 404), Type (jenis file seperti document, stylesheet, script, atau png), dan Time (berapa lama waktu yang dibutuhkan sampai selesai). Centang kotak Disable cache di bagian atas tab Network lalu tekan Ctrl + R agar browser memuat ulang semua file secara jujur dari server.',
-        'Coba sendiri: buka tab Network di DevTools pada halaman web belajar ini, centang Disable cache, lalu tekan Ctrl + R. Amati satu baris paling atas yang biasanya bertipe document dan berstatus 200—itulah file HTML pertama yang diterima browser.',
+        'Chrome, Edge, dan Firefox sudah punya alat bawaan bernama DevTools (Developer Tools), tidak perlu instal apa-apa. Alat ini dipakai untuk melihat struktur halaman, mengecek error, dan merekam request jaringan. Mengubah teks di DevTools hanya berlaku sementara di browsermu dan tidak mengubah website asli di server.',
+        'Ada tiga tab yang paling sering dipakai di awal. Pertama Elements (di Firefox bernama Inspector) untuk melihat struktur HTML dan tampilannya. Pakai ikon panah di pojok kiri atas DevTools untuk menunjuk elemen langsung di halaman. Kedua Console untuk melihat log atau pesan error merah dan mencoba hitungan sederhana seperti 1 + 1.',
+        'Ketiga tab Network, yang paling penting di Fase 01 ini. Tab ini menampilkan semua request HTTP yang dikirim browser. Empat kolom yang perlu dibaca: Name (nama file/alamat), Status (angka seperti 200 atau 404), Type (jenis seperti document, stylesheet, script, atau png), dan Time (lama waktu muat). Centang Disable cache lalu tekan Ctrl + R supaya semua file dimuat ulang dari server.',
+        'Coba sendiri: buka tab Network di DevTools pada web ini, centang Disable cache, lalu tekan Ctrl + R. Lihat baris paling atas yang biasanya bertipe document dan status 200, itulah file HTML utamanya.',
       ],
       analogy:
-        'Bayangkan DevTools seperti kaca pembesar dan alat rontgen milik montir mobil. Montir bisa melihat bagian dalam kap mesin, mengecek lampu peringatan, dan memantau aliran bahan bakar tanpa mengubah pabrik mobil aslinya. Bila kamu iseng mengedit satu kata di tab Elements, itu sama seperti menempel catatan kecil di kaca mobil—begitu halaman di-refresh, semuanya kembali ke bentuk asli.',
+        'DevTools itu mirip kaca pembesar buat mengecek bagian dalam halaman web. Kamu bisa mengedit teks di tab Elements untuk coba-coba, dan begitu di-refresh semuanya balik seperti semula.',
       bullets: [
         'Buka DevTools dengan F12, Ctrl + Shift + I, atau klik kanan -> Inspect.',
-        'Tab Elements menampilkan struktur HTML; perubahan di sini bersifat sementara dan kembali normal saat di-refresh.',
-        'Tab Console menampilkan pesan log/error halaman serta tempat menguji hitungan sederhana.',
-        'Tab Network merekam daftar request nyata lengkap dengan kolom Name, Status, Type, dan Time.',
-        'Jika tab Network kosong, pastikan tab itu sudah terbuka lalu tekan Ctrl + R (muat ulang) dengan opsi Disable cache tercentang.',
+        'Tab Elements menampilkan struktur HTML; perubahan di sini sementara dan hilang saat refresh.',
+        'Tab Console menampilkan pesan log/error dan bisa dipakai menguji hitungan sederhana.',
+        'Tab Network merekam daftar request dengan kolom Name, Status, Type, dan Time.',
+        'Kalau tab Network kosong, buka dulu tabnya lalu tekan Ctrl + R dengan Disable cache tercentang.',
       ],
       table: {
-        caption: 'Tabel 1.4 — Tiga Tab Utama DevTools untuk Pemula',
+        caption: 'Tabel 1.4 - Tiga Tab Utama DevTools',
         headers: ['Tab DevTools', 'Yang Dilihat', 'Kapan Dipakai Pemula', 'Catatan Penting'],
         rows: [
           ['Elements (Firefox: Inspector)', 'Susunan kerangka HTML & tampilan halaman', 'Mengintip struktur judul, tombol & gambar', 'Aman diutak-atik; kembali normal saat refresh'],
@@ -695,7 +695,7 @@ export const PHASE_F01: RawPhaseModule = {
           id: 'f01-m4-ex3',
           title: 'Baca Satu Baris Log Tab Network',
           instruction:
-            'Perhatikan baris Network berikut: katalog.css | 200 | stylesheet — ganti tanda ??? dengan informasi yang sesuai (untuk baris ketiga pilih: Berhasil dimuat / Halaman tidak ada / Gangguan server).',
+            'Perhatikan baris Network berikut: katalog.css | 200 | stylesheet. Ganti tanda ??? dengan informasi yang sesuai (untuk baris ketiga pilih: Berhasil dimuat / Halaman tidak ada / Gangguan server).',
           difficulty: 2,
           starterCode:
             '// Baris Network: katalog.css | 200 | stylesheet\nconsole.log("Status request:", "???");\nconsole.log("Tipe file:", "???");\nconsole.log("Artinya:", "???");\n',
@@ -756,13 +756,13 @@ export const PHASE_F01: RawPhaseModule = {
         'Setelah sub-modul ini kamu bisa merangkum urutan lengkap dari saat mengetik URL sampai halaman tampil (DNS, TCP, TLS, HTML, CSS/JS/gambar, render) dan menebak tahap mana yang bermasalah saat terjadi error.',
       estimatedMinutes: 90,
       paragraphs: [
-        'Sekarang saatnya menyatukan seluruh potongan materi Fase 01 menjadi satu cerita utuh. Setiap kali kamu mengetik https://tokokarsa.id di bilah alamat lalu menekan Enter, browser menjalankan enam tahap berurutan hanya dalam hitungan sepersekian detik.',
-        'Tiga tahap pertama adalah persiapan jalur. Tahap 1 adalah DNS: browser menerjemahkan nama domain tokokarsa.id menjadi alamat IP server. Tahap 2 adalah TCP (Transmission Control Protocol): browser dan server membuka jalur koneksi yang andal agar urutan potongan data tidak hilang atau terbalik. Tahap 3 adalah TLS (Transport Layer Security, bagian dari HTTPS): browser memeriksa sertifikat keamanan server (kartu identitas digital resmi milik situs web) lalu menyepakati enkripsi agar seluruh komunikasi terlindungi selama perjalanan.',
-        'Tiga tahap berikutnya adalah pengambilan dan penampilan halaman. Tahap 4 adalah HTTP Request dan Response HTML: browser mengirim permintaan GET dan menerima file HTML sebagai kerangka awal halaman. Tahap 5 adalah mengambil file pendukung: sambil membaca HTML, browser otomatis mengirim beberapa request tambahan secara paralel (hampir bersamaan) untuk mengambil file CSS (gaya), JavaScript (interaksi), dan gambar. Tahap 6 adalah Render: browser menggabungkan kerangka HTML, gaya CSS, dan interaksi JavaScript lalu menggambar halaman utuh di layarmu.',
-        'Menguasai alur enam tahap ini membuatmu tidak lagi menebak-nebak saat melihat error di browser. Jika nama domain salah ketik atau internet terputus (offline) tanpa cache, masalah umumnya sudah gagal sejak tahap DNS. Jika server tujuan sedang mati atau tidak merespons (timeout), koneksi gagal di tahap TCP. Jika muncul peringatan sertifikat tidak aman, masalah ada di tahap TLS. Jika alamat path keliru, server membalas 404; jika program server sedang bermasalah, server membalas 500. Coba sendiri: saat nanti membuka situs di tab Network, urutkan berdasarkan waktu mulai dan lihat bagaimana file document (HTML) selalu hadir paling awal sebelum CSS, JS, dan gambar.',
+        'Semua materi Fase 01 menyatu dalam satu alur. Saat kamu mengetik https://tokokarsa.id lalu menekan Enter, browser menjalankan enam tahap berurutan dalam hitungan sepersekian detik.',
+        'Tiga tahap pertama untuk menyiapkan jalur: (1) DNS menerjemahkan domain tokokarsa.id ke alamat IP server. (2) TCP membuka jalur koneksi agar potongan data sampai utuh dan berurutan. (3) TLS (bagian dari HTTPS) mengecek sertifikat keamanan situs lalu mengaktifkan enkripsi.',
+        'Tiga tahap berikutnya untuk mengambil dan menampilkan halaman: (4) HTTP mengirim GET dan menerima file HTML awal. (5) Sambil membaca HTML, browser otomatis meminta CSS, JavaScript, dan gambar secara paralel (hampir bersamaan). (6) Render menggabungkan semuanya lalu menggambar halaman di layar.',
+        'Mengetahui urutan ini memudahkan cek error. Kalau domain salah ketik atau internet putus, masalah biasanya di DNS. Kalau server mati atau timeout, gagal di TCP. Kalau muncul peringatan sertifikat tidak aman, masalah di TLS. Path keliru membalas 404, dan gangguan program server membalas 500. Coba sendiri: di tab Network, urutkan berdasarkan waktu mulai untuk melihat HTML datang paling dulu sebelum CSS, JS, dan gambar.',
       ],
       analogy:
-        'Bayangkan memesan hidangan resmi dari kantor pusat TokoKarsa. Pertama cari nomor alamat gedung di buku kontak (DNS). Kedua pastikan kurir dan penerima sudah siap terhubung (TCP). Ketiga kunci kotak pengiriman agar aman di jalan (TLS). Keempat terima daftar kerangka hidangan utama (HTML). Kelima ambil bumbu, saus, dan hiasan pelengkap (CSS, JS, gambar). Keenam tata semuanya rapi di atas meja siap dinikmati (Render).',
+        'Alurnya berurutan seperti menerima pesanan: cari alamat (DNS), buka sambungan (TCP), kunci pengiriman (TLS), terima daftar menu utama (HTML), ambil pelengkap (CSS, JS, gambar), lalu susun di meja (Render).',
       bullets: [
         'Tiga tahap pembuka jalur: DNS (cari IP) -> TCP (buka jalur andal) -> TLS (pasang enkripsi HTTPS).',
         'Tiga tahap pengisian layar: HTTP GET HTML -> ambil CSS, JS, dan gambar -> Render halaman utuh.',
@@ -770,7 +770,7 @@ export const PHASE_F01: RawPhaseModule = {
         'Mengenali urutan ini membantu mendiagnosis masalah: salah domain (DNS), halaman tidak ada (404), gangguan server (500).',
       ],
       table: {
-        caption: 'Tabel 1.5 — Peta Lengkap 6 Tahap & Gejala Jika Gagal',
+        caption: 'Tabel 1.5 - 6 Tahap & Gejala Jika Gagal',
         headers: ['Tahap', 'Aktivitas Utama', 'Jika Gagal / Gejala Umum'],
         rows: [
           ['1. DNS', 'Menerjemahkan domain ke alamat IP', 'Salah ketik domain atau internet terputus (offline)'],
@@ -912,7 +912,7 @@ export const PHASE_F01: RawPhaseModule = {
           mistake:
             'Langsung panik dan me-restart router setiap kali melihat status 404 atau 500 di layar.',
           industryFix:
-            'Gunakan Tabel 1.5: jika 404, periksa alamat URL; jika 500, masalah ada di server; jika domain tak ditemukan, periksa ejaan atau DNS.',
+            'Cek Tabel 1.5: 404 cek alamat URL, 500 masalah di server, domain tidak ditemukan cek ejaan atau DNS.',
         },
       ],
     },
@@ -1179,7 +1179,7 @@ export const PHASE_F01: RawPhaseModule = {
     {
       id: 'f01-q3',
       question:
-        'Perhatikan URL: https://tokokarsa.id/katalog/kopi?kategori=arabika&halaman=2#promo — bagian mana yang TIDAK dikirim ke server?',
+        'Perhatikan URL: https://tokokarsa.id/katalog/kopi?kategori=arabika&halaman=2#promo. Bagian mana yang TIDAK dikirim ke server?',
       options: [
         'tokokarsa.id',
         '/katalog/kopi',

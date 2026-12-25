@@ -125,7 +125,14 @@ function runSelectBasic(sql, rows) {
     console.log('ERROR: Tabel tidak ditemukan: ' + tableName);
     return;
   }
-  const cols = colsRaw.split(',').map((c) => c.trim().toLowerCase());
+  const cols = colsRaw.split(',').map((c) => {
+    const s = c.trim();
+    const exp = /^([\\s\\S]+?)\\s+as\\s+[a-z_][a-z0-9_]*$/i.exec(s);
+    if (exp) return exp[1].trim().toLowerCase();
+    const imp = /^([\\s\\S]*?[a-z0-9_)])\\s+([a-z_][a-z0-9_]*)$/i.exec(s);
+    if (imp && !/^(as|and|or|from|where|on|in|is|not|null)$/i.test(imp[2])) return imp[1].trim().toLowerCase();
+    return s.toLowerCase();
+  });
   const validCols = ['sku', 'name', 'price', 'stock'];
   for (const col of cols) {
     if (!validCols.includes(col)) {
@@ -183,7 +190,14 @@ function runSelectBasic(sql, rows) {
     console.log('ERROR: Tabel tidak ditemukan: ' + tableName);
     return;
   }
-  const cols = colsRaw.split(',').map((c) => c.trim().toLowerCase());
+  const cols = colsRaw.split(',').map((c) => {
+    const s = c.trim();
+    const exp = /^([\\s\\S]+?)\\s+as\\s+[a-z_][a-z0-9_]*$/i.exec(s);
+    if (exp) return exp[1].trim().toLowerCase();
+    const imp = /^([\\s\\S]*?[a-z0-9_)])\\s+([a-z_][a-z0-9_]*)$/i.exec(s);
+    if (imp && !/^(as|and|or|from|where|on|in|is|not|null)$/i.test(imp[2])) return imp[1].trim().toLowerCase();
+    return s.toLowerCase();
+  });
   const validCols = ['sku', 'name', 'price', 'stock'];
   for (const col of cols) {
     if (!validCols.includes(col)) {
@@ -1193,8 +1207,8 @@ if (!parsed || parsed.table !== 'products' || parsed.count !== 5) {
     c.sku && /^text\\b/.test(c.sku) && /not\\s+null/.test(c.sku) && /\\bunique\\b/.test(c.sku) &&
     /^(bigint|numeric(\\s*\\(\\s*\\d+\\s*,\\s*\\d+\\s*\\))?)(?=\\s|$)/.test(priceDef) && /not\\s+null/.test(priceDef) && priceCheck &&
     /^(integer|int)\\b/.test(stockDef) && /not\\s+null/.test(stockDef) && /default\\s+0\\b/.test(stockDef) && stockCheck &&
-    /^boolean\\b/.test(activeDef) && /not\\s+null/.test(activeDef) && /default\\s+true\\b/.test(activeDef) &&
-    /\\btimestamptz\\b/.test(createdDef) && /not\\s+null/.test(createdDef) && /default\\s+now\\s*\\(\\s*\\)/.test(createdDef);
+    /^(boolean|bool)\\b/.test(activeDef) && /not\\s+null/.test(activeDef) && /default\\s+true\\b/.test(activeDef) &&
+    /\\b(timestamptz|timestamp\\s+with\\s+time\\s+zone)\\b/.test(createdDef) && /not\\s+null/.test(createdDef) && /default\\s+(now\\s*\\(\\s*\\)|current_timestamp)(?=\\s|$)/.test(createdDef);
   if (ok) {
     console.log('GUARD_OK:products|CHECK:2');
   } else {
@@ -1266,8 +1280,8 @@ if (!parsed || parsed.table !== 'products' || parsed.count !== 5) {
     c.sku && /^text\\b/.test(c.sku) && /not\\s+null/.test(c.sku) && /\\bunique\\b/.test(c.sku) &&
     /^(bigint|numeric(\\s*\\(\\s*\\d+\\s*,\\s*\\d+\\s*\\))?)(?=\\s|$)/.test(priceDef) && /not\\s+null/.test(priceDef) && priceCheck &&
     /^(integer|int)\\b/.test(stockDef) && /not\\s+null/.test(stockDef) && /default\\s+0\\b/.test(stockDef) && stockCheck &&
-    /^boolean\\b/.test(activeDef) && /not\\s+null/.test(activeDef) && /default\\s+true\\b/.test(activeDef) &&
-    /\\btimestamptz\\b/.test(createdDef) && /not\\s+null/.test(createdDef) && /default\\s+now\\s*\\(\\s*\\)/.test(createdDef);
+    /^(boolean|bool)\\b/.test(activeDef) && /not\\s+null/.test(activeDef) && /default\\s+true\\b/.test(activeDef) &&
+    /\\b(timestamptz|timestamp\\s+with\\s+time\\s+zone)\\b/.test(createdDef) && /not\\s+null/.test(createdDef) && /default\\s+(now\\s*\\(\\s*\\)|current_timestamp)(?=\\s|$)/.test(createdDef);
   if (ok) {
     console.log('GUARD_OK:products|CHECK:2');
   } else {
@@ -1338,8 +1352,8 @@ if (!parsed || parsed.table !== 'cashier_shifts' || parsed.count !== 6) {
         /not\\s+null/.test(cashDef) &&
         /default\\s+0\\b/.test(cashDef) &&
         /check\\s*\\(\\s*opening_cash\\s*>=\\s*0\\s*\\)/.test(cashDef) &&
-      c.is_closed && /^boolean\\b/.test(c.is_closed) && /not\\s+null/.test(c.is_closed) && /default\\s+false\\b/.test(c.is_closed) &&
-      c.opened_at && /\\btimestamptz\\b/.test(c.opened_at) && /not\\s+null/.test(c.opened_at) && /default\\s+now\\s*\\(\\s*\\)/.test(c.opened_at);
+      c.is_closed && /^(boolean|bool)\\b/.test(c.is_closed) && /not\\s+null/.test(c.is_closed) && /default\\s+false\\b/.test(c.is_closed) &&
+      c.opened_at && /\\b(timestamptz|timestamp\\s+with\\s+time\\s+zone)\\b/.test(c.opened_at) && /not\\s+null/.test(c.opened_at) && /default\\s+(now\\s*\\(\\s*\\)|current_timestamp)(?=\\s|$)/.test(c.opened_at);
     if (ok) {
       console.log('SHIFT_TABLE_OK:cashier_shifts|COLS:6');
     } else {
@@ -1414,8 +1428,8 @@ if (!parsed || parsed.table !== 'cashier_shifts' || parsed.count !== 6) {
         /not\\s+null/.test(cashDef) &&
         /default\\s+0\\b/.test(cashDef) &&
         /check\\s*\\(\\s*opening_cash\\s*>=\\s*0\\s*\\)/.test(cashDef) &&
-      c.is_closed && /^boolean\\b/.test(c.is_closed) && /not\\s+null/.test(c.is_closed) && /default\\s+false\\b/.test(c.is_closed) &&
-      c.opened_at && /\\btimestamptz\\b/.test(c.opened_at) && /not\\s+null/.test(c.opened_at) && /default\\s+now\\s*\\(\\s*\\)/.test(c.opened_at);
+      c.is_closed && /^(boolean|bool)\\b/.test(c.is_closed) && /not\\s+null/.test(c.is_closed) && /default\\s+false\\b/.test(c.is_closed) &&
+      c.opened_at && /\\b(timestamptz|timestamp\\s+with\\s+time\\s+zone)\\b/.test(c.opened_at) && /not\\s+null/.test(c.opened_at) && /default\\s+(now\\s*\\(\\s*\\)|current_timestamp)(?=\\s|$)/.test(c.opened_at);
     if (ok) {
       console.log('SHIFT_TABLE_OK:cashier_shifts|COLS:6');
     } else {
@@ -1797,13 +1811,28 @@ function runQuery(input, rows) {
     console.log('ERROR: Pilih tepat 3 kolom: sku, name, price');
     return null;
   }
-  const conds = m[2].split(/\\s+and\\s+/i).map((s) => s.trim().toLowerCase());
+  const unwrapParens = (expr) => {
+    let s = expr.trim();
+    while (s.startsWith('(') && s.endsWith(')')) {
+      let depth = 0;
+      let wrapsAll = true;
+      for (let i = 0; i < s.length; i++) {
+        if (s[i] === '(') depth++;
+        else if (s[i] === ')') depth--;
+        if (depth === 0 && i < s.length - 1) { wrapsAll = false; break; }
+      }
+      if (!wrapsAll) break;
+      s = s.slice(1, -1).trim();
+    }
+    return s;
+  };
+  const conds = unwrapParens(m[2]).split(/\\s+and\\s+/i).map((s) => unwrapParens(s).toLowerCase());
   if (conds.length !== 2) {
     console.log('ERROR: Gunakan tepat 2 syarat yang digabung AND');
     return null;
   }
   const evalCond = (cond, row) => {
-    const cm = /^(price|stock)\\s*(<=|<|>=|>|=)\\s*(\\d+)$/.exec(cond);
+    const cm = /^(price|stock)\\s*(<=|>=|<>|!=|<|>|=)\\s*(\\d+)$/.exec(cond);
     if (!cm) return null;
     const val = row[cm[1]];
     const num = Number(cm[3]);
@@ -1811,6 +1840,7 @@ function runQuery(input, rows) {
     if (cm[2] === '<') return val < num;
     if (cm[2] === '>=') return val >= num;
     if (cm[2] === '>') return val > num;
+    if (cm[2] === '<>' || cm[2] === '!=') return val !== num;
     return val === num;
   };
   const filtered = [];
@@ -1883,13 +1913,28 @@ function runQuery(input, rows) {
     console.log('ERROR: Pilih tepat 3 kolom: sku, name, price');
     return null;
   }
-  const conds = m[2].split(/\\s+and\\s+/i).map((s) => s.trim().toLowerCase());
+  const unwrapParens = (expr) => {
+    let s = expr.trim();
+    while (s.startsWith('(') && s.endsWith(')')) {
+      let depth = 0;
+      let wrapsAll = true;
+      for (let i = 0; i < s.length; i++) {
+        if (s[i] === '(') depth++;
+        else if (s[i] === ')') depth--;
+        if (depth === 0 && i < s.length - 1) { wrapsAll = false; break; }
+      }
+      if (!wrapsAll) break;
+      s = s.slice(1, -1).trim();
+    }
+    return s;
+  };
+  const conds = unwrapParens(m[2]).split(/\\s+and\\s+/i).map((s) => unwrapParens(s).toLowerCase());
   if (conds.length !== 2) {
     console.log('ERROR: Gunakan tepat 2 syarat yang digabung AND');
     return null;
   }
   const evalCond = (cond, row) => {
-    const cm = /^(price|stock)\\s*(<=|<|>=|>|=)\\s*(\\d+)$/.exec(cond);
+    const cm = /^(price|stock)\\s*(<=|>=|<>|!=|<|>|=)\\s*(\\d+)$/.exec(cond);
     if (!cm) return null;
     const val = row[cm[1]];
     const num = Number(cm[3]);
@@ -1897,6 +1942,7 @@ function runQuery(input, rows) {
     if (cm[2] === '<') return val < num;
     if (cm[2] === '>=') return val >= num;
     if (cm[2] === '>') return val > num;
+    if (cm[2] === '<>' || cm[2] === '!=') return val !== num;
     return val === num;
   };
   const filtered = [];
@@ -2085,14 +2131,26 @@ function runTopAvailable(input, rows) {
   }
   let filtered = rows.slice();
   if (m[2]) {
-    const cond = m[2].trim().toLowerCase();
-    const cm = /^stock\\s*(>|>=)\\s*(\\d+)$/.exec(cond);
+    let cond = m[2].trim();
+    while (cond.startsWith('(') && cond.endsWith(')')) {
+      let depth = 0;
+      let wrapsAll = true;
+      for (let i = 0; i < cond.length; i++) {
+        if (cond[i] === '(') depth++;
+        else if (cond[i] === ')') depth--;
+        if (depth === 0 && i < cond.length - 1) { wrapsAll = false; break; }
+      }
+      if (!wrapsAll) break;
+      cond = cond.slice(1, -1).trim();
+    }
+    cond = cond.toLowerCase();
+    const cm = /^stock\\s*(>=|<>|!=|>)\\s*(\\d+)$/.exec(cond);
     if (!cm) {
       console.log('ERROR: Syarat WHERE harus memeriksa stock > 0');
       return;
     }
     const num = Number(cm[2]);
-    filtered = filtered.filter((r) => (cm[1] === '>' ? r.stock > num : r.stock >= num));
+    filtered = filtered.filter((r) => (cm[1] === '>' ? r.stock > num : cm[1] === '>=' ? r.stock >= num : r.stock !== num));
   }
   const dir = (m[3] || 'asc').toLowerCase();
   filtered.sort((a, b) => (dir === 'desc' ? b.price - a.price : a.price - b.price));
@@ -2148,14 +2206,26 @@ function runTopAvailable(input, rows) {
   }
   let filtered = rows.slice();
   if (m[2]) {
-    const cond = m[2].trim().toLowerCase();
-    const cm = /^stock\\s*(>|>=)\\s*(\\d+)$/.exec(cond);
+    let cond = m[2].trim();
+    while (cond.startsWith('(') && cond.endsWith(')')) {
+      let depth = 0;
+      let wrapsAll = true;
+      for (let i = 0; i < cond.length; i++) {
+        if (cond[i] === '(') depth++;
+        else if (cond[i] === ')') depth--;
+        if (depth === 0 && i < cond.length - 1) { wrapsAll = false; break; }
+      }
+      if (!wrapsAll) break;
+      cond = cond.slice(1, -1).trim();
+    }
+    cond = cond.toLowerCase();
+    const cm = /^stock\\s*(>=|<>|!=|>)\\s*(\\d+)$/.exec(cond);
     if (!cm) {
       console.log('ERROR: Syarat WHERE harus memeriksa stock > 0');
       return;
     }
     const num = Number(cm[2]);
-    filtered = filtered.filter((r) => (cm[1] === '>' ? r.stock > num : r.stock >= num));
+    filtered = filtered.filter((r) => (cm[1] === '>' ? r.stock > num : cm[1] === '>=' ? r.stock >= num : r.stock !== num));
   }
   const dir = (m[3] || 'asc').toLowerCase();
   filtered.sort((a, b) => (dir === 'desc' ? b.price - a.price : a.price - b.price));
@@ -2311,10 +2381,12 @@ function runUpdate(input, rows) {
       if (op.col === 'price' && /^\\d+$/.test(op.expr)) {
         r.price = Number(op.expr);
       } else if (op.col === 'stock') {
-        const inc = /^stock\\s*\\+\\s*(\\d+)$/.exec(op.expr);
+        const inc = /^stock\\s*\\+\\s*(\\d+)$/.exec(op.expr) || /^(\\d+)\\s*\\+\\s*stock$/.exec(op.expr);
         if (inc) r.stock = r.stock + Number(inc[1]);
-        else if (/^\\d+$/.test(op.expr)) r.stock = Number(op.expr);
-        else {
+        else if (/^\\d+$/.test(op.expr)) {
+          console.log('ERROR: Gunakan penambahan relatif untuk stock, misalnya stock = stock + 5');
+          return;
+        } else {
           console.log('ERROR: Ekspresi stock tidak dikenali: ' + op.expr);
           return;
         }
@@ -2393,10 +2465,12 @@ function runUpdate(input, rows) {
       if (op.col === 'price' && /^\\d+$/.test(op.expr)) {
         r.price = Number(op.expr);
       } else if (op.col === 'stock') {
-        const inc = /^stock\\s*\\+\\s*(\\d+)$/.exec(op.expr);
+        const inc = /^stock\\s*\\+\\s*(\\d+)$/.exec(op.expr) || /^(\\d+)\\s*\\+\\s*stock$/.exec(op.expr);
         if (inc) r.stock = r.stock + Number(inc[1]);
-        else if (/^\\d+$/.test(op.expr)) r.stock = Number(op.expr);
-        else {
+        else if (/^\\d+$/.test(op.expr)) {
+          console.log('ERROR: Gunakan penambahan relatif untuk stock, misalnya stock = stock + 5');
+          return;
+        } else {
           console.log('ERROR: Ekspresi stock tidak dikenali: ' + op.expr);
           return;
         }
@@ -2443,7 +2517,7 @@ function runDelete(input, rows) {
     .trim()
     .replace(/;+\\s*$/, '')
     .replace(/\\s+/g, ' ');
-  const m = /^delete\\s+from\\s+products(?:\\s+where\\s+(.+))?$/i.exec(clean);
+  const m = /^delete\\s+from\\s+products(?:\\s+where\\s+(.+?))?(?:\\s+returning\\s+(?:\\*|[a-z_][a-z0-9_]*(?:\\s*,\\s*[a-z_][a-z0-9_]*)*))?$/i.exec(clean);
   if (!m) {
     console.log('ERROR: Format harus DELETE FROM products WHERE sku = \\'TEST-99\\';');
     return;
@@ -2488,7 +2562,7 @@ function runDelete(input, rows) {
     .trim()
     .replace(/;+\\s*$/, '')
     .replace(/\\s+/g, ' ');
-  const m = /^delete\\s+from\\s+products(?:\\s+where\\s+(.+))?$/i.exec(clean);
+  const m = /^delete\\s+from\\s+products(?:\\s+where\\s+(.+?))?(?:\\s+returning\\s+(?:\\*|[a-z_][a-z0-9_]*(?:\\s*,\\s*[a-z_][a-z0-9_]*)*))?$/i.exec(clean);
   if (!m) {
     console.log('ERROR: Format harus DELETE FROM products WHERE sku = \\'TEST-99\\';');
     return;
@@ -2882,7 +2956,12 @@ function splitTopCommas(s) {
 }
 
 function stripAlias(expr) {
-  return expr.replace(/\\s+as\\s+[a-z_][a-z0-9_]*$/i, '').replace(/\\s+/g, '').toLowerCase();
+  const s = expr.trim();
+  const exp = /^([\\s\\S]+?)\\s+as\\s+[a-z_][a-z0-9_]*$/i.exec(s);
+  if (exp) return exp[1].replace(/\\s+/g, '').toLowerCase();
+  const imp = /^([\\s\\S]*?[a-z0-9_)])\\s+([a-z_][a-z0-9_]*)$/i.exec(s);
+  if (imp && !/^(as|and|or|from|where|on|in|is|not|null)$/i.test(imp[2])) return imp[1].replace(/\\s+/g, '').toLowerCase();
+  return s.replace(/\\s+/g, '').toLowerCase();
 }
 
 function runSummary(input, rows) {
@@ -2942,7 +3021,12 @@ function splitTopCommas(s) {
 }
 
 function stripAlias(expr) {
-  return expr.replace(/\\s+as\\s+[a-z_][a-z0-9_]*$/i, '').replace(/\\s+/g, '').toLowerCase();
+  const s = expr.trim();
+  const exp = /^([\\s\\S]+?)\\s+as\\s+[a-z_][a-z0-9_]*$/i.exec(s);
+  if (exp) return exp[1].replace(/\\s+/g, '').toLowerCase();
+  const imp = /^([\\s\\S]*?[a-z0-9_)])\\s+([a-z_][a-z0-9_]*)$/i.exec(s);
+  if (imp && !/^(as|and|or|from|where|on|in|is|not|null)$/i.test(imp[2])) return imp[1].replace(/\\s+/g, '').toLowerCase();
+  return s.replace(/\\s+/g, '').toLowerCase();
 }
 
 function runSummary(input, rows) {
@@ -3001,7 +3085,12 @@ function splitTopCommas(s) {
 }
 
 function normExpr(e) {
-  return e.replace(/\\s+as\\s+[a-z_][a-z0-9_]*$/i, '').replace(/\\s+/g, '').toLowerCase();
+  const s = e.trim();
+  const exp = /^([\\s\\S]+?)\\s+as\\s+[a-z_][a-z0-9_]*$/i.exec(s);
+  if (exp) return exp[1].replace(/\\s+/g, '').toLowerCase();
+  const imp = /^([\\s\\S]*?[a-z0-9_)])\\s+([a-z_][a-z0-9_]*)$/i.exec(s);
+  if (imp && !/^(as|and|or|from|where|on|in|is|not|null)$/i.test(imp[2])) return imp[1].replace(/\\s+/g, '').toLowerCase();
+  return s.replace(/\\s+/g, '').toLowerCase();
 }
 
 function runGroupBy(input, rows) {
@@ -3070,7 +3159,12 @@ function splitTopCommas(s) {
 }
 
 function normExpr(e) {
-  return e.replace(/\\s+as\\s+[a-z_][a-z0-9_]*$/i, '').replace(/\\s+/g, '').toLowerCase();
+  const s = e.trim();
+  const exp = /^([\\s\\S]+?)\\s+as\\s+[a-z_][a-z0-9_]*$/i.exec(s);
+  if (exp) return exp[1].replace(/\\s+/g, '').toLowerCase();
+  const imp = /^([\\s\\S]*?[a-z0-9_)])\\s+([a-z_][a-z0-9_]*)$/i.exec(s);
+  if (imp && !/^(as|and|or|from|where|on|in|is|not|null)$/i.test(imp[2])) return imp[1].replace(/\\s+/g, '').toLowerCase();
+  return s.replace(/\\s+/g, '').toLowerCase();
 }
 
 function runGroupBy(input, rows) {
@@ -3153,10 +3247,21 @@ function runHaving(input, rows) {
     console.log('ERROR: Tampilkan tepat 2 kolom: category dan SUM(stock)');
     return;
   }
-  const col0 = selectParts[0].replace(/\\s+as\\s+[a-z_][a-z0-9_]*$/i, '').trim().toLowerCase();
-  const aliasMatch = /\\s+as\\s+([a-z_][a-z0-9_]*)$/i.exec(selectParts[1]);
-  const col1Alias = aliasMatch ? aliasMatch[1].toLowerCase() : null;
-  const col1Base = selectParts[1].replace(/\\s+as\\s+[a-z_][a-z0-9_]*$/i, '').replace(/\\s+/g, '').toLowerCase();
+  const parseColAndAlias = (raw) => {
+    const s = raw.trim();
+    const exp = /^([\\s\\S]+?)\\s+as\\s+([a-z_][a-z0-9_]*)$/i.exec(s);
+    if (exp) return { base: exp[1].trim(), alias: exp[2].toLowerCase() };
+    const imp = /^([\\s\\S]*?[a-z0-9_)])\\s+([a-z_][a-z0-9_]*)$/i.exec(s);
+    if (imp && !/^(as|and|or|from|where|on|in|is|not|null)$/i.test(imp[2])) {
+      return { base: imp[1].trim(), alias: imp[2].toLowerCase() };
+    }
+    return { base: s, alias: null };
+  };
+  const c0 = parseColAndAlias(selectParts[0]);
+  const c1 = parseColAndAlias(selectParts[1]);
+  const col0 = c0.base.toLowerCase();
+  const col1Alias = c1.alias;
+  const col1Base = c1.base.replace(/\\s+/g, '').toLowerCase();
   if (col0 !== 'category' || col1Base !== 'sum(stock)') {
     console.log('ERROR: Kolom harus category dan SUM(stock)');
     return;
@@ -3244,10 +3349,21 @@ function runHaving(input, rows) {
     console.log('ERROR: Tampilkan tepat 2 kolom: category dan SUM(stock)');
     return;
   }
-  const col0 = selectParts[0].replace(/\\s+as\\s+[a-z_][a-z0-9_]*$/i, '').trim().toLowerCase();
-  const aliasMatch = /\\s+as\\s+([a-z_][a-z0-9_]*)$/i.exec(selectParts[1]);
-  const col1Alias = aliasMatch ? aliasMatch[1].toLowerCase() : null;
-  const col1Base = selectParts[1].replace(/\\s+as\\s+[a-z_][a-z0-9_]*$/i, '').replace(/\\s+/g, '').toLowerCase();
+  const parseColAndAlias = (raw) => {
+    const s = raw.trim();
+    const exp = /^([\\s\\S]+?)\\s+as\\s+([a-z_][a-z0-9_]*)$/i.exec(s);
+    if (exp) return { base: exp[1].trim(), alias: exp[2].toLowerCase() };
+    const imp = /^([\\s\\S]*?[a-z0-9_)])\\s+([a-z_][a-z0-9_]*)$/i.exec(s);
+    if (imp && !/^(as|and|or|from|where|on|in|is|not|null)$/i.test(imp[2])) {
+      return { base: imp[1].trim(), alias: imp[2].toLowerCase() };
+    }
+    return { base: s, alias: null };
+  };
+  const c0 = parseColAndAlias(selectParts[0]);
+  const c1 = parseColAndAlias(selectParts[1]);
+  const col0 = c0.base.toLowerCase();
+  const col1Alias = c1.alias;
+  const col1Base = c1.base.replace(/\\s+/g, '').toLowerCase();
   if (col0 !== 'category' || col1Base !== 'sum(stock)') {
     console.log('ERROR: Kolom harus category dan SUM(stock)');
     return;
@@ -3320,7 +3436,12 @@ function splitTopCommas(s) {
 }
 
 function normExpr(e) {
-  return e.replace(/\\s+as\\s+[a-z_][a-z0-9_]*$/i, '').replace(/\\s+/g, '').toLowerCase();
+  const s = e.trim();
+  const exp = /^([\\s\\S]+?)\\s+as\\s+[a-z_][a-z0-9_]*$/i.exec(s);
+  if (exp) return exp[1].replace(/\\s+/g, '').toLowerCase();
+  const imp = /^([\\s\\S]*?[a-z0-9_)])\\s+([a-z_][a-z0-9_]*)$/i.exec(s);
+  if (imp && !/^(as|and|or|from|where|on|in|is|not|null)$/i.test(imp[2])) return imp[1].replace(/\\s+/g, '').toLowerCase();
+  return s.replace(/\\s+/g, '').toLowerCase();
 }
 
 function runValuation(input, rows) {
@@ -3403,7 +3524,12 @@ function splitTopCommas(s) {
 }
 
 function normExpr(e) {
-  return e.replace(/\\s+as\\s+[a-z_][a-z0-9_]*$/i, '').replace(/\\s+/g, '').toLowerCase();
+  const s = e.trim();
+  const exp = /^([\\s\\S]+?)\\s+as\\s+[a-z_][a-z0-9_]*$/i.exec(s);
+  if (exp) return exp[1].replace(/\\s+/g, '').toLowerCase();
+  const imp = /^([\\s\\S]*?[a-z0-9_)])\\s+([a-z_][a-z0-9_]*)$/i.exec(s);
+  if (imp && !/^(as|and|or|from|where|on|in|is|not|null)$/i.test(imp[2])) return imp[1].replace(/\\s+/g, '').toLowerCase();
+  return s.replace(/\\s+/g, '').toLowerCase();
 }
 
 function runValuation(input, rows) {
@@ -3649,15 +3775,52 @@ if (!m) {
   console.log('ERROR: unit_price dilarang memakai FLOAT/REAL/DOUBLE');
 } else {
   const b = m[1];
-  const okId = /\\bid\\s+(bigint|bigserial)\\b[^,]*primary\\s+key/.test(b);
+  const parts = [];
+  let cur = '';
+  let depth = 0;
+  for (let i = 0; i < b.length; i++) {
+    const ch = b[i];
+    if (ch === '(') depth++;
+    else if (ch === ')') depth = Math.max(0, depth - 1);
+    if (ch === ',' && depth === 0) { if (cur.trim()) parts.push(cur.trim()); cur = ''; }
+    else cur += ch;
+  }
+  if (cur.trim()) parts.push(cur.trim());
+  const cols = {};
+  const tcons = [];
+  for (const part of parts) {
+    if (/^(foreign\\s+key|primary\\s+key|unique|check|constraint)\\b/.test(part)) {
+      tcons.push(part);
+    } else {
+      const cm = /^([a-z_][a-z0-9_]*)\\s+([\\s\\S]+)$/.exec(part);
+      if (cm) cols[cm[1]] = cm[2];
+    }
+  }
+  const allCons = tcons.join(' ; ');
+  const idDef = cols.id || '';
+  const txDef = cols.transaction_id || '';
+  const prDef = cols.product_id || '';
+  const qtyDef = cols.qty || '';
+  const priceDef = cols.unit_price || '';
+  const okId = /^(bigint|bigserial)\\b/.test(idDef) && /primary\\s+key/.test(idDef);
   const okTx =
-    /\\btransaction_id\\s+bigint\\b[^,]*not\\s+null[^,]*references\\s+transactions\\s*\\(\\s*id\\s*\\)\\s+on\\s+delete\\s+cascade/.test(b) ||
-    (/\\btransaction_id\\s+bigint\\b[^,]*not\\s+null/.test(b) && /foreign\\s+key\\s*\\(\\s*transaction_id\\s*\\)\\s*references\\s+transactions\\s*\\(\\s*id\\s*\\)\\s+on\\s+delete\\s+cascade/.test(b));
+    /^bigint\\b/.test(txDef) &&
+    /not\\s+null/.test(txDef) &&
+    (/references\\s+transactions\\s*\\(\\s*id\\s*\\)\\s+on\\s+delete\\s+cascade/.test(txDef) ||
+      /foreign\\s+key\\s*\\(\\s*transaction_id\\s*\\)\\s+references\\s+transactions\\s*\\(\\s*id\\s*\\)\\s+on\\s+delete\\s+cascade/.test(allCons));
   const okPr =
-    /\\bproduct_id\\s+bigint\\b[^,]*not\\s+null[^,]*references\\s+products\\s*\\(\\s*id\\s*\\)\\s+on\\s+delete\\s+restrict/.test(b) ||
-    (/\\bproduct_id\\s+bigint\\b[^,]*not\\s+null/.test(b) && /foreign\\s+key\\s*\\(\\s*product_id\\s*\\)\\s*references\\s+products\\s*\\(\\s*id\\s*\\)\\s+on\\s+delete\\s+restrict/.test(b));
-  const okQty = /\\bqty\\s+(integer|int)\\b[^,]*not\\s+null[^,]*check\\s*\\(\\s*qty\\s*>\\s*0\\s*\\)/.test(b);
-  const okPrice = /\\bunit_price\\s+(bigint|numeric\\s*\\(\\s*\\d+\\s*,\\s*\\d+\\s*\\))(?=\\s|$)[^,]*not\\s+null[^,]*check\\s*\\(\\s*unit_price\\s*>=\\s*0\\s*\\)/.test(b);
+    /^bigint\\b/.test(prDef) &&
+    /not\\s+null/.test(prDef) &&
+    (/references\\s+products\\s*\\(\\s*id\\s*\\)\\s+on\\s+delete\\s+restrict/.test(prDef) ||
+      /foreign\\s+key\\s*\\(\\s*product_id\\s*\\)\\s+references\\s+products\\s*\\(\\s*id\\s*\\)\\s+on\\s+delete\\s+restrict/.test(allCons));
+  const okQty =
+    /^(integer|int)\\b/.test(qtyDef) &&
+    /not\\s+null/.test(qtyDef) &&
+    /check\\s*\\(\\s*qty\\s*>\\s*0\\s*\\)/.test(qtyDef);
+  const okPrice =
+    /^(bigint|numeric\\s*\\(\\s*\\d+\\s*,\\s*\\d+\\s*\\))(?=\\s|$)/.test(priceDef) &&
+    /not\\s+null/.test(priceDef) &&
+    /check\\s*\\(\\s*unit_price\\s*>=\\s*0\\s*\\)/.test(priceDef);
   if (okId && okTx && okPr && okQty && okPrice) {
     console.log('JUNCTION_OK:CASCADE+RESTRICT');
   } else {
@@ -3694,15 +3857,52 @@ if (!m) {
   console.log('ERROR: unit_price dilarang memakai FLOAT/REAL/DOUBLE');
 } else {
   const b = m[1];
-  const okId = /\\bid\\s+(bigint|bigserial)\\b[^,]*primary\\s+key/.test(b);
+  const parts = [];
+  let cur = '';
+  let depth = 0;
+  for (let i = 0; i < b.length; i++) {
+    const ch = b[i];
+    if (ch === '(') depth++;
+    else if (ch === ')') depth = Math.max(0, depth - 1);
+    if (ch === ',' && depth === 0) { if (cur.trim()) parts.push(cur.trim()); cur = ''; }
+    else cur += ch;
+  }
+  if (cur.trim()) parts.push(cur.trim());
+  const cols = {};
+  const tcons = [];
+  for (const part of parts) {
+    if (/^(foreign\\s+key|primary\\s+key|unique|check|constraint)\\b/.test(part)) {
+      tcons.push(part);
+    } else {
+      const cm = /^([a-z_][a-z0-9_]*)\\s+([\\s\\S]+)$/.exec(part);
+      if (cm) cols[cm[1]] = cm[2];
+    }
+  }
+  const allCons = tcons.join(' ; ');
+  const idDef = cols.id || '';
+  const txDef = cols.transaction_id || '';
+  const prDef = cols.product_id || '';
+  const qtyDef = cols.qty || '';
+  const priceDef = cols.unit_price || '';
+  const okId = /^(bigint|bigserial)\\b/.test(idDef) && /primary\\s+key/.test(idDef);
   const okTx =
-    /\\btransaction_id\\s+bigint\\b[^,]*not\\s+null[^,]*references\\s+transactions\\s*\\(\\s*id\\s*\\)\\s+on\\s+delete\\s+cascade/.test(b) ||
-    (/\\btransaction_id\\s+bigint\\b[^,]*not\\s+null/.test(b) && /foreign\\s+key\\s*\\(\\s*transaction_id\\s*\\)\\s*references\\s+transactions\\s*\\(\\s*id\\s*\\)\\s+on\\s+delete\\s+cascade/.test(b));
+    /^bigint\\b/.test(txDef) &&
+    /not\\s+null/.test(txDef) &&
+    (/references\\s+transactions\\s*\\(\\s*id\\s*\\)\\s+on\\s+delete\\s+cascade/.test(txDef) ||
+      /foreign\\s+key\\s*\\(\\s*transaction_id\\s*\\)\\s+references\\s+transactions\\s*\\(\\s*id\\s*\\)\\s+on\\s+delete\\s+cascade/.test(allCons));
   const okPr =
-    /\\bproduct_id\\s+bigint\\b[^,]*not\\s+null[^,]*references\\s+products\\s*\\(\\s*id\\s*\\)\\s+on\\s+delete\\s+restrict/.test(b) ||
-    (/\\bproduct_id\\s+bigint\\b[^,]*not\\s+null/.test(b) && /foreign\\s+key\\s*\\(\\s*product_id\\s*\\)\\s*references\\s+products\\s*\\(\\s*id\\s*\\)\\s+on\\s+delete\\s+restrict/.test(b));
-  const okQty = /\\bqty\\s+(integer|int)\\b[^,]*not\\s+null[^,]*check\\s*\\(\\s*qty\\s*>\\s*0\\s*\\)/.test(b);
-  const okPrice = /\\bunit_price\\s+(bigint|numeric\\s*\\(\\s*\\d+\\s*,\\s*\\d+\\s*\\))(?=\\s|$)[^,]*not\\s+null[^,]*check\\s*\\(\\s*unit_price\\s*>=\\s*0\\s*\\)/.test(b);
+    /^bigint\\b/.test(prDef) &&
+    /not\\s+null/.test(prDef) &&
+    (/references\\s+products\\s*\\(\\s*id\\s*\\)\\s+on\\s+delete\\s+restrict/.test(prDef) ||
+      /foreign\\s+key\\s*\\(\\s*product_id\\s*\\)\\s+references\\s+products\\s*\\(\\s*id\\s*\\)\\s+on\\s+delete\\s+restrict/.test(allCons));
+  const okQty =
+    /^(integer|int)\\b/.test(qtyDef) &&
+    /not\\s+null/.test(qtyDef) &&
+    /check\\s*\\(\\s*qty\\s*>\\s*0\\s*\\)/.test(qtyDef);
+  const okPrice =
+    /^(bigint|numeric\\s*\\(\\s*\\d+\\s*,\\s*\\d+\\s*\\))(?=\\s|$)/.test(priceDef) &&
+    /not\\s+null/.test(priceDef) &&
+    /check\\s*\\(\\s*unit_price\\s*>=\\s*0\\s*\\)/.test(priceDef);
   if (okId && okTx && okPr && okQty && okPrice) {
     console.log('JUNCTION_OK:CASCADE+RESTRICT');
   } else {
@@ -3731,31 +3931,44 @@ const sql = \`
   );
 \`;
 
-const clean = sql.replace(/--[^\\n]*/g, '').replace(/\\/\\*[\\s\\S]*?\\*\\//g, '').replace(/\\s+/g, ' ').toLowerCase();
-const enforceTxFk = /references\\s+transactions\\s*\\(\\s*id\\s*\\)/.test(clean);
-const enforcePrFk = /references\\s+products\\s*\\(\\s*id\\s*\\)/.test(clean);
-const enforcePairUnique =
-  /unique\\s*\\(\\s*transaction_id\\s*,\\s*product_id\\s*\\)/.test(clean) ||
-  /unique\\s*\\(\\s*product_id\\s*,\\s*transaction_id\\s*\\)/.test(clean);
+const clean = sql.replace(/--[^\\n]*/g, '').replace(/\\/\\*[\\s\\S]*?\\*\\//g, '').trim().replace(/;+\\s*$/, '').replace(/\\s+/g, ' ').toLowerCase();
+const tblMatch = /^create\\s+table\\s+transaction_items\\s*\\(([\\s\\S]+)\\)$/.exec(clean);
+const body = tblMatch ? tblMatch[1] : '';
+const hasCoreCols =
+  tblMatch !== null &&
+  /\\bid\\s+/.test(body) &&
+  /\\btransaction_id\\s+/.test(body) &&
+  /\\bproduct_id\\s+/.test(body) &&
+  /\\bqty\\s+/.test(body) &&
+  /\\bunit_price\\s+/.test(body);
+if (!hasCoreCols) {
+  console.log('ERROR: Gunakan definisi utuh CREATE TABLE transaction_items (...) dengan kolom id, transaction_id, product_id, qty, unit_price');
+} else {
+  const enforceTxFk = /references\\s+transactions\\s*\\(\\s*id\\s*\\)/.test(body);
+  const enforcePrFk = /references\\s+products\\s*\\(\\s*id\\s*\\)/.test(body);
+  const enforcePairUnique =
+    /unique\\s*\\(\\s*transaction_id\\s*,\\s*product_id\\s*\\)/.test(body) ||
+    /unique\\s*\\(\\s*product_id\\s*,\\s*transaction_id\\s*\\)/.test(body);
 
-const testRows = [
-  { id: 'R1', tx: 1, pr: 1, qty: 2 },
-  { id: 'R2', tx: 99, pr: 1, qty: 1 },
-  { id: 'R3', tx: 1, pr: 999, qty: 1 },
-  { id: 'R4', tx: 1, pr: 1, qty: 1 },
-];
+  const testRows = [
+    { id: 'R1', tx: 1, pr: 1, qty: 2 },
+    { id: 'R2', tx: 99, pr: 1, qty: 1 },
+    { id: 'R3', tx: 1, pr: 999, qty: 1 },
+    { id: 'R4', tx: 1, pr: 1, qty: 1 },
+  ];
 
-const seen = new Set();
-for (const r of testRows) {
-  if (enforceTxFk && !validTxIds.has(r.tx)) {
-    console.log(r.id + ':DITOLAK_FK');
-  } else if (enforcePrFk && !validProductIds.has(r.pr)) {
-    console.log(r.id + ':DITOLAK_FK');
-  } else if (enforcePairUnique && seen.has(r.tx + ':' + r.pr)) {
-    console.log(r.id + ':DITOLAK_UNIQUE');
-  } else {
-    seen.add(r.tx + ':' + r.pr);
-    console.log(r.id + ':DITERIMA');
+  const seen = new Set();
+  for (const r of testRows) {
+    if (enforceTxFk && !validTxIds.has(r.tx)) {
+      console.log(r.id + ':DITOLAK_FK');
+    } else if (enforcePrFk && !validProductIds.has(r.pr)) {
+      console.log(r.id + ':DITOLAK_FK');
+    } else if (enforcePairUnique && seen.has(r.tx + ':' + r.pr)) {
+      console.log(r.id + ':DITOLAK_UNIQUE');
+    } else {
+      seen.add(r.tx + ':' + r.pr);
+      console.log(r.id + ':DITERIMA');
+    }
   }
 }`,
           expectedOutput: [
@@ -3782,31 +3995,44 @@ const sql = \`
   );
 \`;
 
-const clean = sql.replace(/--[^\\n]*/g, '').replace(/\\/\\*[\\s\\S]*?\\*\\//g, '').replace(/\\s+/g, ' ').toLowerCase();
-const enforceTxFk = /references\\s+transactions\\s*\\(\\s*id\\s*\\)/.test(clean);
-const enforcePrFk = /references\\s+products\\s*\\(\\s*id\\s*\\)/.test(clean);
-const enforcePairUnique =
-  /unique\\s*\\(\\s*transaction_id\\s*,\\s*product_id\\s*\\)/.test(clean) ||
-  /unique\\s*\\(\\s*product_id\\s*,\\s*transaction_id\\s*\\)/.test(clean);
+const clean = sql.replace(/--[^\\n]*/g, '').replace(/\\/\\*[\\s\\S]*?\\*\\//g, '').trim().replace(/;+\\s*$/, '').replace(/\\s+/g, ' ').toLowerCase();
+const tblMatch = /^create\\s+table\\s+transaction_items\\s*\\(([\\s\\S]+)\\)$/.exec(clean);
+const body = tblMatch ? tblMatch[1] : '';
+const hasCoreCols =
+  tblMatch !== null &&
+  /\\bid\\s+/.test(body) &&
+  /\\btransaction_id\\s+/.test(body) &&
+  /\\bproduct_id\\s+/.test(body) &&
+  /\\bqty\\s+/.test(body) &&
+  /\\bunit_price\\s+/.test(body);
+if (!hasCoreCols) {
+  console.log('ERROR: Gunakan definisi utuh CREATE TABLE transaction_items (...) dengan kolom id, transaction_id, product_id, qty, unit_price');
+} else {
+  const enforceTxFk = /references\\s+transactions\\s*\\(\\s*id\\s*\\)/.test(body);
+  const enforcePrFk = /references\\s+products\\s*\\(\\s*id\\s*\\)/.test(body);
+  const enforcePairUnique =
+    /unique\\s*\\(\\s*transaction_id\\s*,\\s*product_id\\s*\\)/.test(body) ||
+    /unique\\s*\\(\\s*product_id\\s*,\\s*transaction_id\\s*\\)/.test(body);
 
-const testRows = [
-  { id: 'R1', tx: 1, pr: 1, qty: 2 },
-  { id: 'R2', tx: 99, pr: 1, qty: 1 },
-  { id: 'R3', tx: 1, pr: 999, qty: 1 },
-  { id: 'R4', tx: 1, pr: 1, qty: 1 },
-];
+  const testRows = [
+    { id: 'R1', tx: 1, pr: 1, qty: 2 },
+    { id: 'R2', tx: 99, pr: 1, qty: 1 },
+    { id: 'R3', tx: 1, pr: 999, qty: 1 },
+    { id: 'R4', tx: 1, pr: 1, qty: 1 },
+  ];
 
-const seen = new Set();
-for (const r of testRows) {
-  if (enforceTxFk && !validTxIds.has(r.tx)) {
-    console.log(r.id + ':DITOLAK_FK');
-  } else if (enforcePrFk && !validProductIds.has(r.pr)) {
-    console.log(r.id + ':DITOLAK_FK');
-  } else if (enforcePairUnique && seen.has(r.tx + ':' + r.pr)) {
-    console.log(r.id + ':DITOLAK_UNIQUE');
-  } else {
-    seen.add(r.tx + ':' + r.pr);
-    console.log(r.id + ':DITERIMA');
+  const seen = new Set();
+  for (const r of testRows) {
+    if (enforceTxFk && !validTxIds.has(r.tx)) {
+      console.log(r.id + ':DITOLAK_FK');
+    } else if (enforcePrFk && !validProductIds.has(r.pr)) {
+      console.log(r.id + ':DITOLAK_FK');
+    } else if (enforcePairUnique && seen.has(r.tx + ':' + r.pr)) {
+      console.log(r.id + ':DITOLAK_UNIQUE');
+    } else {
+      seen.add(r.tx + ':' + r.pr);
+      console.log(r.id + ':DITERIMA');
+    }
   }
 }`,
         },
@@ -3845,12 +4071,35 @@ if (!m) {
   console.log('ERROR: total_amount dilarang memakai FLOAT/REAL/DOUBLE');
 } else {
   const b = m[1];
+  const parts = [];
+  let cur = '';
+  let depth = 0;
+  for (let i = 0; i < b.length; i++) {
+    const ch = b[i];
+    if (ch === '(') depth++;
+    else if (ch === ')') depth = Math.max(0, depth - 1);
+    if (ch === ',' && depth === 0) { if (cur.trim()) parts.push(cur.trim()); cur = ''; }
+    else cur += ch;
+  }
+  if (cur.trim()) parts.push(cur.trim());
+  const cols = {};
+  for (const part of parts) {
+    if (!/^(foreign\\s+key|primary\\s+key|unique|check|constraint)\\b/.test(part)) {
+      const cm = /^([a-z_][a-z0-9_]*)\\s+([\\s\\S]+)$/.exec(part);
+      if (cm) cols[cm[1]] = cm[2];
+    }
+  }
+  const idDef = cols.id || '';
+  const invDef = cols.invoice_number || '';
+  const cashDef = cols.cashier_name || '';
+  const totalDef = cols.total_amount || '';
+  const createdDef = cols.created_at || '';
   const txOk =
-    /\\bid\\s+(bigint|bigserial)\\b[^,]*primary\\s+key/.test(b) &&
-    /\\binvoice_number\\s+text\\b[^,]*not\\s+null[^,]*unique|\\binvoice_number\\s+text\\b[^,]*unique[^,]*not\\s+null/.test(b) &&
-    /\\bcashier_name\\s+text\\b[^,]*not\\s+null/.test(b) &&
-    /\\btotal_amount\\s+(bigint|numeric\\s*\\(\\s*\\d+\\s*,\\s*\\d+\\s*\\))(?=\\s|$)[^,]*not\\s+null[^,]*check\\s*\\(\\s*total_amount\\s*>=\\s*0\\s*\\)/.test(b) &&
-    /\\bcreated_at\\s+timestamptz\\b[^,]*not\\s+null[^,]*default\\s+now\\s*\\(\\s*\\)/.test(b);
+    /^(bigint|bigserial)\\b/.test(idDef) && /primary\\s+key/.test(idDef) &&
+    /^text\\b/.test(invDef) && /not\\s+null/.test(invDef) && /\\bunique\\b/.test(invDef) &&
+    /^text\\b/.test(cashDef) && /not\\s+null/.test(cashDef) &&
+    /^(bigint|numeric\\s*\\(\\s*\\d+\\s*,\\s*\\d+\\s*\\))(?=\\s|$)/.test(totalDef) && /not\\s+null/.test(totalDef) && /check\\s*\\(\\s*total_amount\\s*>=\\s*0\\s*\\)/.test(totalDef) &&
+    /^(timestamptz|timestamp\\s+with\\s+time\\s+zone)\\b/.test(createdDef) && /not\\s+null/.test(createdDef) && /default\\s+(now\\s*\\(\\s*\\)|current_timestamp)(?=\\s|$)/.test(createdDef);
   console.log(txOk ? 'TX_OK:transactions' : 'ERROR: Periksa kembali 5 kolom tabel transactions');
 }
 
@@ -3905,12 +4154,35 @@ if (!m) {
   console.log('ERROR: total_amount dilarang memakai FLOAT/REAL/DOUBLE');
 } else {
   const b = m[1];
+  const parts = [];
+  let cur = '';
+  let depth = 0;
+  for (let i = 0; i < b.length; i++) {
+    const ch = b[i];
+    if (ch === '(') depth++;
+    else if (ch === ')') depth = Math.max(0, depth - 1);
+    if (ch === ',' && depth === 0) { if (cur.trim()) parts.push(cur.trim()); cur = ''; }
+    else cur += ch;
+  }
+  if (cur.trim()) parts.push(cur.trim());
+  const cols = {};
+  for (const part of parts) {
+    if (!/^(foreign\\s+key|primary\\s+key|unique|check|constraint)\\b/.test(part)) {
+      const cm = /^([a-z_][a-z0-9_]*)\\s+([\\s\\S]+)$/.exec(part);
+      if (cm) cols[cm[1]] = cm[2];
+    }
+  }
+  const idDef = cols.id || '';
+  const invDef = cols.invoice_number || '';
+  const cashDef = cols.cashier_name || '';
+  const totalDef = cols.total_amount || '';
+  const createdDef = cols.created_at || '';
   const txOk =
-    /\\bid\\s+(bigint|bigserial)\\b[^,]*primary\\s+key/.test(b) &&
-    /\\binvoice_number\\s+text\\b[^,]*not\\s+null[^,]*unique|\\binvoice_number\\s+text\\b[^,]*unique[^,]*not\\s+null/.test(b) &&
-    /\\bcashier_name\\s+text\\b[^,]*not\\s+null/.test(b) &&
-    /\\btotal_amount\\s+(bigint|numeric\\s*\\(\\s*\\d+\\s*,\\s*\\d+\\s*\\))(?=\\s|$)[^,]*not\\s+null[^,]*check\\s*\\(\\s*total_amount\\s*>=\\s*0\\s*\\)/.test(b) &&
-    /\\bcreated_at\\s+timestamptz\\b[^,]*not\\s+null[^,]*default\\s+now\\s*\\(\\s*\\)/.test(b);
+    /^(bigint|bigserial)\\b/.test(idDef) && /primary\\s+key/.test(idDef) &&
+    /^text\\b/.test(invDef) && /not\\s+null/.test(invDef) && /\\bunique\\b/.test(invDef) &&
+    /^text\\b/.test(cashDef) && /not\\s+null/.test(cashDef) &&
+    /^(bigint|numeric\\s*\\(\\s*\\d+\\s*,\\s*\\d+\\s*\\))(?=\\s|$)/.test(totalDef) && /not\\s+null/.test(totalDef) && /check\\s*\\(\\s*total_amount\\s*>=\\s*0\\s*\\)/.test(totalDef) &&
+    /^(timestamptz|timestamp\\s+with\\s+time\\s+zone)\\b/.test(createdDef) && /not\\s+null/.test(createdDef) && /default\\s+(now\\s*\\(\\s*\\)|current_timestamp)(?=\\s|$)/.test(createdDef);
   console.log(txOk ? 'TX_OK:transactions' : 'ERROR: Periksa kembali 5 kolom tabel transactions');
 }
 
@@ -4053,11 +4325,18 @@ const clean = sql
   .replace(/;+\\s*$/, '')
   .replace(/\\s+/g, ' ');
 
-const m = /^select\\s+(.+?)\\s+from\\s+products\\s+p\\s+(?:inner\\s+)?join\\s+categories\\s+c\\s+on\\s+(.+?)\\s+order\\s+by\\s+p\\.sku(?:\\s+(asc|desc))?$/i.exec(clean);
+const m = /^select\\s+(.+?)\\s+from\\s+products\\s+(?:as\\s+)?p\\s+(?:inner\\s+)?join\\s+categories\\s+(?:as\\s+)?c\\s+on\\s+(.+?)\\s+order\\s+by\\s+p\\.sku(?:\\s+(asc|desc))?$/i.exec(clean);
 if (!m) {
   console.log('ERROR: Gunakan SELECT p.sku, p.name, c.name FROM products p INNER JOIN categories c ON c.id = p.category_id ORDER BY p.sku ASC;');
 } else {
-  const cols = m[1].split(',').map((s) => s.replace(/\\s+as\\s+[a-z_][a-z0-9_]*$/i, '').trim().toLowerCase());
+  const cols = m[1].split(',').map((s) => {
+    const t = s.trim();
+    const exp = /^([\\s\\S]+?)\\s+as\\s+[a-z_][a-z0-9_]*$/i.exec(t);
+    if (exp) return exp[1].trim().toLowerCase();
+    const imp = /^([\\s\\S]*?[a-z0-9_)])\\s+([a-z_][a-z0-9_]*)$/i.exec(t);
+    if (imp && !/^(as|and|or|from|where|on|in|is|not|null)$/i.test(imp[2])) return imp[1].trim().toLowerCase();
+    return t.toLowerCase();
+  });
   const onClean = m[2].replace(/\\s+/g, '').toLowerCase();
   if (cols.join(',') !== 'p.sku,p.name,c.name') {
     console.log('ERROR: Kolom berurutan harus p.sku, p.name, c.name');
@@ -4109,11 +4388,18 @@ const clean = sql
   .replace(/;+\\s*$/, '')
   .replace(/\\s+/g, ' ');
 
-const m = /^select\\s+(.+?)\\s+from\\s+products\\s+p\\s+(?:inner\\s+)?join\\s+categories\\s+c\\s+on\\s+(.+?)\\s+order\\s+by\\s+p\\.sku(?:\\s+(asc|desc))?$/i.exec(clean);
+const m = /^select\\s+(.+?)\\s+from\\s+products\\s+(?:as\\s+)?p\\s+(?:inner\\s+)?join\\s+categories\\s+(?:as\\s+)?c\\s+on\\s+(.+?)\\s+order\\s+by\\s+p\\.sku(?:\\s+(asc|desc))?$/i.exec(clean);
 if (!m) {
   console.log('ERROR: Gunakan SELECT p.sku, p.name, c.name FROM products p INNER JOIN categories c ON c.id = p.category_id ORDER BY p.sku ASC;');
 } else {
-  const cols = m[1].split(',').map((s) => s.replace(/\\s+as\\s+[a-z_][a-z0-9_]*$/i, '').trim().toLowerCase());
+  const cols = m[1].split(',').map((s) => {
+    const t = s.trim();
+    const exp = /^([\\s\\S]+?)\\s+as\\s+[a-z_][a-z0-9_]*$/i.exec(t);
+    if (exp) return exp[1].trim().toLowerCase();
+    const imp = /^([\\s\\S]*?[a-z0-9_)])\\s+([a-z_][a-z0-9_]*)$/i.exec(t);
+    if (imp && !/^(as|and|or|from|where|on|in|is|not|null)$/i.test(imp[2])) return imp[1].trim().toLowerCase();
+    return t.toLowerCase();
+  });
   const onClean = m[2].replace(/\\s+/g, '').toLowerCase();
   if (cols.join(',') !== 'p.sku,p.name,c.name') {
     console.log('ERROR: Kolom berurutan harus p.sku, p.name, c.name');
@@ -4165,13 +4451,20 @@ const clean = sql
   .replace(/;+\\s*$/, '')
   .replace(/\\s+/g, ' ');
 
-const m = /^select\\s+(.+?)\\s+from\\s+transactions\\s+t\\s+(?:inner\\s+)?join\\s+transaction_items\\s+ti\\s+on\\s+(.+?)\\s+(?:inner\\s+)?join\\s+products\\s+p\\s+on\\s+(.+?)\\s+where\\s+(.+?)\\s+order\\s+by\\s+p\\.sku(?:\\s+(asc|desc))?$/i.exec(clean);
+const m = /^select\\s+(.+?)\\s+from\\s+transactions\\s+(?:as\\s+)?t\\s+(?:inner\\s+)?join\\s+transaction_items\\s+(?:as\\s+)?ti\\s+on\\s+(.+?)\\s+(?:inner\\s+)?join\\s+products\\s+(?:as\\s+)?p\\s+on\\s+(.+?)\\s+where\\s+(.+?)\\s+order\\s+by\\s+p\\.sku(?:\\s+(asc|desc))?$/i.exec(clean);
 if (!m) {
   console.log('ERROR: Gunakan FROM transactions t INNER JOIN transaction_items ti ON ... INNER JOIN products p ON ... WHERE t.invoice_number = \\'INV-001\\' ORDER BY p.sku ASC;');
 } else if (/p\\.price/i.test(m[1])) {
   console.log('ERROR: Gunakan ti.unit_price (snapshot harga transaksi), bukan p.price!');
 } else {
-  const cols = m[1].split(',').map((s) => s.replace(/\\s+as\\s+[a-z_][a-z0-9_]*$/i, '').replace(/\\s+/g, '').toLowerCase());
+  const cols = m[1].split(',').map((s) => {
+    const t = s.trim();
+    const exp = /^([\\s\\S]+?)\\s+as\\s+[a-z_][a-z0-9_]*$/i.exec(t);
+    if (exp) return exp[1].replace(/\\s+/g, '').toLowerCase();
+    const imp = /^([\\s\\S]*?[a-z0-9_)])\\s+([a-z_][a-z0-9_]*)$/i.exec(t);
+    if (imp && !/^(as|and|or|from|where|on|in|is|not|null)$/i.test(imp[2])) return imp[1].replace(/\\s+/g, '').toLowerCase();
+    return t.replace(/\\s+/g, '').toLowerCase();
+  });
   const on1 = m[2].replace(/\\s+/g, '').toLowerCase();
   const on2 = m[3].replace(/\\s+/g, '').toLowerCase();
   const on1Ok = on1 === 'ti.transaction_id=t.id' || on1 === 't.id=ti.transaction_id';
@@ -4237,13 +4530,20 @@ const clean = sql
   .replace(/;+\\s*$/, '')
   .replace(/\\s+/g, ' ');
 
-const m = /^select\\s+(.+?)\\s+from\\s+transactions\\s+t\\s+(?:inner\\s+)?join\\s+transaction_items\\s+ti\\s+on\\s+(.+?)\\s+(?:inner\\s+)?join\\s+products\\s+p\\s+on\\s+(.+?)\\s+where\\s+(.+?)\\s+order\\s+by\\s+p\\.sku(?:\\s+(asc|desc))?$/i.exec(clean);
+const m = /^select\\s+(.+?)\\s+from\\s+transactions\\s+(?:as\\s+)?t\\s+(?:inner\\s+)?join\\s+transaction_items\\s+(?:as\\s+)?ti\\s+on\\s+(.+?)\\s+(?:inner\\s+)?join\\s+products\\s+(?:as\\s+)?p\\s+on\\s+(.+?)\\s+where\\s+(.+?)\\s+order\\s+by\\s+p\\.sku(?:\\s+(asc|desc))?$/i.exec(clean);
 if (!m) {
   console.log('ERROR: Gunakan FROM transactions t INNER JOIN transaction_items ti ON ... INNER JOIN products p ON ... WHERE t.invoice_number = \\'INV-001\\' ORDER BY p.sku ASC;');
 } else if (/p\\.price/i.test(m[1])) {
   console.log('ERROR: Gunakan ti.unit_price (snapshot harga transaksi), bukan p.price!');
 } else {
-  const cols = m[1].split(',').map((s) => s.replace(/\\s+as\\s+[a-z_][a-z0-9_]*$/i, '').replace(/\\s+/g, '').toLowerCase());
+  const cols = m[1].split(',').map((s) => {
+    const t = s.trim();
+    const exp = /^([\\s\\S]+?)\\s+as\\s+[a-z_][a-z0-9_]*$/i.exec(t);
+    if (exp) return exp[1].replace(/\\s+/g, '').toLowerCase();
+    const imp = /^([\\s\\S]*?[a-z0-9_)])\\s+([a-z_][a-z0-9_]*)$/i.exec(t);
+    if (imp && !/^(as|and|or|from|where|on|in|is|not|null)$/i.test(imp[2])) return imp[1].replace(/\\s+/g, '').toLowerCase();
+    return t.replace(/\\s+/g, '').toLowerCase();
+  });
   const on1 = m[2].replace(/\\s+/g, '').toLowerCase();
   const on2 = m[3].replace(/\\s+/g, '').toLowerCase();
   const on1Ok = on1 === 'ti.transaction_id=t.id' || on1 === 't.id=ti.transaction_id';
@@ -4308,11 +4608,18 @@ if (/\\binner\\s+join\\b/i.test(clean)) {
 } else if (/=\\s*null\\b/i.test(clean)) {
   console.log('ERROR: "= NULL" selalu bernilai UNKNOWN di SQL! Gunakan IS NULL.');
 } else {
-  const m = /^select\\s+(.+?)\\s+from\\s+products\\s+p\\s+left\\s+(?:outer\\s+)?join\\s+transaction_items\\s+ti\\s+on\\s+(.+?)\\s+where\\s+(.+?)\\s+order\\s+by\\s+p\\.sku(?:\\s+(asc|desc))?$/i.exec(clean);
+  const m = /^select\\s+(.+?)\\s+from\\s+products\\s+(?:as\\s+)?p\\s+left\\s+(?:outer\\s+)?join\\s+transaction_items\\s+(?:as\\s+)?ti\\s+on\\s+(.+?)\\s+where\\s+(.+?)\\s+order\\s+by\\s+p\\.sku(?:\\s+(asc|desc))?$/i.exec(clean);
   if (!m) {
     console.log('ERROR: Format harus SELECT p.sku, p.name FROM products p LEFT JOIN transaction_items ti ON ti.product_id = p.id WHERE ti.id IS NULL ORDER BY p.sku ASC;');
   } else {
-    const cols = m[1].split(',').map((s) => s.replace(/\\s+as\\s+[a-z_][a-z0-9_]*$/i, '').trim().toLowerCase());
+    const cols = m[1].split(',').map((s) => {
+      const t = s.trim();
+      const exp = /^([\\s\\S]+?)\\s+as\\s+[a-z_][a-z0-9_]*$/i.exec(t);
+      if (exp) return exp[1].trim().toLowerCase();
+      const imp = /^([\\s\\S]*?[a-z0-9_)])\\s+([a-z_][a-z0-9_]*)$/i.exec(t);
+      if (imp && !/^(as|and|or|from|where|on|in|is|not|null)$/i.test(imp[2])) return imp[1].trim().toLowerCase();
+      return t.toLowerCase();
+    });
     const onClean = m[2].replace(/\\s+/g, '').toLowerCase();
     const whereOk = /^ti\\.(id|product_id|transaction_id)\\s+is\\s+null$/i.test(m[3].trim());
     if (cols.join(',') !== 'p.sku,p.name') {
@@ -4370,11 +4677,18 @@ if (/\\binner\\s+join\\b/i.test(clean)) {
 } else if (/=\\s*null\\b/i.test(clean)) {
   console.log('ERROR: "= NULL" selalu bernilai UNKNOWN di SQL! Gunakan IS NULL.');
 } else {
-  const m = /^select\\s+(.+?)\\s+from\\s+products\\s+p\\s+left\\s+(?:outer\\s+)?join\\s+transaction_items\\s+ti\\s+on\\s+(.+?)\\s+where\\s+(.+?)\\s+order\\s+by\\s+p\\.sku(?:\\s+(asc|desc))?$/i.exec(clean);
+  const m = /^select\\s+(.+?)\\s+from\\s+products\\s+(?:as\\s+)?p\\s+left\\s+(?:outer\\s+)?join\\s+transaction_items\\s+(?:as\\s+)?ti\\s+on\\s+(.+?)\\s+where\\s+(.+?)\\s+order\\s+by\\s+p\\.sku(?:\\s+(asc|desc))?$/i.exec(clean);
   if (!m) {
     console.log('ERROR: Format harus SELECT p.sku, p.name FROM products p LEFT JOIN transaction_items ti ON ti.product_id = p.id WHERE ti.id IS NULL ORDER BY p.sku ASC;');
   } else {
-    const cols = m[1].split(',').map((s) => s.replace(/\\s+as\\s+[a-z_][a-z0-9_]*$/i, '').trim().toLowerCase());
+    const cols = m[1].split(',').map((s) => {
+      const t = s.trim();
+      const exp = /^([\\s\\S]+?)\\s+as\\s+[a-z_][a-z0-9_]*$/i.exec(t);
+      if (exp) return exp[1].trim().toLowerCase();
+      const imp = /^([\\s\\S]*?[a-z0-9_)])\\s+([a-z_][a-z0-9_]*)$/i.exec(t);
+      if (imp && !/^(as|and|or|from|where|on|in|is|not|null)$/i.test(imp[2])) return imp[1].trim().toLowerCase();
+      return t.toLowerCase();
+    });
     const onClean = m[2].replace(/\\s+/g, '').toLowerCase();
     const whereOk = /^ti\\.(id|product_id|transaction_id)\\s+is\\s+null$/i.test(m[3].trim());
     if (cols.join(',') !== 'p.sku,p.name') {
@@ -4439,11 +4753,18 @@ if (/\\binner\\s+join\\b/i.test(clean)) {
 } else if (/p\\.price/i.test(clean)) {
   console.log('ERROR: Omzet historis wajib memakai ti.unit_price, bukan p.price!');
 } else {
-  const m = /^select\\s+(.+?)\\s+from\\s+products\\s+p\\s+left\\s+(?:outer\\s+)?join\\s+transaction_items\\s+ti\\s+on\\s+(.+?)\\s+group\\s+by\\s+(.+?)\\s+order\\s+by\\s+p\\.sku(?:\\s+(asc|desc))?$/i.exec(clean);
+  const m = /^select\\s+(.+?)\\s+from\\s+products\\s+(?:as\\s+)?p\\s+left\\s+(?:outer\\s+)?join\\s+transaction_items\\s+(?:as\\s+)?ti\\s+on\\s+(.+?)\\s+group\\s+by\\s+(.+?)\\s+order\\s+by\\s+p\\.sku(?:\\s+(asc|desc))?$/i.exec(clean);
   if (!m) {
     console.log('ERROR: Ikuti pola SELECT ... FROM products p LEFT JOIN transaction_items ti ON ... GROUP BY ... ORDER BY p.sku ASC;');
   } else {
-    const cols = splitTopCommas(m[1]).map((s) => s.replace(/\\s+as\\s+[a-z_][a-z0-9_]*$/i, '').replace(/\\s+/g, '').toLowerCase());
+    const cols = splitTopCommas(m[1]).map((s) => {
+      const t = s.trim();
+      const exp = /^([\\s\\S]+?)\\s+as\\s+[a-z_][a-z0-9_]*$/i.exec(t);
+      if (exp) return exp[1].replace(/\\s+/g, '').toLowerCase();
+      const imp = /^([\\s\\S]*?[a-z0-9_)])\\s+([a-z_][a-z0-9_]*)$/i.exec(t);
+      if (imp && !/^(as|and|or|from|where|on|in|is|not|null)$/i.test(imp[2])) return imp[1].replace(/\\s+/g, '').toLowerCase();
+      return t.replace(/\\s+/g, '').toLowerCase();
+    });
     const onClean = m[2].replace(/\\s+/g, '').toLowerCase();
     const gbClean = m[3].replace(/\\s+/g, '').toLowerCase();
     const col1Ok = cols[1] === 'coalesce(sum(ti.qty),0)';
@@ -4523,11 +4844,18 @@ if (/\\binner\\s+join\\b/i.test(clean)) {
 } else if (/p\\.price/i.test(clean)) {
   console.log('ERROR: Omzet historis wajib memakai ti.unit_price, bukan p.price!');
 } else {
-  const m = /^select\\s+(.+?)\\s+from\\s+products\\s+p\\s+left\\s+(?:outer\\s+)?join\\s+transaction_items\\s+ti\\s+on\\s+(.+?)\\s+group\\s+by\\s+(.+?)\\s+order\\s+by\\s+p\\.sku(?:\\s+(asc|desc))?$/i.exec(clean);
+  const m = /^select\\s+(.+?)\\s+from\\s+products\\s+(?:as\\s+)?p\\s+left\\s+(?:outer\\s+)?join\\s+transaction_items\\s+(?:as\\s+)?ti\\s+on\\s+(.+?)\\s+group\\s+by\\s+(.+?)\\s+order\\s+by\\s+p\\.sku(?:\\s+(asc|desc))?$/i.exec(clean);
   if (!m) {
     console.log('ERROR: Ikuti pola SELECT ... FROM products p LEFT JOIN transaction_items ti ON ... GROUP BY ... ORDER BY p.sku ASC;');
   } else {
-    const cols = splitTopCommas(m[1]).map((s) => s.replace(/\\s+as\\s+[a-z_][a-z0-9_]*$/i, '').replace(/\\s+/g, '').toLowerCase());
+    const cols = splitTopCommas(m[1]).map((s) => {
+      const t = s.trim();
+      const exp = /^([\\s\\S]+?)\\s+as\\s+[a-z_][a-z0-9_]*$/i.exec(t);
+      if (exp) return exp[1].replace(/\\s+/g, '').toLowerCase();
+      const imp = /^([\\s\\S]*?[a-z0-9_)])\\s+([a-z_][a-z0-9_]*)$/i.exec(t);
+      if (imp && !/^(as|and|or|from|where|on|in|is|not|null)$/i.test(imp[2])) return imp[1].replace(/\\s+/g, '').toLowerCase();
+      return t.replace(/\\s+/g, '').toLowerCase();
+    });
     const onClean = m[2].replace(/\\s+/g, '').toLowerCase();
     const gbClean = m[3].replace(/\\s+/g, '').toLowerCase();
     const col1Ok = cols[1] === 'coalesce(sum(ti.qty),0)';
@@ -4677,14 +5005,46 @@ if (!m) {
   console.log('ERROR: total_amount dilarang memakai FLOAT/REAL/DOUBLE');
 } else {
   const b = m[1];
-  const hasPk = /\\bid\\s+(bigint|bigserial)\\b[^,]*primary\\s+key/.test(b);
-  const hasInvUnique =
-    /\\binvoice_number\\s+text\\b[^,]*not\\s+null[^,]*unique|\\binvoice_number\\s+text\\b[^,]*unique[^,]*not\\s+null/.test(b);
-  const hasPayCheck = /payment_method\\s+in\\s*\\(\\s*'cash'\\s*,\\s*'qris'\\s*,\\s*'debit'\\s*\\)/.test(b);
+  const parts = [];
+  let cur = '';
+  let depth = 0;
+  for (let i = 0; i < b.length; i++) {
+    const ch = b[i];
+    if (ch === '(') depth++;
+    else if (ch === ')') depth = Math.max(0, depth - 1);
+    if (ch === ',' && depth === 0) { if (cur.trim()) parts.push(cur.trim()); cur = ''; }
+    else cur += ch;
+  }
+  if (cur.trim()) parts.push(cur.trim());
+  const cols = {};
+  const tcons = [];
+  for (const part of parts) {
+    if (/^(foreign\\s+key|primary\\s+key|unique|check|constraint)\\b/.test(part)) {
+      tcons.push(part);
+    } else {
+      const cm = /^([a-z_][a-z0-9_]*)\\s+([\\s\\S]+)$/.exec(part);
+      if (cm) cols[cm[1]] = cm[2];
+    }
+  }
+  const idDef = cols.id || '';
+  const invDef = cols.invoice_number || '';
+  const payDef = cols.payment_method || '';
+  const totalDef = cols.total_amount || '';
+  const createdDef = cols.created_at || '';
+  const payScope = payDef + ' ' + tcons.join(' ');
+  const inMatch = /check\\s*\\(\\s*payment_method\\s+in\\s*\\(([^)]+)\\)\\s*\\)/.exec(payScope);
+  const inVals = inMatch ? inMatch[1].split(',').map((v) => v.trim()).sort().join(',') : '';
+  const hasPk = /^(bigint|bigserial)\\b/.test(idDef) && /primary\\s+key/.test(idDef);
+  const hasInvUnique = /^text\\b/.test(invDef) && /not\\s+null/.test(invDef) && /\\bunique\\b/.test(invDef);
+  const hasPayCheck = inVals === "'cash','debit','qris'";
   const hasTotalCheck =
-    /\\btotal_amount\\s+(bigint|numeric\\s*\\(\\s*\\d+\\s*,\\s*\\d+\\s*\\))(?=\\s|$)[^,]*not\\s+null[^,]*check\\s*\\(\\s*total_amount\\s*>=\\s*0\\s*\\)/.test(b);
+    /^(bigint|numeric\\s*\\(\\s*\\d+\\s*,\\s*\\d+\\s*\\))(?=\\s|$)/.test(totalDef) &&
+    /not\\s+null/.test(totalDef) &&
+    /check\\s*\\(\\s*total_amount\\s*>=\\s*0\\s*\\)/.test(totalDef);
   const hasCreated =
-    /\\bcreated_at\\s+timestamptz\\b[^,]*not\\s+null[^,]*default\\s+now\\s*\\(\\s*\\)/.test(b);
+    /^(timestamptz|timestamp\\s+with\\s+time\\s+zone)\\b/.test(createdDef) &&
+    /not\\s+null/.test(createdDef) &&
+    /default\\s+(now\\s*\\(\\s*\\)|current_timestamp)(?=\\s|$)/.test(createdDef);
 
   if (!hasPk || !hasCreated) {
     console.log('ERROR: Pastikan id PRIMARY KEY dan created_at TIMESTAMPTZ NOT NULL DEFAULT NOW() ada');
@@ -4745,14 +5105,46 @@ if (!m) {
   console.log('ERROR: total_amount dilarang memakai FLOAT/REAL/DOUBLE');
 } else {
   const b = m[1];
-  const hasPk = /\\bid\\s+(bigint|bigserial)\\b[^,]*primary\\s+key/.test(b);
-  const hasInvUnique =
-    /\\binvoice_number\\s+text\\b[^,]*not\\s+null[^,]*unique|\\binvoice_number\\s+text\\b[^,]*unique[^,]*not\\s+null/.test(b);
-  const hasPayCheck = /payment_method\\s+in\\s*\\(\\s*'cash'\\s*,\\s*'qris'\\s*,\\s*'debit'\\s*\\)/.test(b);
+  const parts = [];
+  let cur = '';
+  let depth = 0;
+  for (let i = 0; i < b.length; i++) {
+    const ch = b[i];
+    if (ch === '(') depth++;
+    else if (ch === ')') depth = Math.max(0, depth - 1);
+    if (ch === ',' && depth === 0) { if (cur.trim()) parts.push(cur.trim()); cur = ''; }
+    else cur += ch;
+  }
+  if (cur.trim()) parts.push(cur.trim());
+  const cols = {};
+  const tcons = [];
+  for (const part of parts) {
+    if (/^(foreign\\s+key|primary\\s+key|unique|check|constraint)\\b/.test(part)) {
+      tcons.push(part);
+    } else {
+      const cm = /^([a-z_][a-z0-9_]*)\\s+([\\s\\S]+)$/.exec(part);
+      if (cm) cols[cm[1]] = cm[2];
+    }
+  }
+  const idDef = cols.id || '';
+  const invDef = cols.invoice_number || '';
+  const payDef = cols.payment_method || '';
+  const totalDef = cols.total_amount || '';
+  const createdDef = cols.created_at || '';
+  const payScope = payDef + ' ' + tcons.join(' ');
+  const inMatch = /check\\s*\\(\\s*payment_method\\s+in\\s*\\(([^)]+)\\)\\s*\\)/.exec(payScope);
+  const inVals = inMatch ? inMatch[1].split(',').map((v) => v.trim()).sort().join(',') : '';
+  const hasPk = /^(bigint|bigserial)\\b/.test(idDef) && /primary\\s+key/.test(idDef);
+  const hasInvUnique = /^text\\b/.test(invDef) && /not\\s+null/.test(invDef) && /\\bunique\\b/.test(invDef);
+  const hasPayCheck = inVals === "'cash','debit','qris'";
   const hasTotalCheck =
-    /\\btotal_amount\\s+(bigint|numeric\\s*\\(\\s*\\d+\\s*,\\s*\\d+\\s*\\))(?=\\s|$)[^,]*not\\s+null[^,]*check\\s*\\(\\s*total_amount\\s*>=\\s*0\\s*\\)/.test(b);
+    /^(bigint|numeric\\s*\\(\\s*\\d+\\s*,\\s*\\d+\\s*\\))(?=\\s|$)/.test(totalDef) &&
+    /not\\s+null/.test(totalDef) &&
+    /check\\s*\\(\\s*total_amount\\s*>=\\s*0\\s*\\)/.test(totalDef);
   const hasCreated =
-    /\\bcreated_at\\s+timestamptz\\b[^,]*not\\s+null[^,]*default\\s+now\\s*\\(\\s*\\)/.test(b);
+    /^(timestamptz|timestamp\\s+with\\s+time\\s+zone)\\b/.test(createdDef) &&
+    /not\\s+null/.test(createdDef) &&
+    /default\\s+(now\\s*\\(\\s*\\)|current_timestamp)(?=\\s|$)/.test(createdDef);
 
   if (!hasPk || !hasCreated) {
     console.log('ERROR: Pastikan id PRIMARY KEY dan created_at TIMESTAMPTZ NOT NULL DEFAULT NOW() ada');
@@ -4922,23 +5314,26 @@ const clean = sql
   .replace(/;+\\s*$/, '')
   .replace(/\\s+/g, ' ');
 
-const m = /^insert\\s+into\\s+transaction_items\\s*\\(([^)]+)\\)\\s*select\\s+([^,]+),\\s*([^,]+),\\s*([^,]+),\\s*([^\\s]+)\\s+from\\s+products\\s+p\\s+where\\s+p\\.sku\\s*=\\s*'([^']+)'$/i.exec(clean);
+const m = /^insert\\s+into\\s+transaction_items\\s*\\(([^)]+)\\)\\s*select\\s+([^,]+),\\s*([^,]+),\\s*([^,]+),\\s*([^\\s]+)\\s+from\\s+products(?:\\s+(?:as\\s+)?([a-z_][a-z0-9_]*))?\\s+where\\s+([a-z0-9_.]+)\\s*=\\s*'([^']+)'$/i.exec(clean);
 if (!m) {
   console.log('ERROR: Gunakan pola INSERT INTO transaction_items (transaction_id, product_id, qty, unit_price) SELECT 1, p.id, 2, p.price FROM products p WHERE p.sku = \\'KPI-01\\';');
 } else {
   const cols = m[1].split(',').map((s) => s.trim().toLowerCase());
   const okCols = cols.join(',') === 'transaction_id,product_id,qty,unit_price';
-  const okSel =
-    m[2].trim() === '1' &&
-    m[3].trim().toLowerCase() === 'p.id' &&
-    m[4].trim() === '2' &&
-    m[5].trim().toLowerCase() === 'p.price';
+  const alias = m[6] ? m[6].toLowerCase() : null;
+  const selId = m[3].trim().toLowerCase();
+  const selPrice = m[5].trim().toLowerCase();
+  const whereCol = m[7].trim().toLowerCase();
+  const okId = alias ? (selId === alias + '.id' || selId === 'id') : (selId === 'id' || selId === 'products.id');
+  const okPrice = alias ? (selPrice === alias + '.price' || selPrice === 'price') : (selPrice === 'price' || selPrice === 'products.price');
+  const okWhereCol = alias ? (whereCol === alias + '.sku' || whereCol === 'sku') : (whereCol === 'sku' || whereCol === 'products.sku');
+  const okSel = m[2].trim() === '1' && okId && m[4].trim() === '2' && okPrice && okWhereCol;
   if (!okCols || !okSel) {
-    console.log('ERROR: Pastikan kolom dan nilai SELECT adalah 1, p.id, 2, p.price');
+    console.log('ERROR: Pastikan kolom dan nilai SELECT adalah 1, p.id, 2, p.price (atau id, price tanpa alias)');
   } else {
-    const p = products.find((x) => x.sku === m[6]);
+    const p = products.find((x) => x.sku === m[8]);
     if (!p) {
-      console.log('ERROR: SKU tidak ditemukan: ' + m[6]);
+      console.log('ERROR: SKU tidak ditemukan: ' + m[8]);
     } else {
       transactionItems.push({ transaction_id: 1, product_id: p.id, qty: 2, unit_price: p.price });
       // Simulasi kenaikan harga besok hari
@@ -4976,23 +5371,26 @@ const clean = sql
   .replace(/;+\\s*$/, '')
   .replace(/\\s+/g, ' ');
 
-const m = /^insert\\s+into\\s+transaction_items\\s*\\(([^)]+)\\)\\s*select\\s+([^,]+),\\s*([^,]+),\\s*([^,]+),\\s*([^\\s]+)\\s+from\\s+products\\s+p\\s+where\\s+p\\.sku\\s*=\\s*'([^']+)'$/i.exec(clean);
+const m = /^insert\\s+into\\s+transaction_items\\s*\\(([^)]+)\\)\\s*select\\s+([^,]+),\\s*([^,]+),\\s*([^,]+),\\s*([^\\s]+)\\s+from\\s+products(?:\\s+(?:as\\s+)?([a-z_][a-z0-9_]*))?\\s+where\\s+([a-z0-9_.]+)\\s*=\\s*'([^']+)'$/i.exec(clean);
 if (!m) {
   console.log('ERROR: Gunakan pola INSERT INTO transaction_items (transaction_id, product_id, qty, unit_price) SELECT 1, p.id, 2, p.price FROM products p WHERE p.sku = \\'KPI-01\\';');
 } else {
   const cols = m[1].split(',').map((s) => s.trim().toLowerCase());
   const okCols = cols.join(',') === 'transaction_id,product_id,qty,unit_price';
-  const okSel =
-    m[2].trim() === '1' &&
-    m[3].trim().toLowerCase() === 'p.id' &&
-    m[4].trim() === '2' &&
-    m[5].trim().toLowerCase() === 'p.price';
+  const alias = m[6] ? m[6].toLowerCase() : null;
+  const selId = m[3].trim().toLowerCase();
+  const selPrice = m[5].trim().toLowerCase();
+  const whereCol = m[7].trim().toLowerCase();
+  const okId = alias ? (selId === alias + '.id' || selId === 'id') : (selId === 'id' || selId === 'products.id');
+  const okPrice = alias ? (selPrice === alias + '.price' || selPrice === 'price') : (selPrice === 'price' || selPrice === 'products.price');
+  const okWhereCol = alias ? (whereCol === alias + '.sku' || whereCol === 'sku') : (whereCol === 'sku' || whereCol === 'products.sku');
+  const okSel = m[2].trim() === '1' && okId && m[4].trim() === '2' && okPrice && okWhereCol;
   if (!okCols || !okSel) {
-    console.log('ERROR: Pastikan kolom dan nilai SELECT adalah 1, p.id, 2, p.price');
+    console.log('ERROR: Pastikan kolom dan nilai SELECT adalah 1, p.id, 2, p.price (atau id, price tanpa alias)');
   } else {
-    const p = products.find((x) => x.sku === m[6]);
+    const p = products.find((x) => x.sku === m[8]);
     if (!p) {
-      console.log('ERROR: SKU tidak ditemukan: ' + m[6]);
+      console.log('ERROR: SKU tidak ditemukan: ' + m[8]);
     } else {
       transactionItems.push({ transaction_id: 1, product_id: p.id, qty: 2, unit_price: p.price });
       p.price = 50000;
@@ -5035,24 +5433,37 @@ const clean = sql
 if (/p\\.price/i.test(clean)) {
   console.log('ERROR: BUG KEUANGAN! Jangan memakai p.price untuk laporan masa lalu, gunakan ti.unit_price!');
 } else {
-  const m = /^select\\s+(.+?)\\s+from\\s+transaction_items\\s+ti\\s+(?:inner\\s+)?join\\s+products\\s+p\\s+on\\s+(.+?)\\s+group\\s+by\\s+p\\.sku\\s+order\\s+by\\s+p\\.sku(?:\\s+(asc|desc))?$/i.exec(clean);
+  const m1 = /^select\\s+(.+?)\\s+from\\s+transaction_items\\s+(?:as\\s+)?ti\\s+(?:inner\\s+)?join\\s+products\\s+(?:as\\s+)?p\\s+on\\s+(.+?)\\s+group\\s+by\\s+(.+?)\\s+order\\s+by\\s+p\\.sku(?:\\s+(asc|desc))?$/i.exec(clean);
+  const m2 = /^select\\s+(.+?)\\s+from\\s+products\\s+(?:as\\s+)?p\\s+(?:inner\\s+)?join\\s+transaction_items\\s+(?:as\\s+)?ti\\s+on\\s+(.+?)\\s+group\\s+by\\s+(.+?)\\s+order\\s+by\\s+p\\.sku(?:\\s+(asc|desc))?$/i.exec(clean);
+  const m = m1 || m2;
   if (!m) {
     console.log('ERROR: Gunakan SELECT p.sku, SUM(ti.qty * ti.unit_price) FROM transaction_items ti INNER JOIN products p ON p.id = ti.product_id GROUP BY p.sku ORDER BY p.sku ASC;');
   } else {
-    const cols = m[1].split(',').map((s) => s.replace(/\\s+as\\s+[a-z_][a-z0-9_]*$/i, '').replace(/\\s+/g, '').toLowerCase());
+    const cols = m[1].split(',').map((s) => {
+      const t = s.trim();
+      const exp = /^([\\s\\S]+?)\\s+as\\s+[a-z_][a-z0-9_]*$/i.exec(t);
+      if (exp) return exp[1].replace(/\\s+/g, '').toLowerCase();
+      const imp = /^([\\s\\S]*?[a-z0-9_)])\\s+([a-z_][a-z0-9_]*)$/i.exec(t);
+      if (imp && !/^(as|and|or|from|where|on|in|is|not|null)$/i.test(imp[2])) return imp[1].replace(/\\s+/g, '').toLowerCase();
+      return t.replace(/\\s+/g, '').toLowerCase();
+    });
     const onClean = m[2].replace(/\\s+/g, '').toLowerCase();
+    const gbClean = m[3].replace(/\\s+/g, '').toLowerCase();
     const sumOk = cols[1] === 'sum(ti.qty*ti.unit_price)' || cols[1] === 'sum(ti.unit_price*ti.qty)';
+    const gbOk = gbClean === 'p.sku' || gbClean === 'p.id,p.sku' || gbClean === 'p.sku,p.id';
     if (cols.length !== 2 || cols[0] !== 'p.sku' || !sumOk) {
       console.log('ERROR: Pastikan kolomnya p.sku dan SUM(ti.qty * ti.unit_price)');
     } else if (onClean !== 'p.id=ti.product_id' && onClean !== 'ti.product_id=p.id') {
       console.log('ERROR: Kondisi ON harus mencocokkan p.id = ti.product_id');
+    } else if (!gbOk) {
+      console.log('ERROR: Gunakan GROUP BY p.sku atau GROUP BY p.id, p.sku');
     } else {
       const map = new Map();
       for (const ti of transactionItems) {
         const p = products.find((x) => x.id === ti.product_id);
         if (p) map.set(p.sku, (map.get(p.sku) || 0) + ti.qty * ti.unit_price);
       }
-      const dir = (m[3] || 'asc').toLowerCase();
+      const dir = (m[4] || 'asc').toLowerCase();
       const entries = Array.from(map.entries()).sort((a, b) =>
         dir === 'desc' ? b[0].localeCompare(a[0]) : a[0].localeCompare(b[0])
       );
@@ -5098,24 +5509,37 @@ const clean = sql
 if (/p\\.price/i.test(clean)) {
   console.log('ERROR: BUG KEUANGAN! Jangan memakai p.price untuk laporan masa lalu, gunakan ti.unit_price!');
 } else {
-  const m = /^select\\s+(.+?)\\s+from\\s+transaction_items\\s+ti\\s+(?:inner\\s+)?join\\s+products\\s+p\\s+on\\s+(.+?)\\s+group\\s+by\\s+p\\.sku\\s+order\\s+by\\s+p\\.sku(?:\\s+(asc|desc))?$/i.exec(clean);
+  const m1 = /^select\\s+(.+?)\\s+from\\s+transaction_items\\s+(?:as\\s+)?ti\\s+(?:inner\\s+)?join\\s+products\\s+(?:as\\s+)?p\\s+on\\s+(.+?)\\s+group\\s+by\\s+(.+?)\\s+order\\s+by\\s+p\\.sku(?:\\s+(asc|desc))?$/i.exec(clean);
+  const m2 = /^select\\s+(.+?)\\s+from\\s+products\\s+(?:as\\s+)?p\\s+(?:inner\\s+)?join\\s+transaction_items\\s+(?:as\\s+)?ti\\s+on\\s+(.+?)\\s+group\\s+by\\s+(.+?)\\s+order\\s+by\\s+p\\.sku(?:\\s+(asc|desc))?$/i.exec(clean);
+  const m = m1 || m2;
   if (!m) {
     console.log('ERROR: Gunakan SELECT p.sku, SUM(ti.qty * ti.unit_price) FROM transaction_items ti INNER JOIN products p ON p.id = ti.product_id GROUP BY p.sku ORDER BY p.sku ASC;');
   } else {
-    const cols = m[1].split(',').map((s) => s.replace(/\\s+as\\s+[a-z_][a-z0-9_]*$/i, '').replace(/\\s+/g, '').toLowerCase());
+    const cols = m[1].split(',').map((s) => {
+      const t = s.trim();
+      const exp = /^([\\s\\S]+?)\\s+as\\s+[a-z_][a-z0-9_]*$/i.exec(t);
+      if (exp) return exp[1].replace(/\\s+/g, '').toLowerCase();
+      const imp = /^([\\s\\S]*?[a-z0-9_)])\\s+([a-z_][a-z0-9_]*)$/i.exec(t);
+      if (imp && !/^(as|and|or|from|where|on|in|is|not|null)$/i.test(imp[2])) return imp[1].replace(/\\s+/g, '').toLowerCase();
+      return t.replace(/\\s+/g, '').toLowerCase();
+    });
     const onClean = m[2].replace(/\\s+/g, '').toLowerCase();
+    const gbClean = m[3].replace(/\\s+/g, '').toLowerCase();
     const sumOk = cols[1] === 'sum(ti.qty*ti.unit_price)' || cols[1] === 'sum(ti.unit_price*ti.qty)';
+    const gbOk = gbClean === 'p.sku' || gbClean === 'p.id,p.sku' || gbClean === 'p.sku,p.id';
     if (cols.length !== 2 || cols[0] !== 'p.sku' || !sumOk) {
       console.log('ERROR: Pastikan kolomnya p.sku dan SUM(ti.qty * ti.unit_price)');
     } else if (onClean !== 'p.id=ti.product_id' && onClean !== 'ti.product_id=p.id') {
       console.log('ERROR: Kondisi ON harus mencocokkan p.id = ti.product_id');
+    } else if (!gbOk) {
+      console.log('ERROR: Gunakan GROUP BY p.sku atau GROUP BY p.id, p.sku');
     } else {
       const map = new Map();
       for (const ti of transactionItems) {
         const p = products.find((x) => x.id === ti.product_id);
         if (p) map.set(p.sku, (map.get(p.sku) || 0) + ti.qty * ti.unit_price);
       }
-      const dir = (m[3] || 'asc').toLowerCase();
+      const dir = (m[4] || 'asc').toLowerCase();
       const entries = Array.from(map.entries()).sort((a, b) =>
         dir === 'desc' ? b[0].localeCompare(a[0]) : a[0].localeCompare(b[0])
       );
@@ -5419,10 +5843,13 @@ ORDER BY p.sku ASC;
       },
       {
         id: 'r2',
-        label: 'Tipe uang eksak (BIGINT/NUMERIC) & waktu TIMESTAMPTZ tanpa FLOAT/REAL/DOUBLE',
+        label: 'Tipe uang eksak (BIGINT/NUMERIC/DECIMAL) & waktu TIMESTAMPTZ tanpa FLOAT/REAL/DOUBLE',
         anyPatterns: [],
-        patternGroups: [['bigint', 'numeric('], ['timestamptz', 'timestamp with time zone']],
-        allRegexPatterns: ['^(?![\\s\\S]*\\b(?:float|real|double)\\b)'],
+        patternGroups: [['timestamptz', 'timestamp with time zone']],
+        allRegexPatterns: [
+          '\\b(?:bigint|numeric|decimal)\\b',
+          '^(?![\\s\\S]*\\b(?:float|real|double)\\b)',
+        ],
         forbiddenPatterns: [' float ', ' real ', ' double '],
       },
       {

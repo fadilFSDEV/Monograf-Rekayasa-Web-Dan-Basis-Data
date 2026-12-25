@@ -167,13 +167,17 @@ function parseRawHttpRequest(raw: string): ParsedRequest {
 
 const req1 = 'GET /api/products HTTP/1.1\\nHost: localhost:4000';
 const req2 = 'POST /api/products HTTP/1.1\\nContent-Type: application/json\\n\\n{"sku":"KPI-01"}';
+const req3 = 'PATCH /api/products/KPI-01 HTTP/1.1\\ncontent-type: application/json\\n\\n{"stock":10}';
 const r1 = parseRawHttpRequest(req1);
 const r2 = parseRawHttpRequest(req2);
+const r3 = parseRawHttpRequest(req3);
 console.log(r1.method + ' ' + r1.path + ' | ct=' + r1.contentType + ' | body=' + r1.hasBody);
-console.log(r2.method + ' ' + r2.path + ' | ct=' + r2.contentType + ' | body=' + r2.hasBody);`,
+console.log(r2.method + ' ' + r2.path + ' | ct=' + r2.contentType + ' | body=' + r2.hasBody);
+console.log(r3.method + ' ' + r3.path + ' | ct=' + r3.contentType + ' | body=' + r3.hasBody);`,
           expectedOutput: [
             'GET /api/products | ct=none | body=false',
             'POST /api/products | ct=application/json | body=true',
+            'PATCH /api/products/KPI-01 | ct=application/json | body=true',
           ],
           hints: [
             'Gunakan `const sepIdx = raw.indexOf("\\n\\n");` untuk memisahkan head dan body.',
@@ -212,10 +216,13 @@ function parseRawHttpRequest(raw: string): ParsedRequest {
 
 const req1 = 'GET /api/products HTTP/1.1\\nHost: localhost:4000';
 const req2 = 'POST /api/products HTTP/1.1\\nContent-Type: application/json\\n\\n{"sku":"KPI-01"}';
+const req3 = 'PATCH /api/products/KPI-01 HTTP/1.1\\ncontent-type: application/json\\n\\n{"stock":10}';
 const r1 = parseRawHttpRequest(req1);
 const r2 = parseRawHttpRequest(req2);
+const r3 = parseRawHttpRequest(req3);
 console.log(r1.method + ' ' + r1.path + ' | ct=' + r1.contentType + ' | body=' + r1.hasBody);
-console.log(r2.method + ' ' + r2.path + ' | ct=' + r2.contentType + ' | body=' + r2.hasBody);`,
+console.log(r2.method + ' ' + r2.path + ' | ct=' + r2.contentType + ' | body=' + r2.hasBody);
+console.log(r3.method + ' ' + r3.path + ' | ct=' + r3.contentType + ' | body=' + r3.hasBody);`,
         },
         {
           id: 'f13-m1-ex3',
@@ -370,19 +377,19 @@ console.log(c3.status + ' | ' + c3.cacheControl + ' | body=' + c3.sendBody);`,
             whyUsed: 'Memudahkan transisi belajar tanpa menghafal produk baru.',
           },
           {
-            code: "  { sku: 'TEH-01', name: 'Teh Melati 100g', price: 22000, stock: 6 },",
+            code: "  { sku: 'TEH-01', name: 'Teh Hijau 100g', price: 22000, stock: 6 },",
             syntaxFocus: 'Data SKU kedua',
             explanation: 'Produk resmi kedua pada katalog TokoKarsa.',
             whyUsed: 'Siap dipakai untuk simulasi perhitungan multi-item.',
           },
           {
-            code: "  { sku: 'ROT-01', name: 'Roti Sourdough', price: 28000, stock: 4 },",
+            code: "  { sku: 'ROT-01', name: 'Roti Gandum', price: 18000, stock: 4 },",
             syntaxFocus: 'Data SKU ketiga',
             explanation: 'Produk resmi ketiga pada katalog TokoKarsa.',
             whyUsed: 'Melengkapi katalog dasar in-memory.',
           },
           {
-            code: "  { sku: 'SUS-01', name: 'Susu Oat Barista 1L', price: 32000, stock: 5 },",
+            code: "  { sku: 'SUS-01', name: 'Susu Oat 1L', price: 35000, stock: 5 },",
             syntaxFocus: 'Data SKU keempat',
             explanation: 'Produk resmi keempat pada katalog TokoKarsa.',
             whyUsed: 'Menyeragamkan 4 produk inti lintas fase.',
@@ -442,6 +449,7 @@ const samples: Array<Record<string, string | undefined>> = [
   { PORT: '5050', NODE_ENV: 'production' },
   { PORT: 'abc', NODE_ENV: '   ' },
   { PORT: '80', NODE_ENV: 'staging' },
+  { PORT: '99999', NODE_ENV: 'production' },
 ];
 for (const env of samples) {
   const cfg = readServerConfig(env);
@@ -452,6 +460,7 @@ for (const env of samples) {
             '5050|production',
             '4000|development',
             '4000|staging',
+            '4000|production',
           ],
           hints: [
             'Cek `const parsedPort = env.PORT !== undefined && env.PORT.trim() !== "" ? Number(env.PORT) : Number.NaN;` agar string kosong tidak dianggap `0`.',
@@ -480,6 +489,7 @@ const samples: Array<Record<string, string | undefined>> = [
   { PORT: '5050', NODE_ENV: 'production' },
   { PORT: 'abc', NODE_ENV: '   ' },
   { PORT: '80', NODE_ENV: 'staging' },
+  { PORT: '99999', NODE_ENV: 'production' },
 ];
 for (const env of samples) {
   const cfg = readServerConfig(env);
@@ -498,7 +508,7 @@ for (const env of samples) {
   return baseDir + '/' + fileName;
 }
 
-const names: string[] = ['products.json', '../secret.env', 'sub/data.json'];
+const names: string[] = ['products.json', '../secret.env', 'sub/data.json', '', 'sub\\\\data.json'];
 for (const name of names) {
   try {
     console.log(buildSafeDataPath('/app/data/', name));
@@ -509,6 +519,8 @@ for (const name of names) {
 }`,
           expectedOutput: [
             '/app/data/products.json',
+            'ERR:NAMA_FILE_TIDAK_VALID',
+            'ERR:NAMA_FILE_TIDAK_VALID',
             'ERR:NAMA_FILE_TIDAK_VALID',
             'ERR:NAMA_FILE_TIDAK_VALID',
           ],
@@ -530,7 +542,7 @@ for (const name of names) {
   return cleanBase + '/' + cleanName;
 }
 
-const names: string[] = ['products.json', '../secret.env', 'sub/data.json'];
+const names: string[] = ['products.json', '../secret.env', 'sub/data.json', '', 'sub\\\\data.json'];
 for (const name of names) {
   try {
     console.log(buildSafeDataPath('/app/data/', name));
@@ -565,8 +577,8 @@ type TrustedOrderResult =
 const CATALOG: CatalogItem[] = [
   { sku: 'KPI-01', price: 45000 },
   { sku: 'TEH-01', price: 22000 },
-  { sku: 'ROT-01', price: 28000 },
-  { sku: 'SUS-01', price: 32000 },
+  { sku: 'ROT-01', price: 18000 },
+  { sku: 'SUS-01', price: 35000 },
 ];
 
 function calculateTrustedOrder(
@@ -614,8 +626,8 @@ type TrustedOrderResult =
 const CATALOG: CatalogItem[] = [
   { sku: 'KPI-01', price: 45000 },
   { sku: 'TEH-01', price: 22000 },
-  { sku: 'ROT-01', price: 28000 },
-  { sku: 'SUS-01', price: 32000 },
+  { sku: 'ROT-01', price: 18000 },
+  { sku: 'SUS-01', price: 35000 },
 ];
 
 function calculateTrustedOrder(
@@ -1040,8 +1052,8 @@ function handleRawHttp(req: RawReq, products: ProductItem[]): RawRes {
 }
 
 const sampleProducts: ProductItem[] = [
-  { sku: 'KPI-01', name: 'Kopi Arabika' },
-  { sku: 'TEH-01', name: 'Teh Melati' },
+  { sku: 'KPI-01', name: 'Kopi Arabika 250g' },
+  { sku: 'TEH-01', name: 'Teh Hijau 100g' },
 ];
 const requests: RawReq[] = [
   { method: 'GET', url: '/api/health' },
@@ -1056,7 +1068,7 @@ for (const r of requests) {
           expectedOutput: [
             '200|{"ok":true}',
             '405|{"error":"Method tidak diizinkan"}',
-            '200|{"count":2,"items":[{"sku":"KPI-01","name":"Kopi Arabika"},{"sku":"TEH-01","name":"Teh Melati"}]}',
+            '200|{"count":2,"items":[{"sku":"KPI-01","name":"Kopi Arabika 250g"},{"sku":"TEH-01","name":"Teh Hijau 100g"}]}',
             '404|{"error":"Rute tidak ditemukan"}',
           ],
           hints: [
@@ -1093,8 +1105,8 @@ function handleRawHttp(req: RawReq, products: ProductItem[]): RawRes {
 }
 
 const sampleProducts: ProductItem[] = [
-  { sku: 'KPI-01', name: 'Kopi Arabika' },
-  { sku: 'TEH-01', name: 'Teh Melati' },
+  { sku: 'KPI-01', name: 'Kopi Arabika 250g' },
+  { sku: 'TEH-01', name: 'Teh Hijau 100g' },
 ];
 const requests: RawReq[] = [
   { method: 'GET', url: '/api/health' },
@@ -1500,9 +1512,9 @@ interface ProductQuery {
 
 const STORE: Product[] = [
   { sku: 'KPI-01', name: 'Kopi Arabika 250g', price: 45000 },
-  { sku: 'TEH-01', name: 'Teh Melati 100g', price: 22000 },
-  { sku: 'ROT-01', name: 'Roti Sourdough', price: 28000 },
-  { sku: 'SUS-01', name: 'Susu Oat Barista 1L', price: 32000 },
+  { sku: 'TEH-01', name: 'Teh Hijau 100g', price: 22000 },
+  { sku: 'ROT-01', name: 'Roti Gandum', price: 18000 },
+  { sku: 'SUS-01', name: 'Susu Oat 1L', price: 35000 },
 ];
 
 function filterProductsByQuery(products: Product[], query: ProductQuery): Product[] {
@@ -1538,9 +1550,9 @@ interface ProductQuery {
 
 const STORE: Product[] = [
   { sku: 'KPI-01', name: 'Kopi Arabika 250g', price: 45000 },
-  { sku: 'TEH-01', name: 'Teh Melati 100g', price: 22000 },
-  { sku: 'ROT-01', name: 'Roti Sourdough', price: 28000 },
-  { sku: 'SUS-01', name: 'Susu Oat Barista 1L', price: 32000 },
+  { sku: 'TEH-01', name: 'Teh Hijau 100g', price: 22000 },
+  { sku: 'ROT-01', name: 'Roti Gandum', price: 18000 },
+  { sku: 'SUS-01', name: 'Susu Oat 1L', price: 35000 },
 ];
 
 function filterProductsByQuery(products: Product[], query: ProductQuery): Product[] {
@@ -1615,9 +1627,9 @@ function logRes(tag: string, r: HandlerResult): void {
   }
 }
 
-logRes('createOk', createProductHandler(db, { sku: 'teh-01', name: 'Teh Melati', price: 22000, stock: 6 }));
+logRes('createOk', createProductHandler(db, { sku: 'teh-01', name: 'Teh Hijau 100g', price: 22000, stock: 6 }));
 logRes('createDup', createProductHandler(db, { sku: 'KPI-01', name: 'Kopi Duplikat', price: 45000, stock: 1 }));
-logRes('createBadPrice', createProductHandler(db, { sku: 'ROT-01', name: 'Roti', price: 0, stock: 4 }));
+logRes('createBadPrice', createProductHandler(db, { sku: 'ROT-01', name: 'Roti Gandum', price: 0, stock: 4 }));
 logRes('stockNotFound', updateStockHandler(db, 'XYZ-99', 10));
 logRes('stockBad', updateStockHandler(db, 'KPI-01', -1));
 logRes('stockOk', updateStockHandler(db, 'kpi-01', 12));`,
@@ -1694,9 +1706,9 @@ function logRes(tag: string, r: HandlerResult): void {
   }
 }
 
-logRes('createOk', createProductHandler(db, { sku: 'teh-01', name: 'Teh Melati', price: 22000, stock: 6 }));
+logRes('createOk', createProductHandler(db, { sku: 'teh-01', name: 'Teh Hijau 100g', price: 22000, stock: 6 }));
 logRes('createDup', createProductHandler(db, { sku: 'KPI-01', name: 'Kopi Duplikat', price: 45000, stock: 1 }));
-logRes('createBadPrice', createProductHandler(db, { sku: 'ROT-01', name: 'Roti', price: 0, stock: 4 }));
+logRes('createBadPrice', createProductHandler(db, { sku: 'ROT-01', name: 'Roti Gandum', price: 0, stock: 4 }));
 logRes('stockNotFound', updateStockHandler(db, 'XYZ-99', 10));
 logRes('stockBad', updateStockHandler(db, 'KPI-01', -1));
 logRes('stockOk', updateStockHandler(db, 'kpi-01', 12));`,
@@ -1889,7 +1901,7 @@ logRes('stockOk', updateStockHandler(db, 'kpi-01', 12));`,
           difficulty: 1,
           language: 'typescript',
           instruction:
-            'Lengkapi fungsi `runMiddlewareChain(middlewares: MwFn[], req: MiniReq): ChainResult`:\n- Sediakan `res` dengan `sent: false`, `status: 0`, `body: null`, dan method `send(status, body)` yang mengisi ketiganya dan menyetel `sent = true`.\n- Jalankan middleware satu per satu memakai fungsi `dispatch(index)`:\n  - Jika `index >= middlewares.length` atau `res.sent === true`, berhenti.\n  - Panggil `middlewares[index](req, res, () => dispatch(index + 1))`.\n- Jika sebuah middleware memanggil `res.send(...)` atau lupa memanggil `next()`, middleware berikutnya **tidak boleh dijalankan**.\n\nOutput yang dicetak kode uji memperlihatkan `trace` dan `status` untuk rantai penuh vs rantai berhenti di tahap 2.',
+            'Lengkapi fungsi `runMiddlewareChain(middlewares: MwFn[], req: MiniReq): MiniRes`:\n- Sediakan `res` dengan `sent: false`, `status: 0`, `body: null`, dan method `send(status, body)` yang mengisi ketiganya dan menyetel `sent = true`.\n- Jalankan middleware satu per satu memakai fungsi `dispatch(index)`:\n  - Jika `index >= middlewares.length` atau `res.sent === true`, berhenti.\n  - Panggil `middlewares[index](req, res, () => dispatch(index + 1))`.\n- Jika sebuah middleware memanggil `res.send(...)` atau lupa memanggil `next()`, middleware berikutnya **tidak boleh dijalankan**.\n\nOutput yang dicetak kode uji memperlihatkan `trace` dan `status` untuk rantai penuh (`full`), rantai dihentikan (`blocked`), dan rantai yang lupa memanggil `next()` (`forgotNext`).',
           starterCode: `interface MiniReq {
   path: string;
 }
@@ -1934,10 +1946,20 @@ const blockedChain: MwFn[] = [
   (_req, res) => { trace2.push('handler'); res.send(200, 'ok'); },
 ];
 const res2 = runMiddlewareChain(blockedChain, { path: '/api/products' });
-console.log('blocked:' + trace2.join('>') + '|' + res2.status);`,
+console.log('blocked:' + trace2.join('>') + '|' + res2.status);
+
+const trace3: string[] = [];
+const forgotNextChain: MwFn[] = [
+  (_req, _res, next) => { trace3.push('logger'); next(); },
+  (_req, _res) => { trace3.push('silent'); },
+  (_req, res) => { trace3.push('handler'); res.send(200, 'ok'); },
+];
+const res3 = runMiddlewareChain(forgotNextChain, { path: '/api/products' });
+console.log('forgotNext:' + trace3.join('>') + '|' + res3.status + '|sent=' + res3.sent);`,
           expectedOutput: [
             'full:logger>json>handler|200',
             'blocked:logger>block|400',
+            'forgotNext:logger>silent|0|sent=false',
           ],
           hints: [
             'Jangan memakai `for` loop biasa yang langsung memanggil semua middleware—middleware berikutnya hanya boleh dipanggil dari dalam callback `next`.',
@@ -1994,7 +2016,16 @@ const blockedChain: MwFn[] = [
   (_req, res) => { trace2.push('handler'); res.send(200, 'ok'); },
 ];
 const res2 = runMiddlewareChain(blockedChain, { path: '/api/products' });
-console.log('blocked:' + trace2.join('>') + '|' + res2.status);`,
+console.log('blocked:' + trace2.join('>') + '|' + res2.status);
+
+const trace3: string[] = [];
+const forgotNextChain: MwFn[] = [
+  (_req, _res, next) => { trace3.push('logger'); next(); },
+  (_req, _res) => { trace3.push('silent'); },
+  (_req, res) => { trace3.push('handler'); res.send(200, 'ok'); },
+];
+const res3 = runMiddlewareChain(forgotNextChain, { path: '/api/products' });
+console.log('forgotNext:' + trace3.join('>') + '|' + res3.status + '|sent=' + res3.sent);`,
         },
         {
           id: 'f13-m5-ex2',
@@ -2039,11 +2070,13 @@ function testCase(label: string, body: ProductReq['body']): void {
 }
 
 testCase('ok', { sku: 'KPI-01', name: 'Kopi Arabika', price: 45000, stock: 8 });
+testCase('badSku', { sku: '   ', name: 'Kopi Arabika', price: 45000, stock: 8 });
 testCase('badPrice', { sku: 'KPI-01', name: 'Kopi Arabika', price: -100, stock: 8 });
 testCase('badName', { sku: 'KPI-01', name: 'Es', price: 10000, stock: 5 });
 testCase('badStock', { sku: 'KPI-01', name: 'Kopi Arabika', price: 45000, stock: -1 });`,
           expectedOutput: [
             'ok|next=true|status=0|err=',
+            'badSku|next=false|status=400|err=SKU wajib diisi',
             'badPrice|next=false|status=400|err=Harga harus lebih dari 0',
             'badName|next=false|status=400|err=Nama minimal 3 huruf',
             'badStock|next=false|status=400|err=Stok tidak boleh negatif',
@@ -2104,6 +2137,7 @@ function testCase(label: string, body: ProductReq['body']): void {
 }
 
 testCase('ok', { sku: 'KPI-01', name: 'Kopi Arabika', price: 45000, stock: 8 });
+testCase('badSku', { sku: '   ', name: 'Kopi Arabika', price: 45000, stock: 8 });
 testCase('badPrice', { sku: 'KPI-01', name: 'Kopi Arabika', price: -100, stock: 8 });
 testCase('badName', { sku: 'KPI-01', name: 'Es', price: 10000, stock: 5 });
 testCase('badStock', { sku: 'KPI-01', name: 'Kopi Arabika', price: 45000, stock: -1 });`,
@@ -2562,7 +2596,7 @@ for (const c of cmds) {
           difficulty: 3,
           language: 'typescript',
           instruction:
-            'Lengkapi fungsi `runApiTestSuite(cases: ApiTestCase[], handler: ApiHandler): void`:\n- Untuk tiap `tc` di `cases`, panggil `const actual = handler(tc.method, tc.path, tc.body);`.\n- Jika `actual === tc.expectedStatus`, naikkan `passed` dan cetak `"PASS " + tc.name + " (" + actual + ")"`.\n- Jika tidak cocok, cetak `"FAIL " + tc.name + " (harap " + tc.expectedStatus + ", dapat " + actual + ")"`.\n- Setelah semua kasus selesai, cetak `"Ringkasan: " + passed + "/" + cases.length`.\n\nOutput yang dicetak kode uji mencocokkan hasil 4 kasus (`200`, `201`, `400`, `404`) + baris ringkasan.',
+            'Lengkapi fungsi `runApiTestSuite(cases: ApiTestCase[], handler: ApiHandler): void`:\n- Untuk tiap `tc` di `cases`, panggil `const actual = handler(tc.method, tc.path, tc.body);`.\n- Jika `actual === tc.expectedStatus`, naikkan `passed` dan cetak `"PASS " + tc.name + " (" + actual + ")"`.\n- Jika tidak cocok, cetak `"FAIL " + tc.name + " (harap " + tc.expectedStatus + ", dapat " + actual + ")"`.\n- Setelah semua kasus selesai, cetak `"Ringkasan: " + passed + "/" + cases.length`.\n\nOutput yang dicetak kode uji mencocokkan hasil 5 kasus (4 `PASS`: `200`, `201`, `400`, `404`, dan 1 `FAIL`) + baris ringkasan.',
           starterCode: `interface ApiTestCase {
   name: string;
   method: string;
@@ -2601,13 +2635,15 @@ runApiTestSuite([
   { name: 'tambah-valid', method: 'POST', path: '/api/products', body: { sku: 'GUL-01', price: 25000 }, expectedStatus: 201 },
   { name: 'harga-negatif', method: 'POST', path: '/api/products', body: { sku: 'BAD-01', price: -5 }, expectedStatus: 400 },
   { name: 'sku-hilang', method: 'GET', path: '/api/products/XYZ-99', expectedStatus: 404 },
+  { name: 'status-meleset', method: 'GET', path: '/api/products/XYZ-99', expectedStatus: 200 },
 ], mockHandler);`,
           expectedOutput: [
             'PASS list-produk (200)',
             'PASS tambah-valid (201)',
             'PASS harga-negatif (400)',
             'PASS sku-hilang (404)',
-            'Ringkasan: 4/4',
+            'FAIL status-meleset (harap 200, dapat 404)',
+            'Ringkasan: 4/5',
           ],
           hints: [
             'Simpan penghitung `let passed = 0;` sebelum perulangan `for (const tc of cases)`.',
@@ -2663,6 +2699,7 @@ runApiTestSuite([
   { name: 'tambah-valid', method: 'POST', path: '/api/products', body: { sku: 'GUL-01', price: 25000 }, expectedStatus: 201 },
   { name: 'harga-negatif', method: 'POST', path: '/api/products', body: { sku: 'BAD-01', price: -5 }, expectedStatus: 400 },
   { name: 'sku-hilang', method: 'GET', path: '/api/products/XYZ-99', expectedStatus: 404 },
+  { name: 'status-meleset', method: 'GET', path: '/api/products/XYZ-99', expectedStatus: 200 },
 ], mockHandler);`,
         },
       ],
@@ -2933,9 +2970,9 @@ interface Product {
 
 let products: Product[] = [
   { sku: 'KPI-01', name: 'Kopi Arabika 250g', price: 45000, stock: 8 },
-  { sku: 'TEH-01', name: 'Teh Melati 100g', price: 22000, stock: 6 },
-  { sku: 'ROT-01', name: 'Roti Sourdough', price: 28000, stock: 4 },
-  { sku: 'SUS-01', name: 'Susu Oat Barista 1L', price: 32000, stock: 5 },
+  { sku: 'TEH-01', name: 'Teh Hijau 100g', price: 22000, stock: 6 },
+  { sku: 'ROT-01', name: 'Roti Gandum', price: 18000, stock: 4 },
+  { sku: 'SUS-01', name: 'Susu Oat 1L', price: 35000, stock: 5 },
 ];
 
 const app = express();
@@ -3107,7 +3144,7 @@ export default app;
         label: 'Error Handler 4-argumen (err, req, res, next) membalas status 500 generik',
         anyPatterns: [],
         allRegexPatterns: [
-          'app\\.use\\s*\\(\\s*\\(\\s*\\w+[^,]*,\\s*\\w+[^,]*,\\s*\\w+[^,]*,\\s*\\w+[^)]*\\)',
+          '(?:app\\.use\\s*\\(\\s*(?:function(?:\\s+\\w+)?\\s*)?\\(\\s*\\w+[^,)]*,\\s*\\w+[^,)]*,\\s*\\w+[^,)]*,\\s*\\w+[^,)]*\\)|function\\s+(\\w+)\\s*\\(\\s*\\w+[^,)]*,\\s*\\w+[^,)]*,\\s*\\w+[^,)]*,\\s*\\w+[^,)]*\\)[\\s\\S]*app\\.use\\s*\\(\\s*\\1\\s*\\)|\\b(?:const|let)\\s+(\\w+)\\s*(?::[^=]+)?=\\s*(?:function\\s*)?\\(\\s*\\w+[^,)]*,\\s*\\w+[^,)]*,\\s*\\w+[^,)]*,\\s*\\w+[^,)]*\\)[\\s\\S]*app\\.use\\s*\\(\\s*\\2\\s*\\)|app\\.use\\s*\\(\\s*(\\w+)\\s*\\)[\\s\\S]*function\\s+\\3\\s*\\(\\s*\\w+[^,)]*,\\s*\\w+[^,)]*,\\s*\\w+[^,)]*,\\s*\\w+[^,)]*\\))',
         ],
         allPatterns: ['status(500)'],
       },
@@ -3115,12 +3152,20 @@ export default app;
         id: 'r8',
         label: 'Menggunakan interface/type TypeScript bersih tanpa tipe any',
         anyPatterns: [],
-        allRegexPatterns: ['(?:^|[\\n;])\\s*(?:export\\s+)?(?:interface|type)\\s+\\w+'],
+        allRegexPatterns: [
+          '(?:^|[\\n;])\\s*(?:export\\s+)?(?:interface|type)\\s+\\w+',
+          '^(?![\\s\\S]*(?:(?::|\\bas|\\||&|=>|<|,)\\s*any\\b|\\bany\\s*(?:\\[\\]|>|,|\\||&)|\\barray\\s*<\\s*any\\b))',
+        ],
         forbiddenPatterns: [
           ': any',
           ':any',
           'as any',
           '<any>',
+          '<any,',
+          '| any',
+          '|any',
+          '=> any',
+          '=>any',
           ', any>',
           ',any>',
           'any[]',
@@ -3182,10 +3227,10 @@ export default app;
       question:
         'Mengapa pada server Node.js sibuk kita disarankan memakai node:fs/promises dibanding readFileSync?',
       options: [
-        'Karena readFileSync tidak mendukung pembacaan teks JSON UTF-8',
-        'Karena modul node:fs/promises otomatis menyimpan file ke cache ETag browser',
-        'Karena perintah readFileSync hanya tersedia di browser modern',
-        'Karena readFileSync memblokir thread utama selama disk dibaca sehingga request lain menunggu',
+        'Karena readFileSync tidak mendukung pembacaan file teks JSON berformat UTF-8 di Windows',
+        'Karena modul node:fs/promises otomatis menyimpan isi file ke cache ETag milik browser',
+        'Karena fungsi readFileSync hanya tersedia pada lingkungan browser modern saja',
+        'Karena readFileSync memblokir thread utama saat baca disk sehingga request lain antre',
       ],
       correctIndex: 3,
       explanation:
@@ -3238,10 +3283,10 @@ export default app;
       question:
         'Apa akibatnya jika sebuah middleware Express tidak memanggil next() dan juga tidak mengirim respons?',
       options: [
-        'Express otomatis membalas status 204 setelah satu detik',
-        'Permintaan HTTP menggantung tanpa jawaban hingga klien mengalami koneksi timeout',
-        'Permintaan dialihkan ke Error Handler dengan kode 405',
-        'Node.js otomatis memulai ulang untuk mengosongkan antrean',
+        'Express otomatis membalas status 204 No Content setelah menunggu satu detik',
+        'Request HTTP menggantung tanpa balasan hingga klien mengalami koneksi timeout',
+        'Express langsung meneruskan permintaan ke Error Handler dengan status 405',
+        'Node.js otomatis memulai ulang proses server untuk mengosongkan antrean koneksi',
       ],
       correctIndex: 1,
       explanation:
@@ -3252,10 +3297,10 @@ export default app;
       question:
         'Mengapa Error Handler di Express wajib ditulis dengan tepat 4 parameter (err, _req, res, _next)?',
       options: [
-        'Agar Express mencetak warna log hijau di terminal Windows',
-        'Agar TypeScript mengizinkan penggunaan app.use pada file server',
-        'Karena Express memeriksa fn.length === 4 untuk mengenalinya sebagai penangkap error next(err)',
-        'Karena node:http selalu mengisi nomor port pada argumen keempat',
+        'Agar Express mencetak log warna hijau otomatis setiap kali error muncul di terminal Windows',
+        'Agar TypeScript mengizinkan pemanggilan app.use pada bagian paling bawah file server',
+        'Karena Express memeriksa fn.length === 4 untuk mengenalinya sebagai penangkap next(err)',
+        'Karena modul node:http selalu mengisi nomor port server aktif pada argumen keempat',
       ],
       correctIndex: 2,
       explanation:

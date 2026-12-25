@@ -5,17 +5,17 @@ export const PHASE_ARCHITECTURE_GUIDES: Partial<Record<PhaseId, LabArchitectureO
     whatWeBuild:
       'Lingkungan kerja lokal pertama (VS Code + 3 ekstensi wajib + Node.js LTS terverifikasi node -v) serta proyek mini struktur folder belajar-web/ yang disusun sepenuhnya lewat terminal.',
     whyItMatters:
-      'Tanpa memahami folder, ekstensi, path relatif, editor, Node.js, dan terminal dasar, pemula akan sering berhenti pada error lingkungan (file tidak ditemukan atau perintah tidak dikenal) sebelum sempat belajar HTML maupun JavaScript.',
+      'Tanpa memahami folder, ekstensi, relatif path, editor, Node.js, dan terminal dasar, pemula akan sering terhenti pada error di lingkungan direktori (file tidak ditemukan atau perintah tidak dikenal) sebelum sempat belajar HTML maupun JavaScript.',
     flowSummary:
       'Kenali File & Path ──▶ Pasang VS Code & Node.js LTS (node -v) ──▶ Navigasi Terminal (mkdir/cd/dir) ──▶ Folder belajar-web/ Siap Dipakai',
     components: [
       {
         component: 'Sistem File & Path Relatif',
-        purpose: 'Memahami ekstensi asli (termasuk di Windows), file tersembunyi, dan alamat ./ maupun ../ antar folder.',
+        purpose: 'Memahami ekstensi (termasuk di Windows), file tersembunyi, dan alamat ./ maupun ../ antar folder.',
       },
       {
         component: 'VS Code + Ekstensi Wajib',
-        purpose: 'Meja kerja kode rapi dengan Prettier, Live Server, ESLint, dan Format on Save aktif.',
+        purpose: 'Meja kerja kode dengan Prettier, Live Server, ESLint, dan Format on Save aktif.',
       },
       {
         component: 'Runtime Node.js LTS',
@@ -23,7 +23,7 @@ export const PHASE_ARCHITECTURE_GUIDES: Partial<Record<PhaseId, LabArchitectureO
       },
       {
         component: 'Terminal PowerShell Dasar',
-        purpose: 'Menavigasi folder dan membaca pesan error dengan tenang satu perintah per baris tanpa &&.',
+        purpose: 'Menavigasi folder dan membaca pesan error satu perintah per baris.',
       },
     ],
   },
@@ -31,7 +31,7 @@ export const PHASE_ARCHITECTURE_GUIDES: Partial<Record<PhaseId, LabArchitectureO
     whatWeBuild:
       'Pemahaman utuh cara kerja internet dan browser serta laporan investigasi 1 situs nyata di DevTools (mencatat minimal 5 request beserta status code-nya di belajar-web/catatan/investigasi-devtools.txt).',
     whyItMatters:
-      'Sebelum menulis HTML, CSS, atau JavaScript, pemula perlu tahu bahwa halaman web hidup dari komunikasi Request–Response antara browser dan server — dan DevTools adalah alat utama untuk membuktikannya langsung.',
+      'Sebelum menulis HTML, CSS, atau JavaScript, kamu perlu tahu bahwa halaman web bekerja lewat pola Request-Response antara browser dan server, dan DevTools dipakai untuk melihatnya langsung.',
     flowSummary:
       'Ketik URL ──▶ DNS & Koneksi Aman (TCP/TLS) ──▶ Request–Response HTTP (GET/POST) ──▶ Inspeksi Nyata di DevTools (Elements, Console, Network)',
     components: [
@@ -211,27 +211,27 @@ export const PHASE_ARCHITECTURE_GUIDES: Partial<Record<PhaseId, LabArchitectureO
   },
   16: {
     whatWeBuild:
-      'Pondasi workspace lokal 3-lapis dari folder kosong: Frontend React (`client/` di Port 3000/5173), Backend Express (`server/` di Port 4000), dan mesin Database PostgreSQL 16 asli (`localhost:5432`).',
+      'Aplikasi web full-stack pertama TokoKarsa (`belajar-web/tokokarsa-fullstack/`): Frontend React + TypeScript + Tailwind v4 (`client/` di `:5173`), Backend Express 4 berlapis (`server/` di `:4000`) dengan `/api/v1/products` & Swagger UI `/api/docs`, serta PostgreSQL 16 (`:5432` / `tokokarsa_dev`).',
     whyItMatters:
-      'Aplikasi produksi memisahkan tampilan browser dari server rahasia agar password database tidak pernah bocor ke pengunjung, serta memberi akun database khusus (`tokokarsa`) dengan prinsip Least Privilege.',
+      'Inilah titik puncak Blok D di mana UI, API, dan database permanen menyatu aman: rahasia tetap di `server/.env`, query berparameter & whitelist `ORDER BY` melindungi PostgreSQL, `AbortController` mencegah race condition, dan OpenAPI 3.1 menjaga kontrak tetap jelas.',
     flowSummary:
-      'Browser Kasir (Vite :3000) ──[HTTP JSON / Proxy]──▶ Backend Express (:4000) ──[TCP DATABASE_URL]──▶ PostgreSQL 16 (:5432 / tokokarsa_dev)',
+      'React + useSearchParams + AbortController (:5173) ──[Vite Proxy /api · CORS Produksi]──▶ Express 4 Lapis + /api/v1 + /api/docs (:4000) ──[pg.Pool $1 / Number()]──▶ PostgreSQL 16 (:5432)',
     components: [
       {
-        component: 'Folder client/ (React + Vite)',
-        purpose: 'Menampilkan UI kasir di browser; tidak boleh memegang driver atau password database.',
+        component: 'client/ (Vite :5173 + React + Tailwind v4)',
+        purpose: 'UI manajemen produk 4 kondisi (loading/error/empty/ready), CRUD anti double-submit, `useSearchParams`, `AbortController`, dan Vite proxy `/api`.',
       },
       {
-        component: 'Folder server/ (Node.js + Express)',
-        purpose: 'Jembatan logika bisnis yang membaca server/.env dan berbicara ke PostgreSQL.',
+        component: 'server/ (Express 4 :4000 · 4 Lapis)',
+        purpose: 'Validasi `.env` fail-fast, CORS whitelist, Route → Controller → Service → Repository, validator manual bertipe, dan Error Handler 4-argumen.',
       },
       {
-        component: 'PostgreSQL 16 (:5432) + User tokokarsa',
-        purpose: 'Gudang tabel relasional permanen di disk dengan user khusus aplikasi (bukan akun admin postgres).',
+        component: 'OpenAPI 3.1 + Swagger UI (/api/docs) & /api/v1',
+        purpose: 'Kontrak API hidup yang bisa langsung dicoba dari browser (`/api/docs` & `/api/openapi.json`) dengan versioning URL `/api/v1`.',
       },
       {
-        component: 'CORS Whitelist / Vite Proxy + .gitignore',
-        purpose: 'Mengizinkan komunikasi resmi lintas port lokal sekaligus mencegah .env dan node_modules bocor ke Git.',
+        component: 'PostgreSQL 16 (:5432 / tokokarsa_dev)',
+        purpose: 'Penyimpanan permanen tabel `categories` & `products` (`BIGINT` -> `Number(...)`, `deleted_at IS NULL`, `ILIKE`, `LIMIT/OFFSET`).',
       },
     ],
   },
@@ -407,23 +407,23 @@ export const PHASE_ARCHITECTURE_GUIDES: Partial<Record<PhaseId, LabArchitectureO
   },
   15: {
     whatWeBuild:
-      'Skema relasional PostgreSQL (`products`, `orders`, `order_items`), indeks `B-Tree`, serta layanan checkout bertransaksi `ACID` (`BEGIN` → `SELECT ... FOR UPDATE` → `COMMIT / ROLLBACK`).',
+      'Alur database produksi PostgreSQL 16 TokoKarsa: migrasi SQL bernomor urut (`schema_migrations`), analitik CTE & Window Function, `VIEW` produk aktif, `UPSERT` restock, `TRIGGER` audit (`stock_audit_logs`), pencarian `pg_trgm`/Full-Text Search ber-index `GIN`, optimasi B-Tree & `EXPLAIN ANALYZE`, transaksi ACID `FOR UPDATE` anti-deadlock, serta backup/restore aman (`pg_dump -f` / `pg_restore`).',
     whyItMatters:
-      'Tanpa transaksi ACID dan penguncian baris `FOR UPDATE`, dua kasir yang menjual barang terakhir di detik yang sama akan membuat stok minus (Race Condition) atau meninggalkan struk gantung.',
+      'Memisahkan perubahan skema lewat migrasi menjaga data transaksi tetap utuh; trigger & transaksi ACID menjamin saldo stok tidak pernah minus atau hilang jejak; sedangkan backup teruji lewat `-f` melindungi toko dari bencana data.',
     flowSummary:
-      'pool.connect() ──▶ BEGIN ──▶ Kunci Baris (ORDER BY sku FOR UPDATE) ──▶ Simpan Order & Potong Stok ──▶ COMMIT / ROLLBACK ──▶ client.release()',
+      'migrations/001..003.sql + seed/ ──▶ CTE/Window & VIEW/UPSERT/TRIGGER ──▶ pg_trgm/FTS (GIN) & EXPLAIN ──▶ BEGIN/FOR UPDATE/COMMIT ──▶ pg_dump -f & pg_restore',
     components: [
       {
-        component: 'Migrasi DDL SQL + Constraints (CHECK >= 0)',
-        purpose: 'Validasi akhir di tingkat basis data yang mencegah harga desimal float maupun stok bernilai negatif.',
+        component: 'Migrasi Berurutan & Audit Otomatis',
+        purpose: 'Tabel `schema_migrations` mencatat perubahan DDL bertahap sementara `stock_audit_logs` + `TRIGGER` merekam setiap perubahan stok.',
       },
       {
-        component: 'Snapshot unit_price di order_items',
-        purpose: 'Menjaga histori harga pada struk lama tetap akurat walaupun harga master produk naik besok.',
+        component: 'Analitik & Pencarian Cepat',
+        purpose: 'CTE (`WITH`), `ROW_NUMBER`/`RANK`, index `B-Tree` Partial, serta index `GIN` untuk `pg_trgm` dan `tsvector`/`tsquery`.',
       },
       {
-        component: 'Transaksi ACID & Row Locking (FOR UPDATE)',
-        purpose: 'Memastikan pembacaan stok, pembuatan order, dan pengurangan stok terjadi utuh atau batal seluruhnya.',
+        component: 'Integritas ACID & Backup Aman',
+        purpose: 'Blok `BEGIN ... ORDER BY sku ASC FOR UPDATE ... COMMIT/ROLLBACK` serta pencadangan `pg_dump -f` / `-Fc` dan uji `pg_restore` ke `tokokarsa_restore`.',
       },
     ],
   },

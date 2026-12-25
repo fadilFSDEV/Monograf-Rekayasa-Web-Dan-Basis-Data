@@ -17,35 +17,50 @@ interface SqlPreset {
 const SQL_PRESETS: SqlPreset[] = [
   {
     id: 'join-report',
-    label: 'Laporan Omzet (INNER JOIN + GROUP BY)',
-    sql: `SELECT p.sku, p.name, SUM(si.qty) AS terjual, SUM(si.qty * si.unit_price_at_sale) AS omzet
-FROM sale_items si
-INNER JOIN products p ON p.id = si.product_id
-GROUP BY p.id, p.sku, p.name
-ORDER BY omzet DESC;`,
-    columns: ['sku', 'name', 'terjual', 'omzet'],
+    label: 'Laporan Omzet Harian & Ranking (CTE + WHERE Rentang Tanggal)',
+    sql: `WITH product_sales AS (
+  SELECT ti.product_id,
+         SUM(ti.qty) AS total_qty,
+         SUM(ti.qty * ti.unit_price) AS total_revenue
+  FROM transactions t
+  INNER JOIN transaction_items ti ON ti.transaction_id = t.id
+  WHERE t.created_at >= '2026-12-23 00:00:00+07'
+    AND t.created_at < '2026-12-24 00:00:00+07'
+  GROUP BY ti.product_id
+)
+SELECT p.sku,
+       p.name,
+       ps.total_qty,
+       ps.total_revenue,
+       ROW_NUMBER() OVER (ORDER BY ps.total_revenue DESC, p.sku ASC) AS sales_rank
+FROM product_sales ps
+INNER JOIN products p ON p.id = ps.product_id
+ORDER BY sales_rank ASC;`,
+    columns: ['sku', 'name', 'total_qty', 'total_revenue', 'sales_rank'],
     rows: [
-      ['KP-01', 'Kopi Arabika 250g', '14', 'Rp 630.000'],
-      ['SO-02', 'Susu Oat Barista 1L', '9', 'Rp 288.000'],
-      ['RS-03', 'Roti Sourdough', '6', 'Rp 168.000'],
+      ['KPI-01', 'Kopi Arabika 250g', '3', 'Rp 138.000', '1'],
+      ['TEH-01', 'Teh Hijau 100g', '5', 'Rp 110.000', '2'],
+      ['SUS-01', 'Susu Oat 1L', '3', 'Rp 105.000', '3'],
+      ['ROT-01', 'Roti Gandum', '3', 'Rp 54.000', '4'],
     ],
-    planWithoutIndex: 'Seq Scan on sale_items (cost=0.00..4210.00, 100.000 baris dibaca, 48.2 ms)',
-    planWithIndex: 'Index Scan using idx_sale_items_product_id (cost=0.42..18.50, 29 baris dibaca, 0.9 ms)',
+    planWithoutIndex: 'Seq Scan on transactions (cost=0.00..4210.00, 100.000 baris dibaca, 48.2 ms)',
+    planWithIndex: 'Index Scan using idx_transactions_created_at (cost=0.42..18.50, 29 baris dibaca, 0.9 ms)',
   },
   {
     id: 'low-stock',
-    label: 'Filter Stok Menipis (WHERE stock <= 5)',
-    sql: `SELECT id, sku, name, stock
+    label: 'Filter Stok Menipis Aktif (Partial B-Tree Index)',
+    sql: `SELECT sku, name, stock
 FROM products
-WHERE stock <= 5
+WHERE deleted_at IS NULL
+  AND stock <= 10
 ORDER BY stock ASC;`,
-    columns: ['id', 'sku', 'name', 'stock'],
+    columns: ['sku', 'name', 'stock'],
     rows: [
-      ['103', 'RS-03', 'Roti Sourdough', '1'],
-      ['102', 'SO-02', 'Susu Oat Barista 1L', '4'],
+      ['SUS-01', 'Susu Oat 1L', '8'],
+      ['GUL-01', 'Gula Aren 500g', '10'],
     ],
     planWithoutIndex: 'Seq Scan on products (cost=0.00..812.00, 15.000 baris dibaca, 12.4 ms)',
-    planWithIndex: 'Index Scan using idx_products_stock (cost=0.29..8.31, 2 baris dibaca, 0.3 ms)',
+    planWithIndex: 'Index Scan using idx_products_active_stock (cost=0.29..8.31, 2 baris dibaca, 0.3 ms)',
   },
 ];
 
@@ -57,17 +72,19 @@ export function Phase5PostgresAcidSimulator({ onInteract }: SimulatorProps) {
   // ACID Race Condition & Crash State
   const [acidEnabled, setAcidEnabled] = useState(true);
   const [stock, setStock] = useState(1);
-  const [salesCount, setSalesCount] = useState(0);
+  const [txCount, setTxCount] = useState(0);
   const [timeline, setTimeline] = useState<string[]>([
-    'Kondisi awal DB: products(id=103 "Roti Sourdough", stock=1) | tabel sales = 0 baris.',
+    `Kondisi awal DB: products(sku='ROT-01' "Roti Gandum", stock=1) | tabel transactions = 0 baris.`,
   ]);
 
   const activeSql = SQL_PRESETS.find((p) => p.id === presetId) ?? SQL_PRESETS[0];
 
   const resetAcid = () => {
     setStock(1);
-    setSalesCount(0);
-    setTimeline(['Reset DB: products(id=103 "Roti Sourdough", stock=1) | tabel sales = 0 baris.']);
+    setTxCount(0);
+    setTimeline([
+      `Reset DB: products(sku='ROT-01' "Roti Gandum", stock=1) | tabel transactions = 0 baris.`,
+    ]);
     onInteract();
   };
 
@@ -75,23 +92,23 @@ export function Phase5PostgresAcidSimulator({ onInteract }: SimulatorProps) {
     onInteract();
     if (acidEnabled) {
       setStock(0);
-      setSalesCount(1);
+      setTxCount(1);
       setTimeline([
-        '[T1 - Kasir A] BEGIN; SELECT stock FROM products WHERE id=103 FOR UPDATE -> LOCK diperoleh (stock=1).',
-        '[T2 - Kasir B] BEGIN; SELECT stock ... FOR UPDATE -> MENUNGGU lock T1 dilepas...',
-        '[T1 - Kasir A] UPDATE stock = 0; INSERT INTO sales; COMMIT; -> 201 Created (Lock dilepas).',
-        '[T2 - Kasir B] Lock diterima! Membaca stock terbaru = 0 (< 1) -> ROLLBACK -> 409 Conflict.',
-        '[HASIL AMAN] Stok = 0 (tidak minus), Nota = 1 (tidak overselling).',
+        `[T1 - Kasir A] BEGIN; SELECT id, sku, stock FROM products WHERE sku = 'ROT-01' FOR UPDATE -> LOCK diperoleh (stock=1).`,
+        `[T2 - Kasir B] BEGIN; SELECT id, sku, stock FROM products WHERE sku = 'ROT-01' FOR UPDATE -> MENUNGGU lock T1 dilepas...`,
+        `[T1 - Kasir A] UPDATE products SET stock = stock - 1 WHERE sku = 'ROT-01' AND stock >= 1; INSERT INTO transactions & transaction_items (unit_price=18000); COMMIT; -> Lock dilepas.`,
+        `[T2 - Kasir B] Lock diterima! Membaca stock terbaru = 0 (< 1) -> ROLLBACK dijalankan (dibatalkan bersih).`,
+        `[HASIL AMAN] Stok ROT-01 = 0 (tidak minus), baris transactions = 1 (tidak terjadi penjualan ganda).`,
       ]);
     } else {
       setStock(-1);
-      setSalesCount(2);
+      setTxCount(2);
       setTimeline([
-        '[Kasir A] SELECT stock -> melihat stock = 1 (tanpa lock).',
-        '[Kasir B] SELECT stock -> di milidetik sama juga melihat stock = 1!',
-        '[Kasir A] UPDATE stock = stock - 1 (jadi 0) & INSERT INTO sales -> 201 Created.',
-        '[Kasir B] UPDATE stock = stock - 1 (jadi -1!) & INSERT INTO sales -> 201 Created.',
-        '[KERUSAKAN DATA] Stok terjun ke -1 dan 2 nota terbit untuk 1 roti fisik!',
+        `[Kasir A] SELECT stock FROM products WHERE sku = 'ROT-01' -> melihat stock = 1 (tanpa lock).`,
+        `[Kasir B] SELECT stock FROM products WHERE sku = 'ROT-01' -> di milidetik sama juga melihat stock = 1!`,
+        `[Kasir A] UPDATE products SET stock = stock - 1 (jadi 0); INSERT INTO transactions & transaction_items.`,
+        `[Kasir B] UPDATE products SET stock = stock - 1 (jadi -1!); INSERT INTO transactions & transaction_items.`,
+        `[KERUSAKAN DATA] Stok ROT-01 terjun ke -1 dan 2 struk terbit untuk 1 roti fisik!`,
       ]);
     }
   };
@@ -100,20 +117,20 @@ export function Phase5PostgresAcidSimulator({ onInteract }: SimulatorProps) {
     onInteract();
     if (acidEnabled) {
       setStock(1);
-      setSalesCount(0);
+      setTxCount(0);
       setTimeline([
-        '[TX] BEGIN; UPDATE products SET stock = stock - 1 (sementara: 0).',
-        '[CRASH] Koneksi server terputus tepat sebelum INSERT INTO sales!',
-        '[PG-ACID] PostgreSQL otomatis menjalankan ROLLBACK.',
-        '[HASIL AMAN] Stok kembali utuh = 1, Nota = 0. Database 100% konsisten.',
+        `[TX] BEGIN; UPDATE products SET stock = stock - 1 WHERE sku = 'ROT-01' AND stock >= 1 (sementara: 0).`,
+        `[CRASH] Koneksi database terputus tepat sebelum INSERT INTO transactions & transaction_items!`,
+        `[PG-ACID] PostgreSQL otomatis menjalankan ROLLBACK saat sesi putus sebelum COMMIT.`,
+        `[HASIL AMAN] Stok ROT-01 kembali utuh = 1, transactions = 0. Database 100% konsisten.`,
       ]);
     } else {
       setStock(0);
-      setSalesCount(0);
+      setTxCount(0);
       setTimeline([
-        '[NO-TX] UPDATE products SET stock = stock - 1 -> langsung permanen (stock = 0).',
-        '[CRASH] Server crash sebelum menjalankan query INSERT INTO sales!',
-        '[KERUSAKAN DATA] Stok hilang 1 selamanya, tetapi tidak ada nota penjualan di tabel sales!',
+        `[NO-TX] UPDATE products SET stock = stock - 1 WHERE sku = 'ROT-01' -> langsung permanen (stock = 0).`,
+        `[CRASH] Sesi terputus sebelum menjalankan INSERT INTO transactions & transaction_items!`,
+        `[KERUSAKAN DATA] Stok ROT-01 hilang 1 selamanya, tetapi tidak ada catatan transaksi di tabel transactions!`,
       ]);
     }
   };
@@ -195,14 +212,14 @@ export function Phase5PostgresAcidSimulator({ onInteract }: SimulatorProps) {
 
             <div className="grid grid-cols-2 gap-2 rounded-md border border-app-border bg-app-surface p-3 text-center">
               <div>
-                <p className="font-mono text-[11px] text-app-muted">STOK ROTI</p>
+                <p className="font-mono text-[11px] text-app-muted">STOK ROT-01</p>
                 <p className={`mt-1 font-mono text-2xl font-semibold ${stock < 0 ? 'text-app-danger' : 'text-app-brand'}`}>
                   {stock}
                 </p>
               </div>
               <div className="border-l border-app-border">
-                <p className="font-mono text-[11px] text-app-muted">NOTA TERBIT</p>
-                <p className="mt-1 font-mono text-2xl font-semibold text-app-ink">{salesCount}</p>
+                <p className="font-mono text-[11px] text-app-muted">TRANSAKSI SAH</p>
+                <p className="mt-1 font-mono text-2xl font-semibold text-app-ink">{txCount}</p>
               </div>
             </div>
 
@@ -219,7 +236,7 @@ export function Phase5PostgresAcidSimulator({ onInteract }: SimulatorProps) {
                 onClick={simulateServerCrash}
                 className="w-full rounded-md border border-app-brand bg-app-surface px-3 py-2 text-left text-xs font-medium text-app-brand hover:bg-app-hover"
               >
-                Uji 2: Server Crash Tepat Setelah Potong Stok
+                Uji 2: Koneksi Putus Tepat Setelah Potong Stok
               </button>
               <button
                 type="button"

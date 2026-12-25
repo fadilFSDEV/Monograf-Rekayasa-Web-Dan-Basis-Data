@@ -58,7 +58,7 @@ export const PHASE_META: PhaseMeta[] = [
     "shortTitle": "Orientasi & Alat Kerja",
     "subtitle": "Mengenal website dan aplikasi web, peta belajar 24 fase, dasar file/folder/path, instalasi VS Code & Node.js LTS, terminal dasar dari nol, serta cara membaca pesan error dan bertanya ke AI sebagai tutor.",
     "estimatedMinutes": 420,
-    "posMilestone": "Folder proyek belajar-web/ tersusun rapi hanya lewat terminal + VS Code & Node.js LTS terverifikasi",
+    "posMilestone": "Folder belajar-web/ dibuat lewat terminal + VS Code & Node.js LTS terpasang",
     "hasSimulator": false,
     "submoduleCount": 6,
     "labStepCount": 4,
@@ -72,7 +72,7 @@ export const PHASE_META: PhaseMeta[] = [
       {
         "id": "f00-m2",
         "code": "00.2",
-        "title": "Peta Perjalanan & Ekspektasi Realistis"
+        "title": "Peta Perjalanan & Ekspektasi"
       },
       {
         "id": "f00-m3",
@@ -836,33 +836,53 @@ export const PHASE_META: PhaseMeta[] = [
     "id": 15,
     "blockId": "D",
     "status": "ready",
-    "edition": "migrated",
+    "edition": "new",
     "layer": "Blok D · Backend & Database",
-    "title": "Database Lanjutan (Migrasi, Index & Transaksi ACID)",
-    "shortTitle": "DB Lanjutan & ACID",
-    "subtitle": "Migrasi & seed SQL, B-Tree INDEX, EXPLAIN ANALYZE, N+1 query, transaksi ACID, SELECT FOR UPDATE & anti deadlock. Memuat simulator, tantangan, misi, praktik laptop, dan kuis dari Fase 05 lama.",
+    "title": "Database Lanjutan",
+    "shortTitle": "Database Lanjutan",
+    "subtitle": "Mengelola perubahan skema secara aman lewat migrasi & seed berurutan, menyusun analitik bisnis dengan CTE & Window Function, membuat VIEW/UPSERT/TRIGGER audit stok, mempercepat pencarian produk (ILIKE, pg_trgm, Full-Text Search), mengoptimalkan Index & EXPLAIN ANALYZE + konsep N+1 query, mengamankan transaksi checkout ACID & locking (SELECT ... FOR UPDATE, anti-deadlock), serta backup & restore aman dengan pg_dump -f dan pg_restore.",
     "estimatedMinutes": 960,
-    "posMilestone": "Transaksi checkout ACID TokoKarsa anti stok minus",
+    "posMilestone": "Database TokoKarsa produksi: migrasi berurutan, analitik, pencarian cepat, audit stok, transaksi ACID & backup aman",
     "hasSimulator": true,
     "simulatorId": "postgres-acid",
-    "submoduleCount": 3,
+    "submoduleCount": 7,
     "labStepCount": 4,
-    "quizCount": 8,
+    "quizCount": 10,
     "submodules": [
       {
         "id": "f15-m1",
         "code": "15.1",
-        "title": "Aturan File .env (Backend vs VITE_ Frontend) & Skrip Migrasi SQL Pertama"
+        "title": "Migrasi & Seed: File Migrasi Berurutan & Data Awal Idempoten"
+      },
+      {
+        "id": "f15-m2",
+        "code": "15.2",
+        "title": "CTE (WITH) & Window Function (ROW_NUMBER, RANK & Ranking Produk Terlaris)"
+      },
+      {
+        "id": "f15-m3",
+        "code": "15.3",
+        "title": "VIEW, UPSERT (ON CONFLICT) & TRIGGER Audit Stok Otomatis"
+      },
+      {
+        "id": "f15-m4",
+        "code": "15.4",
+        "title": "Pencarian Produk: ILIKE, pg_trgm (Trigram) & Full-Text Search"
       },
       {
         "id": "f15-m5",
         "code": "15.5",
-        "title": "Performa DB: B-Tree INDEX, EXPLAIN ANALYZE, N+1 Query & Connection Pool"
+        "title": "Index (B-Tree, GIN), EXPLAIN ANALYZE & Konsep N+1 Query"
       },
       {
         "id": "f15-m6",
         "code": "15.6",
-        "title": "Transaksi ACID, Isolation Levels, SELECT FOR UPDATE & Anti Deadlock"
+        "title": "Transaksi ACID & Locking: Isolation, BEGIN/COMMIT/ROLLBACK, FOR UPDATE & Deadlock"
+      },
+      {
+        "id": "f15-m7",
+        "code": "15.7",
+        "title": "Backup & Restore Dasar: pg_dump (-f / -Fc) & pg_restore"
       }
     ]
   },
@@ -870,48 +890,63 @@ export const PHASE_META: PhaseMeta[] = [
     "id": 16,
     "blockId": "D",
     "status": "ready",
-    "edition": "migrated",
+    "edition": "new",
     "layer": "Blok D · Backend & Database",
     "title": "Full-Stack Pertama: Menyambungkan Semuanya",
     "shortTitle": "Full-Stack Pertama",
-    "subtitle": "Struktur client/server, koneksi pg Pool, desain kontrak REST, validasi, arsitektur berlapis, .env, CORS & Vite proxy. Memuat simulator, tantangan, misi, praktik laptop, dan kuis dari Fase 00 lama.",
+    "subtitle": "Menyambungkan seluruh lapisan menjadi aplikasi full-stack nyata TokoKarsa: struktur client/server & 3 proses lokal, koneksi pg Pool & BIGINT, kontrak REST API, validasi manual & error handler, arsitektur berlapis 4 lapis, .env fail-fast + CORS whitelist + Vite proxy, CRUD React ↔ API, pagination/filter/search end-to-end (useSearchParams & AbortController), serta dokumentasi OpenAPI 3.1/Swagger UI di /api/docs dan versioning /api/v1.",
     "estimatedMinutes": 1440,
-    "posMilestone": "Workspace lokal & manajemen produk TokoKarsa full-stack",
+    "posMilestone": "Aplikasi Manajemen Produk TokoKarsa Full-Stack (React + Express + PostgreSQL + Swagger /api/docs)",
     "hasSimulator": true,
     "simulatorId": "local-setup",
-    "submoduleCount": 6,
-    "labStepCount": 5,
-    "quizCount": 8,
+    "submoduleCount": 9,
+    "labStepCount": 4,
+    "quizCount": 10,
     "submodules": [
       {
         "id": "f16-m1",
         "code": "16.1",
-        "title": "Dari Folder Kosong: Terminal, Node.js, package.json & Struktur Full-Stack"
+        "title": "Struktur Proyek Full-Stack: client/, server/ & 3 Proses Lokal"
       },
       {
         "id": "f16-m2",
         "code": "16.2",
-        "title": "Menghubungkan Frontend (:3000) ke Backend (:4000): Vite Proxy & Solusi Error CORS"
+        "title": "Node.js ke PostgreSQL: pg Pool, Parameter $1, Tipe BIGINT & Transaksi Aman"
       },
       {
         "id": "f16-m3",
         "code": "16.3",
-        "title": "Desain Kontrak REST API: Resource, Pagination, Idempotensi & Error Schema"
+        "title": "Desain Kontrak REST API: Resource, Pagination, Error Schema & Idempotensi Dasar"
       },
       {
         "id": "f16-m4",
         "code": "16.4",
-        "title": "Validasi Input Runtime Ketat & Centralized Error Handler"
+        "title": "Validasi Manual Bertipe TypeScript & Centralized Error Handler (Express 4 + PG Error)"
       },
       {
         "id": "f16-m5",
         "code": "16.5",
-        "title": "Arsitektur Berlapis: Route -> Controller -> Service -> Repository"
+        "title": "Arsitektur Berlapis: Route → Controller → Service → Repository"
       },
       {
         "id": "f16-m6",
         "code": "16.6",
-        "title": "Environment Variables (.env), CORS Produksi & Structured Logging"
+        "title": ".env Fail-Fast, CORS Whitelist & Vite Proxy (/api)"
+      },
+      {
+        "id": "f16-m7",
+        "code": "16.7",
+        "title": "React ↔ API: CRUD Lengkap Produk (Tanpa Library Berat)"
+      },
+      {
+        "id": "f16-m8",
+        "code": "16.8",
+        "title": "Pagination, Filter & Search End-to-End (useSearchParams & AbortController)"
+      },
+      {
+        "id": "f16-m9",
+        "code": "16.9",
+        "title": "Dokumentasi API (OpenAPI 3.1 + Swagger UI /api/docs) & Versioning /api/v1"
       }
     ]
   },

@@ -54,7 +54,7 @@ const EXPRESS_IN_MEMORY_SCENARIOS: ApiScenario[] = [
     ],
     httpStatus: '201 Created',
     responseJson: JSON.stringify(
-      { data: { id: 5, sku: 'GUL-01', name: 'Gula Aren 500g', price: 25000, stock: 10 } },
+      { data: { sku: 'GUL-01', name: 'Gula Aren 500g', price: 25000, stock: 10 } },
       null,
       2
     ),

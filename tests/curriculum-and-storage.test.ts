@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
 import { BEGINNER_SUBMODULE_GUIDES } from '../src/data/beginnerGuides';
@@ -284,10 +286,9 @@ test('hands-on labs keep PowerShell 5.1, typecheck, and naming invariants', asyn
   assert.equal(/curl\.exe.*-d\s/.test(labsSource), false, 'Avoid inline curl.exe -d JSON in PS 5.1');
   assert.equal(labsSource.includes('npx --prefix client'), false, 'Avoid npx --prefix client');
   assert.equal(labsSource.includes('Bước'), false, 'No foreign typo word left in labs');
-  assert.equal(labsSource.includes('"typecheck": "tsc -b"'), true, 'Client package.json uses tsc -b');
-  assert.equal(labsSource.includes('"esbuild":'), true, 'Server package.json declares esbuild');
+  assert.equal(labsSource.includes('"typecheck": "tsc --noEmit"'), true, 'Server/client package.json uses tsc --noEmit');
+  assert.equal(labsSource.includes('tokokarsa-fullstack'), true, 'F16 lab uses tokokarsa-fullstack workspace');
   assert.equal(labsSource.includes('docker build -t tokokarsa-pos'), true, 'Phase 08 tests docker build');
-  assert.equal(labsSource.includes('docker exec -it tokokarsa-db psql'), true, 'Docker track verifies psql');
 
   const phaseFiles = fs
     .readdirSync('src/data/phases')
@@ -1215,6 +1216,16 @@ test('S06-fix: legacy v4 (10-phase) progress without completedSubmodules migrate
     { targetSchema: 'curriculum-24' }
   );
   assert.equal(fallbackF14?.activeSubmoduleId, 'f14-m1');
+  const fallbackF15 = migrateProgress(
+    { version: 5, activePhaseId: 15, activeSubmoduleId: 'f15-m99', phases: {} },
+    { targetSchema: 'curriculum-24' }
+  );
+  assert.equal(fallbackF15?.activeSubmoduleId, 'f15-m1');
+  const fallbackF16 = migrateProgress(
+    { version: 5, activePhaseId: 16, activeSubmoduleId: 'f16-m99', phases: {} },
+    { targetSchema: 'curriculum-24' }
+  );
+  assert.equal(fallbackF16?.activeSubmoduleId, 'f16-m1');
 
   // calculatePhaseBreakdown ignores phantom migrated submodule IDs not in phase metadata
   const f00Meta = PHASE_META.find((m) => m.id === 0)!;
@@ -5442,4 +5453,1077 @@ test('F14 (S18a + S18b) meets Definition of Done: 9 submodules, 34 runnable SQL 
   assert.deepEqual(quizCounts, [2, 3, 3, 2], `F14 quiz distribution must be 2/3/3/2, got ${JSON.stringify(quizCounts)}`);
   assert.ok(qLongest <= 4, `F14 quiz correct answer strictly longest in ${qLongest}/10 (must be <= 4)`);
   assert.ok(qShortest <= 4, `F14 quiz correct answer strictly shortest in ${qShortest}/10 (must be <= 4)`);
+});
+
+test('F15 (S19) meets Definition of Done: 7 submodules, 21 runnable SQL/CLI exercises, synced ACID simulator, challenge, SQL scratch mission, 4-step lab with pg_dump -f safety, 10 balanced quiz questions, and zero F16+ leaks', async () => {
+  const phase15 = await loadPhase(15);
+  const meta15 = PHASE_META[15];
+  assert.equal(phase15.status, 'ready');
+  assert.equal(meta15.status, 'ready');
+  assert.equal(meta15.edition, 'new');
+  assert.equal(meta15.hasSimulator, true);
+  assert.equal(meta15.simulatorId, 'postgres-acid');
+  assert.equal(phase15.simulatorId, 'postgres-acid');
+  assert.equal(phase15.blockId, 'D');
+  assert.equal(meta15.submoduleCount, 7);
+  assert.equal(meta15.labStepCount, 4);
+  assert.equal(meta15.quizCount, 10);
+  assert.ok(PHASE_ARCHITECTURE_GUIDES[15], 'PHASE_ARCHITECTURE_GUIDES[15] must exist');
+  assert.ok(HANDS_ON_LABS[15], 'HANDS_ON_LABS[15] must exist');
+  assert.deepEqual(
+    phase15.submodules.map((s) => s.id),
+    ['f15-m1', 'f15-m2', 'f15-m3', 'f15-m4', 'f15-m5', 'f15-m6', 'f15-m7']
+  );
+
+  // Simulator aktif hanya di 15.6 (f15-m6)
+  for (const sub of phase15.submodules) {
+    assert.equal(
+      Boolean(sub.includeSimulator),
+      sub.id === 'f15-m6',
+      `includeSimulator should only be true on f15-m6 (got ${sub.includeSimulator} on ${sub.id})`
+    );
+  }
+
+  // Simulator file synced with F14-F15 schema & zero legacy/F16+ terms
+  const simPath = path.resolve(process.cwd(), 'src/components/simulators/Phase5PostgresAcidSimulator.tsx');
+  const simSrc = fs.readFileSync(simPath, 'utf8');
+  for (const required of ['KPI-01', 'ROT-01', 'transaction_items', 'unit_price', 'FOR UPDATE']) {
+    assert.ok(simSrc.includes(required), `Simulator must reference ${required}`);
+  }
+  for (const legacy of ['sale_items', 'unit_price_at_sale', 'KP-01', 'SO-02', 'RS-03', 'Roti Sourdough', '201 Created', '409 Conflict']) {
+    assert.equal(simSrc.includes(legacy), false, `Simulator must not contain legacy/HTTP term ${legacy}`);
+  }
+
+  // Zero bocoran F16+ dan nama tabel/SKU lama di seluruh F15
+  const forbiddenF16Plus = [
+    /pg\.Pool/i,
+    /\bpool\.query\b/i,
+    /\bpool\.connect\b/i,
+    /\bclient\.release\b/i,
+    /\bnew\s+Pool\s*\(/i,
+    /npm\s+install\s+pg\b/i,
+    /\bdotenv\b/i,
+    /\bDATABASE_URL\b/,
+    /\.env\b/,
+    /\bVITE_/,
+    /\$[1-4]\b/,
+    /\bExpress\b/,
+    /\bapp\.(get|post|put|delete)\s*\(/i,
+    /\bCORS\b/,
+    /Vite\s+proxy/i,
+    /\bReact\b/,
+    /\bJWT\b/,
+    /\bbcrypt\b/i,
+    /\bArgon2\b/i,
+    /\bRBAC\b/,
+    /\bIDOR\b/,
+    /\bOWASP\b/,
+    /\bPrisma\b/i,
+    /\bDrizzle\b/i,
+    /\bORM\b/,
+    /\bZod\b/,
+    /TanStack\s+Query/i,
+    /multi-stage/i,
+    /CI\/CD/i,
+    /GitHub\s+Actions/i,
+    /\bmigrate\.ts\b/i,
+    /\bcheckoutService\.ts\b/i,
+    /\border_items\b/i,
+    /\bsale_items\b/i,
+    /\bunit_price_at_sale\b/i,
+    /\bKOPI-001\b/,
+    /\bMATC-002\b/,
+    /\bCROI-003\b/,
+    /\bTEHM-004\b/,
+    /\bKP-01\b/,
+    /\bSO-02\b/,
+    /\bRS-03\b/,
+    /Roti\s+Sourdough/i,
+  ];
+
+  // Cek no pg_dump > redirection across F15 prose/commands
+  const checkNoBadPgDumpRedir = (text: string, label: string) => {
+    const lines = text.split('\n');
+    for (const line of lines) {
+      if (/\bpg_dump(?:\.exe)?\b/i.test(line) && /\s>\s*\S+/.test(line)) {
+        const isWarning = /DILARANG|JANGAN|jangan|dilarang|tidak\s+boleh|tanpa\s+memakai|tanpa\s+melewati|rusak\s+saat\s+di-restore|Selalu\s+pakai\s+flag\s+resmi/i.test(line);
+        assert.equal(isWarning, true, `${label} must not teach pg_dump > redirection: ${line}`);
+      }
+    }
+  };
+
+  let totalF15Exercises = 0;
+
+  for (const sub of phase15.submodules) {
+    const guide = BEGINNER_SUBMODULE_GUIDES[sub.id];
+    assert.ok(guide, `Missing beginner guide for ${sub.id}`);
+    assert.ok(guide.glossary.length >= 5, `${sub.id} glossary must have >= 5 entries`);
+    assert.ok((sub.pitfalls?.length ?? 0) >= 2, `${sub.id} must have >= 2 pitfalls`);
+    assert.ok((sub.bullets?.length ?? 0) >= 4, `${sub.id} must have >= 4 bullets`);
+    assert.ok((sub.exercises?.length ?? 0) >= 3, `${sub.id} must have >= 3 exercises`);
+    assert.ok(sub.summary.startsWith('Setelah ini kamu bisa'), `${sub.id} summary must follow Template 1.1`);
+
+    const subText = [
+      sub.title,
+      sub.summary,
+      sub.windowsPowerShellNote ?? '',
+      ...sub.paragraphs,
+      sub.analogy ?? '',
+      ...(sub.bullets ?? []),
+      sub.table ? JSON.stringify(sub.table) : '',
+      sub.dissectedCode.title,
+      sub.dissectedCode.caption ?? '',
+      sub.dissectedCode.lines.map((l) => `${l.code} ${l.syntaxFocus} ${l.explanation} ${l.whyUsed}`).join('\n'),
+      ...(sub.pitfalls ?? []).map((p) => `${p.title} ${p.mistake} ${p.industryFix}`),
+      JSON.stringify(guide),
+    ].join('\n');
+
+    for (const pattern of forbiddenF16Plus) {
+      assert.equal(
+        pattern.test(subText),
+        false,
+        `F15 ${sub.id} (incl. guide) must not leak F16+/legacy term ${pattern}`
+      );
+    }
+    checkNoBadPgDumpRedir(subText, `F15 ${sub.id}`);
+
+    const diffs = (sub.exercises ?? []).map((e) => e.difficulty);
+    for (let d = 1; d < diffs.length; d++) {
+      assert.ok(diffs[d] >= diffs[d - 1], `F15 ${sub.id} difficulties must be non-decreasing`);
+    }
+
+    for (const ex of sub.exercises ?? []) {
+      totalF15Exercises++;
+      assert.equal(ex.language, 'javascript', `${ex.id} should run as JS SQL/CLI-runner`);
+      assert.equal(ex.starterCode.includes('???'), false, `${ex.id} must not use ??? placeholder`);
+
+      const solLogs = await executeInTestVmAsync(ex.solution);
+      const solCmp = compareExpectedOutput(solLogs, ex.expectedOutput);
+      assert.equal(solCmp.passed, true, `${ex.id} solution failed: ${solCmp.mismatchSummary ?? ''}`);
+
+      const startLogs = await executeInTestVmAsync(ex.starterCode);
+      assert.equal(
+        compareExpectedOutput(startLogs, ex.expectedOutput).passed,
+        false,
+        `${ex.id} starterCode must not already pass`
+      );
+    }
+  }
+  assert.ok(totalF15Exercises >= 21, `F15 must contain >= 21 exercises, got ${totalF15Exercises}`);
+  assert.equal(totalF15Exercises, 21, 'F15 S19 has 21 exercises (3 per submodule)');
+
+  // Helper untuk uji toleransi & anti-cheat
+  const findEx = (subIdx: number, exId: string) =>
+    phase15.submodules[subIdx].exercises!.find((e) => e.id === exId)!;
+
+  const replaceTemplateVar = (src: string, varName: string, newVal: string) =>
+    src.replace(new RegExp(`const\\s+${varName}\\s*=\\s*\`[\\s\\S]*?\`;`), `const ${varName} = \`${newVal}\`;`);
+
+  const expectPass = async (subIdx: number, exId: string, varName: string, val: string, label: string) => {
+    const ex = findEx(subIdx, exId);
+    const code = replaceTemplateVar(ex.starterCode, varName, val);
+    const logs = await executeInTestVmAsync(code);
+    const cmp = compareExpectedOutput(logs, ex.expectedOutput);
+    assert.equal(cmp.passed, true, `[TOLERANCE] ${exId} (${label}) should pass: ${cmp.mismatchSummary ?? ''}`);
+  };
+
+  const expectFail = async (subIdx: number, exId: string, varName: string, val: string, label: string) => {
+    const ex = findEx(subIdx, exId);
+    const code = replaceTemplateVar(ex.starterCode, varName, val);
+    const logs = await executeInTestVmAsync(code);
+    const cmp = compareExpectedOutput(logs, ex.expectedOutput);
+    assert.equal(cmp.passed, false, `[ANTI-CHEAT] ${exId} (${label}) must fail`);
+  };
+
+  // Uji toleransi sintaks pemula 15.1-15.7
+  await expectPass(0, 'f15-m1-ex1', 'sql', 'create table if not exists schema_migrations (\n  filename text primary key,\n  applied_at timestamptz not null default now()\n)', 'lowercase no semicolon');
+  await expectPass(1, 'f15-m2-ex1', 'sql', 'with product_sales as (select product_id, sum(unit_price * qty) as total_revenue from transaction_items group by product_id) select p.sku, ps.total_revenue from product_sales ps join products p on ps.product_id = p.id where ps.total_revenue >= 100000 order by ps.total_revenue desc', 'JOIN shorthand & swapped ON/mul');
+  await expectPass(1, 'f15-m2-ex2', 'sql', 'select sku, name, total_qty, row_number() over (order by total_qty desc, sku) sales_rank from product_summary', 'implicit ASC & implicit AS');
+  await expectPass(2, 'f15-m3-ex1', 'sql', 'create view v_active_products as select sku, name, price, stock from products where deleted_at is null', 'CREATE VIEW without OR REPLACE');
+  await expectPass(2, 'f15-m3-ex3', 'sql', 'create trigger trg_audit_product_stock after update on products for each row execute procedure log_stock_change()', 'AFTER UPDATE & EXECUTE PROCEDURE');
+  await expectPass(3, 'f15-m4-ex2', 'sql', "select sku, name from products where word_similarity('kopy', name) >= .3 and deleted_at is null order by word_similarity('kopy', name) desc", 'reordered AND & .3');
+  await expectPass(3, 'f15-m4-ex3', 'sql', "select sku, name from products where to_tsvector('simple', name) @@ to_tsquery('simple', 'kopi & arabika') and deleted_at is null order by sku", 'simple dictionary & to_tsquery');
+  await expectPass(4, 'f15-m5-ex2', 'sql', "explain (analyze, buffers) select invoice_number, total_amount from transactions where created_at >= '2026-12-23 00:00:00+07' and created_at < '2026-12-24 00:00:00+07' order by created_at desc", 'EXPLAIN (ANALYZE, BUFFERS)');
+  await expectPass(4, 'f15-m5-ex3', 'sql', 'select transaction_id, product_id, qty, unit_price from transaction_items where transaction_id = any(array[1, 2, 3]) order by transaction_id, product_id', '= ANY(ARRAY[1,2,3])');
+  await expectPass(5, 'f15-m6-ex3', 'sql', "select id, sku, stock from products where sku in ('ROT-01', 'KPI-01') order by sku for update", 'swapped IN & implicit ASC');
+  await expectPass(6, 'f15-m7-ex1', 'cmd', 'pg_dump.exe -f backup_tokokarsa.sql -d tokokarsa_dev -p 5432 -h localhost -U tokokarsa', 'pg_dump.exe reordered flags');
+  await expectPass(6, 'f15-m7-ex2', 'cmd', 'pg_dump.exe --format=custom -U tokokarsa -h localhost -p 5432 -d tokokarsa_dev -f backup_tokokarsa.dump', '--format=custom');
+  await expectPass(6, 'f15-m7-ex3', 'cmd', 'pg_restore.exe -d tokokarsa_restore -p 5432 -h localhost -U tokokarsa backup_tokokarsa.dump', 'pg_restore.exe reordered flags');
+
+  // Uji anti-cheat 15.1-15.7
+  await expectFail(0, 'f15-m1-ex1', 'sql', 'CREATE TABLE IF NOT EXISTS schema_migrations (filename TEXT PRIMARY KEY, applied_at TIMESTAMP NOT NULL DEFAULT NOW());', 'plain TIMESTAMP rejected');
+  await expectFail(0, 'f15-m1-ex1', 'sql', '-- CREATE TABLE IF NOT EXISTS schema_migrations (filename TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW());', 'comment-only rejected');
+  await expectFail(1, 'f15-m2-ex1', 'sql', 'WITH product_sales AS (SELECT product_id, SUM(qty * p.price) AS total_revenue FROM transaction_items GROUP BY product_id) SELECT p.sku, ps.total_revenue FROM product_sales ps INNER JOIN products p ON p.id = ps.product_id WHERE ps.total_revenue >= 100000 ORDER BY ps.total_revenue DESC;', 'p.price rejected');
+  await expectFail(1, 'f15-m2-ex1', 'sql', 'SELECT p.sku, SUM(ti.qty * ti.unit_price) AS total_revenue FROM transaction_items ti INNER JOIN products p ON p.id = ti.product_id GROUP BY p.sku HAVING SUM(ti.qty * ti.unit_price) >= 100000 ORDER BY total_revenue DESC;', 'missing WITH rejected');
+  await expectFail(1, 'f15-m2-ex2', 'sql', 'SELECT sku, name, total_qty, RANK() OVER (ORDER BY total_qty DESC, sku ASC) AS sales_rank FROM product_summary;', 'RANK rejected in ROW_NUMBER exercise');
+  await expectFail(1, 'f15-m2-ex3', 'sql', 'SELECT category_name, sku, total_revenue, ROW_NUMBER() OVER (PARTITION BY category_name ORDER BY total_revenue DESC) AS category_rank FROM category_product_sales;', 'ROW_NUMBER rejected in RANK exercise');
+  await expectFail(2, 'f15-m3-ex1', 'sql', 'CREATE OR REPLACE VIEW v_active_products AS SELECT * FROM products WHERE deleted_at IS NULL;', 'SELECT * rejected in VIEW');
+  await expectFail(2, 'f15-m3-ex2', 'sql', "INSERT INTO products (sku, name, price, stock) VALUES ('KPI-01', 'Kopi Arabika 250g', 50000, 5) ON CONFLICT (sku) DO UPDATE SET price = 50000, stock = 17;", 'missing EXCLUDED rejected');
+  await expectFail(3, 'f15-m4-ex2', 'sql', "SELECT sku, name FROM products WHERE deleted_at IS NULL AND name LIKE '%kopy%' ORDER BY sku ASC;", 'LIKE rejected in similarity exercise');
+  await expectFail(4, 'f15-m5-ex2', 'sql', "EXPLAIN ANALYZE SELECT invoice_number, total_amount FROM transactions WHERE DATE(created_at) = '2026-12-23' ORDER BY created_at DESC;", 'DATE(created_at) rejected');
+  await expectFail(5, 'f15-m6-ex2', 'sql', "SELECT id, sku, stock FROM products WHERE sku = 'ROT-01';", 'missing FOR UPDATE rejected');
+  await expectFail(5, 'f15-m6-ex3', 'sql', "SELECT id, sku, stock FROM products WHERE sku IN ('KPI-01', 'ROT-01') FOR UPDATE;", 'missing ORDER BY sku rejected');
+  await expectFail(6, 'f15-m7-ex1', 'cmd', 'pg_dump -U tokokarsa -h localhost -p 5432 -d tokokarsa_dev > backup_tokokarsa.sql', 'redirection > rejected');
+  await expectFail(6, 'f15-m7-ex2', 'cmd', 'pg_dump -U tokokarsa -h localhost -p 5432 -d tokokarsa_dev -f backup_tokokarsa.dump', 'missing -Fc rejected');
+  await expectFail(6, 'f15-m7-ex3', 'cmd', 'pg_restore -U tokokarsa -h localhost -p 5432 -d tokokarsa_dev backup_tokokarsa.dump', 'restore onto tokokarsa_dev rejected');
+
+  // Challenge validation: ordered b1..b6, sufficient widthCh, no answer leaked on same line
+  const blankOrder = phase15.challenge.lines.flatMap((l) =>
+    l.parts.filter((p) => p.type === 'blank').map((p) => p.blankId)
+  );
+  assert.deepEqual(blankOrder, ['b1', 'b2', 'b3', 'b4', 'b5', 'b6']);
+  for (const blank of Object.values(phase15.challenge.blanks)) {
+    const minNeeded = Math.max(blank.placeholder.length, blank.acceptedAnswers[0].length) + 2;
+    assert.ok(
+      (blank.widthCh ?? 0) >= minNeeded,
+      `F15 blank ${blank.id} widthCh (${blank.widthCh}) should be >= ${minNeeded}`
+    );
+  }
+  for (const line of phase15.challenge.lines) {
+    const textOnly = line.parts
+      .filter((p) => p.type === 'text')
+      .map((p) => p.value)
+      .join(' ')
+      .toLowerCase();
+    for (const part of line.parts) {
+      if (part.type === 'blank') {
+        const primaryAnswer = phase15.challenge.blanks[part.blankId].acceptedAnswers[0].toLowerCase();
+        assert.equal(
+          textOnly.includes(primaryAnswer),
+          false,
+          `F15 challenge line ${line.lineNumber} must not leak answer "${primaryAnswer}"`
+        );
+      }
+    }
+  }
+
+  // Scratch mission validation (.sql): runnableInSandbox === false, 8 rules, anti-comment -- & /* */, block FLOAT/REAL/DOUBLE
+  assert.equal(phase15.scratchMission.fileName, 'f15_tokokarsa_advanced.sql');
+  assert.equal(phase15.scratchMission.runnableInSandbox, false);
+  const starterStripped = stripCommentsForRubric(
+    phase15.scratchMission.starterCode,
+    phase15.scratchMission.fileName
+  ).toLowerCase();
+  const solutionRaw = phase15.scratchMission.solutionCode.toLowerCase();
+  const solutionStripped = stripCommentsForRubric(
+    phase15.scratchMission.solutionCode,
+    phase15.scratchMission.fileName
+  ).toLowerCase();
+  assert.equal(phase15.scratchMission.rules.length, 8);
+  for (const rule of phase15.scratchMission.rules) {
+    assert.equal(evaluateScratchRule(starterStripped, rule), false, `F15 scratch starter must fail ${rule.id}`);
+    assert.equal(evaluateScratchRule(solutionRaw, rule), true, `F15 scratch solution raw must pass ${rule.id}`);
+    assert.equal(evaluateScratchRule(solutionStripped, rule), true, `F15 scratch solution stripped must pass ${rule.id}`);
+  }
+  const f15CommentOnly = stripCommentsForRubric(
+    `-- CREATE TABLE IF NOT EXISTS schema_migrations (filename TEXT, applied_at TIMESTAMPTZ);
+/* CREATE TABLE stock_audit_logs (id BIGINT, changed_at TIMESTAMPTZ);
+   WITH ps AS (SELECT unit_price FROM transaction_items) SELECT ROW_NUMBER() OVER (ORDER BY unit_price) FROM ps;
+   CREATE OR REPLACE VIEW v_active_products AS SELECT sku FROM products WHERE deleted_at IS NULL;
+   INSERT INTO products (sku) VALUES ('KPI-01') ON CONFLICT (sku) DO UPDATE SET price = EXCLUDED.price;
+   CREATE FUNCTION f() RETURNS TRIGGER AS $$ BEGIN INSERT INTO stock_audit_logs VALUES (1); END; $$ LANGUAGE plpgsql;
+   CREATE TRIGGER t AFTER UPDATE ON products FOR EACH ROW EXECUTE FUNCTION f();
+   CREATE INDEX i ON products USING GIN (name gin_trgm_ops);
+   BEGIN; SELECT id FROM products ORDER BY sku FOR UPDATE; COMMIT; */`,
+    phase15.scratchMission.fileName
+  ).toLowerCase();
+  for (const rule of phase15.scratchMission.rules) {
+    assert.equal(evaluateScratchRule(f15CommentOnly, rule), false, `F15 comment-only must fail ${rule.id}`);
+  }
+  const f15R2 = phase15.scratchMission.rules.find((r) => r.id === 'r2')!;
+  const f15R8 = phase15.scratchMission.rules.find((r) => r.id === 'r8')!;
+  assert.equal(evaluateScratchRule('create table stock_audit_logs (old_stock float, changed_at timestamptz);', f15R2), false);
+  assert.equal(evaluateScratchRule('create table stock_audit_logs (old_stock real, changed_at timestamptz);', f15R2), false);
+  assert.equal(evaluateScratchRule('create table stock_audit_logs (old_stock double precision, changed_at timestamptz);', f15R2), false);
+  assert.equal(evaluateScratchRule('create table stock_audit_logs (old_stock integer, changed_at timestamptz);', f15R2), true);
+  assert.equal(evaluateScratchRule('begin; select id from order_items order by sku for update; commit;', f15R8), false);
+  assert.equal(evaluateScratchRule('begin; select id from products where sku = $1 order by sku for update; commit;', f15R8), false);
+  for (const pattern of forbiddenF16Plus) {
+    assert.equal(pattern.test(phase15.scratchMission.solutionCode), false, `F15 scratch must not leak ${pattern}`);
+  }
+
+  // Architecture guide & Lab F15 invariants
+  const archText = JSON.stringify(PHASE_ARCHITECTURE_GUIDES[15]);
+  for (const pattern of forbiddenF16Plus) {
+    assert.equal(pattern.test(archText), false, `F15 architecture guide must not leak ${pattern}`);
+  }
+
+  const lab15 = phase15.handsOnLab;
+  assert.equal(lab15.steps.length, 4);
+  const labAllText = JSON.stringify(lab15);
+  for (const pattern of forbiddenF16Plus) {
+    assert.equal(pattern.test(labAllText), false, `F15 lab must not leak ${pattern}`);
+  }
+  for (const kw of ['001_core_schema.sql', '002_stock_audit_trigger.sql', '003_search_and_indexes.sql', '001_seed_tokokarsa.sql', 'pg_dump.exe', 'pg_restore.exe', 'tokokarsa_restore', 'UTF-16 LE BOM', 'KPI-01', 'TEH-01', 'ROT-01', 'SUS-01']) {
+    assert.ok(labAllText.includes(kw), `F15 lab must mention ${kw}`);
+  }
+  for (const step of lab15.steps) {
+    if ((step.terminalBlocks?.length ?? 0) > 0) {
+      assert.ok(step.alternativeTrack, `F15 lab ${step.id} must provide alternativeTrack`);
+      assert.equal(step.alternativeTrack!.secondaryLabel, 'macOS / Linux');
+      const psCmds = step.terminalBlocks!.map((b) => b.command).join('\n');
+      assert.equal(psCmds.includes('&&'), false, `F15 ${step.id} PowerShell commands must not use &&`);
+      assert.equal(/echo\s+.*>/i.test(psCmds), false, `F15 ${step.id} must not use echo ... >`);
+      assert.equal(/pg_dump[^\n]*>/i.test(psCmds), false, `F15 ${step.id} must not use pg_dump ... > redirection`);
+    }
+  }
+
+  // Quiz validation: 10 questions, zero F16+/legacy leaks, exact 2/3/3/2, balanced lengths
+  assert.equal(phase15.quiz.length, 10);
+  const quizCounts = [0, 0, 0, 0];
+  let qLongest = 0;
+  let qShortest = 0;
+  for (const q of phase15.quiz) {
+    quizCounts[q.correctIndex]++;
+    const qText = [q.question, q.codeSnippet ?? '', ...q.options, q.explanation].join('\n');
+    for (const pattern of forbiddenF16Plus) {
+      assert.equal(pattern.test(qText), false, `F15 quiz ${q.id} must not leak ${pattern}`);
+    }
+    checkNoBadPgDumpRedir(qText, `F15 quiz ${q.id}`);
+    const cLen = q.options[q.correctIndex].length;
+    const otherLens = q.options.filter((_, idx) => idx !== q.correctIndex).map((o) => o.length);
+    if (cLen > Math.max(...otherLens)) qLongest++;
+    if (cLen < Math.min(...otherLens)) qShortest++;
+  }
+  assert.deepEqual(quizCounts, [2, 3, 3, 2], `F15 quiz distribution must be 2/3/3/2, got ${JSON.stringify(quizCounts)}`);
+  assert.ok(qLongest <= 4, `F15 quiz correct answer strictly longest in ${qLongest}/10 (must be <= 4)`);
+  assert.ok(qShortest <= 4, `F15 quiz correct answer strictly shortest in ${qShortest}/10 (must be <= 4)`);
+});
+
+test('S19-fix-A regression: F13 & F14 Gerbang 2 review fixes (anti-false-pass, r7/r8 rubrics, 5 edge cases, quiz balance, simulator shape, SKU sync, SQL PG16 variations, r2 & Laporan 09)', async () => {
+  const fs = await import('node:fs');
+  const phase13 = await loadPhase(13);
+  const phase14 = await loadPhase(14);
+
+  // 1. F13 f13-m5-ex1: instruction return type + anti-false-pass fake for loop WITH if (res.sent) break
+  const f13m5ex1 = phase13.submodules[4].exercises!.find((e) => e.id === 'f13-m5-ex1')!;
+  assert.ok(f13m5ex1.instruction.includes(': MiniRes'), 'f13-m5-ex1 instruction must use : MiniRes');
+  assert.equal(f13m5ex1.instruction.includes(': ChainResult'), false, 'f13-m5-ex1 instruction must not mention ChainResult');
+  const m5ex1FakeLoop = f13m5ex1.starterCode.replace(
+    '// TODO: implementasikan dispatch(index) yang berhenti saat res.sent atau next() tidak dipanggil',
+    'for (const mw of middlewares) { if (res.sent) break; mw(req, res, () => {}); }'
+  );
+  assert.equal(
+    compareExpectedOutput(await executeInTestVmAsync(m5ex1FakeLoop, { stripTypeScript: true }), f13m5ex1.expectedOutput).passed,
+    false,
+    'f13-m5-ex1 must reject fake for-loop even with if (res.sent) break'
+  );
+
+  // 2. F13 scratchMission r7: inline arrow + named function errorHandler + const arrow + reject 3-arg / unregistered
+  const f13R7 = phase13.scratchMission.rules.find((r) => r.id === 'r7')!;
+  assert.equal(
+    evaluateScratchRule('app.use((err, _req, res, _next) => { res.status(500).json({ error: "x" }); });', f13R7),
+    true,
+    'r7 must accept inline 4-arg arrow'
+  );
+  assert.equal(
+    evaluateScratchRule('function errorHandler(err, _req, res, _next) { res.status(500).json({ error: "x" }); } app.use(errorHandler);', f13R7),
+    true,
+    'r7 must accept named function errorHandler + app.use(errorHandler)'
+  );
+  assert.equal(
+    evaluateScratchRule('const errorHandler = (err: unknown, _req: Request, res: Response, _next: NextFunction): void => { res.status(500).json({ error: "x" }); }; app.use(errorHandler);', f13R7),
+    true,
+    'r7 must accept const arrow errorHandler + app.use(errorHandler)'
+  );
+  assert.equal(
+    evaluateScratchRule('function errorHandler(err, _req, res) { res.status(500).json({ error: "x" }); } app.use(errorHandler);', f13R7),
+    false,
+    'r7 must reject 3-arg handler'
+  );
+  assert.equal(
+    evaluateScratchRule('function errorHandler(err, _req, res, _next) { res.status(500).json({ error: "x" }); }', f13R7),
+    false,
+    'r7 must reject unregistered 4-arg handler'
+  );
+
+  // 3. F13 scratchMission r8: block | any, <any,, => any, allow clean interface & word "company"
+  const f13R8 = phase13.scratchMission.rules.find((r) => r.id === 'r8')!;
+  assert.equal(evaluateScratchRule('interface product { name: string | any; }', f13R8), false, 'r8 must reject | any');
+  assert.equal(evaluateScratchRule('type m = map<any, string>;', f13R8), false, 'r8 must reject <any,');
+  assert.equal(evaluateScratchRule('type fn = () => any;', f13R8), false, 'r8 must reject => any');
+  assert.equal(evaluateScratchRule('type fn = (x: string) =>any;', f13R8), false, 'r8 must reject =>any');
+  assert.equal(evaluateScratchRule('interface product { sku: string; company: string; }', f13R8), true, 'r8 must allow clean interface with company');
+
+  // 4. F13 5 small exercise test cases
+  const f13m1ex2 = phase13.submodules[0].exercises!.find((e) => e.id === 'f13-m1-ex2')!;
+  const m1ex2NoLower = f13m1ex2.solution.replace('.trim().toLowerCase()', '.trim()');
+  assert.equal(
+    compareExpectedOutput(await executeInTestVmAsync(m1ex2NoLower, { stripTypeScript: true }), f13m1ex2.expectedOutput).passed,
+    false,
+    'f13-m1-ex2 must catch missing lowercase header normalization'
+  );
+
+  const f13m2ex1 = phase13.submodules[1].exercises!.find((e) => e.id === 'f13-m2-ex1')!;
+  const m2ex1NoUpper = f13m2ex1.solution.replace(' && parsedPort <= 65535', '');
+  assert.equal(
+    compareExpectedOutput(await executeInTestVmAsync(m2ex1NoUpper, { stripTypeScript: true }), f13m2ex1.expectedOutput).passed,
+    false,
+    'f13-m2-ex1 must catch port 99999 exceeding 65535'
+  );
+
+  const f13m2ex2 = phase13.submodules[1].exercises!.find((e) => e.id === 'f13-m2-ex2')!;
+  const m2ex2NoEmpty = f13m2ex2.solution.replace('cleanName.length === 0 ||\n', '');
+  assert.equal(
+    compareExpectedOutput(await executeInTestVmAsync(m2ex2NoEmpty, { stripTypeScript: true }), f13m2ex2.expectedOutput).passed,
+    false,
+    'f13-m2-ex2 must reject empty fileName'
+  );
+  const m2ex2NoBackslash = f13m2ex2.solution.replace(" ||\n    cleanName.includes('\\\\')", '');
+  assert.equal(
+    compareExpectedOutput(await executeInTestVmAsync(m2ex2NoBackslash, { stripTypeScript: true }), f13m2ex2.expectedOutput).passed,
+    false,
+    'f13-m2-ex2 must reject backslash traversal'
+  );
+
+  const f13m5ex2 = phase13.submodules[4].exercises!.find((e) => e.id === 'f13-m5-ex2')!;
+  const m5ex2NoSku = f13m5ex2.solution.replace(
+    "if (typeof sku !== 'string' || sku.trim().length === 0) {\n    res.reply(400, { error: 'SKU wajib diisi' });\n    return;\n  }",
+    ''
+  );
+  assert.equal(
+    compareExpectedOutput(await executeInTestVmAsync(m5ex2NoSku, { stripTypeScript: true }), f13m5ex2.expectedOutput).passed,
+    false,
+    'f13-m5-ex2 must reject empty SKU'
+  );
+
+  const f13m6ex3 = phase13.submodules[5].exercises!.find((e) => e.id === 'f13-m6-ex3')!;
+  assert.ok(f13m6ex3.expectedOutput.some((l) => l.startsWith('FAIL ')), 'f13-m6-ex3 must test at least one FAIL case');
+  assert.ok(f13m6ex3.expectedOutput.includes('Ringkasan: 4/5'), 'f13-m6-ex3 summary must be 4/5');
+
+  // 5. F13 quiz f13-q4, f13-q8, f13-q9 length balance & 2/3/3/2 distribution
+  const f13QuizCounts = [0, 0, 0, 0];
+  for (const q of phase13.quiz) f13QuizCounts[q.correctIndex]++;
+  assert.deepEqual(f13QuizCounts, [2, 3, 3, 2]);
+  for (const qid of ['f13-q4', 'f13-q8', 'f13-q9']) {
+    const q = phase13.quiz.find((x) => x.id === qid)!;
+    const cLen = q.options[q.correctIndex].length;
+    const maxOther = Math.max(...q.options.filter((_, idx) => idx !== q.correctIndex).map((o) => o.length));
+    assert.ok(cLen <= maxOther, `${qid} correct answer (${cLen}) should not be strictly longest (maxOther=${maxOther})`);
+  }
+
+  // 6. Phase4RestApiSimulator create-product-201 has no id: 5
+  const simRaw = fs.readFileSync('src/components/simulators/Phase4RestApiSimulator.tsx', 'utf8');
+  const exprBlock = simRaw.slice(simRaw.indexOf('const EXPRESS_IN_MEMORY_SCENARIOS'), simRaw.indexOf('const API_SCENARIOS'));
+  assert.equal(/id:\s*5\b/.test(exprBlock), false, 'EXPRESS_IN_MEMORY_SCENARIOS create-product-201 must not include id: 5');
+
+  // 7. F13 SKU alignment with F14-F15
+  const f13Raw = fs.readFileSync('src/data/phases/f13.ts', 'utf8');
+  const lab13Text = JSON.stringify(HANDS_ON_LABS[13]);
+  for (const stale of ['Teh Melati', 'Roti Sourdough', 'Susu Oat Barista']) {
+    assert.equal(f13Raw.includes(stale), false, `f13.ts must not contain stale SKU name "${stale}"`);
+    assert.equal(lab13Text.includes(stale), false, `Lab 13 must not contain stale SKU name "${stale}"`);
+  }
+  for (const aligned of ['Teh Hijau 100g', 'Roti Gandum', 'Susu Oat 1L', '18000', '35000']) {
+    assert.ok(f13Raw.includes(aligned), `f13.ts must include aligned value "${aligned}"`);
+    assert.ok(lab13Text.includes(aligned), `Lab 13 must include aligned value "${aligned}"`);
+  }
+
+  // Helper for F14 SQL exercise checks
+  const findF14Ex = (subIdx: number, exId: string) =>
+    phase14.submodules[subIdx].exercises!.find((e) => e.id === exId)!;
+  const replaceTpl = (src: string, varName: string, newSql: string) =>
+    src.replace(new RegExp(`const\\s+${varName}\\s*=\\s*\`[\\s\\S]*?\`;`), `const ${varName} = \`${newSql}\`;`);
+  const f14Pass = async (subIdx: number, exId: string, varName: string, sql: string, label: string) => {
+    const ex = findF14Ex(subIdx, exId);
+    const logs = await executeInTestVmAsync(replaceTpl(ex.starterCode, varName, sql));
+    const cmp = compareExpectedOutput(logs, ex.expectedOutput);
+    assert.equal(cmp.passed, true, `[S19-fix-A PASS] ${exId} (${label}): ${cmp.mismatchSummary ?? ''}`);
+  };
+  const f14Fail = async (subIdx: number, exId: string, varName: string, sql: string, label: string) => {
+    const ex = findF14Ex(subIdx, exId);
+    const logs = await executeInTestVmAsync(replaceTpl(ex.starterCode, varName, sql));
+    assert.equal(compareExpectedOutput(logs, ex.expectedOutput).passed, false, `[S19-fix-A FAIL] ${exId} (${label}) must fail`);
+  };
+
+  // 8. F14 anti-false-pass closures
+  await f14Fail(4, 'f14-m5-ex1', 'sql', "UPDATE products SET price = 48000, stock = 17 WHERE sku = 'KPI-01';", 'hardcoded stock = 17 rejected');
+  await f14Pass(4, 'f14-m5-ex1', 'sql', "UPDATE products SET price = 48000, stock = 5 + stock WHERE sku = 'KPI-01';", 'stock = 5 + stock accepted');
+  await f14Fail(6, 'f14-m7-ex3', 'sql', 'REFERENCES transactions(id) REFERENCES products(id) UNIQUE (transaction_id, product_id)', 'fragment without CREATE TABLE rejected');
+
+  // 9. F14 valid PostgreSQL 16 variations
+  // (a) optional AS on column aliases & table aliases
+  await f14Pass(0, 'f14-m1-ex1', 'query', 'SELECT sku kode, name nama, price harga FROM products;', 'column alias without AS');
+  await f14Pass(5, 'f14-m6-ex1', 'sql', 'SELECT COUNT(*) jml, SUM(stock) total, MIN(price) min_h, MAX(price) max_h FROM products;', 'm6-ex1 alias without AS');
+  await f14Pass(5, 'f14-m6-ex2', 'sql', 'SELECT category kat, COUNT(*) jml, SUM(stock) total FROM products GROUP BY category ORDER BY category ASC;', 'm6-ex2 alias without AS');
+  await f14Pass(5, 'f14-m6-ex3', 'sql', 'SELECT category kat, SUM(stock) total_stok FROM products WHERE deleted_at IS NULL GROUP BY category HAVING SUM(stock) >= 20 ORDER BY total_stok DESC;', 'm6-ex3 alias without AS');
+  await f14Pass(5, 'f14-m6-ex4', 'sql', 'SELECT category kat, ROUND(AVG(price)) rata, SUM(price * stock) nilai FROM products GROUP BY category HAVING COUNT(*) >= 2 ORDER BY category ASC;', 'm6-ex4 alias without AS');
+  await f14Pass(7, 'f14-m8-ex1', 'sql', 'SELECT p.sku kode, p.name produk, c.name kat FROM products AS p INNER JOIN categories AS c ON c.id = p.category_id ORDER BY p.sku ASC;', 'm8-ex1 AS table & no-AS col alias');
+  await f14Pass(7, 'f14-m8-ex2', 'sql', "SELECT t.invoice_number inv, p.sku kode, ti.qty jml, ti.qty * ti.unit_price sub FROM transactions AS t INNER JOIN transaction_items AS ti ON ti.transaction_id = t.id INNER JOIN products AS p ON p.id = ti.product_id WHERE t.invoice_number = 'INV-001' ORDER BY p.sku ASC;", 'm8-ex2 AS table & no-AS col alias');
+  await f14Pass(7, 'f14-m8-ex3', 'sql', 'SELECT p.sku kode, p.name produk FROM products AS p LEFT JOIN transaction_items AS ti ON ti.product_id = p.id WHERE ti.id IS NULL ORDER BY p.sku ASC;', 'm8-ex3 AS table & no-AS col alias');
+  await f14Pass(7, 'f14-m8-ex4', 'sql', 'SELECT p.sku kode, COALESCE(SUM(ti.qty), 0) jml, COALESCE(SUM(ti.qty * ti.unit_price), 0) omzet FROM products AS p LEFT JOIN transaction_items AS ti ON ti.product_id = p.id GROUP BY p.id, p.sku ORDER BY p.sku ASC;', 'm8-ex4 AS table & no-AS col alias');
+
+  // (b) <> / != and WHERE (...) parentheses
+  await f14Pass(3, 'f14-m4-ex2', 'sql', 'SELECT sku, name, price FROM products WHERE (price <= 35000 AND stock <> 0) ORDER BY price ASC;', 'WHERE parens & <>');
+  await f14Pass(3, 'f14-m4-ex2', 'sql', 'SELECT sku, name, price FROM products WHERE (price <= 35000) AND (stock != 0) ORDER BY price ASC;', 'per-cond parens & !=');
+  await f14Pass(3, 'f14-m4-ex4', 'sql', 'SELECT sku, name, price FROM products WHERE (stock <> 0) ORDER BY price DESC LIMIT 2;', 'm4-ex4 parens & <>');
+  await f14Pass(3, 'f14-m4-ex4', 'sql', 'SELECT sku, name, price FROM products WHERE stock != 0 ORDER BY price DESC LIMIT 2;', 'm4-ex4 !=');
+
+  // (c) reordered IN (...) on f14-m9-ex1
+  await f14Pass(8, 'f14-m9-ex1', 'sql', "CREATE TABLE transactions (id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, invoice_number TEXT UNIQUE NOT NULL, payment_method TEXT CHECK (payment_method IN ('QRIS', 'DEBIT', 'CASH')) NOT NULL, total_amount BIGINT CHECK (total_amount >= 0) NOT NULL, created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL);", 'reordered IN, constraints, TIMESTAMP WITH TIME ZONE & CURRENT_TIMESTAMP');
+
+  // (d) reordered constraints on f14-m7-ex2 & f14-m7-ex4
+  await f14Pass(6, 'f14-m7-ex2', 'sql', 'CREATE TABLE transaction_items (id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, transaction_id BIGINT REFERENCES transactions(id) ON DELETE CASCADE NOT NULL, product_id BIGINT REFERENCES products(id) ON DELETE RESTRICT NOT NULL, qty INTEGER CHECK (qty > 0) NOT NULL, unit_price BIGINT CHECK (unit_price >= 0) NOT NULL);', 'm7-ex2 reordered CHECK/REFERENCES NOT NULL');
+  const m7ex4 = findF14Ex(6, 'f14-m7-ex4');
+  const m7ex4Logs = await executeInTestVmAsync(
+    replaceTpl(
+      m7ex4.solution,
+      'sql',
+      'CREATE TABLE transactions (id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, invoice_number TEXT UNIQUE NOT NULL, cashier_name TEXT NOT NULL, total_amount BIGINT CHECK (total_amount >= 0) NOT NULL, created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL);'
+    )
+  );
+  assert.equal(compareExpectedOutput(m7ex4Logs, m7ex4.expectedOutput).passed, true, 'f14-m7-ex4 reordered constraints + TIMESTAMP WITH TIME ZONE should pass');
+
+  // (e) BOOL, TIMESTAMP WITH TIME ZONE, DEFAULT CURRENT_TIMESTAMP, RETURNING *
+  await f14Pass(2, 'f14-m3-ex3', 'sql', 'CREATE TABLE products (sku TEXT UNIQUE NOT NULL, price BIGINT CHECK (price >= 0) NOT NULL, stock INTEGER DEFAULT 0 CHECK (stock >= 0) NOT NULL, is_active BOOL DEFAULT TRUE NOT NULL, created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL);', 'BOOL, TIMESTAMP WITH TIME ZONE, CURRENT_TIMESTAMP');
+  await f14Pass(2, 'f14-m3-ex4', 'sql', 'CREATE TABLE cashier_shifts (id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, shift_code TEXT UNIQUE NOT NULL, cashier_name TEXT NOT NULL, opening_cash NUMERIC(12, 2) DEFAULT 0 CHECK (opening_cash >= 0) NOT NULL, is_closed BOOL DEFAULT FALSE NOT NULL, opened_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL);', 'm3-ex4 BOOL, TIMESTAMP WITH TIME ZONE, CURRENT_TIMESTAMP');
+  await f14Pass(4, 'f14-m5-ex2', 'sql', "DELETE FROM products WHERE sku = 'TEST-99' RETURNING *;", 'DELETE ... RETURNING *');
+  await f14Fail(4, 'f14-m5-ex2', 'sql', 'DELETE FROM products RETURNING *;', 'DELETE without WHERE with RETURNING * still rejected');
+
+  // (f) f14-m9-ex3 optional alias & AS alias; f14-m9-ex4 swapped INNER JOIN & GROUP BY p.id, p.sku
+  await f14Pass(8, 'f14-m9-ex3', 'sql', "INSERT INTO transaction_items (transaction_id, product_id, qty, unit_price) SELECT 1, id, 2, price FROM products WHERE sku = 'KPI-01';", 'm9-ex3 without table alias');
+  await f14Pass(8, 'f14-m9-ex3', 'sql', "INSERT INTO transaction_items (transaction_id, product_id, qty, unit_price) SELECT 1, p.id, 2, p.price FROM products AS p WHERE p.sku = 'KPI-01';", 'm9-ex3 with AS alias');
+  await f14Pass(8, 'f14-m9-ex4', 'sql', 'SELECT p.sku kode, SUM(ti.qty * ti.unit_price) omzet FROM products AS p INNER JOIN transaction_items AS ti ON ti.product_id = p.id GROUP BY p.id, p.sku ORDER BY p.sku ASC;', 'm9-ex4 swapped INNER JOIN + GROUP BY p.id, p.sku');
+
+  // 10. F14 scratchMission r2: bare NUMERIC and DECIMAL(12, 2) accepted, FLOAT/REAL/DOUBLE blocked
+  const f14R2 = phase14.scratchMission.rules.find((r) => r.id === 'r2')!;
+  assert.equal(evaluateScratchRule('create table p (price numeric not null, created_at timestamptz);', f14R2), true, 'r2 must accept bare NUMERIC');
+  assert.equal(evaluateScratchRule('create table p (price decimal(12, 2) not null, created_at timestamptz);', f14R2), true, 'r2 must accept DECIMAL(12, 2)');
+  assert.equal(evaluateScratchRule('create table p (price float not null, created_at timestamptz);', f14R2), false, 'r2 must block FLOAT');
+  assert.equal(evaluateScratchRule('create table p (price real not null, created_at timestamptz);', f14R2), false, 'r2 must block REAL');
+  assert.equal(evaluateScratchRule('create table p (price double precision not null, created_at timestamptz);', f14R2), false, 'r2 must block DOUBLE');
+
+  // 11. Lab F14 Laporan 09 comment fixed to LEFT JOIN + GROUP BY
+  const lab14Text = JSON.stringify(HANDS_ON_LABS[14]);
+  assert.ok(lab14Text.includes('-- Laporan 09: Jumlah SKU & total stok per kategori (LEFT JOIN + GROUP BY)'), 'Lab 14 Laporan 09 comment must say LEFT JOIN + GROUP BY');
+  assert.equal(lab14Text.includes('-- Laporan 09: Jumlah SKU & total stok per kategori (INNER JOIN + GROUP BY)'), false);
+});
+
+test('S19-fix-B regression: F15 pg_trgm accuracy, ACID simulator WHERE filter, 11 SQL/CLI variations, scratch rubrics, small details & Vite preloadError guard', async () => {
+  const fs = await import('node:fs');
+  const phase15 = await loadPhase(15);
+
+  // 1. pg_trgm accuracy: word_similarity('kopy', name) & no false similarity score 0.38
+  const f15Raw = fs.readFileSync('src/data/phases/f15.ts', 'utf8');
+  const lab15Text = JSON.stringify(HANDS_ON_LABS[15]);
+  assert.ok(f15Raw.includes("word_similarity('kopy', name)"), 'f15.ts must use word_similarity(\'kopy\', name)');
+  assert.ok(lab15Text.includes("word_similarity('kopy', name)"), 'Lab 15 must use word_similarity(\'kopy\', name)');
+  assert.equal(f15Raw.includes('0.38'), false, 'f15.ts must not contain fake similarity score 0.38');
+  assert.equal(lab15Text.includes('0.38'), false, 'Lab 15 must not contain fake similarity score 0.38');
+  assert.equal(
+    /AND\s+similarity\(name,\s*'kopy'\)\s*>=\s*0\.3/i.test(f15Raw),
+    false,
+    'f15.ts must not filter with similarity(name, \'kopy\') >= 0.3'
+  );
+  assert.equal(
+    /AND\s+similarity\(name,\s*'kopy'\)\s*>=\s*0\.3/i.test(lab15Text),
+    false,
+    'Lab 15 must not filter with similarity(name, \'kopy\') >= 0.3'
+  );
+
+  // 2. ACID Simulator Preset 1 has WHERE date range filter for Index Scan (29 rows)
+  const simRaw = fs.readFileSync('src/components/simulators/Phase5PostgresAcidSimulator.tsx', 'utf8');
+  const preset1Block = simRaw.slice(simRaw.indexOf("id: 'join-report'"), simRaw.indexOf("id: 'low-stock'"));
+  assert.ok(/WHERE\s+t\.created_at\s*>=\s*'2026-12-23/i.test(preset1Block), 'Simulator Preset 1 must filter with WHERE t.created_at range');
+  assert.ok(preset1Block.includes('Index Scan using idx_transactions_created_at'), 'Simulator Preset 1 must reference idx_transactions_created_at');
+  assert.ok(preset1Block.includes('29 baris dibaca'), 'Simulator Preset 1 keeps 29 baris dibaca now accurately justified by WHERE');
+
+  // Helper for F15 SQL/CLI variation checks
+  const findF15Ex = (subIdx: number, exId: string) =>
+    phase15.submodules[subIdx].exercises!.find((e) => e.id === exId)!;
+  const replaceTpl = (src: string, varName: string, newVal: string) =>
+    src.replace(new RegExp(`const\\s+${varName}\\s*=\\s*\`[\\s\\S]*?\`;`), `const ${varName} = \`${newVal}\`;`);
+  const f15Pass = async (subIdx: number, exId: string, varName: string, val: string, label: string) => {
+    const ex = findF15Ex(subIdx, exId);
+    const logs = await executeInTestVmAsync(replaceTpl(ex.starterCode, varName, val));
+    const cmp = compareExpectedOutput(logs, ex.expectedOutput);
+    assert.equal(cmp.passed, true, `[S19-fix-B PASS] ${exId} (${label}): ${cmp.mismatchSummary ?? ''}`);
+  };
+  const f15Fail = async (subIdx: number, exId: string, varName: string, val: string, label: string) => {
+    const ex = findF15Ex(subIdx, exId);
+    const logs = await executeInTestVmAsync(replaceTpl(ex.starterCode, varName, val));
+    assert.equal(compareExpectedOutput(logs, ex.expectedOutput).passed, false, `[S19-fix-B FAIL] ${exId} (${label}) must fail`);
+  };
+
+  // 3. All 11 valid SQL/CLI variations for F15
+  // (a) m1-ex1/2/3
+  await f15Pass(0, 'f15-m1-ex1', 'sql', 'CREATE TABLE IF NOT EXISTS schema_migrations (filename TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP);', 'DEFAULT CURRENT_TIMESTAMP');
+  await f15Pass(0, 'f15-m1-ex2', 'sql', 'ALTER TABLE products ADD IF NOT EXISTS barcode TEXT UNIQUE;', 'ADD IF NOT EXISTS without COLUMN');
+  await f15Pass(0, 'f15-m1-ex3', 'sql', "INSERT INTO schema_migrations (filename) VALUES ('001_init_tokokarsa.sql') ON CONFLICT DO NOTHING;", 'ON CONFLICT DO NOTHING without target column');
+
+  // (b) m2-ex1/2/3
+  await f15Pass(1, 'f15-m2-ex1', 'sql', 'WITH product_sales AS (SELECT ti.product_id, SUM(ti.qty * ti.unit_price) AS total_revenue FROM transaction_items ti GROUP BY ti.product_id) SELECT p.sku, ps.total_revenue FROM products AS p INNER JOIN product_sales AS ps ON ps.product_id = p.id WHERE ps.total_revenue >= 100000 ORDER BY ps.total_revenue DESC;', 'ti alias, products p INNER JOIN product_sales ps, AS alias');
+  await f15Pass(1, 'f15-m2-ex2', 'sql', 'SELECT sku, name, total_qty, ROW_NUMBER() OVER (ORDER BY total_qty DESC, sku ASC) AS sales_rank FROM product_summary ORDER BY sales_rank ASC;', 'ORDER BY sales_rank ASC');
+  await f15Pass(1, 'f15-m2-ex3', 'sql', 'SELECT category_name, sku, total_revenue, RANK() OVER (PARTITION BY category_name ORDER BY total_revenue DESC) AS category_rank FROM category_product_sales ORDER BY category_name ASC, category_rank ASC;', 'ORDER BY category_name ASC, category_rank ASC');
+
+  // (c) m3-ex3
+  await f15Pass(2, 'f15-m3-ex3', 'sql', 'CREATE OR REPLACE TRIGGER trg_audit_product_stock AFTER UPDATE OF stock ON products FOR EACH ROW EXECUTE FUNCTION log_stock_change();', 'CREATE OR REPLACE TRIGGER');
+
+  // (d) m4-ex2 (word_similarity + AS score + reject raw similarity & orphan ORDER BY score)
+  await f15Pass(3, 'f15-m4-ex2', 'sql', "SELECT sku, name, word_similarity('kopy', name) AS score FROM products WHERE deleted_at IS NULL AND word_similarity('kopy', name) >= 0.3 ORDER BY score DESC;", 'word_similarity AS score ORDER BY score DESC');
+  await f15Fail(3, 'f15-m4-ex2', 'sql', "SELECT sku, name FROM products WHERE deleted_at IS NULL AND similarity(name, 'kopy') >= 0.3 ORDER BY similarity(name, 'kopy') DESC;", 'raw similarity(name, kopy) rejected');
+  await f15Fail(3, 'f15-m4-ex2', 'sql', "SELECT sku, name FROM products WHERE deleted_at IS NULL AND word_similarity('kopy', name) >= 0.3 ORDER BY score DESC;", 'ORDER BY score DESC without AS score rejected');
+
+  // (e) m4-ex3
+  await f15Pass(3, 'f15-m4-ex3', 'sql', "SELECT sku, name FROM products WHERE deleted_at IS NULL AND to_tsvector('indonesian', name) @@ plainto_tsquery('indonesian', 'arabika kopi') ORDER BY sku ASC;", 'reversed arabika kopi');
+
+  // (f) m5-ex2
+  await f15Pass(4, 'f15-m5-ex2', 'sql', "EXPLAIN (BUFFERS, ANALYZE) SELECT invoice_number, total_amount FROM transactions WHERE created_at >= '2026-12-23 00:00:00+07' AND created_at < '2026-12-24 00:00:00+07' ORDER BY created_at DESC;", 'EXPLAIN (BUFFERS, ANALYZE)');
+
+  // (g) m6-ex1
+  await f15Pass(5, 'f15-m6-ex1', 'sql', "BEGIN TRANSACTION; UPDATE products SET stock = stock - 2 WHERE sku = 'KPI-01' AND stock >= 2; INSERT INTO transactions (invoice_number, cashier_name, payment_method, total_amount) VALUES ('INV-2026-005', 'Budi', 'QRIS', 96000); COMMIT;", 'BEGIN TRANSACTION;');
+
+  // (h) m7-ex1 & m7-ex2
+  await f15Pass(6, 'f15-m7-ex1', 'cmd', 'pg_dump -U tokokarsa -h localhost -p 5432 --file=backup_tokokarsa.sql tokokarsa_dev', 'positional DB & --file=');
+  await f15Pass(6, 'f15-m7-ex2', 'cmd', 'pg_dump -U tokokarsa -h localhost -p 5432 -F c -f backup_tokokarsa.dump tokokarsa_dev', '-F c with space & positional DB');
+  await f15Pass(6, 'f15-m7-ex2', 'cmd', 'pg_dump -U tokokarsa -h localhost -p 5432 --format=c --file=backup_tokokarsa.dump tokokarsa_dev', '--format=c & --file= & positional DB');
+
+  // 4. Scratch Mission F15 rubrics (r1, r2 word boundary, r8 BEGIN/START TRANSACTION)
+  const r1 = phase15.scratchMission.rules.find((r) => r.id === 'r1')!;
+  const r2 = phase15.scratchMission.rules.find((r) => r.id === 'r2')!;
+  const r8 = phase15.scratchMission.rules.find((r) => r.id === 'r8')!;
+  assert.equal(evaluateScratchRule('create table if not exists schema_migrations (filename text primary key, applied_at timestamp with time zone not null);', r1), true, 'r1 must accept TIMESTAMP WITH TIME ZONE');
+  assert.equal(evaluateScratchRule('create table stock_audit_logs (real_stock integer not null, changed_at timestamp with time zone not null);', r2), true, 'r2 must allow real_stock column & TIMESTAMP WITH TIME ZONE');
+  assert.equal(evaluateScratchRule('create table stock_audit_logs (old_stock float not null, changed_at timestamptz not null);', r2), false, 'r2 must block FLOAT');
+  assert.equal(evaluateScratchRule('create table stock_audit_logs (old_stock real not null, changed_at timestamptz not null);', r2), false, 'r2 must block REAL');
+  assert.equal(evaluateScratchRule('create table stock_audit_logs (old_stock double precision not null, changed_at timestamptz not null);', r2), false, 'r2 must block DOUBLE');
+  assert.equal(evaluateScratchRule('begin transaction; select id from products order by sku for update; commit;', r8), true, 'r8 must accept BEGIN TRANSACTION;');
+  assert.equal(evaluateScratchRule('start transaction; select id from products order by sku for update; commit;', r8), true, 'r8 must accept START TRANSACTION;');
+
+  // 5. Small detail checks
+  const f15m4Text = JSON.stringify(phase15.submodules[3]);
+  assert.ok(f15m4Text.includes('PostgreSQL 12+'), '15.4 must explain indonesian dictionary is built-in since PostgreSQL 12+');
+  assert.ok(f15m4Text.includes("'simple'"), '15.4 must explain simple dictionary');
+  assert.ok(lab15Text.includes('Seq Scan'), 'Lab 15 f15-lab-3 must note Seq Scan on small 4-row table');
+  assert.ok(JSON.stringify(phase15.submodules[6]).includes('--clean --if-exists'), '15.7 must mention --clean --if-exists');
+  assert.ok(lab15Text.includes('--clean --if-exists'), 'Lab 15 f15-lab-4 must mention --clean --if-exists');
+  assert.equal(
+    phase15.scratchMission.requirements.join('\n').includes('$1'),
+    false,
+    'scratchMission.requirements F15 must not mention $1'
+  );
+
+  // 6. Vite stale chunk preloadError guard
+  const mainSrc = fs.readFileSync('src/main.tsx', 'utf8');
+  assert.ok(mainSrc.includes('vite:preloadError'), 'main.tsx must listen to vite:preloadError');
+  assert.ok(mainSrc.includes('sessionStorage'), 'main.tsx must guard reload with sessionStorage');
+  assert.ok(mainSrc.includes('window.location.reload()'), 'main.tsx must reload on stale chunk');
+
+  const workspaceSrc = fs.readFileSync('src/views/ModuleWorkspace.tsx', 'utf8');
+  assert.ok(workspaceSrc.includes('dynamically imported module'), 'ModuleWorkspace must detect dynamically imported module errors');
+  assert.ok(workspaceSrc.includes('loading chunk'), 'ModuleWorkspace must detect loading chunk errors');
+  assert.ok(workspaceSrc.includes('window.location.reload()'), 'ModuleWorkspace retry button must reload on stale chunk error');
+});
+
+test('F16 (S20a + S20b): 9 submodules, 27 runnable TS exercises, updated simulator, challenge, scratch mission, 10 balanced quiz, PS 5.1 full-stack lab, zero F17+/F18+ leaks & anti-cheat', async () => {
+  const phase16 = await loadPhase(16);
+  const meta16 = PHASE_META[16];
+
+  assert.equal(phase16.status, 'ready');
+  assert.equal(meta16.status, 'ready');
+  assert.equal(meta16.edition, 'new');
+  assert.equal(meta16.hasSimulator, true);
+  assert.equal(meta16.simulatorId, 'local-setup');
+  assert.equal(phase16.simulatorId, 'local-setup');
+  assert.equal(phase16.submodules.length, 9);
+  assert.equal(phase16.handsOnLab.steps.length, 4);
+  assert.equal(phase16.quiz.length, 10);
+  assert.ok(PHASE_ARCHITECTURE_GUIDES[16]);
+  assert.ok(HANDS_ON_LABS[16]);
+
+  // Simulator hanya terpasang pada 16.6 (f16-m6)
+  for (const sub of phase16.submodules) {
+    assert.equal(
+      Boolean(sub.includeSimulator),
+      sub.id === 'f16-m6',
+      `Only f16-m6 should include simulator, mismatch on ${sub.id}`
+    );
+  }
+
+  const forbiddenF17Plus = [
+    // F17+
+    /\bbcrypt\b/i,
+    /\bargon2\b/i,
+    /\bjwt\b/i,
+    /\bjsonwebtoken\b/i,
+    /refresh token/i,
+    /session cookie/i,
+    /\bhttponly\b/i,
+    /\breq\.user\b/i,
+    /\bcashierId\b/i,
+    /\blogin\b/i,
+    /\bregister\b/i,
+    /\brbac\b/i,
+    /\bidor\b/i,
+    /\bcsrf\b/i,
+    /rate limit/i,
+    /\bhelmet\b/i,
+    /\boauth\b/i,
+    /\b2fa\b/i,
+    /audit log/i,
+    // F18+
+    /\bzod\b/i,
+    /z\.object/i,
+    /\btanstack\b/i,
+    /\bprisma\b/i,
+    /\bdrizzle\b/i,
+    /\borm\b/i,
+    /\bs3\b/i,
+    /\br2\b/i,
+    /\bqris\b/i,
+    /\bwebhook\b/i,
+    /\bhmac\b/i,
+    /\bvitest\b/i,
+    /\bplaywright\b/i,
+    /docker multi-stage/i,
+    /github actions/i,
+    /ci\/cd/i,
+    /\bpino\b/i,
+    /\bsentry\b/i,
+    // Legacy table/column/SKU names
+    /\bKOPI-01\b/i,
+    /\bSUSU-01\b/i,
+    /\border_items\b/i,
+    /\bunit_price_at_sale\b/i,
+    /\binvoice_no\b/i,
+  ];
+
+  const forbiddenInFirstFiveOnly = [
+    /\bcors\b/i,
+    /access-control-allow-origin/i,
+    /vite proxy/i,
+    /server\.proxy/i,
+    /\bVITE_/,
+    /\bdotenv\b/i,
+    /\.env\.example/i,
+    /\bswagger\b/i,
+    /\bopenapi\b/i,
+    /\/api\/v1/i,
+  ];
+
+  let exCount = 0;
+  for (let idx = 0; idx < phase16.submodules.length; idx++) {
+    const sub = phase16.submodules[idx];
+    assert.ok(sub.summary.startsWith('Setelah ini kamu bisa'), `${sub.id} summary must start with "Setelah ini kamu bisa"`);
+    assert.ok(sub.paragraphs.length >= 4, `${sub.id} must have >= 4 paragraphs`);
+    assert.ok(sub.analogy && sub.analogy.length > 20, `${sub.id} must have analogy`);
+    assert.ok((sub.bullets?.length ?? 0) >= 4, `${sub.id} must have >= 4 bullets`);
+    assert.ok(sub.table && sub.table.rows.length >= 3, `${sub.id} must have table`);
+    assert.ok(sub.dissectedCode.lines.length >= 6, `${sub.id} must have >= 6 dissectedCode lines`);
+    assert.ok((sub.pitfalls?.length ?? 0) >= 2, `${sub.id} must have >= 2 pitfalls`);
+
+    const guide = BEGINNER_SUBMODULE_GUIDES[sub.id];
+    assert.ok(guide, `Missing beginnerGuide for ${sub.id}`);
+    assert.ok(guide.glossary.length >= 5, `${sub.id} beginnerGuide must have >= 5 glossary entries`);
+
+    const exercises = sub.exercises ?? [];
+    assert.equal(exercises.length, 3, `${sub.id} must have exactly 3 exercises`);
+    for (const ex of exercises) {
+      exCount++;
+      assert.equal(ex.language, 'typescript', `${ex.id} must use language: 'typescript'`);
+      assert.equal(/\bimport\s+/.test(ex.solution), false, `${ex.id} must not use import in sandbox`);
+      assert.equal(/\bexport\s+/.test(ex.solution), false, `${ex.id} must not use export in sandbox`);
+      assert.equal(/(?::|\bas|\||&|=>|<|,)\s*any\b|\bany\s*(?:\[\]|>|,|\||&)/.test(ex.solution), false, `${ex.id} must not use any`);
+
+      const solLogs = await executeInTestVmAsync(ex.solution, { stripTypeScript: true });
+      const solCmp = compareExpectedOutput(solLogs, ex.expectedOutput);
+      assert.equal(solCmp.passed, true, `${ex.id} solution failed: ${solCmp.mismatchSummary ?? ''}`);
+
+      const startLogs = await executeInTestVmAsync(ex.starterCode, { stripTypeScript: true });
+      assert.equal(compareExpectedOutput(startLogs, ex.expectedOutput).passed, false, `${ex.id} starterCode must not pass`);
+    }
+
+    const combinedText = [
+      sub.title,
+      sub.summary,
+      ...sub.paragraphs,
+      sub.analogy ?? '',
+      ...(sub.bullets ?? []),
+      JSON.stringify(sub.architectureBlueprint ?? {}),
+      sub.windowsPowerShellNote ?? '',
+      JSON.stringify(sub.table ?? {}),
+      JSON.stringify(sub.dissectedCode),
+      JSON.stringify(sub.pitfalls ?? []),
+      guide.plainExplanation,
+      guide.reassurance ?? '',
+      ...guide.glossary.map((g) => `${g.term} ${g.plainMeaning}`),
+    ].join('\n');
+
+    for (const pattern of forbiddenF17Plus) {
+      assert.equal(
+        pattern.test(combinedText),
+        false,
+        `F16 ${sub.id} (incl. guide) must not leak ${pattern}`
+      );
+    }
+    if (idx < 5) {
+      for (const pattern of forbiddenInFirstFiveOnly) {
+        assert.equal(
+          pattern.test(combinedText),
+          false,
+          `F16a ${sub.id} (incl. guide) must not leak ${pattern}`
+        );
+      }
+    }
+  }
+
+  assert.equal(exCount, 27, 'F16 must have exactly 27 TS exercises');
+
+  // Ensure PowerShell commands in f16-m1 do not use &&
+  for (const line of phase16.submodules[0].dissectedCode.lines) {
+    assert.equal(line.code.includes('&&'), false, 'f16-m1 dissectedCode must not use &&');
+  }
+
+  // Anti-cheat checks on F16a (16.1-16.5) + F16b (16.6-16.9)
+  const getEx = (subIdx: number, exId: string) =>
+    phase16.submodules[subIdx].exercises!.find((e) => e.id === exId)!;
+
+  // f16-m2-ex1: leaving price as string must fail
+  const m2ex1 = getEx(1, 'f16-m2-ex1');
+  const m2ex1Cheat = m2ex1.solution.replace('price: Number(row.price)', 'price: row.price as unknown as number');
+  assert.equal(compareExpectedOutput(await executeInTestVmAsync(m2ex1Cheat, { stripTypeScript: true }), m2ex1.expectedOutput).passed, false);
+
+  // f16-m2-ex2: removing ORDER BY whitelist must fail
+  const m2ex2 = getEx(1, 'f16-m2-ex2');
+  const m2ex2Cheat = m2ex2.solution.replace(
+    "filter.sortBy && ALLOWED_SORT_COLUMNS.has(filter.sortBy) ? filter.sortBy : 'sku'",
+    "filter.sortBy ?? 'sku'"
+  );
+  assert.equal(compareExpectedOutput(await executeInTestVmAsync(m2ex2Cheat, { stripTypeScript: true }), m2ex2.expectedOutput).passed, false);
+
+  // f16-m2-ex3: removing client.release() from finally must fail (pool exhaustion)
+  const m2ex3 = getEx(1, 'f16-m2-ex3');
+  const m2ex3Cheat = m2ex3.solution.replace('client.release();', '// leaked!');
+  assert.equal(compareExpectedOutput(await executeInTestVmAsync(m2ex3Cheat, { stripTypeScript: true }), m2ex3.expectedOutput).passed, false);
+
+  // f16-m3-ex3: returning 200 on payload mismatch with same key must fail
+  const m3ex3 = getEx(2, 'f16-m3-ex3');
+  const m3ex3Cheat = m3ex3.solution.replace(
+    "if (existing.fingerprint !== fingerprint) {\n      return { status: 409, code: 'IDEMPOTENCY_CONFLICT', replayed: false };\n    }",
+    ''
+  );
+  assert.equal(compareExpectedOutput(await executeInTestVmAsync(m3ex3Cheat, { stripTypeScript: true }), m3ex3.expectedOutput).passed, false);
+
+  // f16-m4-ex1: leaking extra unknown property must fail
+  const m4ex1 = getEx(3, 'f16-m4-ex1');
+  const m4ex1Cheat = m4ex1.solution.replace(
+    'return {\n    sku,\n    name,\n    price: price as number,\n    stock: stock as number,\n    categoryId: categoryId as number,\n  };',
+    'return { ...(record as unknown as CreateProductInput), sku, name };'
+  );
+  assert.equal(compareExpectedOutput(await executeInTestVmAsync(m4ex1Cheat, { stripTypeScript: true }), m4ex1.expectedOutput).passed, false);
+
+  // f16-m4-ex3: leaking secret error message on 500 must fail
+  const m4ex3 = getEx(3, 'f16-m4-ex3');
+  const m4ex3Cheat = m4ex3.solution.replace(
+    "message: 'Terjadi gangguan pada server.',",
+    "message: err instanceof Error ? err.message : 'err',"
+  );
+  assert.equal(compareExpectedOutput(await executeInTestVmAsync(m4ex3Cheat, { stripTypeScript: true }), m4ex3.expectedOutput).passed, false);
+
+  // f16-m5-ex2: allowing negative stock must fail
+  const m5ex2 = getEx(4, 'f16-m5-ex2');
+  const m5ex2Cheat = m5ex2.solution.replace(
+    "if (nextStock < 0) {\n    throw new AppError(409, 'INSUFFICIENT_STOCK', 'Stok tidak boleh negatif.');\n  }",
+    ''
+  );
+  assert.equal(compareExpectedOutput(await executeInTestVmAsync(m5ex2Cheat, { stripTypeScript: true }), m5ex2.expectedOutput).passed, false);
+
+  // f16-m6-ex1: allowing wildcard ALLOWED_ORIGIN must fail
+  const m6ex1 = getEx(5, 'f16-m6-ex1');
+  const m6ex1Cheat = m6ex1.solution.replace("allowedOrigins.includes('*')", 'false');
+  assert.equal(compareExpectedOutput(await executeInTestVmAsync(m6ex1Cheat, { stripTypeScript: true }), m6ex1.expectedOutput).passed, false);
+
+  // f16-m6-ex2: removing both '*' guards must fail
+  const m6ex2 = getEx(5, 'f16-m6-ex2');
+  const m6ex2Cheat = m6ex2.solution
+    .replace("if (cleanOrigin === '*') {\n    return { allowed: false, header: null, reason: 'CORS_ORIGIN_BLOCKED' };\n  }", '')
+    .replace(" && item !== '*'", '');
+  assert.equal(compareExpectedOutput(await executeInTestVmAsync(m6ex2Cheat, { stripTypeScript: true }), m6ex2.expectedOutput).passed, false);
+
+  // f16-m6-ex3: leaking server DATABASE_URL as VITE_ leak must fail
+  const m6ex3 = getEx(5, 'f16-m6-ex3');
+  const m6ex3Cheat = m6ex3.solution.replace("if (!upper.startsWith('VITE_')) return false;", '');
+  assert.equal(compareExpectedOutput(await executeInTestVmAsync(m6ex3Cheat, { stripTypeScript: true }), m6ex3.expectedOutput).passed, false);
+
+  // f16-m7-ex1: skipping !res.ok guard must fail
+  const m7ex1 = getEx(6, 'f16-m7-ex1');
+  const m7ex1Cheat = m7ex1.solution.replace('if (!res.ok) {', 'if (false) {');
+  assert.equal(compareExpectedOutput(await executeInTestVmAsync(m7ex1Cheat, { stripTypeScript: true }), m7ex1.expectedOutput).passed, false);
+
+  // f16-m7-ex2: mutating initial array must fail immutable:true
+  const m7ex2 = getEx(6, 'f16-m7-ex2');
+  const m7ex2Cheat = m7ex2.solution.replace(
+    'return [action.item, ...items];',
+    'const ref = items as Product[]; ref.unshift(action.item); return ref;'
+  );
+  assert.equal(compareExpectedOutput(await executeInTestVmAsync(m7ex2Cheat, { stripTypeScript: true }), m7ex2.expectedOutput).passed, false);
+
+  // f16-m7-ex3: removing double-submit guard must fail
+  const m7ex3 = getEx(6, 'f16-m7-ex3');
+  const m7ex3Cheat = m7ex3.solution.replace(
+    "if (state.submitting) {\n    return { nextState: state, outcome: 'BLOCKED' };\n  }",
+    ''
+  );
+  assert.equal(compareExpectedOutput(await executeInTestVmAsync(m7ex3Cheat, { stripTypeScript: true }), m7ex3.expectedOutput).passed, false);
+
+  // f16-m8-ex1: forgetting page=1 reset on filter change must fail
+  const m8ex1 = getEx(7, 'f16-m8-ex1');
+  const m8ex1Cheat = m8ex1.solution.replace("params.set('page', '1');", '');
+  assert.equal(compareExpectedOutput(await executeInTestVmAsync(m8ex1Cheat, { stripTypeScript: true }), m8ex1.expectedOutput).passed, false);
+
+  // f16-m8-ex2: removing ORDER BY whitelist must fail
+  const m8ex2 = getEx(7, 'f16-m8-ex2');
+  const m8ex2Cheat = m8ex2.solution.replace("ALLOWED_SORT[input.sort ?? ''] ?? 'sku'", "input.sort ?? 'sku'");
+  assert.equal(compareExpectedOutput(await executeInTestVmAsync(m8ex2Cheat, { stripTypeScript: true }), m8ex2.expectedOutput).passed, false);
+
+  // f16-m8-ex3: disabling AbortController.abort() must fail race condition guard
+  const m8ex3 = getEx(7, 'f16-m8-ex3');
+  const m8ex3Cheat = m8ex3.solution.replace('activeController.abort();', '// skipped abort');
+  assert.equal(compareExpectedOutput(await executeInTestVmAsync(m8ex3Cheat, { stripTypeScript: true }), m8ex3.expectedOutput).passed, false);
+
+  // f16-m9-ex1: skipping /api/v1/ prefix check must fail
+  const m9ex1 = getEx(8, 'f16-m9-ex1');
+  const m9ex1Cheat = m9ex1.solution.replace("if (!p.startsWith('/api/v1/')) {", 'if (false) {');
+  assert.equal(compareExpectedOutput(await executeInTestVmAsync(m9ex1Cheat, { stripTypeScript: true }), m9ex1.expectedOutput).passed, false);
+
+  // f16-m9-ex2: treating RENAME_FIELD as non-breaking must fail
+  const m9ex2 = getEx(8, 'f16-m9-ex2');
+  const m9ex2Cheat = m9ex2.solution
+    .replace("case 'RENAME_FIELD':\n    ", '')
+    .replace("case 'ADD_ENDPOINT':", "case 'ADD_ENDPOINT':\n    case 'RENAME_FIELD':");
+  assert.equal(compareExpectedOutput(await executeInTestVmAsync(m9ex2Cheat, { stripTypeScript: true }), m9ex2.expectedOutput).passed, false);
+
+  // f16-m9-ex3: disabling duplicate detection must fail
+  const m9ex3 = getEx(8, 'f16-m9-ex3');
+  const m9ex3Cheat = m9ex3.solution.replace('if (seen.has(key)) {', 'if (false) {');
+  assert.equal(compareExpectedOutput(await executeInTestVmAsync(m9ex3Cheat, { stripTypeScript: true }), m9ex3.expectedOutput).passed, false);
+
+  // Simulator file aligned with 5173/4000/5432, /api/v1, KPI-01, and free of F17+/F18+
+  const simPath = path.resolve('src/components/simulators/Phase0LocalSetupSimulator.tsx');
+  const simSrc = fs.readFileSync(simPath, 'utf8');
+  for (const kw of ['5173', '4000', '5432', '/api/v1/products', 'KPI-01', '.env.example', 'VITE_DATABASE_URL']) {
+    assert.ok(simSrc.includes(kw), `Phase0LocalSetupSimulator must mention ${kw}`);
+  }
+  for (const pattern of forbiddenF17Plus) {
+    assert.equal(pattern.test(simSrc), false, `Phase0LocalSetupSimulator must not leak ${pattern}`);
+  }
+  assert.equal(/credentials\s*:\s*true/i.test(simSrc), false, 'Phase0LocalSetupSimulator must not mention credentials: true');
+  assert.equal(/\bcookie\b/i.test(simSrc), false, 'Phase0LocalSetupSimulator must not mention cookie');
+
+  // Challenge validation: 6 ordered blanks b1..b6 with generous widthCh & no leak
+  const blankOrder = phase16.challenge.lines.flatMap((l) =>
+    l.parts.filter((p) => p.type === 'blank').map((p) => p.blankId)
+  );
+  assert.deepEqual(blankOrder, ['b1', 'b2', 'b3', 'b4', 'b5', 'b6']);
+  for (const blank of Object.values(phase16.challenge.blanks)) {
+    assert.ok(
+      (blank.widthCh ?? 0) >= blank.placeholder.length + 2,
+      `F16 blank ${blank.id} widthCh (${blank.widthCh}) too narrow for "${blank.placeholder}"`
+    );
+  }
+  const challengeText = JSON.stringify(phase16.challenge);
+  for (const pattern of forbiddenF17Plus) {
+    assert.equal(pattern.test(challengeText), false, `F16 challenge must not leak ${pattern}`);
+  }
+
+  // Scratch mission validation: runnableInSandbox: false, 8 rules, full any blocking
+  assert.equal(phase16.scratchMission.runnableInSandbox, false);
+  assert.equal(phase16.scratchMission.rules.length, 8);
+  const scratchStarter = stripCommentsForRubric(phase16.scratchMission.starterCode, phase16.scratchMission.fileName).toLowerCase();
+  const scratchRaw = phase16.scratchMission.solutionCode.toLowerCase();
+  const scratchStripped = stripCommentsForRubric(phase16.scratchMission.solutionCode, phase16.scratchMission.fileName).toLowerCase();
+  for (const rule of phase16.scratchMission.rules) {
+    assert.equal(evaluateScratchRule(scratchStarter, rule), false, `F16 scratch starter must fail ${rule.id}`);
+    assert.equal(evaluateScratchRule(scratchRaw, rule), true, `F16 scratch solution (raw) must pass ${rule.id}`);
+    assert.equal(evaluateScratchRule(scratchStripped, rule), true, `F16 scratch solution (stripped) must pass ${rule.id}`);
+  }
+  const scratchCommentOnly = stripCommentsForRubric(
+    "// import 'dotenv/config'; process.env.DATABASE_URL throw new Error('x'); cors({ origin: 'a' }); express.json(); new Pool({ connectionString: databaseUrl }); $1 deleted_at IS NULL Number(x); /api/v1/products LIMIT OFFSET /api/docs swaggerUi.serve swaggerUi.setup(s); app.use((e,q,r,n)=>r.status(500)); interface P {}",
+    phase16.scratchMission.fileName
+  ).toLowerCase();
+  for (const rule of phase16.scratchMission.rules) {
+    assert.equal(evaluateScratchRule(scratchCommentOnly, rule), false, `F16 comment-only must fail ${rule.id}`);
+  }
+  const r2 = phase16.scratchMission.rules.find((r) => r.id === 'r2')!;
+  assert.equal(evaluateScratchRule("app.use(cors({ origin: '*' })); app.use(express.json());", r2), false);
+  const r8 = phase16.scratchMission.rules.find((r) => r.id === 'r8')!;
+  for (const badAny of [
+    'interface P { x: any }',
+    'interface P { x: string | any }',
+    'interface P { x: Map<any, string> }',
+    'interface P { fn: () => any }',
+    'interface P { items: any[] }',
+    'interface P { data: Record<string, any> }',
+  ]) {
+    assert.equal(evaluateScratchRule(badAny.toLowerCase(), r8), false, `F16 r8 must reject: ${badAny}`);
+  }
+  const scratchText = [
+    phase16.scratchMission.title,
+    phase16.scratchMission.milestoneName,
+    phase16.scratchMission.scenario,
+    ...phase16.scratchMission.requirements,
+    ...phase16.scratchMission.guidedSteps.map((s) => `${s.title} ${s.instruction} ${s.whyItMatters} ${s.syntaxTip}`),
+    phase16.scratchMission.starterCode,
+    phase16.scratchMission.solutionCode,
+    ...phase16.scratchMission.expectedOutput,
+  ].join('\n');
+  for (const pattern of forbiddenF17Plus) {
+    assert.equal(pattern.test(scratchText), false, `F16 scratchMission must not leak ${pattern}`);
+  }
+
+  // Lab invariants: 4 steps, PowerShell 5.1 safety (0 &&, 0 echo ... >), macOS/Linux tracks, required keywords
+  const labText = JSON.stringify(phase16.handsOnLab);
+  for (const kw of [
+    'tokokarsa-fullstack',
+    '.env.example',
+    '/api/v1/products',
+    '/api/docs',
+    'useSearchParams',
+    'AbortController',
+    'deleted_at IS NULL',
+    'Number(',
+    'npm.cmd',
+    'curl.exe',
+  ]) {
+    assert.ok(labText.includes(kw), `F16 lab must mention ${kw}`);
+  }
+  for (const step of phase16.handsOnLab.steps) {
+    const hasTerminal = (step.terminalBlocks?.length ?? 0) > 0;
+    if (hasTerminal) {
+      assert.ok(step.alternativeTrack, `F16 lab step ${step.id} must include macOS/Linux alternativeTrack`);
+    }
+    for (const block of step.terminalBlocks ?? []) {
+      assert.equal(block.command.includes('&&'), false, `F16 lab ${step.id} must not use && in PowerShell`);
+      assert.equal(/\becho\b.*>/i.test(block.command), false, `F16 lab ${step.id} must not use echo ... > in PowerShell`);
+    }
+  }
+  for (const pattern of forbiddenF17Plus) {
+    assert.equal(pattern.test(labText), false, `F16 lab must not leak ${pattern}`);
+  }
+
+  // Architecture guide leak check
+  const archText = JSON.stringify(PHASE_ARCHITECTURE_GUIDES[16]);
+  for (const pattern of forbiddenF17Plus) {
+    assert.equal(pattern.test(archText), false, `F16 architecture guide must not leak ${pattern}`);
+  }
+
+  // Quiz validation: 2/3/3/2 key balance & natural length balance
+  const counts = [0, 0, 0, 0];
+  let longestCount = 0;
+  let shortestCount = 0;
+  for (const q of phase16.quiz) {
+    counts[q.correctIndex]++;
+    const lens = q.options.map((o) => o.length);
+    const correctLen = lens[q.correctIndex];
+    const otherLens = lens.filter((_, i) => i !== q.correctIndex);
+    if (otherLens.every((l) => correctLen > l)) longestCount++;
+    if (otherLens.every((l) => correctLen < l)) shortestCount++;
+    const qText = [q.question, q.codeSnippet ?? '', ...q.options, q.explanation].join('\n');
+    for (const pattern of forbiddenF17Plus) {
+      assert.equal(pattern.test(qText), false, `F16 quiz ${q.id} must not leak ${pattern}`);
+    }
+  }
+  assert.deepEqual(counts, [2, 3, 3, 2], `F16 quiz key distribution must be [2,3,3,2], got ${JSON.stringify(counts)}`);
+  assert.ok(longestCount <= 4, `F16 quiz correct option strictly longest in ${longestCount}/10 (must be <= 4)`);
+  assert.ok(shortestCount <= 4, `F16 quiz correct option strictly shortest in ${shortestCount}/10 (must be <= 4)`);
 });

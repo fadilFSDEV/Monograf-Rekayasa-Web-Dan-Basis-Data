@@ -58,6 +58,13 @@ const TABS: Array<{ id: WorkspaceTab; index: string; label: string }> = [
   { id: 'quiz', index: '05', label: 'Kuis & Catatan' },
 ];
 
+function isStaleChunkLoadError(message: string | null): boolean {
+  if (!message) return false;
+  return /dynamically imported module|loading chunk|loading css chunk|importing a module script failed/i.test(
+    message
+  );
+}
+
 export function ModuleWorkspace({
   phaseId,
   phase,
@@ -284,7 +291,13 @@ export function ModuleWorkspace({
                     <div className="flex flex-wrap items-center gap-2 pt-2">
                       <button
                         type="button"
-                        onClick={onRetryLoad}
+                        onClick={() => {
+                          if (isStaleChunkLoadError(loadError)) {
+                            window.location.reload();
+                          } else {
+                            onRetryLoad();
+                          }
+                        }}
                         className="inline-flex items-center gap-1.5 rounded-full bg-app-primary px-4 py-2 text-xs font-semibold text-app-primary-ink transition-colors hover:bg-app-primary-hover"
                       >
                         <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />

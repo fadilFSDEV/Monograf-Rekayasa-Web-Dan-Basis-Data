@@ -6,90 +6,67 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
   // ============================================================================
   'f16-m1': {
     plainExplanation:
-      'Sebelum menulis satu baris kode pun, pemula sering bingung hal paling fisik: "Di mana saya mengetik perintah? Bagaimana cara membuat folder proyek yang benar?" Di sub-bab pertama ini, kita berkenalan dengan Terminal (kotak teks tempat kita memberi perintah langsung ke komputer) dan cara membagi rumah proyek kita menjadi dua ruangan terpisah: folder client/ untuk layar tampilan kasir di browser, dan folder server/ untuk mesin pengolah data di belakang layar.',
+      'Di sub-modul ini kita merapikan rumah proyek full-stack pertama menjadi dua ruang kerja terpisah: client/ untuk layar React yang dibuka di browser (Vite port 5173) dan server/ untuk API Express yang berbicara dengan PostgreSQL (port 4000 dan 5432). Kita juga mengenal cara membaca 3 Jendela Bukti saat ada error sehingga kamu tahu persis harus memeriksa Console, Network, atau Terminal Server.',
     reassurance:
-      'Cara membuka Terminal di editor kode: jika memakai VS Code tekan Ctrl + ` (tombol di sebelah kiri angka 1), atau jika memakai IntelliJ / WebStorm tekan Alt + F12. Lihat tulisan di sebelah kiri kursor (misal PS C:\\Users\\nama\\Downloads>)—itu menunjukkan di folder mana Anda sedang berdiri sekarang. Jangan takut salah ketik; membuat folder lewat terminal sama persis hasilnya dengan klik kanan -> New Folder di Windows Explorer.',
+      'Melihat tiga tab terminal hidup bersamaan memang terasa ramai di awal, tetapi masing-masing punya tugas sederhana: satu menjaga tampilan Vite, satu menjaga server Express, dan satu lagi bebas untuk perintah Git atau pengecekan.',
     glossary: [
       {
-        term: 'Terminal / PowerShell',
+        term: 'client/ vs server/',
         plainMeaning:
-          'Layar teks di dalam editor kode untuk menyuruh komputer membuat folder, menginstal paket, atau menyalakan server tanpa klik-klik mouse.',
-      },
-      {
-        term: 'Node.js & npm',
-        plainMeaning:
-          'Node.js adalah mesin agar bahasa JavaScript bisa jalan di laptop (di luar browser). npm adalah "toko aplikasi" resminya untuk mengunduh kode pustaka siap pakai.',
+          'Pemisahan folder antara aplikasi tampilan browser (client/) dan program backend pemegang akses database (server/) dalam satu repositori.',
       },
       {
         term: 'package.json',
         plainMeaning:
-          'File KTP proyek yang mencatat daftar paket yang dipakai proyek beserta tombol perintah pintas ( seperti npm run dev ).',
+          'File daftar paket dan skrip perintah untuk satu ruang kerja Node.js; proyek full-stack memiliki satu di client/ dan satu di server/.',
       },
       {
-        term: 'node_modules/',
+        term: 'node_modules/ & .gitignore',
         plainMeaning:
-          'Folder gudang berisi ribuan file pustaka hasil unduhan npm install. Ukurannya besar, jadi tidak boleh diunggah ke GitHub.',
+          'node_modules/ adalah folder unduhan paket yang sangat besar, sehingga wajib dimasukkan ke .gitignore agar tidak ikut masuk riwayat Git.',
       },
       {
-        term: 'Git (.git)',
+        term: '3 Proses Lokal',
         plainMeaning:
-          'Mesin pencatat sejarah perubahan kode (seperti fitur Save Slot di game) supaya kalau kode rusak, kita bisa kembali ke kondisi sebelumnya.',
+          'Tiga mesin terpisah yang sama-sama harus hidup di laptop saat ngoding full-stack: PostgreSQL (:5432), Express (:4000), dan Vite (:5173).',
+      },
+      {
+        term: 'ECONNREFUSED & EADDRINUSE',
+        plainMeaning:
+          'ECONNREFUSED berarti layanan tujuan belum menyala (port tertutup), sedangkan EADDRINUSE berarti nomor port sudah dipakai program lain.',
       },
     ],
   },
   'f16-m2': {
     plainExplanation:
-      'Karena kita memisahkan ruang tampilan kasir (React di pintu nomor 3000) dan ruang dapur server (Express di pintu nomor 4000), browser otomatis curiga saat tampilan pintu 3000 mencoba meminta data ke pintu 4000. Fitur satpam bawaan browser ini bernama CORS. Di sini kita belajar cara memberi "surat izin resmi" di sisi server Express serta memasang jalur terowongan (Vite Proxy) supaya keduanya bisa mengobrol lancar tanpa pesan merah di browser.',
+      'Driver pg adalah kabel penghubung dari Node.js ke mesin PostgreSQL. Alih-alih membuka-tutup satu koneksi baru tiap kali ada permintaan, kita memakai Pool agar koneksi dapat dipakai ulang. Di sini kamu juga akan mengenal fakta penting bahwa angka BIGINT, NUMERIC, dan COUNT(*) tiba sebagai string di JavaScript sehingga harus dikonversi dengan Number(...), serta cara mengembalikan koneksi transaksi lewat finally { client.release(); }.',
     reassurance:
-      'Jika muncul pesan "Blocked by CORS policy" di browser, umumnya penyebabnya bukan kerusakan pada kode antarmuka. Pesan tersebut menunjukkan bahwa server backend belum memberikan izin origin/port untuk frontend, atau proses server belum berjalan.',
+      'Kalau suatu saat hasil penjumlahan harga terlihat aneh seperti "450005000", itu hampir selalu karena lupa mengubah nilai string dari driver pg menjadi angka dengan Number(...).',
     glossary: [
       {
-        term: 'localhost',
+        term: 'pg.Pool (Connection Pool)',
         plainMeaning:
-          'Nama panggilan untuk komputer Anda sendiri (alamat angkanya 127.0.0.1). Hanya Anda di laptop itu yang bisa membukanya.',
+          'Kumpulan koneksi TCP PostgreSQL siap pakai ulang agar server tidak lambat dan tidak kewalahan membuka koneksi baru berulang kali.',
       },
       {
-        term: 'Origin (Asal Rumah)',
+        term: 'Parameterized Query ($1, $2)',
         plainMeaning:
-          'Gabungan protokol + nama alamat + nomor port (contoh: http://localhost:3000). Beda nomor port saja sudah dianggap beda rumah oleh browser.',
+          'Cara mengirim nilai input secara terpisah dari kalimat SQL supaya teks berbahaya tidak dapat mengubah perintah database.',
       },
       {
-        term: 'CORS (Cross-Origin Resource Sharing)',
+        term: 'BIGINT / COUNT(*) sebagai string',
         plainMeaning:
-          'Surat izin resmi dari server belakang yang memberi tahu browser: "Tampilan dari port 3000 adalah teman saya, izinkan dia membaca data ini."',
+          'Perilaku nyata driver pg yang mengembalikan angka 64-bit dan hasil COUNT(*) sebagai teks string untuk menjaga presisi; wajib diubah dengan Number(...).',
       },
       {
-        term: 'Dev Proxy (Vite Proxy)',
+        term: 'client.release() di finally',
         plainMeaning:
-          'Penerus pesan otomatis saat ngoding: tampilan cukup memanggil /api/health ke port 3000 sendiri, lalu Vite diam-diam meneruskannya ke port 4000.',
-      },
-    ],
-  },
-  'f15-m1': {
-    plainExplanation:
-      'Menulis password database langsung di dalam file kode program itu ibarat menempelkan PIN ATM di kaca depan toko—begitu kodenya diunggah ke GitHub, semua orang bisa mencurinya. Solusinya adalah menaruh semua kunci rahasia di sebuah file catatan khusus bernama .env yang hanya tinggal di laptop Anda. Kita juga mengenal skrip Migrasi SQL, yaitu file resep untuk mencetak tabel database secara otomatis.',
-    reassurance:
-      'Penting untuk pengguna Windows: selalu buat file .env dari panel kiri editor kode (klik kanan folder server -> New File -> ketik persis .env diawali titik). Jangan membuatnya lewat Notepad / klik kanan New Text Document di Windows Explorer, karena Windows sering diam-diam menamainya .env.txt sehingga tidak terbaca oleh server! Selain itu, jika Anda melihat kata async atau await di contoh kode sub-bab ini, anggap saja artinya "tunggu sampai database selesai menjawab"—kita akan membedahnya sampai tuntas dari nol di Fase 02.',
-    glossary: [
-      {
-        term: 'Environment Variable (.env)',
-        plainMeaning:
-          'File teks rahasia tempat menyimpan password database dan nomor port di luar kode program utama.',
+          'Langkah wajib mengembalikan koneksi pinjaman transaksi ke Pool baik saat COMMIT sukses maupun saat ROLLBACK gagal agar koneksi tidak bocor.',
       },
       {
-        term: '.gitignore',
+        term: 'Graceful Shutdown (pool.end())',
         plainMeaning:
-          'Daftar hitam berisi nama file/folder (seperti node_modules dan .env) yang dilarang ikut terunggah ke GitHub.',
-      },
-      {
-        term: 'Connection Pool (pg.Pool)',
-        plainMeaning:
-          'Kolam berisi beberapa sambungan telepon ke database yang selalu siaga supaya server tidak lambat menelepon ulang dari nol tiap ada pembeli.',
-      },
-      {
-        term: 'Migrasi SQL (Migration)',
-        plainMeaning:
-          'File bernomor urut (001_init.sql, 002_auth.sql) berisi perintah pembuatan tabel agar bentuk database selalu rapi dan seragam.',
+          'Menutup seluruh koneksi database secara sopan saat server berhenti supaya tidak memutus query yang masih berjalan.',
       },
     ],
   },
@@ -98,42 +75,42 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
   // ============================================================================
   'f01-m1': {
     plainExplanation:
-      'Setiap kali kamu membuka sebuah website, browser di laptop atau ponselmu sebenarnya sedang mengirim pesan permintaan (Request) ke komputer lain di pusat data yang disebut Server. Server lalu mengolah permintaan itu dan mengirim kembali balasannya (Response). Pola tanya-jawab inilah yang disebut arsitektur Client–Server.',
+      'Tiap kali kamu membuka website, browser di laptop atau ponsel mengirim pesan permintaan (Request) ke komputer server. Server mengolah permintaan itu lalu mengirim balasannya (Response). Pola tanya-jawab ini disebut Client-Server.',
     reassurance:
-      'Satu halaman web utuh biasanya terdiri dari beberapa file terpisah. Jadi wajar sekali bila sekali membuka halaman, browser otomatis mengirim banyak permintaan sekaligus untuk mengambil teks, warna, logika, dan gambar.',
+      'Satu halaman web biasanya terdiri dari beberapa file terpisah. Jadi wajar kalau membuka satu halaman langsung memicu banyak request sekaligus untuk HTML, CSS, JS, dan gambar.',
     glossary: [
       {
         term: 'Client',
         plainMeaning:
-          'Pihak yang meminta layanan atau halaman web, umumnya browser (Chrome, Edge, Firefox) di laptop atau ponsel pengguna.',
+          'Pihak yang meminta halaman web, umumnya browser (Chrome, Edge, Firefox) di laptop atau ponsel pengguna.',
       },
       {
         term: 'Server',
         plainMeaning:
-          'Komputer pelayan di pusat data yang hidup terus 24 jam untuk menerima permintaan dan mengirim balik data/halaman.',
+          'Komputer di pusat data yang aktif 24 jam untuk menerima permintaan dan mengirim balik data atau halaman.',
       },
       {
         term: 'Request',
         plainMeaning:
-          'Pesan permintaan yang dikirim oleh browser (Client) menuju Server.',
+          'Pesan permintaan yang dikirim oleh browser (Client) ke Server.',
       },
       {
         term: 'Response',
         plainMeaning:
-          'Pesan jawaban yang dikirim balik oleh Server kepada browser setelah permintaan diproses.',
+          'Pesan balasan yang dikirim balik oleh Server ke browser setelah permintaan diproses.',
       },
     ],
   },
   'f01-m2': {
     plainExplanation:
-      'URL adalah alamat lengkap sebuah halaman di internet yang tersusun dari bagian-bagian rapi: protokol (https://), domain (tokokarsa.id), path (/katalog/kopi), query string (?kategori=arabika&halaman=2), dan fragment (#promo). Karena komputer berkomunikasi memakai alamat angka (IP), sistem bernama DNS bertugas seperti buku telepon yang menerjemahkan nama domain menjadi alamat IP.',
+      'URL adalah alamat lengkap halaman di internet: protokol (https://), domain (tokokarsa.id), path (/katalog/kopi), query string (?kategori=arabika&halaman=2), dan fragment (#promo). Karena komputer memakai alamat angka (IP), DNS bertugas menerjemahkan nama domain ke alamat IP.',
     reassurance:
-      'Kamu tidak perlu menghafal nomor IP server mana pun. Cukup kenali bagian-bagian URL dan ingat satu aturan penting: bagian di belakang tanda pagar (#) hanya dibaca browser dan tidak pernah dikirim ke server.',
+      'Tidak perlu menghafal nomor IP server mana pun. Cukup kenali bagian-bagian URL dan ingat bahwa bagian di belakang tanda # hanya dibaca browser, tidak dikirim ke server.',
     glossary: [
       {
         term: 'URL',
         plainMeaning:
-          'Uniform Resource Locator — alamat lengkap yang menunjukkan lokasi sebuah halaman atau file di internet.',
+          'Uniform Resource Locator: alamat lengkap lokasi sebuah halaman atau file di internet.',
       },
       {
         term: 'Domain',
@@ -143,116 +120,116 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       {
         term: 'Alamat IP',
         plainMeaning:
-          'Identitas numerik unik milik sebuah komputer/server di jaringan internet (contoh dokumentasi: 203.0.113.10).',
+          'Identitas angka unik milik server di jaringan internet (contoh dokumentasi: 203.0.113.10).',
       },
       {
         term: 'DNS (Domain Name System)',
         plainMeaning:
-          'Buku telepon internet yang menerjemahkan nama domain menjadi alamat IP numerik.',
+          'Sistem yang menerjemahkan nama domain menjadi alamat IP numerik.',
       },
       {
         term: 'Query String & Fragment (#)',
         plainMeaning:
-          'Query diawali tanda ? untuk mengirim filter ke server (dipisahkan & bila banyak); Fragment diawali # dan hanya dipakai browser untuk menggulir layar.',
+          'Query diawali ? untuk mengirim filter ke server (dipisahkan & bila banyak). Fragment diawali # dan hanya dipakai browser untuk menggulir layar.',
       },
     ],
   },
   'f01-m3': {
     plainExplanation:
-      'HTTP adalah bahasa aturan surat-menyurat antara browser dan server. Di Fase 01 ini cukup kenali dua kata kerja utamanya: GET untuk meminta atau membaca data, dan POST untuk mengirim data baru. Setiap jawaban server membawa stempel 3 angka (Status Code): 200 berarti sukses, 404 berarti alamat tidak ditemukan, dan 500 berarti server sedang bermasalah. Huruf S pada HTTPS menandakan pesan dikunci enkripsi agar aman di Wi-Fi publik.',
+      'HTTP adalah aturan format pesan antara browser dan server. Di Fase 01 cukup kenali dua method utama: GET untuk membaca data dan POST untuk mengirim data baru. Balasan server membawa Status Code 3 angka: 200 sukses, 404 tidak ditemukan, 500 gangguan server. Huruf S pada HTTPS berarti pesan dienkripsi.',
     reassurance:
-      'Jangan cemas dengan banyaknya istilah HTTP di luar sana. Di tahap awal ini kuasai dulu GET vs POST, angka 200/404/500, dan arti HTTPS. Detail lengkap header dan metode lain akan dipelajari bertahap di Fase 13.',
+      'Di awal cukup kuasai GET vs POST, angka 200/404/500, dan arti HTTPS. Detail header dan metode lain dibahas di Fase 13.',
     glossary: [
       {
         term: 'HTTP',
         plainMeaning:
-          'HyperText Transfer Protocol — aturan format pesan permintaan dan balasan antara browser dan server.',
+          'HyperText Transfer Protocol: aturan format pesan permintaan dan balasan antara browser dan server.',
       },
       {
         term: 'Header HTTP',
         plainMeaning:
-          'Bagian label atau catatan ringkas di atas pesan HTTP (misalnya metode, alamat tujuan, dan status balasan) sebelum isi utama halaman.',
+          'Bagian informasi ringkas di atas pesan HTTP (seperti metode, alamat tujuan, dan status) sebelum isi utama.',
       },
       {
         term: 'GET vs POST',
         plainMeaning:
-          'GET dipakai untuk meminta/membaca halaman atau data; POST dipakai untuk mengirim data baru seperti formulir pesanan atau login.',
+          'GET dipakai untuk membaca halaman atau data; POST dipakai untuk mengirim data baru seperti form pesanan atau login.',
       },
       {
         term: 'Status Code (200 / 404 / 500)',
         plainMeaning:
-          'Kode 3 digit balasan server: 200 (2xx) berarti berhasil, 404 (4xx) berarti tidak ditemukan, dan 500 (5xx) berarti gangguan di sisi server.',
+          'Kode 3 digit balasan server: 200 (2xx) berhasil, 404 (4xx) tidak ditemukan, dan 500 (5xx) gangguan di server.',
       },
       {
         term: 'HTTPS (TLS)',
         plainMeaning:
-          'Versi aman dari HTTP yang membungkus data memakai enkripsi (TLS) agar tidak mudah diintip penyadap di jaringan Wi-Fi publik.',
+          'HTTP dengan enkripsi TLS supaya data tidak mudah diintip di jaringan Wi-Fi publik.',
       },
     ],
   },
   'f01-m4': {
     plainExplanation:
-      'DevTools adalah ruang rontgen bawaan Chrome, Edge, dan Firefox yang dibuka dengan F12 atau Ctrl + Shift + I. Sebagai pemula, cukup fokus ke tiga tab: Elements (melihat struktur HTML), Console (melihat pesan log/error), dan Network (melihat seluruh request HTTP beserta status code-nya).',
+      'DevTools adalah alat inspeksi bawaan Chrome, Edge, dan Firefox (buka lewat F12 atau Ctrl + Shift + I). Fokus dulu pada tiga tab: Elements (struktur HTML), Console (log/error), dan Network (daftar request HTTP dan status code-nya).',
     reassurance:
-      'Tenang, mengutak-atik tampilan di DevTools tidak akan pernah merusak website asli milik siapa pun. Semua perubahan hanya sementara di layarmu dan langsung kembali normal begitu halaman di-refresh.',
+      'Perubahan di DevTools hanya sementara di browsermu sendiri dan kembali normal begitu halaman di-refresh.',
     glossary: [
       {
         term: 'DevTools (Developer Tools)',
         plainMeaning:
-          'Alat inspeksi bawaan browser untuk melihat struktur halaman, log error, dan daftar request jaringan secara aman.',
+          'Alat bawaan browser untuk mengecek struktur halaman, log error, dan daftar request jaringan.',
       },
       {
         term: 'Tab Elements (Firefox: Inspector)',
         plainMeaning:
-          'Bagian DevTools yang menampilkan susunan kerangka HTML dan tampilan halaman yang sedang dibuka.',
+          'Tab untuk melihat susunan HTML dan tampilan halaman yang sedang dibuka.',
       },
       {
         term: 'Tab Console',
         plainMeaning:
-          'Bagian DevTools untuk membaca catatan log, pesan error merah halaman, dan mencoba hitungan sederhana.',
+          'Tab untuk membaca catatan log, error halaman, dan mencoba hitungan sederhana.',
       },
       {
         term: 'Tab Network',
         plainMeaning:
-          'Bagian DevTools yang merekam setiap request HTTP beserta kolom Name, Status, Type, dan Time (perlu muat ulang dengan Ctrl + R).',
+          'Tab yang merekam request HTTP beserta kolom Name, Status, Type, dan Time (perlu muat ulang dengan Ctrl + R).',
       },
       {
         term: 'Disable cache',
         plainMeaning:
-          'Kotak centang di tab Network agar browser mengambil ulang file secara penuh dari server saat halaman di-refresh, bukan memakai salinan lama.',
+          'Opsi di tab Network agar browser mengambil ulang file penuh dari server saat refresh, bukan dari salinan lama.',
       },
     ],
   },
   'f01-m5': {
     plainExplanation:
-      'Sub-modul penutup ini merangkai seluruh pelajaran Fase 01 menjadi satu perjalanan utuh sejak kamu mengetik URL sampai halaman muncul: DNS mencari alamat IP, TCP membuka jalur koneksi andal, TLS memasang enkripsi HTTPS, browser mengambil file HTML awal, lalu mengambil CSS, JS, dan gambar, hingga akhirnya melakukan Render ke layar.',
+      'Sub-modul ini merangkai alur lengkap sejak kamu mengetik URL sampai halaman tampil: DNS cari IP, TCP buka koneksi, TLS pasang enkripsi HTTPS, ambil HTML awal, unduh CSS/JS/gambar, lalu Render ke layar.',
     reassurance:
-      'Cukup pahami urutan logisnya saja—tidak perlu menghafal detail paket jaringan. Begitu urutan ini jelas, kamu akan jauh lebih tenang saat melihat error karena langsung tahu di tahap mana masalah terjadi.',
+      'Pahami urutan garis besarnya saja. Begitu urutannya jelas, lebih gampang menebak tahap mana yang bermasalah saat muncul error.',
     glossary: [
       {
         term: 'TCP (Transmission Control Protocol)',
         plainMeaning:
-          'Aturan jalur koneksi yang memastikan potongan data sampai ke tujuan dengan utuh dan berurutan.',
+          'Aturan koneksi supaya potongan data sampai ke tujuan dengan utuh dan berurutan.',
       },
       {
         term: 'TLS (Transport Layer Security)',
         plainMeaning:
-          'Lapisan keamanan yang memeriksa sertifikat situs dan mengunci enkripsi pada koneksi HTTPS.',
+          'Lapisan keamanan yang mengecek sertifikat situs dan mengenkripsi koneksi HTTPS.',
       },
       {
         term: 'Sertifikat Keamanan',
         plainMeaning:
-          'Kartu identitas digital resmi milik sebuah situs web yang diperiksa browser saat koneksi HTTPS dimulai.',
+          'Identitas digital milik situs web yang diperiksa browser saat koneksi HTTPS dimulai.',
       },
       {
         term: 'Aset Pendukung (CSS, JS, gambar)',
         plainMeaning:
-          'File tambahan yang diminta browser setelah membaca file HTML awal agar tampilan, interaksi, dan foto muncul lengkap.',
+          'File tambahan yang diminta browser setelah membaca file HTML awal.',
       },
       {
         term: 'Render',
         plainMeaning:
-          'Tahap akhir saat browser menggabungkan HTML, CSS, dan JavaScript lalu menggambar halaman utuh di layar.',
+          'Tahap browser menggabungkan HTML, CSS, dan JavaScript lalu menggambar halaman di layar.',
       },
     ],
   },
@@ -1902,83 +1879,232 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
   },
   'f16-m3': {
     plainExplanation:
-      'Agar tim frontend dan tim backend tidak salah paham, alamat-alamat API dirancang mengikuti tata krama rapi bernama REST API. Alamatnya memakai kata benda jamak (/api/products, /api/orders), dan format amplop JSON balasannya selalu seragam baik saat sukses ({ data: ... }) maupun saat gagal ({ error: { code, message } }).',
+      'Kontrak REST API adalah aturan main yang rapi supaya frontend dan backend selalu sepaham: alamat URL memakai kata benda jamak (/api/products, /api/transactions), data daftar selalu dibatasi dengan halaman (pagination), bentuk amplop JSON sukses maupun gagal selalu seragam, dan request pembuatan transaksi diberi Idempotency-Key supaya tidak terjadi pencatatan ganda saat koneksi terputus.',
     reassurance:
-      'Konsistensi bentuk amplop balasan ini sangat memudahkan kode React Anda nanti: komponen di depan selalu tahu persis harus membaca pesan salah di properti error.message.',
+      'Dengan bentuk amplop JSON yang konsisten sejak awal, kamu tidak perlu mengingat puluhan format balasan yang berbeda saat menulis kode pemanggil API nanti.',
     glossary: [
       {
-        term: 'Endpoint API',
+        term: 'Resource REST',
         plainMeaning:
-          'Satu pintu layanan spesifik di server yang menggabungkan Method HTTP + alamat URL, contohnya POST /api/orders.',
+          'Objek data utama yang diberi alamat URL kata benda jamak, misalnya /api/products dan /api/transactions.',
       },
       {
-        term: 'Idempotensi (Idempotency)',
+        term: 'Pagination & Clamping',
         plainMeaning:
-          'Jaminan aman bahwa jika satu permintaan pembayaran yang sama terkirim ulang karena sinyal putus-nyambung, server tidak mencatat tagihan ganda.',
+          'Membagi daftar panjang menjadi beberapa halaman (page, limit, offset) serta membatasi nilai limit maksimal (misal 100) agar server tidak kewalahan.',
       },
       {
-        term: 'Pagination (Penomoran Halaman Data)',
+        term: 'Error Schema Konsisten',
         plainMeaning:
-          'Membatasi pengiriman data bertahap (misal 20 transaksi per halaman) supaya server dan browser tidak jebol memuat jutaan baris sekaligus.',
+          'Format JSON gagal yang selalu sama di seluruh server: { error: { code, message, details? } } dipasangkan dengan status HTTP semantik.',
+      },
+      {
+        term: 'Idempotensi (Idempotency-Key)',
+        plainMeaning:
+          'Jaminan bahwa mengirim ulang request yang sama akibat gangguan jaringan tidak akan membuat transaksi kedua.',
+      },
+      {
+        term: 'Replay vs Conflict',
+        plainMeaning:
+          'Replay mengembalikan hasil lama (200) jika kunci dan isi payload sama; Conflict (409) menolak jika kunci sama dipakai dengan isi berbeda.',
       },
     ],
   },
   'f16-m4': {
     plainExplanation:
-      'Tipe interface TypeScript ternyata menghilang habis saat kode sudah berjalan di server nyata! Artinya kalau ada orang luar mengirim qty: -5 atau qty: "abc" lewat aplikasi penguji API, TypeScript saja tidak bisa menghadangnya. Kita harus memasang pemeriksaan nilai nyata (Runtime Validation) dan menyatukan semua penanganan pesan gagal ke satu pintu terpusat (Centralized Error Handler).',
+      'Di JavaScript yang sedang berjalan, semua anotasi tipe TypeScript sudah menghilang. Jadi kita wajib memeriksa isi req.body secara manual dengan tipe awal unknown, membuang properti liar yang tidak diminta, dan mengumpulkan error dengan kelas AppError. Di Express 4, error dari fungsi async tidak otomatis tertangkap, jadi kita memakai pembungkus asyncHandler dan satu Centralized Error Handler 4-argumen yang menerjemahkan kode PostgreSQL 23505 (duplikat -> 409) dan 23503 (referensi salah -> 400).',
     reassurance:
-      'Dengan membuat kelas khusus AppError dan satu fungsi errorHandler di paling bawah index.ts, kode rute Anda jadi sangat bersih—setiap ada aturan dilanggar, cukup lempar throw new AppError(...) dan pintu pusat yang akan mengemas kode status HTTP-nya!',
+      'Kamu tidak perlu menghafal ratusan kode SQLSTATE PostgreSQL. Cukup hafalkan dua yang paling sering ditemui pemula: 23505 (data unik kembar -> 409) dan 23503 (data rujukan tidak ada -> 400).',
     glossary: [
       {
-        term: 'Runtime Validation',
+        term: 'Type Erasure',
         plainMeaning:
-          'Pemeriksaan isi data nyata saat server sedang hidup menerima kiriman pengguna (misal memastikan qty benar-benar bilangan bulat > 0).',
+          'Proses hilangnya seluruh interface dan anotasi tipe TypeScript ketika kode dikompilasi menjadi JavaScript yang dijalankan server.',
       },
       {
-        term: 'AppError (Operational Error)',
+        term: 'Whitelisting Field',
         plainMeaning:
-          'Kelas error buatan kita yang membawa kode HTTP terukur (seperti 400 input salah atau 409 stok habis), dibedakan dari crash bug tak terduga (500).',
+          'Mengembalikan objek baru yang hanya memuat properti resmi yang diizinkan sehingga properti liar kiriman klien otomatis terbuang.',
       },
       {
-        term: 'Centralized Error Handler',
+        term: 'AppError',
         plainMeaning:
-          'Middleware khusus 4 parameter (err, req, res, next) di ujung paling bawah Express yang menangkap semua error dan membalas JSON rapi tanpa membocorkan rahasia kode server.',
+          'Kelas turunan Error buatan sendiri yang membawa statusCode HTTP, kode error mesin, dan pesan ramah untuk error bisnis.',
+      },
+      {
+        term: 'asyncHandler (Express 4)',
+        plainMeaning:
+          'Fungsi pembungkus route async memakai Promise.resolve().then(...).catch(next) agar error selalu mengalir ke error handler dan request tidak menggantung.',
+      },
+      {
+        term: 'Kode PG 23505 & 23503',
+        plainMeaning:
+          '23505 menandakan pelanggaran nilai unik (UNIQUE -> 409 Conflict), sedangkan 23503 menandakan pelanggaran relasi asing (FOREIGN KEY -> 400 Bad Request).',
       },
     ],
   },
   'f16-m5': {
     plainExplanation:
-      'Supaya file server tidak tumbuh menjadi satu file raksasa 2.000 baris yang memusingkan (Spaghetti Code), arsitektur industri membagi tugas dapur ke beberapa meja spesialis: Route/Controller fokus mengurus lalu lintas HTTP, Service fokus mengurus aturan bisnis toko (cek stok, hitung total Rupiah), dan Repository/DB fokus menjalankan bahasa SQL ke PostgreSQL.',
+      'Agar file server tidak membengkak menjadi satu file panjang yang membingungkan, kode backend dibagi menjadi 4 lapisan tipis: Route (daftar alamat URL), Controller (penerjemah req/res HTTP), Service (otak aturan bisnis murni), dan Repository (satu-satunya tempat query SQL PostgreSQL berada). Dengan batas yang jelas ini, setiap bagian mudah dicari, diubah, dan diuji sendiri.',
     reassurance:
-      'Pemisahan ini membuat otak kita tenang saat mencari masalah: kalau salah kode status HTTP cek file routes/, kalau salah rumus hitung stok cek file services/!',
+      'Pemula sering khawatir membuat terlalu banyak file. Ingat: untuk satu fitur produk, cukup 4 file tipis (route, controller, service, repo)—tidak perlu abstraksi berlapis-lapis yang rumit.',
     glossary: [
       {
-        term: 'Separation of Concerns (Arsitektur Berlapis)',
+        term: 'Route Layer',
         plainMeaning:
-          'Memisahkan kode berdasarkan tanggung jawabnya (lalu lintas HTTP vs aturan bisnis vs query database) agar mudah dirawat dan diuji.',
+          'Lapisan terluar yang hanya memasangkan alamat URL dan HTTP Method ke Controller melalui asyncHandler.',
       },
       {
-        term: 'Service Layer (checkoutService.ts)',
+        term: 'Controller Layer',
         plainMeaning:
-          'Lapisan murni logika bisnis (misal pengurangan stok & pembuatan pesanan) yang tidak peduli apakah ia dipanggil dari browser web atau aplikasi kasir HP.',
+          'Penerjemah HTTP yang membaca req.params/req.body, menjalankan validasi, memanggil Service, lalu mengirim res.status().json().',
+      },
+      {
+        term: 'Service Layer',
+        plainMeaning:
+          'Lapisan aturan bisnis murni (cek stok, normalisasi SKU, lempar AppError) yang bebas dari objek Express maupun sintaks SQL.',
+      },
+      {
+        term: 'Repository Layer',
+        plainMeaning:
+          'Satu-satunya lapisan yang memegang pg.Pool, menjalankan query $1/$2, dan memetakan baris mentah database ke tipe domain.',
+      },
+      {
+        term: 'Spaghetti Code',
+        plainMeaning:
+          'Kode yang mencampur validasi, aturan bisnis, HTTP, dan SQL dalam satu fungsi besar sehingga sulit dirawat dan rawan merusak fitur lain saat diubah.',
       },
     ],
   },
   'f16-m6': {
     plainExplanation:
-      'Sebelum menyambungkan server Express ke database PostgreSQL asli di Fase 05, kita merapikan kesiapan operasionalnya: memastikan variabel konfigurasi (.env) dicek tegas sejak detik pertama server dinyalakan (Fail-Fast), mengunci alamat CORS hanya untuk domain resmi, dan mencetak catatan kejadian terstruktur (Structured Logging) agar setiap transaksi mudah dilacak.',
+      'Sebelum frontend React dan backend Express saling berbicara, kita menata kejelasan konfigurasi. File server/.env menyimpan rahasia lokal seperti DATABASE_URL (dan wajib masuk .gitignore), sedangkan server/.env.example menjadi template aman untuk Git. Saat server baru dinyalakan, ia memeriksa variabel wajib secara fail-fast agar langsung menolak jalan jika kosong. Di laptop (development), Vite proxy meneruskan /api dari :5173 ke :4000 sehingga bebas masalah beda origin; di produksi lintas domain, Express memasang CORS whitelist eksplisit tanpa wildcard *.',
     reassurance:
-      'Jangan pernah mencatat (console.log) isi password user atau nomor rahasia token ke dalam log terminal, karena catatan log di server perusahaan bisa dibaca oleh tim pemantau sistem.',
+      'Jangan pernah menulis password atau DATABASE_URL dengan awalan VITE_ di folder client/. Apa pun yang berawalan VITE_ otomatis disalin ke JavaScript browser yang bisa dibaca semua pengunjung.',
     glossary: [
       {
-        term: 'Fail-Fast Configuration',
+        term: '.env vs .env.example',
         plainMeaning:
-          'Prinsip langsung menolak menyalakan server dengan pesan jelas sejak detik ke-0 jika variabel penting seperti DATABASE_URL lupa diisi.',
+          '.env berisi nilai konfigurasi asli di komputermu (dilarang masuk Git), sedangkan .env.example hanya berisi daftar nama kunci dan contoh palsu yang aman dibagikan.',
       },
       {
-        term: 'Structured Logging',
+        term: 'Fail-Fast Validation',
         plainMeaning:
-          'Mencatat log server dalam format rapi yang memuat waktu, kode pelacak request, dan hasil statusnya, bukan sekadar console.log("tes 123").',
+          'Kebiasaan menolak menyalakan server pada detik ke-0 dengan pesan error jelas apabila DATABASE_URL atau ALLOWED_ORIGIN kosong atau salah format.',
+      },
+      {
+        term: 'Vite Proxy (/api)',
+        plainMeaning:
+          'Jembatan khusus saat development yang meneruskan request /api dari port 5173 ke server Express port 4000 sehingga browser menganggapnya satu alamat (same-origin).',
+      },
+      {
+        term: 'CORS Whitelist',
+        plainMeaning:
+          'Daftar resmi domain frontend di backend Express yang diizinkan browser membaca balasan API lintas origin (tanpa memakai wildcard *).',
+      },
+      {
+        term: 'Structured JSON Logging',
+        plainMeaning:
+          'Mencatat aktivitas server sebagai baris JSON rapi (waktu, level, method, path, status, durasi) tanpa pernah mencetak password atau alamat database.',
+      },
+    ],
+  },
+  'f16-m7': {
+    plainExplanation:
+      'Di sub-modul ini, layar React akhirnya tersambung ke Express dan PostgreSQL asli untuk menampilkan, menambah, mengedit, dan mengarsipkan (soft-delete) produk. Semua panggilan fetch dirapikan lewat satu helper bertipe yang selalu memeriksa res.ok, karena status 400/404/409/500 tidak otomatis melompat ke catch. Layar selalu menjaga 4 kondisi UI (loading, error, empty, ready) serta mengunci tombol simpan selama request berjalan agar tidak terjadi klik ganda.',
+    reassurance:
+      'Membangun CRUD manual tanpa library besar justru membuatmu benar-benar paham alur data asli dari tombol React sampai baris tabel PostgreSQL.',
+    glossary: [
+      {
+        term: 'Guard res.ok',
+        plainMeaning:
+          'Pengecekan wajib setelah fetch() karena balasan error 4xx/5xx tetap dianggap berhasil terhubung jaringan oleh browser.',
+      },
+      {
+        term: 'ApiClientError',
+        plainMeaning:
+          'Objek error buatan sendiri di frontend yang menyimpan status HTTP, kode mesin, dan pesan ramah dari server.',
+      },
+      {
+        term: '4 Kondisi UI',
+        plainMeaning:
+          'Urutan tampilan jujur pada layar data jaringan: loading (sedang memuat), error (gagal + tombol coba lagi), empty (sukses tapi kosong), dan ready (data tampil).',
+      },
+      {
+        term: 'Update State Imutabel',
+        plainMeaning:
+          'Mengubah daftar produk React dengan membuat array baru (spread, map, filter) agar layar selalu ter-render ulang dengan akurat.',
+      },
+      {
+        term: 'Anti Double-Submit',
+        plainMeaning:
+          'Mengunci tombol kirim memakai flag submitting hingga request selesai (reset di blok finally) agar tidak terkirim dua kali.',
+      },
+    ],
+  },
+  'f16-m8': {
+    plainExplanation:
+      'Saat produk semakin banyak, kita membagi daftar per halaman (pagination), menambahkan filter kategori, pengurutan (sorting), dan kolom pencarian. Di React, semua nilai itu disimpan di URL lewat useSearchParams (dan page selalu di-reset ke 1 saat kata kunci berubah), sementara AbortController membatalkan request ketikan lama agar tidak menimpa hasil terbaru. Di Express + PostgreSQL, query memakai deleted_at IS NULL, ILIKE berparameter $1, whitelist ORDER BY, serta LIMIT dan OFFSET.',
+    reassurance:
+      'Membatalkan request lama dengan AbortController akan memicu error bernama AbortError. Itu pertanda fitur pembatalanmu berhasil bekerja—cukup abaikan error tersebut agar tidak memunculkan kotak merah palsu.',
+    glossary: [
+      {
+        term: 'useSearchParams',
+        plainMeaning:
+          'Hook React Router untuk membaca dan mengubah query string URL (?q=kopi&page=2) agar hasil pencarian tahan di-refresh dan bisa dibagikan.',
+      },
+      {
+        term: 'Race Condition',
+        plainMeaning:
+          'Situasi balapan ketika balasan pencarian lama yang lebih lambat datang belakangan dan menimpa hasil ketikan terbaru di layar.',
+      },
+      {
+        term: 'AbortController',
+        plainMeaning:
+          'Alat bawaan browser untuk membatalkan request fetch() yang sudah usang saat pengguna mengetik ulang atau berpindah halaman.',
+      },
+      {
+        term: 'Whitelist ORDER BY',
+        plainMeaning:
+          'Daftar kolom dan arah urut resmi (sku, name, price, stock; ASC/DESC) di server karena placeholder SQL $1 tidak bisa dipakai untuk nama kolom.',
+      },
+      {
+        term: 'LIMIT / OFFSET & Meta',
+        plainMeaning:
+          'Teknik memotong baris tabel per halaman beserta informasi pendukung (page, limit, total, totalPages, hasPrev, hasNext) untuk tombol navigasi UI.',
+      },
+    ],
+  },
+  'f16-m9': {
+    plainExplanation:
+      'Agar API yang sudah jadi mudah dipahami dan diuji siapa saja, kita menuliskan spesifikasi OpenAPI 3.1 nyata lalu menayangkannya secara interaktif di alamat /api/docs memakai Swagger UI (lengkap dengan tombol Try it out). Kita juga memberi awalan versi /api/v1 pada seluruh endpoint bisnis supaya jika suatu hari ada perubahan besar yang merusak klien lama (breaking change), kita bisa merilis /api/v2 tanpa mengganggu aplikasi yang sedang berjalan.',
+    reassurance:
+      'Kamu tidak perlu menghafal seluruh aturan panjang OpenAPI. Mulai dari empat bagian utama: info, servers, paths (/api/v1/...), dan components.schemas.',
+    glossary: [
+      {
+        term: 'OpenAPI 3.1',
+        plainMeaning:
+          'Standar deskripsi REST API berbentuk JSON/YAML yang memuat daftar URL, parameter, contoh body, skema data, dan kode status respons.',
+      },
+      {
+        term: 'Swagger UI (/api/docs)',
+        plainMeaning:
+          'Halaman dokumentasi web interaktif di server Express yang menampilkan dokumen OpenAPI dan menyediakan tombol Try it out.',
+      },
+      {
+        term: 'Versioning /api/v1',
+        plainMeaning:
+          'Pemberian nomor versi di awal alamat API untuk melindungi aplikasi klien lama saat API terus berkembang.',
+      },
+      {
+        term: 'Non-Breaking Change',
+        plainMeaning:
+          'Perubahan aman yang tidak merusak klien lama, misalnya menambah endpoint baru atau field opsional baru (tetap di /api/v1).',
+      },
+      {
+        term: 'Breaking Change',
+        plainMeaning:
+          'Perubahan yang merusak klien lama, seperti mengganti nama field, menghapus field, atau mengubah tipe data (wajib naik ke /api/v2).',
       },
     ],
   },
@@ -2282,54 +2408,237 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'f15-m5': {
+  // ============================================================================
+  // FASE 15 — DATABASE LANJUTAN (MIGRASI, CTE, SEARCH, INDEX, ACID & BACKUP)
+  // ============================================================================
+  'f15-m1': {
     plainExplanation:
-      'Saat tabel transaksi baru berisi 50 baris, pencarian apa pun terasa kilat. Tapi begitu toko berjalan setahun dan tabel berisi 2 juta baris, mencari transaksi hari ini tanpa daftar indeks ibarat membaca buku tebal dari halaman 1 sampai halaman 1.000 satu per satu (Sequential Scan). Memasang B-Tree INDEX membuat PostgreSQL punya "daftar isi urut" sehingga langsung lompat ke halaman yang dicari dalam hitungan milidetik!',
+      'Bayangkan database toko sudah terisi ribuan nota pelanggan—kamu tentu tidak boleh menghapus tabel lama hanya demi menambah satu kolom barcode. Migrasi SQL adalah catatan perubahan bertahap bernomor urut (001, 002, 003) sehingga struktur tabel berkembang rapi tanpa menghilangkan data lama.',
     reassurance:
-      'Kita juga menghindari jebakan N+1 Query: jangan pernah menaruh perintah await pool.query() di dalam perulangan for untuk ratusan barang satu per satu—ambil atau proses sekaligus agar database tidak tersedak.',
+      'Pastikan selalu membuat file .sql langsung lewat VS Code (encoding UTF-8). Menambahkan IF NOT EXISTS dan ON CONFLICT DO NOTHING membuat file migrasi serta data awal aman dijalankan ulang tanpa panik error duplikat.',
     glossary: [
       {
-        term: 'B-Tree INDEX',
+        term: 'Migrasi SQL',
         plainMeaning:
-          'Struktur daftar indeks terurut di PostgreSQL supaya pencarian kolom (seperti SKU atau tanggal transaksi) berjalan super cepat.',
+          'File perubahan skema database bernomor urut agar struktur tabel selalu bisa dilacak dan diperbarui tanpa menghapus data lama.',
+      },
+      {
+        term: 'schema_migrations',
+        plainMeaning:
+          'Tabel pencatat khusus berisi nama file migrasi yang sudah diterapkan beserta waktu penerapannya (TIMESTAMPTZ).',
+      },
+      {
+        term: 'Seed Data',
+        plainMeaning:
+          'Data awal penting (misalnya SKU KPI-01, TEH-01, ROT-01, SUS-01) yang diisi otomatis ke database.',
+      },
+      {
+        term: 'Idempoten',
+        plainMeaning:
+          'Sifat perintah yang aman dijalankan lebih dari sekali tanpa menimbulkan error atau menggandakan data.',
+      },
+      {
+        term: 'UTF-16 LE BOM',
+        plainMeaning:
+          'Format encoding bawaan redirection PowerShell 5.1 yang sering membuat psql.exe gagal membaca file .sql.',
+      },
+    ],
+  },
+  'f15-m2': {
+    plainExplanation:
+      'Saat laporan makin panjang, menumpuk subquery di dalam query utama cepat bikin pusing. CTE (WITH) memisahkan langkah hitung sementara di bagian atas agar query terbaca mengalir dari atas ke bawah. Window Function (OVER) lalu menambahkan nomor peringkat produk terlaris tanpa menyusutkan baris datanya.',
+    reassurance:
+      'Cukup ingat perbedaan utamanya: ROW_NUMBER() memaksa nomor selalu unik (1, 2, 3, 4), sedangkan RANK() memberi angka kembar untuk omzet seri lalu melompat (1, 1, 3).',
+    glossary: [
+      {
+        term: 'CTE (WITH)',
+        plainMeaning:
+          'Tabel hasil sementara bernama yang hanya hidup selama satu query untuk merapikan perhitungan bertingkat.',
+      },
+      {
+        term: 'Window Function',
+        plainMeaning:
+          'Fungsi analitik dengan klausa OVER (...) yang menghitung peringkat atau perbandingan sambil mempertahankan semua baris asli.',
+      },
+      {
+        term: 'ROW_NUMBER()',
+        plainMeaning:
+          'Memberi nomor urut unik berurutan (1, 2, 3, ...) tanpa angka kembar; tambahkan kolom pemecah seri seperti sku ASC.',
+      },
+      {
+        term: 'RANK()',
+        plainMeaning:
+          'Memberi nomor peringkat sama untuk nilai seri lalu melompati angka berikutnya (1, 1, 3).',
+      },
+      {
+        term: 'PARTITION BY',
+        plainMeaning:
+          'Membagi baris ke kelompok (misal per kategori) sehingga penomoran peringkat direset dari 1 untuk tiap kelompok.',
+      },
+    ],
+  },
+  'f15-m3': {
+    plainExplanation:
+      'Tiga fitur ini menghemat pekerjaan berulang langsung di mesin database. VIEW menyimpan query yang sering dipakai (seperti saringan produk aktif), UPSERT menggabungkan tambah-baru atau perbarui-lama dalam satu perintah restock, dan TRIGGER otomatis mencatat riwayat tiap kali stok berubah.',
+    reassurance:
+      'Pada UPSERT restock, hati-hati agar tidak menimpa stok lama! Gunakan products.stock + EXCLUDED.stock supaya stok masuk dijumlahkan dengan stok yang sudah ada di rak.',
+    glossary: [
+      {
+        term: 'VIEW',
+        plainMeaning:
+          'Tabel virtual yang menyimpan definisi query SELECT sehingga kamu tidak perlu menulis ulang filter seperti deleted_at IS NULL.',
+      },
+      {
+        term: 'UPSERT',
+        plainMeaning:
+          'Gabungan INSERT dan UPDATE di PostgreSQL memakai ON CONFLICT (kolom_unik) DO UPDATE SET ...',
+      },
+      {
+        term: 'EXCLUDED',
+        plainMeaning:
+          'Kata kunci khusus di DO UPDATE yang menunjuk nilai baru yang tadi bertabrakan karena SKU sudah ada.',
+      },
+      {
+        term: 'TRIGGER',
+        plainMeaning:
+          'Reaksi otomatis PostgreSQL yang memanggil fungsi PL/pgSQL setiap kali baris diubah, misalnya mencatat stok lama dan baru.',
+      },
+      {
+        term: 'stock_audit_logs',
+        plainMeaning:
+          'Tabel buku besar audit untuk menyimpan jejak perubahan stok (old_stock, new_stock, delta_stock, changed_at).',
+      },
+    ],
+  },
+  'f15-m4': {
+    plainExplanation:
+      'ILIKE cukup nyaman untuk mencari produk di katalog kecil, tapi ia gagal kalau kasir salah ketik "kopy" dan menjadi lambat saat produk berjumlah puluhan ribu. PostgreSQL menyediakan ekstensi pg_trgm (tahan salah ketik lewat kemiripan 3 huruf) dan Full-Text Search (pencarian kata meski urutannya terbalik) yang keduanya dipercepat oleh index GIN.',
+    reassurance:
+      'Kamu tidak perlu memasang server pencarian tambahan hanya untuk katalog toko. Mulai dari ILIKE, lalu naikkan ke pg_trgm atau Full-Text Search ketika fitur pencarian makin dibutuhkan.',
+    glossary: [
+      {
+        term: 'pg_trgm (Trigram)',
+        plainMeaning:
+          'Ekstensi PostgreSQL yang memecah kata menjadi potongan 3 huruf untuk mendeteksi kemiripan meski ada salah ketik.',
+      },
+      {
+        term: 'word_similarity() & similarity()',
+        plainMeaning:
+          'similarity() membandingkan seluruh kalimat (untuk "Kopi Arabika 250g" vs "kopy" hanya 0.15), sedangkan word_similarity() mencari kata paling mirip di dalam kalimat (skor ~0.43). Pada tabel besar gunakan operator % atau <% agar index GIN terpakai.',
+      },
+      {
+        term: 'GIN Index',
+        plainMeaning:
+          'Jenis index terbalik di PostgreSQL yang sangat cepat untuk pencarian potongan trigram dan Full-Text Search.',
+      },
+      {
+        term: 'to_tsvector & plainto_tsquery',
+        plainMeaning:
+          'Pasangan fungsi Full-Text Search untuk mengubah nama produk dan ketikan pengguna menjadi daftar kata terindeks.',
+      },
+      {
+        term: 'Operator @@',
+        plainMeaning:
+          'Operator pencocokan Full-Text Search yang menjawab apakah dokumen tsvector cocok dengan query tsquery.',
+      },
+    ],
+  },
+  'f15-m5': {
+    plainExplanation:
+      'Saat tabel masih puluhan baris, semua query terasa cepat. Ketika transaksi menumpuk hingga ratusan ribu baris, pencarian tanpa daftar indeks memaksa database membaca semua baris dari awal (Seq Scan). Index B-Tree membuat lompatan cepat, sementara EXPLAIN ANALYZE menjadi alat rontgen untuk membuktikannya.',
+    reassurance:
+      'Konsep N+1 query di sini cukup dipahami sebagai pola loop sederhana: jangan mengambil 50 transaksi lalu mengirim 50 query rincian satu per satu. Gunakan satu query gabungan INNER JOIN atau WHERE transaction_id IN (...).',
+    glossary: [
+      {
+        term: 'B-Tree Index',
+        plainMeaning:
+          'Struktur daftar indeks terurut yang mempercepat pencarian kesetaraan (=), rentang tanggal, dan ORDER BY.',
+      },
+      {
+        term: 'Partial Index',
+        plainMeaning:
+          'Index yang hanya mencakup sebagian baris penting, misalnya produk aktif WHERE deleted_at IS NULL.',
       },
       {
         term: 'EXPLAIN ANALYZE',
         plainMeaning:
-          'Perintah rontgen PostgreSQL untuk melihat rencana kerja asli dan berapa milidetik waktu yang dihabiskan sebuah query SQL.',
+          'Perintah PostgreSQL untuk menjalankan query dan menampilkan rencana eksekusi asli beserta waktu milidetiknya.',
       },
       {
-        term: 'N+1 Query Problem',
+        term: 'Seq Scan vs Index Scan',
         plainMeaning:
-          'Penyakit performa akibat memanggil query database berulang-ulang di dalam perulangan (loop), padahal bisa diambil sekali jalan.',
+          'Seq Scan membaca seluruh tabel berurutan, sedangkan Index Scan langsung melompat ke baris yang dicari lewat index.',
+      },
+      {
+        term: 'N+1 Query',
+        plainMeaning:
+          'Masalah performa akibat menjalankan 1 query induk diikuti N query tambahan satu per satu di dalam perulangan.',
       },
     ],
   },
   'f15-m6': {
     plainExplanation:
-      'Bayangkan sisa stok Roti tinggal 1 bungkus, lalu Kasir A dan Kasir B menekan tombol "Bayar" di detik yang persis sama! Tanpa penguncian transaksi database, keduanya sama-sama membaca sisa stok = 1, lalu stok terkuras menjadi minus atau barang terjual ganda! Di sub-bab krusial ini kita membungkus proses bayar dengan Transaksi ACID (BEGIN ... COMMIT / ROLLBACK) dan mengunci baris barang sesaat dengan SELECT ... FOR UPDATE.',
+      'Bayangkan sisa stok ROT-01 tinggal 1 bungkus, lalu Kasir A dan Kasir B menekan Bayar di detik yang sama. Tanpa transaksi ACID dan kunci baris FOR UPDATE, keduanya sama-sama mengira stok masih 1 dan barang terjual dua kali! Transaksi membungkus seluruh langkah checkout agar semua sukses bersama atau batal bersih.',
     reassurance:
-      'Inilah puncak ilmu backend finansial: dengan BEGIN dan ROLLBACK, kalau langkah ke-3 gagal di tengah jalan, langkah ke-1 dan ke-2 otomatis dibatalkan bersih seolah tidak pernah terjadi apa-apa (All-or-Nothing).',
+      'Coba tekan kedua tombol di Simulator Transaksi ACID agar terlihat jelas beda hasil mode aman vs mode rentan. Untuk mencegah deadlock (saling tunggu mengunci), selalu urutkan SKU dengan ORDER BY sku ASC sebelum FOR UPDATE.',
     glossary: [
       {
-        term: 'Transaksi ACID (BEGIN / COMMIT / ROLLBACK)',
+        term: 'ACID',
         plainMeaning:
-          'Paket operasi database satu-kesatuan: harus sukses semuanya lalu disimpan permanen (COMMIT), atau jika ada 1 gagal maka batalkan semuanya (ROLLBACK).',
+          'Empat jaminan transaksi database andal: Atomicity (utuh), Consistency (aturan terjaga), Isolation (tak saling intip), Durability (permanen).',
       },
       {
-        term: 'Race Condition',
+        term: 'BEGIN / COMMIT / ROLLBACK',
         plainMeaning:
-          'Tabrakan data berbahaya ketika dua proses/kasir membaca dan mengubah stok barang yang sama pada sepersekian detik bersamaan.',
+          'Tiga perintah transaksi: mulai paket pekerjaan, sahkan permanen, atau batalkan seluruh perubahan bila terjadi masalah.',
       },
       {
-        term: 'SELECT ... FOR UPDATE (Row Lock)',
+        term: 'Isolation Level',
         plainMeaning:
-          'Mengunci baris produk yang sedang dibeli kasir pertama sehingga kasir kedua wajib antre sepersekian detik sampai stok selesai dikurangi.',
+          'Aturan seberapa ketat transaksi yang berjalan bersamaan boleh melihat perubahan transaksi lain (default PostgreSQL: READ COMMITTED).',
+      },
+      {
+        term: 'SELECT ... FOR UPDATE',
+        plainMeaning:
+          'Mengunci baris produk yang dipilih hingga transaksi selesai sehingga kasir lain menunggu giliran sebentar.',
       },
       {
         term: 'Deadlock',
         plainMeaning:
-          'Kondisi saling tunggu mengunci silang—dicegah dengan selalu mengurutkan kode barang berdasarkan abjad SKU sebelum dikunci.',
+          'Kebuntuan dua transaksi yang saling menunggu kunci dalam urutan terbalik; dicegah dengan ORDER BY sku ASC.',
+      },
+    ],
+  },
+  'f15-m7': {
+    plainExplanation:
+      'Backup adalah sabuk pengaman terakhir saat terjadi salah hapus atau kerusakan disk. PostgreSQL menyediakan pg_dump untuk menyimpan salinan database (baik teks SQL biasa maupun biner terkompresi -Fc) dan pg_restore untuk memulihkannya ke database uji terpisah.',
+    reassurance:
+      'Hafalkan satu aturan emas Windows PowerShell 5.1: selalu pakai flag "-f nama_file" saat menjalankan pg_dump. Jangan sekali-kali memakai tanda panah ">" karena PowerShell 5.1 mengubah teks menjadi UTF-16 LE BOM yang gagal saat dipulihkan.',
+    glossary: [
+      {
+        term: 'pg_dump',
+        plainMeaning:
+          'Alat resmi PostgreSQL untuk mengekspor struktur dan seluruh data database ke file cadangan.',
+      },
+      {
+        term: 'Flag -f',
+        plainMeaning:
+          'Opsi output file resmi agar pg_dump menulis file secara langsung dengan encoding aman bebas redirection shell.',
+      },
+      {
+        term: 'Format Custom (-Fc)',
+        plainMeaning:
+          'Format backup biner terkompresi yang lebih hemat ruang dan mendukung pemulihan selektif lewat pg_restore.',
+      },
+      {
+        term: 'pg_restore',
+        plainMeaning:
+          'Alat resmi untuk memulihkan file backup format Custom (.dump) ke dalam database PostgreSQL.',
+      },
+      {
+        term: 'Uji Restore',
+        plainMeaning:
+          'Kebiasaan memulihkan backup ke database kosong terpisah (tokokarsa_restore) untuk membuktikan file cadangan sehat.',
       },
     ],
   },
@@ -2803,239 +3112,239 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
   // ============================================================================
   'f00-m1': {
     plainExplanation:
-      'Di langkah paling awal ini kita belum menulis satu baris kode pun. Kita hanya berkenalan dengan gambaran besar cara kerja website dan aplikasi web lewat contoh nyata TokoKarsa POS. Cukup pahami tiga peran besarnya dengan analogi restoran: tampilan depan yang dilihat pembeli (Frontend), dapur pengolah pesanan (Backend), dan gudang penyimpanan data permanen (Database).',
+      'Di langkah awal ini kita belum menulis kode. Cukup pahami gambaran besar cara kerja website dan aplikasi web lewat TokoKarsa POS: tampilan depan (Frontend), logika di server (Backend), dan penyimpanan data permanen (Database).',
     reassurance:
-      'Kamu tidak perlu langsung mengerti cara membuat ketiga lapisan itu sekarang. Bayangkan saja sedang melihat denah bangunan sebelum belajar memasang batu bata satu per satu.',
+      'Belum perlu paham cara membuatnya sekarang; semua lapisan itu dibangun bertahap di fase berikutnya.',
     glossary: [
       {
         term: 'Website',
         plainMeaning:
-          'Halaman informasi di internet yang dibuka lewat browser, biasanya bersifat statis seperti brosur digital.',
+          'Halaman informasi di internet yang dibuka lewat browser, biasanya statis seperti brosur digital.',
       },
       {
         term: 'Aplikasi Web',
         plainMeaning:
-          'Program di web yang lebih hidup karena bisa menerima input, menghitung aturan bisnis, dan menyimpan data (contoh: TokoKarsa POS).',
+          'Program web yang menerima input, mengolah aturan bisnis, dan menyimpan data (contoh: TokoKarsa POS).',
       },
       {
         term: 'Browser',
         plainMeaning:
-          'Aplikasi pembuka halaman web di laptop atau ponsel, seperti Google Chrome, Microsoft Edge, atau Mozilla Firefox.',
+          'Aplikasi pembuka halaman web seperti Google Chrome, Microsoft Edge, atau Mozilla Firefox.',
       },
       {
         term: 'Frontend',
         plainMeaning:
-          'Bagian tampilan aplikasi web yang berjalan di browser — tombol, teks, warna, tabel, dan tata letak.',
+          'Bagian tampilan aplikasi web di browser: tombol, teks, warna, tabel, dan tata letak.',
       },
       {
         term: 'Backend',
         plainMeaning:
-          'Program di komputer server yang memproses logika bisnis, memeriksa stok/harga resmi, dan menjaga keamanan data.',
+          'Program di server yang memproses aturan bisnis, mengecek stok dan harga resmi, dan menjaga keamanan data.',
       },
       {
         term: 'Database',
         plainMeaning:
-          'Gudang penyimpanan data permanen agar data produk dan transaksi tidak hilang walau browser ditutup atau komputer dimatikan.',
+          'Tempat penyimpanan permanen supaya produk dan transaksi tidak hilang walau browser ditutup atau komputer dimatikan.',
       },
       {
         term: 'Server',
         plainMeaning:
-          'Komputer khusus yang menyala terus untuk melayani permintaan dari banyak browser pengguna.',
+          'Komputer yang menyala terus untuk melayani permintaan dari banyak browser.',
       },
     ],
   },
   'f00-m2': {
     plainExplanation:
-      'Belajar membuat web adalah perjalanan panjang yang seru bila ekspektasinya tepat. Di sub-modul ini kamu melihat peta 6 Blok (24 fase) dari nol sampai jadi aplikasi utuh, alasan kenapa materi sulit dikenalkan bertahap, serta cara memanfaatkan 5 tab ruang belajar ini supaya kamu tidak sekadar membaca teori.',
+      'Sub-modul ini memaparkan peta 6 Blok (24 fase) dari nol sampai jadi aplikasi utuh, alasan materi sulit dibagi bertahap, dan cara memakai 5 tab di ruang belajar ini.',
     reassurance:
-      'Merasa lambat, bingung, atau sering lupa istilah di minggu-minggu awal itu sangat wajar. Semua programmer pernah merasakannya—kuncinya adalah konsisten mencoba sedikit demi sedikit.',
+      'Lupa istilah atau bingung di minggu-minggu awal itu biasa; biasakan saja rutin mencoba latihan kecil.',
     glossary: [
       {
         term: 'Blok Kurikulum',
         plainMeaning:
-          'Pengelompokan besar 24 fase belajar menjadi 6 tahap (Blok A Fondasi sampai Blok F Capstone & Karier).',
+          'Pengelompokan 24 fase belajar menjadi 6 tahap (Blok A Fondasi sampai Blok F Capstone & Karier).',
       },
       {
         term: 'Kurikulum Spiral',
         plainMeaning:
-          'Cara belajar bertahap: topik penting dikenalkan versi ringannya dulu, lalu diperdalam di fase berikutnya.',
+          'Topik penting dikenalkan versi ringannya dulu, lalu diperdalam di fase berikutnya.',
       },
       {
         term: 'Milestone',
         plainMeaning:
-          'Target hasil nyata di akhir setiap fase (contoh: folder belajar-web/ rapi atau Kasir Console jalan) sebagai penanda kemajuan.',
+          'Target hasil di akhir fase (contoh: folder belajar-web/ atau Kasir Console) sebagai penanda kemajuan.',
       },
       {
         term: 'Tutorial Hell',
         plainMeaning:
-          'Jebakan terus membaca materi atau menonton video tanpa pernah mengetik dan mencoba latihan sendiri.',
+          'Kebiasaan terus baca materi atau nonton video tanpa mengetik dan mencoba latihan sendiri.',
       },
       {
         term: 'Active Recall',
         plainMeaning:
-          'Cara belajar dengan mencoba menjawab atau mengerjakan sendiri tanpa melihat kunci dulu agar pemahaman lebih melekat.',
+          'Mencoba menjawab atau mengerjakan sendiri sebelum melihat kunci supaya lebih ingat.',
       },
       {
         term: 'Full-Stack',
         plainMeaning:
-          'Aplikasi web utuh yang menggabungkan tampilan Frontend, logika server Backend, hingga penyimpanan Database.',
+          'Aplikasi web utuh yang menggabungkan Frontend, server Backend, dan Database.',
       },
     ],
   },
   'f00-m3': {
     plainExplanation:
-      'Sebelum menyimpan file kode, kamu perlu rapi mengatur file dan folder di komputer. Di sini kamu belajar membaca ekstensi file (dan menyalakannya di Windows agar tidak tertipu akhiran .txt tersembunyi), mengenal file pengaturan bertitik di awal, membedakan alamat lengkap (path absolut) dengan alamat relatif (./ dan ../), serta memberi nama file tanpa spasi.',
+      'Sebelum menyimpan file kode, biasakan mengatur file dan folder dengan benar. Di sini kamu belajar membaca ekstensi file (dan menampilkannya di Windows), mengenal file pengaturan bertitik di awal, membedakan path absolut dan relatif (./ dan ../), serta aturan penamaan file.',
     reassurance:
-      'Menata folder dengan rapi mungkin terasa sepele sekarang, tetapi kebiasaan ini akan menyelamatkanmu dari puluhan error "file tidak ditemukan" di fase-fase berikutnya.',
+      'Kebiasaan ini mencegah banyak error "file tidak ditemukan" di fase-fase berikutnya.',
     glossary: [
       {
         term: 'File & Folder (Direktori)',
         plainMeaning:
-          'File adalah satuan dokumen/kode, sedangkan folder (direktori) adalah wadah untuk mengelompokkan file dan subfolder.',
+          'File adalah satuan dokumen atau kode, sedangkan folder adalah wadah pengelompoknya.',
       },
       {
         term: 'Ekstensi File',
         plainMeaning:
-          'Akhiran nama file setelah tanda titik (.html, .css, .js, .txt) yang menunjukkan jenis isi file kepada komputer.',
+          'Akhiran nama file setelah titik (.html, .css, .js, .txt) yang menandai jenis file.',
       },
       {
         term: 'File Tersembunyi',
         plainMeaning:
-          'File pengaturan yang diawali tanda titik (contoh: .gitignore, .env) yang sering disembunyikan secara bawaan oleh komputer.',
+          'File pengaturan berawalan titik (contoh: .gitignore, .env) yang sering disembunyikan secara bawaan.',
       },
       {
         term: 'Path Absolut',
         plainMeaning:
-          'Alamat lengkap lokasi file mulai dari drive/akar komputer (contoh: C:\\Users\\Budi\\belajar-web\\index.html).',
+          'Alamat lengkap lokasi file dari drive/akar komputer (contoh: C:\\Users\\Budi\\belajar-web\\index.html).',
       },
       {
         term: 'Path Relatif',
         plainMeaning:
-          'Alamat file yang dihitung dari posisi folder saat ini memakai ./ (folder ini) atau ../ (naik satu folder).',
+          'Alamat file relatif dari posisi folder saat ini memakai ./ (folder ini) atau ../ (naik satu folder).',
       },
       {
         term: 'Subfolder',
         plainMeaning:
-          'Folder yang berada di dalam folder lain, misalnya catatan/ yang berada di dalam belajar-web/.',
+          'Folder di dalam folder lain, misalnya catatan/ di dalam belajar-web/.',
       },
     ],
   },
   'f00-m4': {
     plainExplanation:
-      'Di sini kita menyiapkan dua alat kerja utama di laptopmu: VS Code sebagai meja kerja untuk menulis kode, dan Node.js LTS sebagai mesin penjalan JavaScript di luar browser. Pastikan keduanya terpasang dengan benar dan terverifikasi lewat perintah node -v di terminal karena proyek mini Kasir Console di Fase 05 langsung membutuhkannya.',
+      'Di sini kita menyiapkan dua alat kerja utama: VS Code sebagai editor kode dan Node.js LTS untuk menjalankan JavaScript di luar browser. Pastikan keduanya terverifikasi dengan node -v karena dipakai mulai Fase 05.',
     reassurance:
-      'Kamu tidak perlu memasang puluhan ekstensi atau menghafal semua tombol VS Code sekaligus. Tiga ekstensi (Prettier, Live Server, ESLint) dan beberapa shortcut dasar sudah sangat cukup untuk perjalanan panjangmu.',
+      'Untuk awal, tiga ekstensi (Prettier, Live Server, ESLint) dan beberapa shortcut dasar sudah cukup.',
     glossary: [
       {
         term: 'VS Code',
         plainMeaning:
-          'Visual Studio Code — editor kode gratis dan ringan yang paling banyak dipakai programmer web.',
+          'Visual Studio Code: editor kode gratis yang umum dipakai developer web.',
       },
       {
         term: 'Node.js',
         plainMeaning:
-          'Mesin yang memungkinkan laptopmu menjalankan kode JavaScript langsung di terminal tanpa membuka browser.',
+          'Mesin untuk menjalankan kode JavaScript langsung di terminal tanpa browser.',
       },
       {
         term: 'LTS (Long Term Support)',
         plainMeaning:
-          'Versi rilis Node.js yang paling stabil, teruji, dan didukung dalam jangka panjang — selalu pilih versi ini.',
+          'Versi rilis Node.js yang stabil dan didukung jangka panjang. Pilih versi ini.',
       },
       {
         term: 'npm',
         plainMeaning:
-          'Pengelola paket bawaan Node.js untuk memasang pustaka bantu proyek (di Windows PowerShell bisa dipanggil dengan npm.cmd).',
+          'Pengelola paket bawaan Node.js (di Windows PowerShell aman dipanggil dengan npm.cmd).',
       },
       {
         term: 'Ekstensi Editor',
         plainMeaning:
-          'Alat tambahan di dalam VS Code seperti Prettier (merapikan kode), Live Server (pratinjau HTML), dan ESLint (pengecek aturan).',
+          'Alat tambahan di VS Code: Prettier (rapikan format), Live Server (pratinjau HTML), ESLint (penanda kesalahan).',
       },
       {
         term: 'Format on Save',
         plainMeaning:
-          'Pengaturan VS Code agar tata letak kode otomatis dirapikan setiap kali kamu menekan Ctrl + S.',
+          'Pengaturan VS Code agar kode otomatis dirapikan tiap kali menekan Ctrl + S.',
       },
       {
         term: 'PATH',
         plainMeaning:
-          'Daftar alamat folder tempat sistem mencari program saat kamu mengetik perintah seperti node atau code di terminal.',
+          'Daftar folder tempat sistem mencari program saat kamu mengetik perintah seperti node atau code.',
       },
       {
         term: 'ExecutionPolicy',
         plainMeaning:
-          'Aturan keamanan bawaan Windows PowerShell yang kadang memblokir skrip npm.ps1 (solusi aman: ketik npm.cmd).',
+          'Aturan keamanan Windows PowerShell yang kadang memblokir npm.ps1 (solusi: pakai npm.cmd).',
       },
     ],
   },
   'f00-m5': {
     plainExplanation:
-      'Terminal mungkin awalnya tampak menyeramkan karena hanya layar teks tanpa ikon. Tenang saja—di Fase 00 kamu cukup mengenal 6 perintah pendek untuk melihat posisi folder, melihat isi folder, membuat folder baru, berpindah masuk/keluar, dan membersihkan layar. Ditambah dua tombol penyelamat (Tab dan Ctrl + C), bekerja di terminal akan terasa jauh lebih cepat.',
+      'Di Fase 00 kamu cukup mengenal 6 perintah terminal dasar: cek posisi folder, lihat isi folder, buat folder baru, masuk/keluar folder, dan bersihkan layar. Ditambah tombol Tab dan Ctrl + C.',
     reassurance:
-      'Perintah melihat posisi (pwd) dan melihat isi folder (dir) sama sekali aman dan tidak menghapus apa pun. Jangan takut mencoba mengetiknya di terminal bawaan VS Code.',
+      'Perintah pwd dan dir hanya membaca info, tidak mengubah atau menghapus file apa pun.',
     glossary: [
       {
         term: 'Terminal / CLI',
         plainMeaning:
-          'Command Line Interface — antarmuka teks tempat kamu memberi perintah ke komputer dengan mengetik, bukan mengklik ikon.',
+          'Command Line Interface: antarmuka teks untuk memberi perintah ke komputer lewat ketikan.',
       },
       {
         term: 'GUI',
         plainMeaning:
-          'Graphical User Interface — tampilan bergambar dengan ikon, tombol, dan jendela yang dioperasikan dengan mouse (seperti File Explorer).',
+          'Graphical User Interface: tampilan dengan ikon dan jendela yang dioperasikan dengan mouse.',
       },
       {
         term: 'Prompt',
         plainMeaning:
-          'Teks di sebelah kiri kursor terminal (misalnya PS C:\\Users\\Budi>) yang menunjukkan folder aktif tempatmu berada.',
+          'Teks di sebelah kiri kursor terminal (misalnya PS C:\\Users\\Budi>) yang menunjukkan folder aktif.',
       },
       {
         term: 'Tab Completion',
         plainMeaning:
-          'Fitur menekan tombol Tab setelah mengetik beberapa huruf awal agar terminal otomatis melengkapi nama folder atau file.',
+          'Menekan Tab setelah beberapa huruf awal agar terminal otomatis melengkapi nama folder atau file.',
       },
       {
         term: 'Ctrl + C',
         plainMeaning:
-          'Kombinasi tombol darurat di terminal untuk menghentikan atau membatalkan perintah yang sedang berjalan atau macet.',
+          'Tombol pintas di terminal untuk menghentikan perintah yang sedang jalan atau macet.',
       },
       {
         term: 'PowerShell',
         plainMeaning:
-          'Aplikasi terminal bawaan Windows. Pada versi 5.1, ketik satu perintah per baris tanpa tanda &&.',
+          'Terminal bawaan Windows. Di versi 5.1, ketik satu perintah per baris tanpa &&.',
       },
     ],
   },
   'f00-m6': {
     plainExplanation:
-      'Semua programmer bertemu error setiap hari—bedanya mereka tidak panik saat melihat teks merah. Di sub-modul penutup ini kamu belajar membaca inti pesan error dalam tiga langkah sederhana, mencari solusinya di Google atau MDN tanpa membocorkan path pribadi, dan memakai AI sebagai tutor yang membimbingmu paham bukan joki yang mengerjakan semuanya.',
+      'Developer bertemu error hampir tiap hari. Di sub-modul ini kamu belajar membaca inti pesan error dalam tiga langkah, mencari solusi di Google atau MDN tanpa menyertakan path pribadi, dan memakai AI sebagai tutor.',
     reassurance:
-      'Jangan merasa bersalah saat butuh mencari solusi di Google atau bertanya ke AI. Programmer profesional melakukannya setiap hari—yang membedakan adalah mereka membaca dan memahami jawabannya.',
+      'Mencari solusi di Google atau bertanya ke AI itu normal selama kamu tetap membaca dan memahami penyebabnya.',
     glossary: [
       {
         term: 'Pesan Error',
         plainMeaning:
-          'Pemberitahuan dari komputer yang menjelaskan apa yang tidak cocok dan di mana lokasinya agar kita bisa memperbaikinya.',
+          'Info dari komputer tentang bagian mana yang tidak cocok dan di mana lokasinya.',
       },
       {
         term: 'MDN Web Docs',
         plainMeaning:
-          'Dokumentasi resmi dan tepercaya buatan Mozilla untuk belajar standar HTML, CSS, dan JavaScript.',
+          'Dokumentasi resmi Mozilla untuk referensi HTML, CSS, dan JavaScript.',
       },
       {
         term: 'Prompt AI',
         plainMeaning:
-          'Teks instruksi atau pertanyaan yang kamu ketik ke AI (berbeda dengan prompt terminal di 00.5 yang berarti teks lokasi folder di kiri kursor).',
+          'Teks pertanyaan atau instruksi yang kamu ketik ke AI (berbeda dari prompt terminal di 00.5).',
       },
       {
         term: 'Tutor AI vs Joki AI',
         plainMeaning:
-          'Tutor AI membimbing dan menjelaskan penyebab error agar kamu paham; Joki AI langsung memberi jawaban akhir tanpa proses belajar.',
+          'Tutor AI menjelaskan penyebab error supaya kamu paham; Joki AI langsung memberi jawaban akhir.',
       },
       {
         term: 'Path Pribadi',
         plainMeaning:
-          'Bagian alamat folder yang memuat nama pengguna/laptop (contoh: C:\\Users\\Budi) yang sebaiknya dihapus saat mencari di Google.',
+          'Alamat folder berisi nama pengguna/laptop (contoh: C:\\Users\\Budi) yang sebaiknya dihapus saat mencari di Google.',
       },
     ],
   },
