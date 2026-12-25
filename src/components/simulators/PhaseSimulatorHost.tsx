@@ -65,7 +65,7 @@ export function PhaseSimulatorHost({
       case 'http-layout':
         return <Phase1HttpLayoutSimulator onInteract={onInteract} layoutOnly={phaseId === 4} />;
       case 'async-ts':
-        return <Phase2AsyncTsSimulator onInteract={onInteract} />;
+        return <Phase2AsyncTsSimulator onInteract={onInteract} eventLoopOnly={phaseId === 9} />;
       case 'react-state':
         return <Phase3ReactStateSimulator onInteract={onInteract} />;
       case 'rest-api':

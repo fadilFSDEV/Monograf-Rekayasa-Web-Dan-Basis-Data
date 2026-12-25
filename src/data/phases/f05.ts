@@ -1607,7 +1607,7 @@ export const PHASE_F05: RawPhaseModule = {
         placeholder: 'keyword',
         acceptedAnswers: ['const'],
         hint: 'Kata kunci untuk nilai tetap yang tidak akan diubah lagi.',
-        widthCh: 8,
+        widthCh: 10,
       },
       b2: {
         id: 'b2',
@@ -1621,7 +1621,7 @@ export const PHASE_F05: RawPhaseModule = {
         placeholder: 'operator',
         acceptedAnswers: ['==='],
         hint: 'Operator perbandingan sama ketat (nilai dan tipe harus sama).',
-        widthCh: 6,
+        widthCh: 11,
       },
       b4: {
         id: 'b4',
@@ -1635,14 +1635,14 @@ export const PHASE_F05: RawPhaseModule = {
         placeholder: 'pembulatan',
         acceptedAnswers: ['Math.round'],
         hint: 'Pembulatan angka ke bilangan bulat terdekat agar uang Rupiah rapi.',
-        widthCh: 12,
+        widthCh: 14,
       },
       b6: {
         id: 'b6',
         placeholder: 'sisa bagi',
         acceptedAnswers: ['%'],
         hint: 'Operator modulo untuk mencari sisa pembagian dengan 2.',
-        widthCh: 5,
+        widthCh: 12,
       },
     },
     expectedOutput: ['Bayar: Rp 90000, sisa bagi: 0'],
@@ -1724,7 +1724,8 @@ export const PHASE_F05: RawPhaseModule = {
       {
         id: 'r3',
         label: 'Memakai percabangan if / else dengan syarat &&',
-        anyPatterns: ['&&'],
+        anyPatterns: ['if (', 'if('],
+        allPatterns: ['&&', 'else'],
       },
       {
         id: 'r4',
@@ -1733,18 +1734,20 @@ export const PHASE_F05: RawPhaseModule = {
       },
       {
         id: 'r5',
-        label: 'Mengecek kecukupan uang tunai (uangBayar >=)',
-        anyPatterns: ['uangbayar >=', 'uangbayar>='],
+        label: 'Mengecek kecukupan uang tunai (uangBayar >= atau uangBayar <)',
+        anyPatterns: ['uangbayar >=', 'uangbayar>=', 'uangbayar <', 'uangbayar<'],
       },
       {
         id: 'r6',
-        label: 'Membungkus teks struk memakai tanda backtick (`)',
+        label: 'Membungkus teks struk console.log memakai tanda backtick (`)',
         anyPatterns: ['`'],
+        allPatterns: ['console.log(', '`'],
       },
       {
         id: 'r7',
-        label: 'Menyisipkan variabel dengan ${...} di template literal',
+        label: 'Menyisipkan variabel dengan ${...} di template literal console.log',
         anyPatterns: ['${'],
+        allPatterns: ['console.log(', '`', '${'],
       },
     ],
     expectedOutput: [
@@ -1763,12 +1766,12 @@ export const PHASE_F05: RawPhaseModule = {
       question:
         'Manakah pilihan kata kunci variabel yang paling tepat untuk menyimpan nama toko yang tidak pernah berubah dan jumlah stok yang terus berkurang?',
       options: [
-        'let untuk nama toko, const untuk stok',
         'const untuk nama toko, let untuk stok',
+        'let untuk nama toko, const untuk stok',
         'var untuk keduanya',
         'const untuk keduanya lalu tetap diubah stoknya',
       ],
-      correctIndex: 1,
+      correctIndex: 0,
       explanation:
         'Gunakan const untuk nilai tetap (nama toko) dan let untuk nilai yang akan diperbarui (stok). Mengubah isi variabel const akan melempar TypeError.',
     },
@@ -1792,11 +1795,11 @@ export const PHASE_F05: RawPhaseModule = {
         'Mengapa di JavaScript kita disarankan memakai === daripada == saat membandingkan kode atau angka?',
       options: [
         'Karena === lebih cepat mengetiknya',
-        'Karena == mengubah tipe data secara diam-diam sehingga "10" == 10 bernilai true',
         'Karena == tidak bisa membandingkan angka',
+        'Karena == mengubah tipe data secara diam-diam sehingga "10" == 10 bernilai true',
         'Karena === otomatis membulatkan desimal',
       ],
-      correctIndex: 1,
+      correctIndex: 2,
       explanation:
         'Operator ketat === memeriksa nilai DAN tipe datanya sekaligus, sehingga mencegah bug seperti teks "10" dianggap sama dengan angka 10.',
     },
@@ -1804,8 +1807,8 @@ export const PHASE_F05: RawPhaseModule = {
       id: 'f05-q4',
       question: 'Apa output dari potongan kode berikut?',
       codeSnippet: 'console.log("25000" + 5000);',
-      options: ['30000', '"250005000"', 'NaN', 'SyntaxError'],
-      correctIndex: 1,
+      options: ['30000', 'SyntaxError', 'NaN', '"250005000"'],
+      correctIndex: 3,
       explanation:
         'Jika salah satu sisi tanda + adalah string, JavaScript menempelkannya sebagai teks. Ubah dulu memakai Number("25000") + 5000 agar hasilnya 30000.',
     },
@@ -1814,12 +1817,12 @@ export const PHASE_F05: RawPhaseModule = {
       question:
         'Mengapa harga Rupiah di TokoKarsa disimpan sebagai bilangan bulat dan hasil PPN dibulatkan dengan Math.round()?',
       options: [
-        'Karena JavaScript tidak mendukung angka desimal',
         'Karena pecahan biner seperti 0.1 + 0.2 bisa menghasilkan 0.30000000000000004',
+        'Karena JavaScript tidak mendukung angka desimal',
         'Karena console.log hanya bisa mencetak bilangan bulat',
         'Karena Math.round() otomatis menambahkan tulisan "Rp"',
       ],
-      correctIndex: 1,
+      correctIndex: 0,
       explanation:
         'Perhitungan float biner di komputer dapat menghasilkan kelebihan angka desimal sangat kecil. Menyimpan Rupiah sebagai integer dan membulatkan PPN menjaga hitungan akurat.',
     },
@@ -1859,11 +1862,11 @@ export const PHASE_F05: RawPhaseModule = {
       question: 'Apa perbedaan utama antara break dan continue di dalam perulangan for?',
       options: [
         'break melewati 1 putaran, continue menghentikan seluruh loop',
-        'break menghentikan seluruh loop seketika, continue melewati sisa baris pada putaran saat ini lalu lanjut ke putaran berikutnya',
-        'Keduanya menghentikan seluruh program',
         'continue hanya boleh dipakai di dalam switch',
+        'Keduanya menghentikan seluruh program',
+        'break menghentikan seluruh loop seketika, continue melewati sisa baris pada putaran saat ini lalu lanjut ke putaran berikutnya',
       ],
-      correctIndex: 1,
+      correctIndex: 3,
       explanation:
         'Gunakan continue untuk melewati satu item tertentu (misal barang rusak) dan break untuk keluar sepenuhnya dari perulangan.',
     },

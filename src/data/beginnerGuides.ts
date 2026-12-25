@@ -957,173 +957,373 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
   },
 
   // ============================================================================
-  // FASE 02 — JAVASCRIPT MODERN, ASINKRONI & TYPESCRIPT KETAT
+  // FASE 09 — JAVASCRIPT MODERN & ASYNCHRONOUS
   // ============================================================================
   'f09-m1': {
     plainExplanation:
-      'Sekarang kita menghidupkan otak logika aplikasi dengan JavaScript & TypeScript. Di sub-bab pertama ini kita belajar cara komputer menyimpan data di ingatan (variabel const dan let), serta perbedaan krusial antara menyalin nilai sederhana (angka/teks) versus menyalin benda kompleks (objek/daftar keranjang) yang sering membuat data berubah tanpa sengaja.',
+      'Di awal Blok C ini kita memahami cara komputer menyimpan data di RAM: angka dan teks (primitif) disalin utuh, sedangkan objek dan array (referensi) hanya menyalin alamat memorinya. Kita juga belajar Closure, yaitu kemampuan fungsi dalam untuk mengingat variabel milik fungsi induknya.',
     reassurance:
-      'Biasakan selalu memakai const setiap kali membuat variabel baru. Barulah kalau variabel itu memang angka penghitung yang nilainya harus ditimpa ulang, ganti menjadi let. Anda tidak pernah lagi membutuhkan kata kunci kuno var.',
+      'Jika kamu pernah bingung mengapa mengubah variabel salinan ikut merusak data asli, sub-modul ini menjawab tuntas penyebabnya.',
     glossary: [
       {
-        term: 'const vs let',
+        term: 'Tipe Primitif',
         plainMeaning:
-          'const mengunci label variabel agar tidak bisa diarahkan ke benda lain; let mengizinkan label variabel diganti isinya nanti.',
+          'Nilai sederhana (string, number, boolean, null, undefined) yang digandakan utuh saat disalin ke variabel baru.',
       },
       {
-        term: 'Tipe Primitif vs Referensi',
+        term: 'Tipe Referensi',
         plainMeaning:
-          'Angka & teks (primitif) disalin utuh nilainya; sedangkan Objek & Array (referensi) cuma menyalin "alamat lokasinya" sehingga kalau diubah langsung, aslinya ikut berubah.',
+          'Objek dan Array yang menyimpan alamat lokasi di memori sehingga menyalinnya dengan = membuat dua label menunjuk benda yang sama.',
       },
       {
-        term: 'Scope (Ruang Lingkup)',
+        term: 'Shallow Copy',
         plainMeaning:
-          'Batas kurung kurawal { ... } tempat sebuah variabel dikenal. Variabel di dalam kamar tidak bisa diintip dari luar kamar.',
+          'Salinan dangkal tingkat teratas memakai { ...obj } atau [...arr]; objek bersarang di dalamnya masih berbagi alamat yang sama.',
       },
       {
         term: 'Closure',
         plainMeaning:
-          'Kemampuan sebuah fungsi dalam mengingat variabel dari fungsi induk tempat ia dilahirkan, walaupun fungsi induknya sudah selesai jalan.',
+          'Fungsi di dalam fungsi yang tetap mengingat variabel lokal milik fungsi induknya meski fungsi induk sudah selesai berjalan.',
       },
     ],
   },
   'f09-m2': {
     plainExplanation:
-      'Kode JavaScript modern punya banyak singkatan elegan (ES6+) yang pasti Anda temui setiap hari di proyek nyata maupun kode React: fungsi panah (=>), membongkar isi objek cepat (Destructuring), menyalin objek bersih dengan titik tiga (...Spread), serta pengaman tanda tanya (?.) agar layar aplikasi tidak mendadak mati putih saat suatu data bernilai kosong.',
+      'Kode JavaScript modern penuh singkatan rapi seperti destructuring ({ name, price }), tiga titik spread/rest (...), tanda tanya (?.) untuk membaca data bertingkat tanpa crash, dan ?? untuk nilai cadangan yang aman terhadap angka 0.',
     reassurance:
-      'Jangan terintimidasi simbol tanda tanya ganda (??) atau titik tiga (...). Semuanya diciptakan justru untuk meringkas kode if-else yang tadinya panjang 8 baris menjadi 1 baris yang jauh lebih aman dibaca.',
+      'Jangan takut melihat banyak tanda tanya atau titik tiga. Semua simbol itu justru mempersingkat kode pengecekan panjang menjadi satu baris mudah dibaca.',
     glossary: [
-      {
-        term: 'Arrow Function ( => )',
-        plainMeaning:
-          'Cara ringkas menulis fungsi di JavaScript modern, misalnya (harga, qty) => harga * qty.',
-      },
       {
         term: 'Destructuring',
         plainMeaning:
-          'Mengambil properti langsung dari dalam objek memakai kurung kurawal, misal const { sku, price } = product.',
+          'Membongkar isi properti objek atau elemen array langsung menjadi variabel terpisah dalam satu baris.',
       },
       {
-        term: 'Spread Operator ( ... )',
+        term: 'Spread & Rest (...)',
         plainMeaning:
-          'Menyalin seluruh isi daftar/objek lama ke dalam wadah baru supaya data lama tidak rusak termutasi.',
+          'Spread menyebarkan isi array/objek ke wadah baru; Rest mengumpulkan sisa argumen atau elemen ke dalam satu variabel array.',
       },
       {
-        term: 'Optional Chaining (?.) & Nullish Coalescing (??)',
+        term: 'Optional Chaining (?.)',
         plainMeaning:
-          '?. berhenti aman tanpa crash kalau data kosong; ?? memberi nilai cadangan khusus saat nilai kiri benar-benar kosong (null/undefined).',
+          'Membaca properti bersarang dengan aman—jika bagian tengah kosong (null/undefined), hasilnya undefined tanpa melempar error.',
+      },
+      {
+        term: 'Nullish Coalescing (??)',
+        plainMeaning:
+          'Memberi nilai cadangan hanya bila sisi kiri null atau undefined, sehingga angka 0 tetap terjaga utuh.',
       },
     ],
   },
   'f09-m3': {
     plainExplanation:
-      'Hampir seluruh pekerjaan aplikasi kasir adalah mengolah daftar barang (Array): mengubah daftar produk menjadi kartu tampilan (.map), menyaring barang sesuai kata pencarian (.filter), mencari satu barang berdasarkan SKU (.find), dan menjumlahkan total tagihan Rupiah (.reduce) — semuanya dilakukan TANPA merusak daftar aslinya (Imutabel).',
+      'Kita menggabungkan method array dari F06 (.map, .filter, .reduce, .find, .some, .sort) dengan spread ES6+ agar seluruh pengolahan daftar produk dan keranjang menghasilkan data baru tanpa pernah merusak data aslinya.',
     reassurance:
-      'Empat jurus Array ini (.map, .filter, .find, .reduce) adalah modal paling berharga sebelum masuk React di Fase 03. Kalau Anda paham bahwa keempatnya menghasilkan data baru tanpa mengacak-acak array lama, Anda sudah menguasai separuh logika React!',
+      'Cukup pegang dua aturan emas: selalu beri nilai awal 0 di .reduce(), dan selalu salin dulu dengan [...arr] sebelum memanggil .sort().',
     glossary: [
       {
-        term: 'Immutability (Imutabel)',
+        term: 'Imutabel (Immutability)',
         plainMeaning:
-          'Disiplin pantang mengubah isi array/objek lama secara langsung—selalu buat salinan baru yang sudah diperbarui.',
+          'Kebiasaan tidak mengubah array atau objek asli secara langsung, melainkan membuat salinan baru berisi perubahan.',
       },
       {
-        term: 'Array.map()',
+        term: 'Mutasi',
         plainMeaning:
-          'Mengubah setiap isi daftar menjadi bentuk baru satu-lawan-satu (10 data barang masuk -> 10 baris tampilan keluar).',
+          'Mengubah isi objek atau array langsung di alamat memori aslinya (contoh: .push() atau mengurutkan .sort() tanpa salinan).',
       },
       {
-        term: 'Array.filter() & Array.find()',
+        term: 'Chaining Method',
         plainMeaning:
-          'filter menyaring semua barang yang lolos syarat menjadi daftar baru; find mengambil satu barang pertama yang cocok saja.',
+          'Menyambung beberapa method array berurutan dalam satu aliran, misalnya .filter(...).reduce(..., 0).',
       },
       {
-        term: 'Array.reduce()',
+        term: 'Komparator Numerik',
         plainMeaning:
-          'Menggulung seluruh daftar barang menjadi satu angka kesimpulan akhir, misalnya menjumlahkan subtotal seluruh isi keranjang.',
+          'Fungsi pembanding (a, b) => a.harga - b.harga agar .sort() mengurutkan angka secara benar, bukan alfabetis.',
+      },
+    ],
+  },
+  'f09-m4': {
+    plainExplanation:
+      'Saat program bertambah besar, kita memecah kode ke beberapa file terpisah memakai ES Modules (import/export) dan mengelola paket pihak ketiga lewat npm, package.json, serta package-lock.json.',
+    reassurance:
+      'Ingat aturan sederhananya: simpan package.json dan package-lock.json ke Git, lalu masukkan node_modules/ ke .gitignore.',
+    glossary: [
+      {
+        term: 'ES Modules (ESM)',
+        plainMeaning:
+          'Sistem resmi JavaScript untuk memecah dan menghubungkan file memakai kata kunci export dan import.',
+      },
+      {
+        term: 'npm',
+        plainMeaning:
+          'Alat pengelola paket bawaan Node.js untuk mengunduh dan mencatat pustaka pihak ketiga.',
+      },
+      {
+        term: 'package.json & package-lock.json',
+        plainMeaning:
+          'Daftar identitas, skrip, dan versi pasti paket proyek agar lingkungan kerja konsisten di semua laptop.',
+      },
+      {
+        term: 'node_modules/',
+        plainMeaning:
+          'Folder hasil unduhan npm yang berukuran besar dan wajib dikecualikan lewat .gitignore.',
+      },
+    ],
+  },
+  'f09-m5': {
+    plainExplanation:
+      'Di dunia nyata, data bisa rusak dan input pengguna bisa salah. Blok try/catch/finally membantu kita menangkap kesalahan dengan tenang, throw new Error() menolak aturan bisnis yang dilanggar, dan Custom Error membedakan jenis kesalahan secara rapi.',
+    reassurance:
+      'Error yang tertangkap di catch bukanlah tanda kegagalan—justru itulah tanda aplikasi yang siap menghadapi kondisi tidak sempurna.',
+    glossary: [
+      {
+        term: 'try / catch / finally',
+        plainMeaning:
+          'try menjalankan kode berisiko, catch menangkap error bila terjadi, dan finally selalu berjalan di akhir baik sukses maupun gagal.',
+      },
+      {
+        term: 'throw new Error()',
+        plainMeaning:
+          'Perintah untuk memicu error terstruktur yang membawa pesan dan jejak baris (stack trace).',
+      },
+      {
+        term: 'Custom Error',
+        plainMeaning:
+          'Class turunan Error buatan sendiri (misalnya StokKurangError) untuk membawa informasi tambahan yang spesifik.',
+      },
+      {
+        term: 'instanceof',
+        plainMeaning:
+          'Operator untuk memeriksa apakah sebuah objek error benar-benar dibuat dari class Error tertentu.',
       },
     ],
   },
   'f09-m6': {
     plainExplanation:
-      'Otak JavaScript sebenarnya cuma punya SATU tangan pekerja utama (Single-Threaded). Lalu kenapa saat aplikasi sedang menunggu jawaban server internet selama 2 detik, layar kasir tidak ikut membeku macet? Rahasianya adalah mekanisme Event Loop dan Promise ("surat janji" bahwa hasil dari internet akan diantar kembali begitu siap).',
+      'JavaScript hanya punya satu jalur kerja utama (Call Stack), namun tetap bisa menunggu proses jaringan tanpa membekukan layar berkat Web API, Promise, dan aturan antrean Event Loop.',
     reassurance:
-      'Bayangkan kasir kopi: setelah mencatat pesanan pelanggan A, kasir menyerahkan kertas pesanan ke barista belakang (Web API) dan memberi nomor antrean (Promise), sehingga kasir langsung bebas melayani pelanggan B tanpa bengong menunggu kopi matang!',
+      'Coba tekan langkah demi langkah pada Visualizer Event Loop di bawah agar urutan Call Stack → Microtask → Macrotask langsung terlihat nyata.',
     glossary: [
       {
-        term: 'Single-Threaded (Call Stack)',
+        term: 'Call Stack',
         plainMeaning:
-          'JavaScript mengeksekusi kode baris demi baris di satu meja kerja utama dalam satu waktu.',
-      },
-      {
-        term: 'Asynchronous (Asinkron)',
-        plainMeaning:
-          'Tugas yang butuh waktu tunggu (seperti panggil API atau query database) sehingga didelegasikan ke latar belakang agar layar tidak macet.',
+          'Meja kerja tunggal tempat baris kode sinkron dijalankan berurutan sampai selesai.',
       },
       {
         term: 'Promise',
         plainMeaning:
-          'Objek tanda terima tugas masa depan yang punya 3 status: sedang jalan (Pending), berhasil (Fulfilled), atau gagal (Rejected).',
+          'Objek tanda terima untuk tugas masa depan dengan 3 status: pending, fulfilled, atau rejected.',
       },
       {
-        term: 'Event Loop',
+        term: 'Microtask Queue',
         plainMeaning:
-          'Pengatur lalu lintas yang memasukkan hasil Promise yang sudah selesai kembali ke meja kerja utama saat meja sedang lowong.',
+          'Antrean prioritas tinggi berisi callback Promise yang selalu dikuras habis sebelum setTimeout.',
+      },
+      {
+        term: 'Macrotask Queue',
+        plainMeaning:
+          'Antrean prioritas lebih rendah berisi callback seperti setTimeout yang baru jalan setelah Call Stack dan Microtask kosong.',
       },
     ],
   },
   'f09-m7': {
     plainExplanation:
-      'Inilah jawaban atas kata kunci async dan await yang sempat Anda lihat sekilas di Fase 00! async/await adalah cara modern menulis kode Promise agar terbaca rapi dari atas ke bawah seperti langkah resep biasa. Kita memakainya bersama fungsi fetch() untuk mengambil data dari server Express, lengkap dengan jaring pengaman try/catch agar error internet tertangkap rapi.',
+      'async/await membuat kode Promise terbaca lurus dari atas ke bawah saat kita memanggil API memakai fetch(). Kita juga wajib memeriksa res.ok, menangani 4 kondisi tampilan (loading, error, empty, ready), dan membatalkan request lama dengan AbortController.',
     reassurance:
-      'Satu jebakan unik fungsi fetch() bawaan browser: kalau server membalas error 404 atau 500, fetch() TIDAK otomatis lompat ke blok catch! Kita wajib selalu memeriksa if (!res.ok) secara manual sebelum membuka datanya.',
+      'Satu hal yang selalu wajib dicek: status 404/500 tidak otomatis masuk blok catch di fetch() — tulis selalu if (!res.ok)!',
     glossary: [
       {
         term: 'async & await',
         plainMeaning:
-          'Pasangan kata kunci: async menandai fungsi yang punya tugas tunggu, sedangkan await menyuruh baris itu menunggu sampai Promise selesai.',
+          'Pasangan kata kunci untuk menulis kode asinkron yang menunggu Promise selesai tanpa membekukan browser.',
       },
       {
-        term: 'fetch()',
+        term: 'fetch() & res.ok',
         plainMeaning:
-          'Fungsi resmi bawaan browser dan Node.js modern untuk mengirim surat permintaan HTTP ke alamat API server.',
+          'fetch() mengirim permintaan HTTP; res.ok hanya true jika kode status server berada di rentang 200–299.',
       },
       {
-        term: 'res.ok',
+        term: '4 Kondisi UI',
         plainMeaning:
-          'Penanda bernilai true hanya jika kode balasan server sukses (200–299). Wajib dicek agar balasan gagal 400/500 tidak dianggap sukses.',
+          'Empat keadaan layar saat memuat data: loading (memuat), error (gagal), empty (data kosong), dan ready (siap tampil).',
       },
       {
-        term: 'try / catch / finally',
+        term: 'AbortController',
         plainMeaning:
-          'Blok jaring pengaman: jalankan tugas di try, tangkap pesan gagal di catch, dan matikan animasi loading di finally.',
+          'Alat pembatalan resmi untuk menghentikan request fetch() yang sudah tidak relevan agar memicu AbortError.',
+      },
+    ],
+  },
+
+  // ============================================================================
+  // FASE 10 — TYPESCRIPT
+  // ============================================================================
+  'f10-m1': {
+    plainExplanation:
+      'TypeScript adalah lapisan pemeriksa tipe statis di atas JavaScript yang menangkap typo nama properti dan salah tipe data langsung saat kita masih mengetik di editor, sebelum kode dijalankan pengguna.',
+    reassurance:
+      'Kamu tidak perlu menulis anotasi tipe di setiap baris: TypeScript otomatis menebak tipe variabel sederhana lewat type inference.',
+    glossary: [
+      {
+        term: 'Compile-Time vs Runtime',
+        plainMeaning:
+          'Compile-time adalah saat kode diperiksa/dikompilasi oleh tsc; runtime adalah saat JavaScript benar-benar berjalan di browser atau Node.js.',
+      },
+      {
+        term: 'Type Inference',
+        plainMeaning:
+          'Kemampuan TypeScript menebak tipe variabel otomatis dari nilai awalnya (misalnya const harga = 45000 otomatis bertipe number).',
+      },
+      {
+        term: 'tsc --noEmit',
+        plainMeaning:
+          'Perintah pemeriksa tipe TypeScript tanpa menghasilkan file output .js baru.',
+      },
+      {
+        term: 'strict mode',
+        plainMeaning:
+          'Pengaturan "strict": true di tsconfig.json yang mengaktifkan pemeriksaan tipe paling aman dan disiplin.',
+      },
+    ],
+  },
+  'f10-m2': {
+    plainExplanation:
+      'Di sini kita belajar mengunci bentuk objek Product dan CartItem dengan interface maupun type, menandai properti opsional dengan ?, serta mencegah perubahan tak sengaja memakai readonly.',
+    reassurance:
+      'Setiap kali memakai properti opsional seperti discount?: number, pasangkan selalu dengan ?? 0 saat melakukan perhitungan.',
+    glossary: [
+      {
+        term: 'interface & type',
+        plainMeaning:
+          'Dua cara mendefinisikan kontrak bentuk data; interface umum dipakai untuk objek entitas, type fleksibel untuk alias dan kombinasi.',
+      },
+      {
+        term: 'Properti Opsional (?)',
+        plainMeaning:
+          'Menandakan properti boleh tidak ada (nilainya bisa undefined), contoh: discount?: number.',
+      },
+      {
+        term: 'readonly',
+        plainMeaning:
+          'Penanda agar properti tidak dapat ditimpa ulang dan array readonly T[] tidak dapat dimutasi dengan .push().',
+      },
+      {
+        term: 'Tuple',
+        plainMeaning:
+          'Array berpanjang tetap dengan urutan tipe tertentu, misalnya [string, number].',
       },
     ],
   },
   'f10-m3': {
     plainExplanation:
-      'Di JavaScript biasa, salah ketik product.prize (padahal harusnya product.price) baru ketahuan meledak saat aplikasi dipakai pelanggan. TypeScript menambahkan "pemeriksa ejaan dan bentuk data otomatis" saat Anda masih mengetik di editor! Di sini kita belajar membuat kontrak bentuk data (interface), pilihan status terbatas (Union Type), dan wadah fleksibel aman bernama Generics (<T>).',
+      'Union Type membatasi pilihan nilai yang sah (seperti metode bayar CASH | QRIS | DEBIT), sedangkan Type Narrowing dan Discriminated Union memaksa kita memeriksa cabang sukses/gagal sebelum membaca datanya.',
     reassurance:
-      'Pesan galat merah dari TypeScript di editor membantu mendeteksi ketidakcocokan tipe data sebelum kode dijalankan. Oleh karena itu, hindari penggunaan tipe `any` karena dapat menonaktifkan pemeriksaan tipe tersebut.',
+      'Anggap Discriminated Union seperti dua amplop berbeda warna: periksa label ok-nya dulu sebelum mengambil isi di dalamnya.',
     glossary: [
       {
-        term: 'Interface / Type Alias',
+        term: 'Literal Union',
         plainMeaning:
-          'Cetakan kontrak bentuk objek—misalnya mewajibkan setiap Product harus punya id angka, sku teks, dan price angka.',
+          'Gabungan beberapa nilai tetap yang sah, misalnya "CASH" | "QRIS" | "DEBIT", untuk mencegah salah ketik.',
       },
       {
-        term: 'Union Type ( "IDLE" | "LOADING" | "ERROR" )',
+        term: 'Union Type ( | )',
         plainMeaning:
-          'Membatasi isi variabel agar hanya boleh bernilai salah satu dari daftar pilihan resmi, menolak salah ketik.',
+          'Menyatakan sebuah nilai boleh berupa salah satu dari beberapa tipe, contoh string | number atau Product | null.',
       },
       {
         term: 'Type Narrowing',
         plainMeaning:
-          'Mengecek jenis data terlebih dulu (misal dengan if) supaya TypeScript yakin 100% data tersebut aman dipakai.',
+          'Mempersempit tipe memakai if (typeof ...), === null, in, atau instanceof agar aman dipakai.',
       },
       {
-        term: 'Generics ( <T> )',
+        term: 'Discriminated Union',
         plainMeaning:
-          'Cetakan fungsi luwes dengan "lubang label tipe" <T>, misalnya fungsi pembungkus fetchJson<Product[]>() yang otomatis tahu hasil kembaliannya berupa daftar produk.',
+          'Union dua objek yang dibedakan properti penanda sama, misalnya ok: true vs ok: false.',
+      },
+    ],
+  },
+  'f10-m4': {
+    plainExplanation:
+      'Memberi tipe pada parameter, nilai kembalian, callback, dan fungsi async (Promise<T>) membuat kontrak antar fungsi sangat jelas. Generics (<T>) memungkinkan satu fungsi atau pembungkus dipakai ulang untuk berbagai tipe data.',
+    reassurance:
+      'Pikirkan <T> sebagai label sementara pada kotak paket: isinya bisa Product atau string, dan TypeScript tetap mengingat jenis isinya.',
+    glossary: [
+      {
+        term: 'Return Type',
+        plainMeaning:
+          'Tipe nilai yang dikembalikan fungsi, ditulis setelah tanda kurung parameter seperti ): number.',
+      },
+      {
+        term: 'Promise<T>',
+        plainMeaning:
+          'Tipe kembalian wajib untuk fungsi async yang akhirnya menghasilkan nilai bertipe T.',
+      },
+      {
+        term: 'Generics (<T>)',
+        plainMeaning:
+          'Parameter tipe fleksibel agar satu fungsi atau tipe seperti ApiResult<T> bisa dipakai ulang lintas tipe data.',
+      },
+      {
+        term: 'Generic Constraint',
+        plainMeaning:
+          'Syarat minimal bagi tipe T, misalnya <T extends { id: number }>, agar fungsi boleh mengakses properti id.',
+      },
+    ],
+  },
+  'f10-m5': {
+    plainExplanation:
+      'Utility Types (Omit, Pick, Partial, Record) membantu kita menurunkan tipe baru tanpa menyalin ulang properti. Di sisi keamanan, kita mengganti any dengan unknown lalu memeriksa data JSON/error saat runtime.',
+    reassurance:
+      'Menolak : any bukan untuk mempersulit diri sendiri—justru itu menjaga alarm keamanan TypeScript tetap menyala.',
+    glossary: [
+      {
+        term: 'Omit & Pick',
+        plainMeaning:
+          'Omit<T, K> membuang properti tertentu dari tipe T; Pick<T, K> mengambil hanya properti tertentu dari tipe T.',
+      },
+      {
+        term: 'Partial & Record',
+        plainMeaning:
+          'Partial<T> membuat semua properti opsional; Record<K, V> membuat peta objek wajib berisi seluruh key K.',
+      },
+      {
+        term: 'any vs unknown',
+        plainMeaning:
+          'any mematikan pemeriksaan tipe; unknown tetap aman karena memaksa pengecekan tipe sebelum nilai dipakai.',
+      },
+      {
+        term: 'Type Guard',
+        plainMeaning:
+          'Fungsi pengecek runtime (seperti isProduct) untuk membuktikan bentuk data mentah dari luar sebelum digunakan.',
+      },
+    ],
+  },
+  'f10-m6': {
+    plainExplanation:
+      'Sub-modul penutup F10 memandu proses migrasi bertahap file JavaScript (seperti keranjang F07/F09) menjadi TypeScript ketat: mulai dari ekstensi .ts, kontrak interface, guard null/undefined, sampai memvalidasi JSON.parse() dari unknown.',
+    reassurance:
+      'Migrasikan satu file logika murni dalam satu waktu. Setiap error merah yang muncul membantu menutup bug tersembunyi sebelum dirilis.',
+    glossary: [
+      {
+        term: 'Migrasi Bertahap',
+        plainMeaning:
+          'Mengubah file .js menjadi .ts satu per satu dimulai dari modul logika inti agar tidak kewalahan.',
+      },
+      {
+        term: 'Implicit any',
+        plainMeaning:
+          'Error TypeScript saat parameter fungsi tidak diberi tipe eksplisit pada mode strict.',
+      },
+      {
+        term: 'import type',
+        plainMeaning:
+          'Cara impor khusus untuk interface/type agar bersih dan aman pada aturan TypeScript modern.',
+      },
+      {
+        term: 'Parser JSON Aman',
+        plainMeaning:
+          'Membungkus JSON.parse() dalam try/catch, menangkap ke unknown, lalu memeriksa Array.isArray() dan setiap propertinya.',
       },
     ],
   },
@@ -3152,7 +3352,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
           'Membatalkan 1 commit lokal terakhir sambil menjaga semua perubahan kodemu tetap utuh di Staging Area.',
       },
       {
-        term: 'git revert <hash>',
+        term: 'git revert <kode-hash>',
         plainMeaning:
           'Membuat commit baru berisi kebalikan dari commit bermasalah—cara paling aman untuk membatalkan commit yang sudah dibagikan.',
       },
@@ -3205,7 +3405,7 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
     plainExplanation:
       'Menghubungkan laptop ke GitHub membuat seluruh kerja kerasmu di Blok B punya cadangan aman di internet. Kamu cukup mendaftarkan alamat URL repositori dengan nama alias origin, lalu mengirim commit memakai git push.',
     reassurance:
-      'Saat membuat repo baru di GitHub untuk folder yang sudah punya commit lokal, biarkan opsi README dan .gitignore kosong dulu supaya perintah git push -u origin main langsung mulus tanpa bentrok.',
+      'Saat membuat repo baru di GitHub untuk folder yang sudah punya commit lokal, biarkan opsi README dan .gitignore kosong dulu supaya perintah git push -u origin main langsung mulus tanpa bentrok. Di Windows, saat pertama kali melakukan git push, cukup ikuti login browser lewat Git Credential Manager (GCM) — atau gunakan Personal Access Token (PAT) jika jendela login browser tidak muncul.',
     glossary: [
       {
         term: 'Remote (origin)',
@@ -3216,6 +3416,11 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
         term: 'git push -u origin main',
         plainMeaning:
           'Mengunggah commit cabang main ke GitHub sekaligus mengikat pasangan lokal–online agar berikutnya cukup ketik git push.',
+      },
+      {
+        term: 'Personal Access Token (PAT)',
+        plainMeaning:
+          'Kode akses pengganti password GitHub bila login browser Git Credential Manager (GCM) tidak muncul di terminal Windows.',
       },
       {
         term: 'git pull',

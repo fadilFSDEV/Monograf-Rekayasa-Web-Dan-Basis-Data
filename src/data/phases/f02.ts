@@ -693,15 +693,15 @@ export const PHASE_F02: RawPhaseModule = {
               'Memisahkan baris data asli dari baris judul dan baris ringkasan.',
           },
           {
-            code: '    <tr><th scope="row">TK-01</th><td>Kopi Arabika Gayo</td><td>Rp 45.000</td><td>18</td></tr>',
+            code: '    <tr><th scope="row">KPI-01</th><td>Kopi Arabika Gayo</td><td>Rp 45.000</td><td>18</td></tr>',
             syntaxFocus: 'Baris data dengan <th scope="row"> & <td>',
             explanation:
-              'Kode TK-01 ditandai sebagai judul baris, diikuti 3 sel data <td> untuk nama, harga, dan stok.',
+              'Kode KPI-01 ditandai sebagai judul baris, diikuti 3 sel data <td> untuk nama, harga, dan stok.',
             whyUsed:
-              'Mengaitkan seluruh data di baris ini langsung dengan kode unik TK-01.',
+              'Mengaitkan seluruh data di baris ini langsung dengan kode unik KPI-01.',
           },
           {
-            code: '    <tr><th scope="row">TK-02</th><td>Teh Melati</td><td>Rp 25.000</td><td>24</td></tr>',
+            code: '    <tr><th scope="row">TEH-01</th><td>Teh Melati</td><td>Rp 25.000</td><td>24</td></tr>',
             syntaxFocus: 'Baris produk kedua',
             explanation:
               'Memiliki tepat 4 sel agar sejajar dengan 4 kolom pada <thead>.',
@@ -821,10 +821,10 @@ export const PHASE_F02: RawPhaseModule = {
         'Setelah sub-modul ini kamu bisa membangun formulir HTML yang aksesibel dan siap pakai dengan form, label (for/id), berbagai tipe input, select, textarea, dan button (submit/button/reset).',
       estimatedMinutes: 135,
       paragraphs: [
-        'Formulir adalah pintu utama interaksi pengguna—mulai dari halaman kontak, pendaftaran akun, pencarian produk, hingga input uang diterima di kasir Toko Karsa. Elemen pembungkusnya adalah <form action="/kontak" method="post">. Ingat pelajaran Fase 01: method="get" cocok untuk permintaan baca/pencarian (sehingga isian muncul di query URL), sedangkan method="post" dipakai saat mengirim data baru seperti pesan kontak atau pesanan.',
+        'Formulir adalah pintu utama interaksi pengguna—mulai dari halaman kontak, pendaftaran akun, pencarian produk, hingga input uang diterima di kasir Toko Karsa. Elemen pembungkusnya adalah <form action="#kontak" method="get">. Ingat pelajaran Fase 01: method="get" cocok untuk permintaan baca/pencarian maupun demo situs statis (aman di Live Server serta GitHub Pages Fase 08, dengan isian muncul di query URL), sedangkan method="post" dipakai nanti di Fase 13 saat sudah ada server backend untuk menyimpan pesan kontak atau pesanan.',
         'Setiap kolom isian wajib memiliki pasangan <label for="nama-id"> yang nilainya persis sama dengan atribut id pada elemen input. Ikatannya sangat bermanfaat: selain membantu pembaca layar membacakan keterangan kolom, saat pengguna mengklik tulisan label, kursor otomatis masuk ke kotak isian! Jangan lupa atribut name pada setiap input karena name adalah nama kunci data ketika formulir dikirim ke server, serta atribut required untuk mewajibkan pengisian dasar.',
         'HTML menyediakan banyak jenis kontrol siap pakai: <input type="text"> (teks singkat), type="email" (format email), type="number" (angka dengan batas min/max), type="tel" (nomor telepon), type="password" (teks tersembunyi titik), type="checkbox" (centang banyak pilihan), dan type="radio" (satu pilihan dari kelompok ber-name sama). Untuk menu tarik-turun gunakan <select> berisi <option>; untuk pesan panjang beberapa baris gunakan <textarea>.',
-        'Terakhir, perhatikan tiga jenis tombol <button>: type="submit" untuk mengirim formulir, type="reset" untuk mengosongkan kembali isian, dan type="button" untuk aksi netral yang tidak mengirim form. Perlu waspada: di dalam <form>, tombol <button> tanpa atribut type secara bawaan dianggap type="submit" oleh browser—biasakan selalu menulis atribut type secara tegas. Catatan praktik: Live Server di VS Code hanya server statis (belum ada backend sampai Fase 13), sehingga mengirim method="post" ke /kontak akan memunculkan error 405 Method Not Allowed; karena itu pada proyek mini Lab Langkah 4 nanti kita sementara memakai method="get" agar aman diuji dan menampilkan query di bilah alamat. Coba sendiri: buat form kontak Toko Karsa, klik teks labelnya, lalu coba tekan tombol Kirim saat kolom wajib masih kosong untuk melihat pesan validasi bawaan browser.',
+        'Terakhir, perhatikan tiga jenis tombol <button>: type="submit" untuk mengirim formulir, type="reset" untuk mengosongkan kembali isian, dan type="button" untuk aksi netral yang tidak mengirim form. Perlu waspada: di dalam <form>, tombol <button> tanpa atribut type secara bawaan dianggap type="submit" oleh browser—biasakan selalu menulis atribut type secara tegas. Catatan praktik: Live Server di VS Code maupun GitHub Pages (Fase 08) hanya server statis tanpa backend (backend baru dibangun di Fase 13), sehingga mengirim method="post" ke /kontak akan memunculkan error 405 Method Not Allowed; karena itu contoh kode, misi, dan proyek mini Lab di fase ini konsisten memakai action="#kontak" method="get" agar aman diuji dan menampilkan query di bilah alamat. Coba sendiri: buat form kontak Toko Karsa, klik teks labelnya, lalu coba tekan tombol Kirim saat kolom wajib masih kosong untuk melihat pesan validasi bawaan browser.',
       ],
       analogy:
         'Bayangkan formulir HTML seperti kertas pesanan di kedai Toko Karsa. Kertas pembungkusnya adalah <form>, tulisan "Nama Pembeli:" yang dicetak di samping garis isian adalah <label>, garis isiannya adalah <input> (atau kotak pilihan <select>), nama kolom di belakang layar adalah atribut name, tanda bintang wajib diisi adalah required, dan menyerahkan kertas ke kasir adalah <button type="submit">.',
@@ -858,12 +858,12 @@ export const PHASE_F02: RawPhaseModule = {
           'Setiap elemen memiliki pasangan label for/id, atribut name yang jelas, dan tombol bertipe eksplisit.',
         lines: [
           {
-            code: '<form action="/kontak" method="post">',
-            syntaxFocus: 'Elemen <form>, action & method="post"',
+            code: '<form action="#kontak" method="get">',
+            syntaxFocus: 'Elemen <form>, action & method="get"',
             explanation:
-              'Mengelompokkan seluruh isian kontak. Data akan dikirim menuju alamat /kontak memakai method HTTP POST.',
+              'Mengelompokkan seluruh isian kontak dan mengarahkannya ke #kontak memakai method HTTP GET yang aman di situs statis.',
             whyUsed:
-              'Menghubungkan pelajaran HTTP Fase 01 (POST untuk mengirim data) dan mendukung tekan Enter di dalam form.',
+              'Konsisten dengan Lab & GitHub Pages (Fase 08) agar tidak memunculkan error 405 di server statis, sekaligus mendukung tekan Enter di dalam form. method="post" dipakai nanti saat backend siap di Fase 13.',
           },
           {
             code: '  <label for="nama-lengkap">Nama Lengkap</label>',
@@ -1264,7 +1264,7 @@ export const PHASE_F02: RawPhaseModule = {
       },
       { lineNumber: 7, parts: [{ type: 'text', value: '      <table>' }] },
       { lineNumber: 8, parts: [{ type: 'text', value: '        <thead><tr><th>Kode</th><th>Produk</th><th>Harga</th><th>Stok</th></tr></thead>' }] },
-      { lineNumber: 9, parts: [{ type: 'text', value: '        <tbody><tr><td>TK-01</td><td>Kopi Gayo</td><td>Rp 45.000</td><td>42</td></tr></tbody>' }] },
+      { lineNumber: 9, parts: [{ type: 'text', value: '        <tbody><tr><td>KPI-01</td><td>Kopi Gayo</td><td>Rp 45.000</td><td>42</td></tr></tbody>' }] },
       { lineNumber: 10, parts: [{ type: 'text', value: '        <tfoot><tr><th scope="row" ' }, { type: 'blank', blankId: 'b4' }, { type: 'text', value: '="3">Total Stok</th><td>42</td></tr></tfoot>' }] },
       { lineNumber: 11, parts: [{ type: 'text', value: '      </table>' }] },
       { lineNumber: 12, parts: [{ type: 'text', value: '      <form action="#kontak" method="get">' }] },
@@ -1395,14 +1395,14 @@ export const PHASE_F02: RawPhaseModule = {
         whyItMatters:
           'Memastikan formulir ramah keyboard dan mudah dioperasikan semua pengguna.',
         syntaxTip:
-          '<form action="/kontak" method="post">\n  <label for="nama">Nama</label>\n  <input id="nama" name="nama" type="text" required />\n  <button type="submit">Kirim</button>\n</form>',
+          '<form action="#kontak" method="get">\n  <label for="nama">Nama</label>\n  <input id="nama" name="nama" type="text" required />\n  <button type="submit">Kirim</button>\n</form>',
         ruleIds: ['r7', 'r8'],
       },
     ],
     starterCode:
       '<!-- Proyek Mini Halaman Statis Toko Karsa -->\n<!-- Ikuti Langkah 1 sampai 4 pada panel panduan di sebelah kiri. -->\n<!-- Tulis seluruh kerangka dokumen HTML5 Anda di bawah baris ini. -->\n',
     solutionCode:
-      '<!DOCTYPE html>\n<html lang="id">\n  <head>\n    <meta charset="UTF-8" />\n    <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n    <meta name="description" content="Profil, katalog produk, dan kontak resmi Toko Karsa." />\n    <title>Toko Karsa — Kopi, Teh &amp; Roti</title>\n  </head>\n  <body>\n    <header>\n      <h1>Toko Karsa</h1>\n      <nav aria-label="Navigasi utama">\n        <a href="#profil">Profil</a>\n        <a href="#katalog">Katalog</a>\n        <a href="#kontak">Kontak</a>\n      </nav>\n    </header>\n    <main>\n      <section id="profil">\n        <h2>Profil Toko</h2>\n        <p>Menyajikan kopi pilihan, teh melati, dan roti segar sejak 2020.</p>\n        <img src="./gambar/kopi-arabika.svg" alt="Ilustrasi cangkir kopi arabika hangat Toko Karsa" width="160" height="120" />\n      </section>\n      <section id="katalog">\n        <h2>Katalog Produk</h2>\n        <table>\n          <caption>Daftar Harga &amp; Stok Toko Karsa</caption>\n          <thead>\n            <tr>\n              <th scope="col">Kode</th>\n              <th scope="col">Produk</th>\n              <th scope="col">Harga</th>\n              <th scope="col">Stok</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <th scope="row">TK-01</th>\n              <td>Kopi Arabika Gayo</td>\n              <td>Rp 45.000</td>\n              <td>18</td>\n            </tr>\n            <tr>\n              <th scope="row">TK-02</th>\n              <td>Teh Melati</td>\n              <td>Rp 25.000</td>\n              <td>24</td>\n            </tr>\n          </tbody>\n          <tfoot>\n            <tr>\n              <th scope="row" colspan="3">Total Stok Tersedia</th>\n              <td>42</td>\n            </tr>\n          </tfoot>\n        </table>\n      </section>\n      <section id="kontak">\n        <h2>Hubungi Kami</h2>\n        <form action="/kontak" method="post">\n          <label for="nama">Nama Lengkap</label>\n          <input id="nama" name="nama" type="text" required />\n          <label for="email">Email</label>\n          <input id="email" name="email" type="email" required />\n          <label for="pesan">Pesan</label>\n          <textarea id="pesan" name="pesan" rows="4" required></textarea>\n          <button type="submit">Kirim Pesan</button>\n        </form>\n      </section>\n    </main>\n    <footer>\n      <p>&copy; 2026 Toko Karsa — Bandung</p>\n    </footer>\n  </body>\n</html>',
+      '<!DOCTYPE html>\n<html lang="id">\n  <head>\n    <meta charset="UTF-8" />\n    <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n    <meta name="description" content="Profil, katalog produk, dan kontak resmi Toko Karsa." />\n    <title>Toko Karsa — Kopi, Teh &amp; Roti</title>\n  </head>\n  <body>\n    <header>\n      <h1>Toko Karsa</h1>\n      <nav aria-label="Navigasi utama">\n        <a href="#profil">Profil</a>\n        <a href="#katalog">Katalog</a>\n        <a href="#kontak">Kontak</a>\n      </nav>\n    </header>\n    <main>\n      <section id="profil">\n        <h2>Profil Toko</h2>\n        <p>Menyajikan kopi pilihan, teh melati, dan roti segar sejak 2020.</p>\n        <img src="./gambar/kopi-arabika.svg" alt="Ilustrasi cangkir kopi arabika hangat Toko Karsa" width="160" height="120" />\n      </section>\n      <section id="katalog">\n        <h2>Katalog Produk</h2>\n        <table>\n          <caption>Daftar Harga &amp; Stok Toko Karsa</caption>\n          <thead>\n            <tr>\n              <th scope="col">Kode</th>\n              <th scope="col">Produk</th>\n              <th scope="col">Harga</th>\n              <th scope="col">Stok</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr>\n              <th scope="row">KPI-01</th>\n              <td>Kopi Arabika Gayo</td>\n              <td>Rp 45.000</td>\n              <td>18</td>\n            </tr>\n            <tr>\n              <th scope="row">TEH-01</th>\n              <td>Teh Melati</td>\n              <td>Rp 25.000</td>\n              <td>24</td>\n            </tr>\n          </tbody>\n          <tfoot>\n            <tr>\n              <th scope="row" colspan="3">Total Stok Tersedia</th>\n              <td>42</td>\n            </tr>\n          </tfoot>\n        </table>\n      </section>\n      <section id="kontak">\n        <h2>Hubungi Kami</h2>\n        <form action="#kontak" method="get">\n          <label for="nama">Nama Lengkap</label>\n          <input id="nama" name="nama" type="text" required />\n          <label for="email">Email</label>\n          <input id="email" name="email" type="email" required />\n          <label for="pesan">Pesan</label>\n          <textarea id="pesan" name="pesan" rows="4" required></textarea>\n          <button type="submit">Kirim Pesan</button>\n        </form>\n      </section>\n    </main>\n    <footer>\n      <p>&copy; 2026 Toko Karsa — Bandung</p>\n    </footer>\n  </body>\n</html>',
     rules: [
       {
         id: 'r1',

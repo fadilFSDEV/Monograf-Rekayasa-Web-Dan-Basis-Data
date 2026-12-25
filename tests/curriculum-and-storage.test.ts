@@ -36,6 +36,7 @@ import {
   parseSubmoduleId,
 } from '../src/utils/curriculumIds';
 import {
+  buildSandboxWorkerSource,
   compareExpectedOutput,
   diagnoseChallengeMismatch,
   evaluateScratchRule,
@@ -571,6 +572,10 @@ test('stripBasicTypeScript preserves plain JS object literals and strips TS para
   assert.equal(strippedObj.includes('name: "Arabika"'), true);
   assert.equal(strippedObj.includes('price: 45000'), true);
 
+  const ternaryCode = 'const label = isMember ? "Member" : "Umum";';
+  const strippedTernary = stripBasicTypeScript(ternaryCode);
+  assert.equal(strippedTernary, ternaryCode);
+
   const fnCode = 'function calc(price: number, qty: number): number { return price * qty; }';
   const strippedFn = stripBasicTypeScript(fnCode);
   assert.equal(strippedFn.includes(': number'), false);
@@ -581,9 +586,28 @@ test('stripBasicTypeScript preserves plain JS object literals and strips TS para
   assert.equal(strippedArrow.includes(': number'), false);
   assert.equal(strippedArrow.includes('(a, b)'), true);
 
-  const destructuredCode = 'const read = ({ name, price }) => name + price;';
+  const destructuredCode = 'const read = ({ name, price }: Product) => name + price;';
   const strippedDestructured = stripBasicTypeScript(destructuredCode);
   assert.equal(strippedDestructured.includes('{ name, price }'), true);
+  assert.equal(strippedDestructured.includes(': Product'), false);
+
+  const multiInterface = `export interface Product {
+  readonly id: number;
+  meta?: {
+    cabang: string;
+  };
+}
+type ApiResult<T> =
+  | { ok: true; data: T }
+  | { ok: false; error: string };
+const ambil = <T extends { id: number }>(list: readonly T[], id: number): T | undefined => list.find((x) => x.id === id);
+const item = ambil([{ id: 1 }], 1) as { id: number };`;
+  const strippedMulti = stripBasicTypeScript(multiInterface);
+  assert.equal(strippedMulti.includes('interface Product'), false);
+  assert.equal(strippedMulti.includes('type ApiResult'), false);
+  assert.equal(strippedMulti.includes('readonly '), false);
+  assert.equal(strippedMulti.includes(' as '), false);
+  assert.equal(strippedMulti.includes('const item = ambil('), true);
 });
 
 function executeInTestVm(code: string): Array<{ level: 'log' | 'warn' | 'error'; text: string }> {
@@ -609,6 +633,110 @@ function executeInTestVm(code: string): Array<{ level: 'log' | 'warn' | 'error';
   return logs;
 }
 
+async function executeInTestVmAsync(
+  code: string,
+  options: { stripTypeScript?: boolean } = {}
+): Promise<Array<{ level: 'log' | 'warn' | 'error'; text: string }>> {
+  const logs: Array<{ level: 'log' | 'warn' | 'error'; text: string }> = [];
+  const formatArg = (arg: unknown): string => {
+    if (typeof arg === 'string') return arg;
+    if (arg === undefined) return 'undefined';
+    if (typeof arg === 'number' && Number.isNaN(arg)) return 'NaN';
+    try {
+      return JSON.stringify(arg);
+    } catch {
+      return String(arg);
+    }
+  };
+  const sandboxConsole = {
+    log: (...args: unknown[]) => logs.push({ level: 'log', text: args.map(formatArg).join(' ') }),
+    info: (...args: unknown[]) => logs.push({ level: 'log', text: args.map(formatArg).join(' ') }),
+    warn: (...args: unknown[]) => logs.push({ level: 'warn', text: args.map(formatArg).join(' ') }),
+    error: (...args: unknown[]) => logs.push({ level: 'error', text: args.map(formatArg).join(' ') }),
+  };
+
+  const pendingTimers = new Set<ReturnType<typeof setTimeout>>();
+  let runtimeTimerError: unknown = null;
+  let finishWaiters: Array<() => void> = [];
+  const notifyIfIdle = () => {
+    if (pendingTimers.size === 0 && finishWaiters.length > 0) {
+      const waiters = finishWaiters;
+      finishWaiters = [];
+      for (const done of waiters) done();
+    }
+  };
+  const trackedSetTimeout = (cb: (...args: unknown[]) => void, delay?: number, ...args: unknown[]) => {
+    const id = setTimeout(() => {
+      pendingTimers.delete(id);
+      try {
+        if (typeof cb === 'function') cb(...args);
+      } catch (err) {
+        if (!runtimeTimerError) runtimeTimerError = err;
+      } finally {
+        notifyIfIdle();
+      }
+    }, delay);
+    pendingTimers.add(id);
+    return id;
+  };
+  const trackedClearTimeout = (id: ReturnType<typeof setTimeout>) => {
+    if (pendingTimers.delete(id)) notifyIfIdle();
+    return clearTimeout(id);
+  };
+  const waitForPendingTimers = (maxMs: number) => {
+    if (pendingTimers.size === 0 || maxMs <= 0) return Promise.resolve();
+    return new Promise<void>((resolve) => {
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(guardId);
+        resolve();
+      };
+      const guardId = setTimeout(() => {
+        for (const tid of pendingTimers) clearTimeout(tid);
+        pendingTimers.clear();
+        finish();
+      }, maxMs);
+      finishWaiters.push(finish);
+    });
+  };
+
+  const transpiled = options.stripTypeScript ? stripBasicTypeScript(code) : code;
+  const wrapped = `(async () => {\n${transpiled}\n})()`;
+  const result = vm.runInNewContext(
+    wrapped,
+    {
+      console: sandboxConsole,
+      Math,
+      JSON,
+      Number,
+      String,
+      Array,
+      Object,
+      Error,
+      TypeError,
+      RangeError,
+      Promise,
+      Set,
+      Map,
+      setTimeout: trackedSetTimeout,
+      clearTimeout: trackedClearTimeout,
+      AbortController,
+    },
+    { timeout: 2000 }
+  );
+  await result;
+  await waitForPendingTimers(150);
+  for (let tick = 0; tick < 5; tick++) {
+    await Promise.resolve();
+  }
+  if (runtimeTimerError) {
+    throw runtimeTimerError;
+  }
+  return logs;
+}
+
 test('all PracticeExercise solutions execute cleanly and match expectedOutput while starterCode does not pass', async () => {
   const phases = await loadAllPhases();
   const seenIds = new Set<string>();
@@ -624,7 +752,9 @@ test('all PracticeExercise solutions execute cleanly and match expectedOutput wh
         assert.ok(ex.hints.length >= 1, `${ex.id} must have at least 1 hint`);
         assert.ok(ex.expectedOutput.length >= 1, `${ex.id} must have expectedOutput`);
 
-        const solutionLogs = executeInTestVm(ex.solution);
+        const solutionLogs = await executeInTestVmAsync(ex.solution, {
+          stripTypeScript: ex.language === 'typescript',
+        });
         const solutionCmp = compareExpectedOutput(solutionLogs, ex.expectedOutput);
         assert.equal(
           solutionCmp.passed,
@@ -632,7 +762,9 @@ test('all PracticeExercise solutions execute cleanly and match expectedOutput wh
           `${ex.id} solution output mismatch: ${solutionCmp.mismatchSummary ?? 'unknown'}`
         );
 
-        const starterLogs = executeInTestVm(ex.starterCode);
+        const starterLogs = await executeInTestVmAsync(ex.starterCode, {
+          stripTypeScript: ex.language === 'typescript',
+        });
         const starterCmp = compareExpectedOutput(starterLogs, ex.expectedOutput);
         assert.equal(
           starterCmp.passed,
@@ -860,8 +992,8 @@ test('S05 renumbering yields 24 phases with all new IDs, 60 mapped submodules, g
     }
   }
 
-  assert.equal(readyCount, 18);
-  assert.equal(partialCount, 6);
+  assert.equal(readyCount, 19);
+  assert.equal(partialCount, 5);
   assert.equal(draftCount, 0);
 
   const primaryTargets = Object.values(LEGACY_PRIMARY_SUBMODULE_MAP);
@@ -949,7 +1081,7 @@ test('F05 (S06) meets Definition of Done: 7 submodules, 30 runnable exercises, b
   const strippedScratch = stripCommentsForRubric(phase5.scratchMission.solutionCode).toLowerCase();
   for (const rule of phase5.scratchMission.rules) {
     assert.equal(
-      rule.anyPatterns.some((pat) => strippedScratch.includes(pat.toLowerCase())),
+      evaluateScratchRule(strippedScratch, rule),
       true,
       `F05 scratchMission solution must satisfy rule ${rule.id} (${rule.label})`
     );
@@ -1046,10 +1178,10 @@ test('S06-fix: legacy v4 (10-phase) progress without completedSubmodules migrate
   );
   assert.equal(fallbackF08?.activeSubmoduleId, 'f08-m1');
   const fallbackF10 = migrateProgress(
-    { version: 5, activePhaseId: 10, activeSubmoduleId: 'f10-m1', phases: {} },
+    { version: 5, activePhaseId: 10, activeSubmoduleId: 'f10-m99', phases: {} },
     { targetSchema: 'curriculum-24' }
   );
-  assert.equal(fallbackF10?.activeSubmoduleId, 'f10-m3');
+  assert.equal(fallbackF10?.activeSubmoduleId, 'f10-m1');
 
   // calculatePhaseBreakdown ignores phantom migrated submodule IDs not in phase metadata
   const f00Meta = PHASE_META.find((m) => m.id === 0)!;
@@ -2639,7 +2771,7 @@ test('F07 (S13) meets Definition of Done: 6 submodules, 18 runnable JS exercises
   }
   // Anti-cheat: HTML comments cannot satisfy rules
   const commentOnly = stripCommentsForRubric(
-    '<!-- <form><ul> document.querySelector( document.createElement( .append( .textContent .addEventListener( .preventDefault() .closest( dataset JSON.stringify( localStorage.setItem( localStorage.getItem( JSON.parse( -->',
+    '<!-- <form><ul> document.querySelector( document.createElement( .append( .textContent .addEventListener( .preventDefault() .closest( .dataset JSON.stringify( localStorage.setItem( localStorage.getItem( JSON.parse( -->',
     phase7.scratchMission.fileName
   ).toLowerCase();
   for (const rule of phase7.scratchMission.rules) {
@@ -2942,4 +3074,818 @@ test('F08 (S14) meets Definition of Done: 6 submodules, 18 beginner-safe exercis
       `F08 quiz distribution unbalanced: ${JSON.stringify(quizCounts)}`
     );
   }
+});
+
+test('F09 (S15) meets Definition of Done: 7 submodules, 21 runnable JS/async exercises, zero TS/backend leaks, katalog API lab, challenge, scratch mission, and 10 balanced quiz questions', async () => {
+  const phase9 = await loadPhase(9);
+  const meta9 = PHASE_META.find((m) => m.id === 9)!;
+  assert.equal(phase9.status, 'ready');
+  assert.equal(meta9.edition, 'new');
+  assert.equal(phase9.blockId, 'C');
+  assert.equal(phase9.simulatorId, 'async-ts');
+  assert.equal(phase9.submodules.length, 7);
+  assert.equal(phase9.handsOnLab.steps.length, 4);
+  assert.equal(phase9.quiz.length, 10);
+  assert.ok(PHASE_ARCHITECTURE_GUIDES[9]);
+  assert.ok(HANDS_ON_LABS[9]);
+
+  // Zero TypeScript / React / Express / PostgreSQL / Docker / JWT leaks in F09
+  const forbiddenLeaks = [
+    /\bTypeScript\b/i,
+    /\binterface\s+[A-Z]/,
+    /\buseState\b/,
+    /\buseEffect\b/,
+    /\bReact\b/,
+    /\bExpress\b/,
+    /\bPostgreSQL\b/i,
+    /\bDocker\b/i,
+    /\bJWT\b/,
+    /\bBearer\b/,
+  ];
+
+  let f09ExerciseCount = 0;
+  for (let idx = 0; idx < phase9.submodules.length; idx++) {
+    const sub = phase9.submodules[idx];
+    const guide = BEGINNER_SUBMODULE_GUIDES[sub.id];
+    assert.ok(guide, `Missing beginner guide for F09 submodule ${sub.id}`);
+    assert.ok(guide.glossary.length >= 4, `F09 ${sub.id} glossary should have >= 4 entries`);
+    assert.ok((sub.pitfalls?.length ?? 0) >= 2, `F09 ${sub.id} must have >= 2 pitfalls`);
+    assert.ok((sub.exercises?.length ?? 0) >= 3, `F09 ${sub.id} must have >= 3 exercises`);
+
+    const subText = [
+      sub.title,
+      sub.summary,
+      ...sub.paragraphs,
+      sub.analogy ?? '',
+      ...(sub.bullets ?? []),
+      sub.dissectedCode.lines.map((l) => `${l.code} ${l.explanation} ${l.whyUsed}`).join('\n'),
+      ...(sub.pitfalls ?? []).map((p) => `${p.title} ${p.mistake} ${p.industryFix}`),
+    ].join('\n');
+    for (const pattern of forbiddenLeaks) {
+      assert.equal(
+        pattern.test(subText),
+        false,
+        `F09 ${sub.id} should not leak ${pattern}`
+      );
+    }
+
+    const diffs = (sub.exercises ?? []).map((e) => e.difficulty);
+    for (let i = 1; i < diffs.length; i++) {
+      assert.ok(
+        diffs[i] >= diffs[i - 1],
+        `F09 ${sub.id} exercise difficulties must be non-decreasing: ${JSON.stringify(diffs)}`
+      );
+    }
+
+    const dissectedCodeOnly = stripCommentsForRubric(
+      sub.dissectedCode.lines.map((l) => l.code).join('\n')
+    );
+    if (idx <= 3) {
+      assert.equal(/\btry\s*\{/.test(dissectedCodeOnly), false, `F09 ${sub.id} should not use try/catch before 09.5`);
+    }
+    if (idx <= 4) {
+      assert.equal(/\b(Promise|async|await|fetch)\b/.test(dissectedCodeOnly), false, `F09 ${sub.id} should not use Promise/async/await/fetch before 09.6`);
+    }
+
+    for (const ex of sub.exercises ?? []) {
+      f09ExerciseCount++;
+      const solOnly = stripCommentsForRubric(ex.solution);
+      if (idx <= 3) {
+        assert.equal(/\btry\s*\{/.test(solOnly), false, `F09 ${ex.id} should not use try/catch before 09.5`);
+      }
+      if (idx <= 4) {
+        assert.equal(/\b(Promise|async|await|fetch)\b/.test(solOnly), false, `F09 ${ex.id} should not use Promise/async/await/fetch before 09.6`);
+      }
+      if (idx <= 5) {
+        const startOnly = stripCommentsForRubric(ex.starterCode);
+        assert.equal(/\b(async|await|fetch)\b/.test(solOnly), false, `F09 ${ex.id} solution should not use async/await/fetch before 09.7`);
+        assert.equal(/\b(async|await|fetch)\b/.test(startOnly), false, `F09 ${ex.id} starterCode should not use async/await/fetch before 09.7`);
+      }
+      const solLogs = await executeInTestVmAsync(ex.solution, { stripTypeScript: false });
+      const solCmp = compareExpectedOutput(solLogs, ex.expectedOutput);
+      assert.equal(solCmp.passed, true, `F09 ${ex.id} solution mismatch: ${solCmp.mismatchSummary ?? 'unknown'}`);
+
+      const strippedLogs = await executeInTestVmAsync(ex.solution, { stripTypeScript: true });
+      const strippedCmp = compareExpectedOutput(strippedLogs, ex.expectedOutput);
+      assert.equal(strippedCmp.passed, true, `F09 ${ex.id} failed after stripBasicTypeScript: ${strippedCmp.mismatchSummary ?? 'unknown'}`);
+
+      const startLogs = await executeInTestVmAsync(ex.starterCode, { stripTypeScript: false });
+      assert.equal(
+        compareExpectedOutput(startLogs, ex.expectedOutput).passed,
+        false,
+        `F09 ${ex.id} starterCode must not pass`
+      );
+    }
+  }
+  assert.equal(f09ExerciseCount, 21);
+
+  // Challenge validation: ordered b1..b6, wide widthCh, assembled JS parses cleanly
+  const blankOrder = phase9.challenge.lines.flatMap((l) =>
+    l.parts.filter((p) => p.type === 'blank').map((p) => p.blankId)
+  );
+  assert.deepEqual(blankOrder, ['b1', 'b2', 'b3', 'b4', 'b5', 'b6']);
+  for (const blank of Object.values(phase9.challenge.blanks)) {
+    assert.ok(
+      (blank.widthCh ?? 0) >= blank.placeholder.length + 2,
+      `F09 blank ${blank.id} widthCh (${blank.widthCh}) too narrow for "${blank.placeholder}"`
+    );
+  }
+  const assembledF09Challenge = phase9.challenge.lines
+    .map((line) =>
+      line.parts
+        .map((part) =>
+          part.type === 'text' ? part.value : phase9.challenge.blanks[part.blankId].acceptedAnswers[0]
+        )
+        .join('')
+    )
+    .join('\n');
+  assert.doesNotThrow(() => new vm.Script(assembledF09Challenge), 'F09 assembled challenge JS syntax invalid');
+
+  // Scratch mission validation: runnable JS + 8/8 rules raw & stripped + comment-only 0/8
+  const starterStripped = stripCommentsForRubric(
+    phase9.scratchMission.starterCode,
+    phase9.scratchMission.fileName
+  ).toLowerCase();
+  const solutionRaw = phase9.scratchMission.solutionCode.toLowerCase();
+  const solutionStripped = stripCommentsForRubric(
+    phase9.scratchMission.solutionCode,
+    phase9.scratchMission.fileName
+  ).toLowerCase();
+  assert.equal(phase9.scratchMission.rules.length, 8);
+  for (const rule of phase9.scratchMission.rules) {
+    assert.equal(evaluateScratchRule(starterStripped, rule), false, `F09 scratch starter must fail ${rule.id}`);
+    assert.equal(evaluateScratchRule(solutionRaw, rule), true, `F09 scratch solution raw must pass ${rule.id}`);
+    assert.equal(evaluateScratchRule(solutionStripped, rule), true, `F09 scratch solution stripped must pass ${rule.id}`);
+  }
+  const f09CommentOnly = stripCommentsForRubric(
+    '// class ApiHttpError extends Error super( this.status .reduce( Math.round ?? async function muatKatalog await fetchFn !res.ok new ApiHttpError( try catch finally "empty" "ready" "error" "loading" AbortController AbortError',
+    phase9.scratchMission.fileName
+  ).toLowerCase();
+  for (const rule of phase9.scratchMission.rules) {
+    assert.equal(evaluateScratchRule(f09CommentOnly, rule), false, `F09 comment-only must fail ${rule.id}`);
+  }
+  const scratchLogs = await executeInTestVmAsync(phase9.scratchMission.solutionCode);
+  const scratchCmp = compareExpectedOutput(scratchLogs, phase9.scratchMission.expectedOutput);
+  assert.equal(scratchCmp.passed, true, `F09 scratch output mismatch: ${scratchCmp.mismatchSummary ?? 'unknown'}`);
+
+  // Lab invariants: keywords, 0 && in PowerShell commands, zero TS/React/Express/Postgres leaks
+  const labAllText = JSON.stringify(phase9.handsOnLab);
+  const labFlatText = labAllText.replace(/\\"/g, '"');
+  for (const kw of ['katalog-api-tokokarsa', '"type": "module"', '.gitignore', 'node_modules/', 'ApiHttpError', 'AbortController', 'dummyjson']) {
+    assert.ok(labFlatText.includes(kw), `F09 lab must mention ${kw}`);
+  }
+  for (const pattern of forbiddenLeaks) {
+    assert.equal(pattern.test(labAllText), false, `F09 lab should not leak ${pattern}`);
+  }
+  const labCmds = phase9.handsOnLab.steps
+    .flatMap((s) => s.terminalBlocks ?? [])
+    .map((b) => b.command)
+    .join('\n');
+  assert.equal(labCmds.includes('&&'), false, 'F09 lab PowerShell commands must not use &&');
+
+  // Quiz validation: zero leaks & balanced A-D distribution
+  const quizCounts = [0, 0, 0, 0];
+  for (const q of phase9.quiz) {
+    quizCounts[q.correctIndex]++;
+    const qText = [q.question, q.codeSnippet ?? '', ...q.options, q.explanation].join('\n');
+    for (const pattern of forbiddenLeaks) {
+      assert.equal(pattern.test(qText), false, `F09 quiz ${q.id} should not leak ${pattern}`);
+    }
+  }
+  assert.deepEqual(quizCounts, [2, 3, 3, 2], `F09 quiz distribution should be 2/3/3/2, got ${JSON.stringify(quizCounts)}`);
+});
+
+test('F10 (S15) meets Definition of Done: 6 submodules, 18 runnable TS exercises, zero any/leaks, TypeScript cart lab, challenge, scratch mission, and 10 balanced quiz questions', async () => {
+  const phase10 = await loadPhase(10);
+  const meta10 = PHASE_META.find((m) => m.id === 10)!;
+  assert.equal(phase10.status, 'ready');
+  assert.equal(meta10.edition, 'new');
+  assert.equal(phase10.blockId, 'C');
+  assert.equal(phase10.simulatorId, undefined);
+  assert.equal(phase10.submodules.length, 6);
+  assert.equal(phase10.handsOnLab.steps.length, 4);
+  assert.equal(phase10.quiz.length, 10);
+  assert.ok(PHASE_ARCHITECTURE_GUIDES[10]);
+  assert.ok(HANDS_ON_LABS[10]);
+
+  const forbiddenLeaks = [
+    /\buseState\b/,
+    /\buseEffect\b/,
+    /\bReact\b/,
+    /\bExpress\b/,
+    /\bPostgreSQL\b/i,
+    /\bZod\b/i,
+    /\bDocker\b/i,
+    /\bJWT\b/,
+  ];
+
+  let f10ExerciseCount = 0;
+  for (let idx = 0; idx < phase10.submodules.length; idx++) {
+    const sub = phase10.submodules[idx];
+    const guide = BEGINNER_SUBMODULE_GUIDES[sub.id];
+    assert.ok(guide, `Missing beginner guide for F10 submodule ${sub.id}`);
+    assert.ok(guide.glossary.length >= 4, `F10 ${sub.id} glossary should have >= 4 entries`);
+    assert.ok((sub.pitfalls?.length ?? 0) >= 2, `F10 ${sub.id} must have >= 2 pitfalls`);
+    assert.ok((sub.exercises?.length ?? 0) >= 3, `F10 ${sub.id} must have >= 3 exercises`);
+
+    const subText = [
+      sub.title,
+      sub.summary,
+      ...sub.paragraphs,
+      sub.analogy ?? '',
+      ...(sub.bullets ?? []),
+      sub.dissectedCode.lines.map((l) => `${l.code} ${l.explanation} ${l.whyUsed}`).join('\n'),
+      ...(sub.pitfalls ?? []).map((p) => `${p.title} ${p.mistake} ${p.industryFix}`),
+    ].join('\n');
+    for (const pattern of forbiddenLeaks) {
+      assert.equal(pattern.test(subText), false, `F10 ${sub.id} should not leak ${pattern}`);
+    }
+
+    const dissectedCodeOnly = stripCommentsForRubric(
+      sub.dissectedCode.lines.map((l) => l.code).join('\n')
+    );
+    assert.equal(/:\s*any\b|\bas\s+any\b/.test(dissectedCodeOnly), false, `F10 ${sub.id} dissectedCode must not use any`);
+    if (idx <= 1) {
+      assert.equal(/\b(Omit|Pick|Partial|Record)</.test(dissectedCodeOnly), false, `F10 ${sub.id} must not use utility types before 10.5`);
+      assert.equal(/<T\b/.test(dissectedCodeOnly), false, `F10 ${sub.id} must not use generics before 10.4`);
+    }
+    if (idx <= 2) {
+      assert.equal(/<T\b/.test(dissectedCodeOnly), false, `F10 ${sub.id} must not use generics before 10.4`);
+    }
+    if (idx <= 3) {
+      assert.equal(/\b(Omit|Pick|Partial|Record)</.test(dissectedCodeOnly), false, `F10 ${sub.id} must not use utility types before 10.5`);
+    }
+
+    const diffs = (sub.exercises ?? []).map((e) => e.difficulty);
+    for (let i = 1; i < diffs.length; i++) {
+      assert.ok(diffs[i] >= diffs[i - 1], `F10 ${sub.id} difficulties must be non-decreasing: ${JSON.stringify(diffs)}`);
+    }
+
+    for (const ex of sub.exercises ?? []) {
+      f10ExerciseCount++;
+      assert.equal(ex.language, 'typescript', `F10 ${ex.id} must declare language: 'typescript'`);
+      const solOnly = stripCommentsForRubric(ex.solution);
+      assert.equal(/:\s*any\b|\bas\s+any\b/.test(solOnly), false, `F10 ${ex.id} must not use any`);
+
+      if (idx <= 1) {
+        assert.equal(/\b(Omit|Pick|Partial|Record)</.test(solOnly), false, `F10 ${ex.id} must not use utility types before 10.5`);
+        assert.equal(/<T\b/.test(solOnly), false, `F10 ${ex.id} must not use generics before 10.4`);
+      }
+      if (idx <= 3) {
+        assert.equal(/\b(Omit|Pick|Partial|Record)</.test(solOnly), false, `F10 ${ex.id} must not use utility types before 10.5`);
+      }
+
+      const solLogs = await executeInTestVmAsync(ex.solution, { stripTypeScript: true });
+      const solCmp = compareExpectedOutput(solLogs, ex.expectedOutput);
+      assert.equal(solCmp.passed, true, `F10 ${ex.id} solution mismatch: ${solCmp.mismatchSummary ?? 'unknown'}`);
+
+      const startLogs = await executeInTestVmAsync(ex.starterCode, { stripTypeScript: true });
+      assert.equal(
+        compareExpectedOutput(startLogs, ex.expectedOutput).passed,
+        false,
+        `F10 ${ex.id} starterCode must not pass`
+      );
+    }
+  }
+  assert.equal(f10ExerciseCount, 18);
+
+  // Challenge validation
+  const blankOrder = phase10.challenge.lines.flatMap((l) =>
+    l.parts.filter((p) => p.type === 'blank').map((p) => p.blankId)
+  );
+  assert.deepEqual(blankOrder, ['b1', 'b2', 'b3', 'b4', 'b5', 'b6']);
+  for (const blank of Object.values(phase10.challenge.blanks)) {
+    assert.ok(
+      (blank.widthCh ?? 0) >= blank.placeholder.length + 2,
+      `F10 blank ${blank.id} widthCh (${blank.widthCh}) too narrow for "${blank.placeholder}"`
+    );
+  }
+
+  // Scratch mission validation: TS code executes cleanly after stripBasicTypeScript, 0/8 starter, 8/8 solution
+  const starterStripped = stripCommentsForRubric(
+    phase10.scratchMission.starterCode,
+    phase10.scratchMission.fileName
+  ).toLowerCase();
+  const solutionRaw = phase10.scratchMission.solutionCode.toLowerCase();
+  const solutionStripped = stripCommentsForRubric(
+    phase10.scratchMission.solutionCode,
+    phase10.scratchMission.fileName
+  ).toLowerCase();
+  assert.equal(/:\s*any\b|\bas\s+any\b/.test(solutionStripped), false, 'F10 scratch solution must not use any');
+  assert.equal(phase10.scratchMission.rules.length, 8);
+  for (const rule of phase10.scratchMission.rules) {
+    assert.equal(evaluateScratchRule(starterStripped, rule), false, `F10 scratch starter must fail ${rule.id}`);
+    assert.equal(evaluateScratchRule(solutionRaw, rule), true, `F10 scratch solution raw must pass ${rule.id}`);
+    assert.equal(evaluateScratchRule(solutionStripped, rule), true, `F10 scratch solution stripped must pass ${rule.id}`);
+  }
+  const f10CommentOnly = stripCommentsForRubric(
+    '// interface Product PaymentMethod interface CartItem ApiResult<T> ok: true ok: false addCartItem readonly CartItem[] .map( ... calculateSummary .reduce( Math.round( parseSavedCart unknown Array.isArray( async function submitOrder !response.ok instanceof Error catch (err: unknown) readonly id: number',
+    phase10.scratchMission.fileName
+  ).toLowerCase();
+  for (const rule of phase10.scratchMission.rules) {
+    assert.equal(evaluateScratchRule(f10CommentOnly, rule), false, `F10 comment-only must fail ${rule.id}`);
+  }
+  const scratchLogs = await executeInTestVmAsync(phase10.scratchMission.solutionCode, { stripTypeScript: true });
+  const scratchCmp = compareExpectedOutput(scratchLogs, phase10.scratchMission.expectedOutput);
+  assert.equal(scratchCmp.passed, true, `F10 scratch output mismatch: ${scratchCmp.mismatchSummary ?? 'unknown'}`);
+
+  // Lab invariants: keywords, 0 && in PowerShell, zero any in lab .ts snippets
+  const labAllText = JSON.stringify(phase10.handsOnLab);
+  const labFlatText = labAllText.replace(/\\"/g, '"');
+  for (const kw of ['keranjang-ts-tokokarsa', 'tsconfig.json', '"strict": true', '"noEmit": true', 'parseSavedCart', 'ApiResult<T>', 'typecheck']) {
+    assert.ok(labFlatText.includes(kw), `F10 lab must mention ${kw}`);
+  }
+  for (const pattern of forbiddenLeaks) {
+    assert.equal(pattern.test(labAllText), false, `F10 lab should not leak ${pattern}`);
+  }
+  for (const step of phase10.handsOnLab.steps) {
+    for (const snip of step.fileSnippets ?? []) {
+      if (snip.language === 'ts') {
+        assert.equal(
+          /:\s*any\b|\bas\s+any\b/.test(stripCommentsForRubric(snip.code, snip.filePath)),
+          false,
+          `F10 lab ${step.id} (${snip.filePath}) must not use any`
+        );
+      }
+    }
+  }
+  const labCmds = phase10.handsOnLab.steps
+    .flatMap((s) => s.terminalBlocks ?? [])
+    .map((b) => b.command)
+    .join('\n');
+  assert.equal(labCmds.includes('&&'), false, 'F10 lab PowerShell commands must not use &&');
+
+  // Quiz validation: zero leaks & balanced A-D distribution
+  const quizCounts = [0, 0, 0, 0];
+  for (const q of phase10.quiz) {
+    quizCounts[q.correctIndex]++;
+    const qText = [q.question, q.codeSnippet ?? '', ...q.options, q.explanation].join('\n');
+    for (const pattern of forbiddenLeaks) {
+      assert.equal(pattern.test(qText), false, `F10 quiz ${q.id} should not leak ${pattern}`);
+    }
+  }
+  assert.deepEqual(quizCounts, [2, 3, 3, 2], `F10 quiz distribution should be 2/3/3/2, got ${JSON.stringify(quizCounts)}`);
+});
+
+test('S15-fix-A regressions: sandbox TS/HTML/worker/forbiddenPatterns and F02/F05/F07/F08 fixes', async () => {
+  // 1a. stripBasicTypeScript: type alias without semicolon does not swallow next line (single-line & multi-line)
+  const tsNoSemi = [
+    'type Status = "ok" | "gagal"',
+    'const s: Status = "ok"',
+    'type Ringkasan =',
+    '  | "kosong"',
+    '  | "siap"',
+    'export type IdProduk = number | string',
+    'const x = 42;',
+    'console.log(s, x);',
+  ].join('\n');
+  const strippedNoSemi = stripBasicTypeScript(tsNoSemi);
+  assert.deepEqual(
+    executeInTestVm(strippedNoSemi).map((l) => l.text),
+    ['ok 42']
+  );
+
+  // 1b. stripBasicTypeScript: let total: number; without initializer
+  const tsUninit = [
+    'let total: number;',
+    'total = 15000;',
+    'console.log(total);',
+  ].join('\n');
+  assert.deepEqual(
+    executeInTestVm(stripBasicTypeScript(tsUninit)).map((l) => l.text),
+    ['15000']
+  );
+
+  // 1c. stripBasicTypeScript: inline object type with semicolons inside braces
+  const tsInlineObj = [
+    'const item: { id: number; name: string } = { id: 1, name: "Kopi" };',
+    'console.log(item.id, item.name);',
+  ].join('\n');
+  assert.deepEqual(
+    executeInTestVm(stripBasicTypeScript(tsInlineObj)).map((l) => l.text),
+    ['1 Kopi']
+  );
+
+  // 1d. stripCommentsForRubric for .html strips HTML and JS comments inside <script> while keeping URLs
+  const htmlSample = [
+    '<!-- komentar html -->',
+    '<a href="https://contoh.id/toko">Link</a>',
+    '<script>',
+    '  // komentar satu baris document.querySelector(',
+    '  /* komentar blok',
+    '     localStorage.setItem( */',
+    '  const url = "https://api.tokokarsa.id/v1";',
+    '  const url2 = "http://localhost:5173";',
+    '  console.log(url, url2);',
+    '</script>',
+  ].join('\n');
+  const htmlCleaned = stripCommentsForRubric(htmlSample, 'kasir.html');
+  assert.equal(htmlCleaned.includes('komentar html'), false);
+  assert.equal(htmlCleaned.includes('document.querySelector('), false);
+  assert.equal(htmlCleaned.includes('localStorage.setItem('), false);
+  assert.ok(htmlCleaned.includes('https://contoh.id/toko'));
+  assert.ok(htmlCleaned.includes('https://api.tokokarsa.id/v1'));
+  assert.ok(htmlCleaned.includes('http://localhost:5173'));
+
+  // 1e. evaluateScratchRule supports forbiddenPatterns
+  const zeroAnyRule = {
+    id: 'no-any',
+    label: 'Tanpa any',
+    anyPatterns: ['const '],
+    forbiddenPatterns: [': any', 'as any'],
+  };
+  assert.equal(evaluateScratchRule('const x: any = 1;', zeroAnyRule), false);
+  assert.equal(evaluateScratchRule('const x = y as any;', zeroAnyRule), false);
+  assert.equal(evaluateScratchRule('const x: unknown = 1;', zeroAnyRule), true);
+
+  // 1f. buildSandboxWorkerSource waits for short setTimeout(..., 0), fast for sync, bounded for long timers
+  async function runWorkerSourceInVm(code: string, maxTimerWaitMs = 150) {
+    const start = Date.now();
+    return new Promise<{
+      payload: { ok: boolean; logs: Array<{ level: string; text: string }>; errorMessage?: string };
+      elapsedMs: number;
+    }>((resolve) => {
+      const mockSelf: {
+        onmessage?: (e: { data: string }) => void;
+        postMessage: (msg: {
+          ok: boolean;
+          logs: Array<{ level: string; text: string }>;
+          errorMessage?: string;
+        }) => void;
+        setTimeout: typeof setTimeout;
+        clearTimeout: typeof clearTimeout;
+      } = {
+        postMessage(msg) {
+          resolve({ payload: msg, elapsedMs: Date.now() - start });
+        },
+        setTimeout,
+        clearTimeout,
+      };
+      vm.runInNewContext(buildSandboxWorkerSource(maxTimerWaitMs), {
+        self: mockSelf,
+        setTimeout: (...args: Parameters<typeof setTimeout>) => mockSelf.setTimeout(...args),
+        clearTimeout: (...args: Parameters<typeof clearTimeout>) => mockSelf.clearTimeout(...args),
+        Promise,
+        Set,
+        JSON,
+        String,
+        Number,
+        Object,
+      });
+      mockSelf.onmessage?.({ data: code });
+    });
+  }
+
+  const asyncTimerRes = await runWorkerSourceInVm(
+    [
+      'console.log("1. sync");',
+      'setTimeout(() => console.log("3. macro"), 0);',
+      'Promise.resolve().then(() => console.log("2. micro"));',
+    ].join('\n'),
+    150
+  );
+  assert.equal(asyncTimerRes.payload.ok, true);
+  assert.deepEqual(
+    Array.from(asyncTimerRes.payload.logs, (l) => l.text),
+    ['1. sync', '2. micro', '3. macro']
+  );
+
+  const syncFastRes = await runWorkerSourceInVm('console.log("instan");', 150);
+  assert.equal(syncFastRes.payload.ok, true);
+  assert.deepEqual(
+    Array.from(syncFastRes.payload.logs, (l) => l.text),
+    ['instan']
+  );
+  assert.ok(syncFastRes.elapsedMs < 100, `Expected sync worker run fast, got ${syncFastRes.elapsedMs}ms`);
+
+  const longTimerRes = await runWorkerSourceInVm(
+    'console.log("mulai"); setTimeout(() => console.log("terlalu lama"), 5000);',
+    120
+  );
+  assert.equal(longTimerRes.payload.ok, true);
+  assert.deepEqual(
+    Array.from(longTimerRes.payload.logs, (l) => l.text),
+    ['mulai']
+  );
+  assert.ok(longTimerRes.elapsedMs < 500, `Expected long timer bounded, got ${longTimerRes.elapsedMs}ms`);
+
+  // 2. F02: no remaining action="/kontak" method="post"
+  const phase2 = await loadPhase(2);
+  const f02Raw = JSON.stringify(phase2);
+  assert.equal(f02Raw.includes('action=\\"/kontak\\"'), false);
+  assert.equal(f02Raw.includes('method=\\"post\\"'), true); // prose explanation referencing POST is fine
+  assert.ok(phase2.submodules[4].dissectedCode.lines[0].code.includes('action="#kontak" method="get"'));
+  assert.ok(phase2.scratchMission.solutionCode.includes('<form action="#kontak" method="get">'));
+  assert.ok(phase2.scratchMission.guidedSteps[3].syntaxTip.includes('<form action="#kontak" method="get">'));
+
+  // 3. F05: quiz balanced 2/3/3/2, wider challenge widthCh, strengthened scratch rubric
+  const phase5 = await loadPhase(5);
+  const f05Counts = [0, 0, 0, 0];
+  for (const q of phase5.quiz) f05Counts[q.correctIndex]++;
+  assert.deepEqual(f05Counts, [2, 3, 3, 2], `F05 quiz must be 2/3/3/2, got ${JSON.stringify(f05Counts)}`);
+
+  for (const blank of Object.values(phase5.challenge.blanks)) {
+    const minNeeded = Math.max(blank.placeholder.length, blank.acceptedAnswers[0].length) + 2;
+    assert.ok(
+      (blank.widthCh ?? 0) >= minNeeded,
+      `F05 blank ${blank.id} widthCh (${blank.widthCh}) should be >= ${minNeeded}`
+    );
+  }
+  const f05R3 = phase5.scratchMission.rules.find((r) => r.id === 'r3')!;
+  const f05R5 = phase5.scratchMission.rules.find((r) => r.id === 'r5')!;
+  const f05R6 = phase5.scratchMission.rules.find((r) => r.id === 'r6')!;
+  const f05R7 = phase5.scratchMission.rules.find((r) => r.id === 'r7')!;
+  assert.equal(evaluateScratchRule('const x = a && b;', f05R3), false);
+  assert.equal(evaluateScratchRule('if (a && b) { x = 1; } else { x = 0; }', f05R3), true);
+  assert.equal(evaluateScratchRule('if (uangbayar < totalakhir) {}', f05R5), true);
+  assert.equal(evaluateScratchRule('const t = `halo`;', f05R6), false);
+  assert.equal(evaluateScratchRule('console.log(`halo`);', f05R6), true);
+  assert.equal(evaluateScratchRule('const t = `${x}`;', f05R7), false);
+  assert.equal(evaluateScratchRule('console.log(`${x}`);', f05R7), true);
+
+  // 4. F07: stricter mocks, .dataset rubric, lab badge & kosongkanKeranjang, caption, balanced quiz
+  const phase7 = await loadPhase(7);
+  const f07m1ex1 = phase7.submodules[0].exercises!.find((e) => e.id === 'f07-m1-ex1')!;
+  const f07m1ex2 = phase7.submodules[0].exercises!.find((e) => e.id === 'f07-m1-ex2')!;
+  const f07m1ex3 = phase7.submodules[0].exercises!.find((e) => e.id === 'f07-m1-ex3')!;
+  assert.equal(
+    compareExpectedOutput(
+      executeInTestVm(f07m1ex1.solution.replace('"#judul-toko"', '"judul-toko"')),
+      f07m1ex1.expectedOutput
+    ).passed,
+    false,
+    'f07-m1-ex1 mock must fail when # prefix is omitted'
+  );
+  assert.equal(
+    compareExpectedOutput(
+      executeInTestVm(f07m1ex2.solution.replace('".kartu-produk"', '"kartu-produk"')),
+      f07m1ex2.expectedOutput
+    ).passed,
+    false,
+    'f07-m1-ex2 mock must fail when . prefix is omitted'
+  );
+  assert.equal(
+    compareExpectedOutput(
+      executeInTestVm(f07m1ex3.solution.replace('"#total-belanja"', '"total-belanja"')),
+      f07m1ex3.expectedOutput
+    ).passed,
+    false,
+    'f07-m1-ex3 mock must fail when # prefix is omitted'
+  );
+
+  const f07m2ex3 = phase7.submodules[1].exercises!.find((e) => e.id === 'f07-m2-ex3')!;
+  assert.equal(
+    compareExpectedOutput(
+      executeInTestVm(f07m2ex3.solution.replace('setAttribute("disabled", "true")', 'setAttribute("disabled", "")')),
+      f07m2ex3.expectedOutput
+    ).passed,
+    true,
+    'f07-m2-ex3 mock hasAttribute must detect key presence even for empty string value'
+  );
+
+  const f07m3ex1 = phase7.submodules[2].exercises!.find((e) => e.id === 'f07-m3-ex1')!;
+  const f07m3ex2 = phase7.submodules[2].exercises!.find((e) => e.id === 'f07-m3-ex2')!;
+  assert.ok(f07m3ex1.solution.includes('dokumen.createElement("li")'));
+  assert.ok(f07m3ex2.solution.includes('target.textContent = ""'));
+
+  const f07m5ex3 = phase7.submodules[4].exercises!.find((e) => e.id === 'f07-m5-ex3')!;
+  assert.equal(
+    compareExpectedOutput(
+      executeInTestVm(f07m5ex3.solution.replace('statusEl.classList.remove("error");', '')),
+      f07m5ex3.expectedOutput
+    ).passed,
+    false,
+    'f07-m5-ex3 must fail if classList.remove("error") is omitted'
+  );
+
+  assert.equal((phase7.submodules[3].dissectedCode.caption ?? '').includes('TypeScript'), false);
+  const f07R6 = phase7.scratchMission.rules.find((r) => r.id === 'r6')!;
+  assert.equal(evaluateScratchRule('el.closest("button"); const dataset = 1;', f07R6), false);
+  assert.equal(evaluateScratchRule('el.closest("button").dataset.sku;', f07R6), true);
+
+  // JS comments inside <script> cannot satisfy F07 HTML scratch mission
+  const f07JsCommentOnly = stripCommentsForRubric(
+    '<script>\n// document.querySelector( document.createElement( .append( .textContent .addEventListener( .preventDefault() .closest( .dataset JSON.stringify( localStorage.setItem( localStorage.getItem( JSON.parse(\n/* <form> <ul> */\n</script>',
+    'keranjang-dom.html'
+  ).toLowerCase();
+  for (const rule of phase7.scratchMission.rules) {
+    assert.equal(evaluateScratchRule(f07JsCommentOnly, rule), false, `F07 JS comment inside <script> must fail ${rule.id}`);
+  }
+
+  assert.equal(
+    phase7.handsOnLab.steps[0].fileSnippets?.[1]?.actionLabel,
+    'TAMBAHKAN DI BAGIAN BAWAH'
+  );
+  assert.ok(phase7.handsOnLab.steps[3].fileSnippets?.[0]?.code.includes('function kosongkanKeranjang()'));
+
+  const f07Counts = [0, 0, 0, 0];
+  for (const q of phase7.quiz) f07Counts[q.correctIndex]++;
+  assert.deepEqual(f07Counts, [2, 3, 3, 2], `F07 quiz must remain 2/3/3/2, got ${JSON.stringify(f07Counts)}`);
+
+  // 5. F08: revert syntax, alternative answers, non-leaky m5-ex1, styles.css m6-ex1, valid challenge order, lab commands & GCM/PAT troubleshooting
+  const phase8 = await loadPhase(8);
+  const f08m2ex2 = phase8.submodules[1].exercises!.find((e) => e.id === 'f08-m2-ex2')!;
+  assert.equal(
+    compareExpectedOutput(
+      executeInTestVm(f08m2ex2.solution.replace('git diff --staged', 'git diff --cached')),
+      f08m2ex2.expectedOutput,
+      f08m2ex2.alternativeExpectedOutputs
+    ).passed,
+    true
+  );
+  const f08m3ex2 = phase8.submodules[2].exercises!.find((e) => e.id === 'f08-m3-ex2')!;
+  assert.ok(f08m3ex2.expectedOutput[0].includes('git revert <kode-hash>'));
+  assert.equal(
+    compareExpectedOutput(
+      executeInTestVm(f08m3ex2.solution.replace('git revert <kode-hash>', 'git revert <hash>')),
+      f08m3ex2.expectedOutput,
+      f08m3ex2.alternativeExpectedOutputs
+    ).passed,
+    true
+  );
+  const f08m4ex3 = phase8.submodules[3].exercises!.find((e) => e.id === 'f08-m4-ex3')!;
+  assert.equal(
+    compareExpectedOutput(
+      executeInTestVm(f08m4ex3.solution.replace('"git commit"', '"git merge --continue"')),
+      f08m4ex3.expectedOutput,
+      f08m4ex3.alternativeExpectedOutputs
+    ).passed,
+    true
+  );
+  const f08m5ex1 = phase8.submodules[4].exercises!.find((e) => e.id === 'f08-m5-ex1')!;
+  assert.equal(f08m5ex1.title.toLowerCase().includes('origin'), false);
+  assert.equal(f08m5ex1.instruction.toLowerCase().includes('origin'), false);
+  const f08m6ex1 = phase8.submodules[5].exercises!.find((e) => e.id === 'f08-m6-ex1')!;
+  assert.ok(f08m6ex1.instruction.includes('styles.css'));
+
+  // Challenge order: commit initial -> remote add origin -> switch -c -> diff -> add -> commit -> switch main -> merge -> push
+  const assembledF08Challenge = phase8.challenge.lines
+    .map((line) =>
+      line.parts
+        .map((part) => (part.type === 'text' ? part.value : phase8.challenge.blanks[part.blankId].acceptedAnswers[0]))
+        .join('')
+    )
+    .join('\n');
+  const idxInit = assembledF08Challenge.indexOf('git init');
+  const idxFirstCommit = assembledF08Challenge.indexOf('git commit -m "feat: simpan versi awal');
+  const idxRemote = assembledF08Challenge.indexOf('git remote add origin');
+  const idxBranch = assembledF08Challenge.indexOf('git switch -c feat/banner-promo');
+  const idxMerge = assembledF08Challenge.indexOf('git merge feat/banner-promo');
+  const idxPush = assembledF08Challenge.indexOf('git push -u origin main');
+  assert.ok(idxInit < idxFirstCommit && idxFirstCommit < idxRemote && idxRemote < idxBranch && idxBranch < idxMerge && idxMerge < idxPush);
+
+  const f08R3 = phase8.scratchMission.rules.find((r) => r.id === 'r3')!;
+  assert.equal(evaluateScratchRule('git add .gitignore readme.md index.html', f08R3), true);
+  assert.ok(phase8.scratchMission.solutionCode.includes('gambar/kopi-arabika.svg'));
+
+  const f08Lab1Cmds = (phase8.handsOnLab.steps[0].terminalBlocks ?? []).map((b) => b.command).join('\n');
+  assert.ok(f08Lab1Cmds.includes('git add .gitignore README.md'));
+  assert.ok(f08Lab1Cmds.includes('git commit -m "feat: simpan versi awal toko karsa"'));
+  assert.ok(
+    phase8.handsOnLab.troubleshooting.some(
+      (item) => item.fix.includes('credential.helper') || item.fix.includes('Personal Access Token')
+    )
+  );
+  assert.ok(phase8.submodules[4].paragraphs.join('\n').includes('Personal Access Token (PAT)'));
+});
+
+test('S15-fix-B regressions: F09 anti-false-pass/09.6 no await/r7 quotes, F10 Zero any/alignment/UTF-8 gitignore, and cross-phase SKU/CSS/tentang fixes', async () => {
+  const [phase9, phase10] = await Promise.all([loadPhase(9), loadPhase(10)]);
+
+  async function runWorkerSourceInVm(code: string, maxTimerWaitMs = 150) {
+    return new Promise<{
+      ok: boolean;
+      logs: Array<{ level: string; text: string }>;
+      errorMessage?: string;
+    }>((resolve) => {
+      const mockSelf: {
+        onmessage?: (e: { data: string }) => void;
+        postMessage: (msg: {
+          ok: boolean;
+          logs: Array<{ level: string; text: string }>;
+          errorMessage?: string;
+        }) => void;
+        setTimeout: typeof setTimeout;
+        clearTimeout: typeof clearTimeout;
+      } = {
+        postMessage(msg) {
+          resolve(msg);
+        },
+        setTimeout,
+        clearTimeout,
+      };
+      vm.runInNewContext(buildSandboxWorkerSource(maxTimerWaitMs), {
+        self: mockSelf,
+        setTimeout: (...args: Parameters<typeof setTimeout>) => mockSelf.setTimeout(...args),
+        clearTimeout: (...args: Parameters<typeof clearTimeout>) => mockSelf.clearTimeout(...args),
+        Promise,
+        Set,
+        JSON,
+        String,
+        Number,
+        Object,
+        Error,
+      });
+      mockSelf.onmessage?.({ data: code });
+    });
+  }
+
+  // 1. F09: f09-m2-ex2 anti-false-pass (must use both ?. and ??)
+  const f09m2ex2 = phase9.submodules[1].exercises!.find((e) => e.id === 'f09-m2-ex2')!;
+  assert.equal(f09m2ex2.starterCode.includes('"Gudang Utama"'), false);
+  assert.equal(
+    compareExpectedOutput(await executeInTestVmAsync(f09m2ex2.starterCode), f09m2ex2.expectedOutput).passed,
+    false
+  );
+  const onlyStokFixed = f09m2ex2.starterCode.replace('item.stock || 5', 'item.stock ?? 5');
+  assert.equal(
+    compareExpectedOutput(await executeInTestVmAsync(onlyStokFixed), f09m2ex2.expectedOutput).passed,
+    false
+  );
+  const hardcodedLokasi = f09m2ex2.solution.replace('item.info?.lokasi ?? "Gudang Utama"', '"Gudang Utama"');
+  assert.equal(
+    compareExpectedOutput(await executeInTestVmAsync(hardcodedLokasi), f09m2ex2.expectedOutput).passed,
+    false
+  );
+  const missingOptionalChaining = f09m2ex2.solution.replace('item.info?.lokasi', 'item.info.lokasi');
+  await assert.rejects(() => executeInTestVmAsync(missingOptionalChaining));
+  assert.equal(
+    compareExpectedOutput(await executeInTestVmAsync(f09m2ex2.solution), f09m2ex2.expectedOutput).passed,
+    true
+  );
+
+  // 2. F09: f09-m5-ex3 instruction aligns with starterCode
+  const f09m5ex3 = phase9.submodules[4].exercises!.find((e) => e.id === 'f09-m5-ex3')!;
+  assert.ok(f09m5ex3.instruction.includes('StokKurangError'));
+  assert.ok(f09m5ex3.instruction.toLowerCase().includes('sudah disediakan'));
+
+  // 3. F09: 09.6 exercises have zero premature await and pass in Worker source (including setTimeout(..., 0))
+  for (const ex of phase9.submodules[5].exercises ?? []) {
+    assert.equal(/\bawait\b/.test(stripCommentsForRubric(ex.starterCode)), false, `${ex.id} starter must not use await`);
+    assert.equal(/\bawait\b/.test(stripCommentsForRubric(ex.solution)), false, `${ex.id} solution must not use await`);
+    const workerRes = await runWorkerSourceInVm(ex.solution, 150);
+    assert.equal(workerRes.ok, true, `${ex.id} worker execution failed: ${workerRes.errorMessage ?? ''}`);
+    const cmp = compareExpectedOutput(
+      Array.from(workerRes.logs, (l) => ({ level: l.level as 'log' | 'warn' | 'error', text: l.text })),
+      ex.expectedOutput
+    );
+    assert.equal(cmp.passed, true, `${ex.id} worker output mismatch: ${cmp.mismatchSummary ?? ''}`);
+  }
+
+  // 4. F09 scratchMission r7 accepts single, double, and mixed quotes, and fails when any status is missing
+  const f09R7 = phase9.scratchMission.rules.find((r) => r.id === 'r7')!;
+  assert.equal(evaluateScratchRule("const a = 'loading'; const b = 'ready'; const c = 'empty'; const d = 'error';", f09R7), true);
+  assert.equal(evaluateScratchRule('const a = "loading"; const b = "ready"; const c = "empty"; const d = "error";', f09R7), true);
+  assert.equal(evaluateScratchRule("const a = 'loading'; const b = \"ready\"; const c = 'empty'; const d = \"error\";", f09R7), true);
+  assert.equal(evaluateScratchRule("const a = 'loading'; const b = 'ready'; const c = 'empty';", f09R7), false);
+
+  // 5. F10 scratchMission r6, r7, r8 (forbiddenPatterns Zero any)
+  const f10R6 = phase10.scratchMission.rules.find((r) => r.id === 'r6')!;
+  const f10R7 = phase10.scratchMission.rules.find((r) => r.id === 'r7')!;
+  const f10R8 = phase10.scratchMission.rules.find((r) => r.id === 'r8')!;
+  assert.equal(evaluateScratchRule('async function submitorder() { if (!response.ok) return; }', f10R6), true);
+  assert.equal(evaluateScratchRule('async function submitorder() { if (!res.ok) return; }', f10R6), true);
+  assert.equal(evaluateScratchRule('try {} catch (err: unknown) { if (err instanceof error) {} }', f10R7), true);
+  assert.equal(evaluateScratchRule('try {} catch (error: unknown) { if (error instanceof error) {} }', f10R7), true);
+  assert.equal(evaluateScratchRule('try {} catch (e: unknown) { if (e instanceof error) {} }', f10R7), true);
+  assert.equal(evaluateScratchRule('interface product { readonly id: number; }', f10R8), true);
+  assert.equal(evaluateScratchRule('interface product { readonly id: number; } const x: any = 1;', f10R8), false);
+  assert.equal(evaluateScratchRule('interface product { readonly id: number; } const x:any = 1;', f10R8), false);
+  assert.equal(evaluateScratchRule('interface product { readonly id: number; } const x = y as any;', f10R8), false);
+  assert.equal(evaluateScratchRule('interface product { readonly id: number; } const x = <any>y;', f10R8), false);
+
+  // 6. F10 exercise alignment & Custom Type Guard
+  const f10m1ex1 = phase10.submodules[0].exercises!.find((e) => e.id === 'f10-m1-ex1')!;
+  const f10m1ex2 = phase10.submodules[0].exercises!.find((e) => e.id === 'f10-m1-ex2')!;
+  const f10m4ex1 = phase10.submodules[3].exercises!.find((e) => e.id === 'f10-m4-ex1')!;
+  const f10m5ex3 = phase10.submodules[4].exercises!.find((e) => e.id === 'f10-m5-ex3')!;
+  assert.equal(/:\s*(string|number|boolean)/.test(stripCommentsForRubric(f10m1ex1.starterCode)), false);
+  assert.equal(f10m1ex2.instruction.includes('"25000"'), false);
+  assert.equal(f10m4ex1.instruction.includes('hitungDiskon'), false);
+  assert.ok(f10m5ex3.starterCode.includes('): data is Product'));
+  assert.ok(f10m5ex3.solution.includes('): data is Product'));
+
+  // 7. handsOnLabs.ts: safe UTF-8 .gitignore in F10, unified SKU KPI-01/TEH-01/ROT-01 across F02-F07, no double border F07, tentang.html F04
+  const fs = await import('node:fs');
+  const labsRaw = fs.readFileSync('src/data/handsOnLabs.ts', 'utf8');
+  const f10LabCmds = (HANDS_ON_LABS[10]!.steps.flatMap((s) => s.terminalBlocks ?? []).map((b) => b.command)).join('\n');
+  assert.equal(/echo\s+.*>\s*\.gitignore/i.test(f10LabCmds), false, 'F10 lab commands must not use echo ... > .gitignore');
+  assert.ok(
+    HANDS_ON_LABS[10]!.steps[3].fileSnippets?.some(
+      (s) => s.filePath.endsWith('.gitignore') && s.code.includes('node_modules/')
+    ),
+    'F10 lab-4 must provide .gitignore via VS Code fileSnippets'
+  );
+  for (const phaseId of [2, 3, 4]) {
+    const labText = JSON.stringify(HANDS_ON_LABS[phaseId]);
+    assert.equal(/TK-0[123]/.test(labText), false, `F0${phaseId} lab must not contain legacy TK-0x SKUs`);
+    assert.ok(labText.includes('KPI-01') && labText.includes('TEH-01') && labText.includes('ROT-01'));
+  }
+  const f02Raw = fs.readFileSync('src/data/phases/f02.ts', 'utf8');
+  assert.equal(/TK-0[123]/.test(f02Raw), false, 'F02 phase data must not contain legacy TK-0x SKUs');
+  assert.ok(labsRaw.includes('.item-keranjang .baris-struk'));
+  assert.ok(/\.item-keranjang\s+\.baris-struk\s*\{[^}]*border-bottom:\s*none/i.test(labsRaw));
+  assert.ok(/main\.wadah\s*>\s*\.kartu-bagian:first-child\s*\{[^}]*margin-top:/i.test(labsRaw));
+  const f04Tentang = HANDS_ON_LABS[4]!.steps[2].fileSnippets?.find((s) => s.filePath.endsWith('tentang.html'));
+  assert.ok(f04Tentang && f04Tentang.code.includes('href="./kasir.html"'));
 });

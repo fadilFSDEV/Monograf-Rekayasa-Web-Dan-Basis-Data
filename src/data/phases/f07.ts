@@ -49,7 +49,7 @@ export const PHASE_F07: RawPhaseModule = {
       paragraphs: [
         'Di Fase 05 dan Fase 06, kode JavaScript kamu baru berjalan di dalam terminal Node.js atau kotak console. Sekarang saatnya menyambungkan logika tersebut ke halaman HTML Toko Karsa yang sudah rapi di Fase 02–04. Caranya adalah menuliskan tag `<script defer src="./kasir.js"></script>` di dalam bagian `<head>` file HTML.',
         'Atribut `defer` sangat penting bagi pemula. Browser membaca file HTML dari atas ke bawah. Jika kamu menulis `<script src="./kasir.js"></script>` tanpa `defer` di dalam `<head>`, file JS akan langsung dijalankan saat bagian `<body>` belum selesai dibaca—akibatnya pencarian elemen seperti judul atau tombol menghasilkan `null`. Dengan `defer`, browser mengunduh JS paralel di latar belakang lalu baru menjalankannya tepat setelah seluruh struktur HTML siap.',
-        'Begitu HTML selesai dibaca, browser mengubah setiap tag (`<header>`, `<h1>`, `<section>`, `<button>`) menjadi pohon objek hidup di memori yang disebut **DOM (Document Object Model)**. Di dalam JavaScript, pintu utama untuk menjelajahi pohon itu adalah objek `document`. Gunakan `document.querySelector("#judul-toko")` untuk mengambil **satu** elemen pertama yang cocok dengan selektor CSS (atau `null` bila tidak ketemu), dan `document.querySelectorAll(".kartu-produk")` untuk mengambil **semua** elemen yang cocok dalam bentuk daftar mirip array (`NodeList`).',
+        'Begitu HTML selesai dibaca, browser mengubah setiap tag (`<header>`, `<h1>`, `<section>`, `<button>`) menjadi pohon objek hidup di memori yang disebut **DOM (Document Object Model)**. Di dalam JavaScript, pintu utama untuk menjelajahi pohon itu adalah objek `document`. Gunakan `document.querySelector("#judul-toko")` untuk mengambil **satu** elemen pertama yang cocok dengan selektor CSS (atau `null` bila tidak ketemu), dan `document.querySelectorAll(".kartu-produk")` untuk mengambil **semua** elemen yang cocok dalam bentuk daftar mirip array (`NodeList`). Untuk membaca isi teks polos di dalam elemen yang sudah terpilih, gunakan properti `.textContent` (akan dibahas lebih lengkap di sub-modul 07.2).',
         'Coba sendiri: buka `index.html` Toko Karsa di browser lalu tekan `F12` ke tab `Console`. Ketik `document.querySelector("h1")` dan `document.querySelectorAll(".kartu-produk").length` untuk melihat langsung elemen HTML hidup yang berhasil ditangkap JavaScript.',
       ],
       analogy:
@@ -164,14 +164,14 @@ export const PHASE_F07: RawPhaseModule = {
             'Di sandbox ini kita memakai objek simulasi `halaman` yang meniru cara kerja `document`.\nGunakan `halaman.querySelector("#judul-toko")` lalu cetak:\nTag: H1\nTeks: Kasir Toko Karsa',
           difficulty: 1,
           starterCode:
-            'const halaman = {\n  elemen: [\n    { id: "judul-toko", tagName: "H1", textContent: "Kasir Toko Karsa" },\n    { id: "sub-judul", tagName: "P", textContent: "Transaksi cepat" },\n  ],\n  querySelector(selektor) {\n    const id = selektor.replace("#", "");\n    return this.elemen.find((el) => el.id === id) || null;\n  },\n};\n\n// TODO: Ambil elemen #judul-toko menggunakan halaman.querySelector\nconst judulEl = null;\n\nconsole.log("Tag:", judulEl ? judulEl.tagName : "-");\nconsole.log("Teks:", judulEl ? judulEl.textContent : "-");\n',
+            'const halaman = {\n  elemen: [\n    { id: "judul-toko", tagName: "H1", textContent: "Kasir Toko Karsa" },\n    { id: "sub-judul", tagName: "P", textContent: "Transaksi cepat" },\n  ],\n  querySelector(selektor) {\n    if (!selektor.startsWith("#")) {\n      return null;\n    }\n    const id = selektor.slice(1);\n    return this.elemen.find((el) => el.id === id) || null;\n  },\n};\n\n// TODO: Ambil elemen #judul-toko menggunakan halaman.querySelector\nconst judulEl = null;\n\nconsole.log("Tag:", judulEl ? judulEl.tagName : "-");\nconsole.log("Teks:", judulEl ? judulEl.textContent : "-");\n',
           expectedOutput: ['Tag: H1', 'Teks: Kasir Toko Karsa'],
           hints: [
             'Ganti nilai `null` pada `judulEl` dengan pemanggilan `halaman.querySelector("#judul-toko")`.',
             'Pastikan selektor diawali tanda pagar `#` persis seperti di CSS.',
           ],
           solution:
-            'const halaman = {\n  elemen: [\n    { id: "judul-toko", tagName: "H1", textContent: "Kasir Toko Karsa" },\n    { id: "sub-judul", tagName: "P", textContent: "Transaksi cepat" },\n  ],\n  querySelector(selektor) {\n    const id = selektor.replace("#", "");\n    return this.elemen.find((el) => el.id === id) || null;\n  },\n};\n\nconst judulEl = halaman.querySelector("#judul-toko");\n\nconsole.log("Tag:", judulEl ? judulEl.tagName : "-");\nconsole.log("Teks:", judulEl ? judulEl.textContent : "-");',
+            'const halaman = {\n  elemen: [\n    { id: "judul-toko", tagName: "H1", textContent: "Kasir Toko Karsa" },\n    { id: "sub-judul", tagName: "P", textContent: "Transaksi cepat" },\n  ],\n  querySelector(selektor) {\n    if (!selektor.startsWith("#")) {\n      return null;\n    }\n    const id = selektor.slice(1);\n    return this.elemen.find((el) => el.id === id) || null;\n  },\n};\n\nconst judulEl = halaman.querySelector("#judul-toko");\n\nconsole.log("Tag:", judulEl ? judulEl.tagName : "-");\nconsole.log("Teks:", judulEl ? judulEl.textContent : "-");',
         },
         {
           id: 'f07-m1-ex2',
@@ -180,7 +180,7 @@ export const PHASE_F07: RawPhaseModule = {
             'Gunakan `halaman.querySelectorAll(".kartu-produk")` untuk mengambil semua kartu produk, cetak total jumlahnya, lalu gunakan `.forEach()` untuk mencetak setiap `textContent`. Output harus:\nTotal kartu: 3\n- Kopi Arabika\n- Teh Melati\n- Roti Gandum',
           difficulty: 2,
           starterCode:
-            'const halaman = {\n  elemen: [\n    { kelas: "judul", textContent: "Katalog" },\n    { kelas: "kartu-produk", textContent: "Kopi Arabika" },\n    { kelas: "kartu-produk", textContent: "Teh Melati" },\n    { kelas: "kartu-produk", textContent: "Roti Gandum" },\n  ],\n  querySelectorAll(selektor) {\n    const kelas = selektor.replace(".", "");\n    return this.elemen.filter((el) => el.kelas === kelas);\n  },\n};\n\n// TODO: Ambil semua .kartu-produk memakai querySelectorAll\nconst daftarKartu = [];\n\nconsole.log(`Total kartu: ${daftarKartu.length}`);\n// TODO: Cetak setiap kartu dengan awalan "- "\n',
+            'const halaman = {\n  elemen: [\n    { kelas: "judul", textContent: "Katalog" },\n    { kelas: "kartu-produk", textContent: "Kopi Arabika" },\n    { kelas: "kartu-produk", textContent: "Teh Melati" },\n    { kelas: "kartu-produk", textContent: "Roti Gandum" },\n  ],\n  querySelectorAll(selektor) {\n    if (!selektor.startsWith(".")) {\n      return [];\n    }\n    const kelas = selektor.slice(1);\n    return this.elemen.filter((el) => el.kelas === kelas);\n  },\n};\n\n// TODO: Ambil semua .kartu-produk memakai querySelectorAll\nconst daftarKartu = [];\n\nconsole.log(`Total kartu: ${daftarKartu.length}`);\n// TODO: Cetak setiap kartu dengan awalan "- "\n',
           expectedOutput: [
             'Total kartu: 3',
             '- Kopi Arabika',
@@ -192,7 +192,7 @@ export const PHASE_F07: RawPhaseModule = {
             'Gunakan `daftarKartu.forEach((kartu) => { console.log(`- ${kartu.textContent}`); });`.',
           ],
           solution:
-            'const halaman = {\n  elemen: [\n    { kelas: "judul", textContent: "Katalog" },\n    { kelas: "kartu-produk", textContent: "Kopi Arabika" },\n    { kelas: "kartu-produk", textContent: "Teh Melati" },\n    { kelas: "kartu-produk", textContent: "Roti Gandum" },\n  ],\n  querySelectorAll(selektor) {\n    const kelas = selektor.replace(".", "");\n    return this.elemen.filter((el) => el.kelas === kelas);\n  },\n};\n\nconst daftarKartu = halaman.querySelectorAll(".kartu-produk");\n\nconsole.log(`Total kartu: ${daftarKartu.length}`);\ndaftarKartu.forEach((kartu) => {\n  console.log(`- ${kartu.textContent}`);\n});',
+            'const halaman = {\n  elemen: [\n    { kelas: "judul", textContent: "Katalog" },\n    { kelas: "kartu-produk", textContent: "Kopi Arabika" },\n    { kelas: "kartu-produk", textContent: "Teh Melati" },\n    { kelas: "kartu-produk", textContent: "Roti Gandum" },\n  ],\n  querySelectorAll(selektor) {\n    if (!selektor.startsWith(".")) {\n      return [];\n    }\n    const kelas = selektor.slice(1);\n    return this.elemen.filter((el) => el.kelas === kelas);\n  },\n};\n\nconst daftarKartu = halaman.querySelectorAll(".kartu-produk");\n\nconsole.log(`Total kartu: ${daftarKartu.length}`);\ndaftarKartu.forEach((kartu) => {\n  console.log(`- ${kartu.textContent}`);\n});',
         },
         {
           id: 'f07-m1-ex3',
@@ -201,14 +201,14 @@ export const PHASE_F07: RawPhaseModule = {
             'Lengkapi fungsi `bacaTeksAman(halaman, selektor)` agar memanggil `halaman.querySelector(selektor)`. Jika hasilnya `null`, kembalikan `"Elemen tidak ditemukan"`. Jika ada, kembalikan `el.textContent`. Output harus:\nTotal: Rp 45000\nElemen tidak ditemukan',
           difficulty: 2,
           starterCode:
-            'const halaman = {\n  elemen: [\n    { id: "total-belanja", textContent: "Total: Rp 45000" },\n  ],\n  querySelector(selektor) {\n    const id = selektor.replace("#", "");\n    return this.elemen.find((el) => el.id === id) || null;\n  },\n};\n\nfunction bacaTeksAman(dok, selektor) {\n  // TODO: Ambil elemen lalu cek apakah null sebelum membaca .textContent\n  return "";\n}\n\nconsole.log(bacaTeksAman(halaman, "#total-belanja"));\nconsole.log(bacaTeksAman(halaman, "#elemen-salah-ketik"));\n',
+            'const halaman = {\n  elemen: [\n    { id: "total-belanja", textContent: "Total: Rp 45000" },\n  ],\n  querySelector(selektor) {\n    if (!selektor.startsWith("#")) {\n      return null;\n    }\n    const id = selektor.slice(1);\n    return this.elemen.find((el) => el.id === id) || null;\n  },\n};\n\nfunction bacaTeksAman(dok, selektor) {\n  // TODO: Ambil elemen lalu cek apakah null sebelum membaca .textContent\n  return "";\n}\n\nconsole.log(bacaTeksAman(halaman, "#total-belanja"));\nconsole.log(bacaTeksAman(halaman, "#elemen-salah-ketik"));\n',
           expectedOutput: ['Total: Rp 45000', 'Elemen tidak ditemukan'],
           hints: [
             'Simpan hasil `const el = dok.querySelector(selektor);`.',
             'Tulis `if (!el) { return "Elemen tidak ditemukan"; }` lalu `return el.textContent;`.',
           ],
           solution:
-            'const halaman = {\n  elemen: [\n    { id: "total-belanja", textContent: "Total: Rp 45000" },\n  ],\n  querySelector(selektor) {\n    const id = selektor.replace("#", "");\n    return this.elemen.find((el) => el.id === id) || null;\n  },\n};\n\nfunction bacaTeksAman(dok, selektor) {\n  const el = dok.querySelector(selektor);\n  if (!el) {\n    return "Elemen tidak ditemukan";\n  }\n  return el.textContent;\n}\n\nconsole.log(bacaTeksAman(halaman, "#total-belanja"));\nconsole.log(bacaTeksAman(halaman, "#elemen-salah-ketik"));',
+            'const halaman = {\n  elemen: [\n    { id: "total-belanja", textContent: "Total: Rp 45000" },\n  ],\n  querySelector(selektor) {\n    if (!selektor.startsWith("#")) {\n      return null;\n    }\n    const id = selektor.slice(1);\n    return this.elemen.find((el) => el.id === id) || null;\n  },\n};\n\nfunction bacaTeksAman(dok, selektor) {\n  const el = dok.querySelector(selektor);\n  if (!el) {\n    return "Elemen tidak ditemukan";\n  }\n  return el.textContent;\n}\n\nconsole.log(bacaTeksAman(halaman, "#total-belanja"));\nconsole.log(bacaTeksAman(halaman, "#elemen-salah-ketik"));',
         },
       ],
       pitfalls: [
@@ -411,7 +411,7 @@ export const PHASE_F07: RawPhaseModule = {
             'Lengkapi fungsi `sinkronTombol(tombol, stok)`:\n- Bila `stok <= 0`, panggil `tombol.setAttribute("disabled", "true")` dan kembalikan `"<sku>: NONAKTIF"`.\n- Bila `stok > 0`, panggil `tombol.removeAttribute("disabled")` dan kembalikan `"<sku>: AKTIF"`.\nOutput harus:\nKPI-01: NONAKTIF (disabled=true)\nTEH-01: AKTIF (disabled=false)',
           difficulty: 3,
           starterCode:
-            'function buatTombol(sku, terkunci) {\n  return {\n    dataset: { sku: sku },\n    atribut: terkunci ? { disabled: "true" } : {},\n    setAttribute(nama, nilai) {\n      this.atribut[nama] = nilai;\n    },\n    removeAttribute(nama) {\n      delete this.atribut[nama];\n    },\n    hasAttribute(nama) {\n      return Boolean(this.atribut[nama]);\n    },\n  };\n}\n\nfunction sinkronTombol(tombol, stok) {\n  // TODO: Baca tombol.dataset.sku, atur atribut disabled, dan kembalikan teks status\n  return "";\n}\n\nconst btnKopi = buatTombol("KPI-01", false);\nconst btnTeh = buatTombol("TEH-01", true);\n\nconst hasilKopi = sinkronTombol(btnKopi, 0);\nconst hasilTeh = sinkronTombol(btnTeh, 8);\n\nconsole.log(`${hasilKopi} (disabled=${btnKopi.hasAttribute("disabled")})`);\nconsole.log(`${hasilTeh} (disabled=${btnTeh.hasAttribute("disabled")})`);\n',
+            'function buatTombol(sku, terkunci) {\n  return {\n    dataset: { sku: sku },\n    atribut: terkunci ? { disabled: "true" } : {},\n    setAttribute(nama, nilai) {\n      this.atribut[nama] = nilai;\n    },\n    removeAttribute(nama) {\n      delete this.atribut[nama];\n    },\n    hasAttribute(nama) {\n      return nama in this.atribut;\n    },\n  };\n}\n\nfunction sinkronTombol(tombol, stok) {\n  // TODO: Baca tombol.dataset.sku, atur atribut disabled, dan kembalikan teks status\n  return "";\n}\n\nconst btnKopi = buatTombol("KPI-01", false);\nconst btnTeh = buatTombol("TEH-01", true);\n\nconst hasilKopi = sinkronTombol(btnKopi, 0);\nconst hasilTeh = sinkronTombol(btnTeh, 8);\n\nconsole.log(`${hasilKopi} (disabled=${btnKopi.hasAttribute("disabled")})`);\nconsole.log(`${hasilTeh} (disabled=${btnTeh.hasAttribute("disabled")})`);\n',
           expectedOutput: [
             'KPI-01: NONAKTIF (disabled=true)',
             'TEH-01: AKTIF (disabled=false)',
@@ -422,7 +422,7 @@ export const PHASE_F07: RawPhaseModule = {
             'Selainnya panggil `tombol.removeAttribute("disabled")` dan `return `${sku}: AKTIF``.',
           ],
           solution:
-            'function buatTombol(sku, terkunci) {\n  return {\n    dataset: { sku: sku },\n    atribut: terkunci ? { disabled: "true" } : {},\n    setAttribute(nama, nilai) {\n      this.atribut[nama] = nilai;\n    },\n    removeAttribute(nama) {\n      delete this.atribut[nama];\n    },\n    hasAttribute(nama) {\n      return Boolean(this.atribut[nama]);\n    },\n  };\n}\n\nfunction sinkronTombol(tombol, stok) {\n  const sku = tombol.dataset.sku;\n  if (stok <= 0) {\n    tombol.setAttribute("disabled", "true");\n    return `${sku}: NONAKTIF`;\n  }\n  tombol.removeAttribute("disabled");\n  return `${sku}: AKTIF`;\n}\n\nconst btnKopi = buatTombol("KPI-01", false);\nconst btnTeh = buatTombol("TEH-01", true);\n\nconst hasilKopi = sinkronTombol(btnKopi, 0);\nconst hasilTeh = sinkronTombol(btnTeh, 8);\n\nconsole.log(`${hasilKopi} (disabled=${btnKopi.hasAttribute("disabled")})`);\nconsole.log(`${hasilTeh} (disabled=${btnTeh.hasAttribute("disabled")})`);',
+            'function buatTombol(sku, terkunci) {\n  return {\n    dataset: { sku: sku },\n    atribut: terkunci ? { disabled: "true" } : {},\n    setAttribute(nama, nilai) {\n      this.atribut[nama] = nilai;\n    },\n    removeAttribute(nama) {\n      delete this.atribut[nama];\n    },\n    hasAttribute(nama) {\n      return nama in this.atribut;\n    },\n  };\n}\n\nfunction sinkronTombol(tombol, stok) {\n  const sku = tombol.dataset.sku;\n  if (stok <= 0) {\n    tombol.setAttribute("disabled", "true");\n    return `${sku}: NONAKTIF`;\n  }\n  tombol.removeAttribute("disabled");\n  return `${sku}: AKTIF`;\n}\n\nconst btnKopi = buatTombol("KPI-01", false);\nconst btnTeh = buatTombol("TEH-01", true);\n\nconst hasilKopi = sinkronTombol(btnKopi, 0);\nconst hasilTeh = sinkronTombol(btnTeh, 8);\n\nconsole.log(`${hasilKopi} (disabled=${btnKopi.hasAttribute("disabled")})`);\nconsole.log(`${hasilTeh} (disabled=${btnTeh.hasAttribute("disabled")})`);',
         },
       ],
       pitfalls: [
@@ -595,10 +595,10 @@ export const PHASE_F07: RawPhaseModule = {
           id: 'f07-m3-ex1',
           title: 'Render Array Produk ke Elemen Daftar',
           instruction:
-            'Gunakan `forEach` pada `produk` untuk membuat elemen `li` lewat `daftarEl.createElement("li")`, isi `li.textContent` dengan nama produk, lalu tempel memakai `daftarEl.append(li)`. Output harus:\nJumlah li: 3\n<li>Kopi Arabika</li>\n<li>Teh Melati</li>\n<li>Roti Gandum</li>',
+            'Di sandbox ini, `dokumen` meniru `document` (punya `createElement`) dan `daftarEl` meniru `<ul>` (punya `append`).\nGunakan `forEach` pada `produk` untuk membuat elemen `li` lewat `dokumen.createElement("li")`, isi `li.textContent` dengan nama produk, lalu tempel memakai `daftarEl.append(li)`. Output harus:\nJumlah li: 3\n<li>Kopi Arabika</li>\n<li>Teh Melati</li>\n<li>Roti Gandum</li>',
           difficulty: 1,
           starterCode:
-            'const daftarEl = {\n  anak: [],\n  createElement(tag) {\n    return { tag: tag, textContent: "" };\n  },\n  append(el) {\n    this.anak.push(el);\n  },\n};\n\nconst produk = ["Kopi Arabika", "Teh Melati", "Roti Gandum"];\n\n// TODO: Buat <li> untuk tiap produk lalu append ke daftarEl\n\nconsole.log(`Jumlah li: ${daftarEl.anak.length}`);\ndaftarEl.anak.forEach((el) => {\n  console.log(`<${el.tag}>${el.textContent}</${el.tag}>`);\n});\n',
+            'const dokumen = {\n  createElement(tag) {\n    return { tag: tag, textContent: "" };\n  },\n};\n\nconst daftarEl = {\n  anak: [],\n  append(el) {\n    this.anak.push(el);\n  },\n};\n\nconst produk = ["Kopi Arabika", "Teh Melati", "Roti Gandum"];\n\n// TODO: Buat <li> memakai dokumen.createElement("li") lalu append ke daftarEl\n\nconsole.log(`Jumlah li: ${daftarEl.anak.length}`);\ndaftarEl.anak.forEach((el) => {\n  console.log(`<${el.tag}>${el.textContent}</${el.tag}>`);\n});\n',
           expectedOutput: [
             'Jumlah li: 3',
             '<li>Kopi Arabika</li>',
@@ -606,26 +606,26 @@ export const PHASE_F07: RawPhaseModule = {
             '<li>Roti Gandum</li>',
           ],
           hints: [
-            'Di dalam `produk.forEach((nama) => { ... })`, panggil `const li = daftarEl.createElement("li");`.',
+            'Di dalam `produk.forEach((nama) => { ... })`, panggil `const li = dokumen.createElement("li");`.',
             'Isi `li.textContent = nama;` lalu panggil `daftarEl.append(li);`.',
           ],
           solution:
-            'const daftarEl = {\n  anak: [],\n  createElement(tag) {\n    return { tag: tag, textContent: "" };\n  },\n  append(el) {\n    this.anak.push(el);\n  },\n};\n\nconst produk = ["Kopi Arabika", "Teh Melati", "Roti Gandum"];\n\nproduk.forEach((nama) => {\n  const li = daftarEl.createElement("li");\n  li.textContent = nama;\n  daftarEl.append(li);\n});\n\nconsole.log(`Jumlah li: ${daftarEl.anak.length}`);\ndaftarEl.anak.forEach((el) => {\n  console.log(`<${el.tag}>${el.textContent}</${el.tag}>`);\n});',
+            'const dokumen = {\n  createElement(tag) {\n    return { tag: tag, textContent: "" };\n  },\n};\n\nconst daftarEl = {\n  anak: [],\n  append(el) {\n    this.anak.push(el);\n  },\n};\n\nconst produk = ["Kopi Arabika", "Teh Melati", "Roti Gandum"];\n\nproduk.forEach((nama) => {\n  const li = dokumen.createElement("li");\n  li.textContent = nama;\n  daftarEl.append(li);\n});\n\nconsole.log(`Jumlah li: ${daftarEl.anak.length}`);\ndaftarEl.anak.forEach((el) => {\n  console.log(`<${el.tag}>${el.textContent}</${el.tag}>`);\n});',
         },
         {
           id: 'f07-m3-ex2',
           title: 'Cegah Duplikasi Saat Render Ulang',
           instruction:
-            'Fungsi `renderDaftar(itemList, wadah)` dipanggil DUA kali. Perbaiki agar wadah dikosongkan dulu memakai `wadah.kosongkan()` (meniru `wadah.textContent = ""` di browser) sehingga item tidak berlipat ganda! Output harus:\nTotal baris: 2\nKopi x2\nRoti x1',
+            'Di sandbox ini, `dokumen` meniru `document` (`createElement`) dan `daftarEl` meniru `<ul>` (`append` serta setter `textContent = ""`).\nFungsi `renderDaftar(itemList, target)` dipanggil DUA kali. Perbaiki agar wadah dikosongkan dulu memakai `target.textContent = "";` sehingga item tidak berlipat ganda! Output harus:\nTotal baris: 2\nKopi x2\nRoti x1',
           difficulty: 2,
           starterCode:
-            'const wadah = {\n  anak: [],\n  kosongkan() {\n    this.anak = [];\n  },\n  createElement(tag) {\n    return { tag: tag, textContent: "" };\n  },\n  append(el) {\n    this.anak.push(el);\n  },\n};\n\nfunction renderDaftar(itemList, target) {\n  // TODO: Kosongkan target sebelum merender ulang agar tidak duplikat\n  itemList.forEach((item) => {\n    const li = target.createElement("li");\n    li.textContent = `${item.nama} x${item.qty}`;\n    target.append(li);\n  });\n}\n\nconst keranjang = [\n  { nama: "Kopi", qty: 2 },\n  { nama: "Roti", qty: 1 },\n];\n\nrenderDaftar(keranjang, wadah);\nrenderDaftar(keranjang, wadah);\n\nconsole.log(`Total baris: ${wadah.anak.length}`);\nwadah.anak.forEach((el) => {\n  console.log(el.textContent);\n});\n',
+            'const dokumen = {\n  createElement(tag) {\n    return { tag: tag, textContent: "" };\n  },\n};\n\nconst daftarEl = {\n  anak: [],\n  set textContent(nilai) {\n    if (nilai === "") {\n      this.anak = [];\n    }\n  },\n  append(el) {\n    this.anak.push(el);\n  },\n};\n\nfunction renderDaftar(itemList, target) {\n  // TODO: Kosongkan target memakai target.textContent = "" sebelum merender ulang\n  itemList.forEach((item) => {\n    const li = dokumen.createElement("li");\n    li.textContent = `${item.nama} x${item.qty}`;\n    target.append(li);\n  });\n}\n\nconst keranjang = [\n  { nama: "Kopi", qty: 2 },\n  { nama: "Roti", qty: 1 },\n];\n\nrenderDaftar(keranjang, daftarEl);\nrenderDaftar(keranjang, daftarEl);\n\nconsole.log(`Total baris: ${daftarEl.anak.length}`);\ndaftarEl.anak.forEach((el) => {\n  console.log(el.textContent);\n});\n',
           expectedOutput: ['Total baris: 2', 'Kopi x2', 'Roti x1'],
           hints: [
-            'Tambahkan satu baris `target.kosongkan();` tepat sebelum `itemList.forEach(...)`.',
+            'Tambahkan satu baris `target.textContent = "";` tepat sebelum `itemList.forEach(...)`.',
           ],
           solution:
-            'const wadah = {\n  anak: [],\n  kosongkan() {\n    this.anak = [];\n  },\n  createElement(tag) {\n    return { tag: tag, textContent: "" };\n  },\n  append(el) {\n    this.anak.push(el);\n  },\n};\n\nfunction renderDaftar(itemList, target) {\n  target.kosongkan();\n  itemList.forEach((item) => {\n    const li = target.createElement("li");\n    li.textContent = `${item.nama} x${item.qty}`;\n    target.append(li);\n  });\n}\n\nconst keranjang = [\n  { nama: "Kopi", qty: 2 },\n  { nama: "Roti", qty: 1 },\n];\n\nrenderDaftar(keranjang, wadah);\nrenderDaftar(keranjang, wadah);\n\nconsole.log(`Total baris: ${wadah.anak.length}`);\nwadah.anak.forEach((el) => {\n  console.log(el.textContent);\n});',
+            'const dokumen = {\n  createElement(tag) {\n    return { tag: tag, textContent: "" };\n  },\n};\n\nconst daftarEl = {\n  anak: [],\n  set textContent(nilai) {\n    if (nilai === "") {\n      this.anak = [];\n    }\n  },\n  append(el) {\n    this.anak.push(el);\n  },\n};\n\nfunction renderDaftar(itemList, target) {\n  target.textContent = "";\n  itemList.forEach((item) => {\n    const li = dokumen.createElement("li");\n    li.textContent = `${item.nama} x${item.qty}`;\n    target.append(li);\n  });\n}\n\nconst keranjang = [\n  { nama: "Kopi", qty: 2 },\n  { nama: "Roti", qty: 1 },\n];\n\nrenderDaftar(keranjang, daftarEl);\nrenderDaftar(keranjang, daftarEl);\n\nconsole.log(`Total baris: ${daftarEl.anak.length}`);\ndaftarEl.anak.forEach((el) => {\n  console.log(el.textContent);\n});',
         },
         {
           id: 'f07-m3-ex3',
@@ -699,7 +699,7 @@ export const PHASE_F07: RawPhaseModule = {
       windowsPowerShellNote:
         'Pada sebagian besar laptop Windows, tombol F1–F12 dikunci ke fungsi kecerahan atau volume layar secara bawaan. Jika menekan F2 belum memindahkan kursor ke kotak barcode, tekan kombinasi Fn + F2.',
       paragraphs: [
-        'Halaman web menjadi interaktif karena JavaScript mendengarkan sinyal kejadian atau **event** memakai `elemen.addEventListener("namaEvent", fungsiHandler)`. Empat event terpenting di aplikasi kasir adalah `click` (klik/ketukan), `input` (setiap karakter yang diketik pada kotak teks), `submit` (form dikirim atau tombol `Enter` ditekan di dalam form), dan `keydown` (tombol keyboard atau scanner ditekan). Saat event terjadi, browser otomatis mengirim objek `event` yang memuat informasi penting seperti `event.target`, `event.currentTarget`, dan `event.key`.',
+        'Halaman web menjadi interaktif karena JavaScript mendengarkan sinyal kejadian atau **event** memakai `elemen.addEventListener("namaEvent", fungsiHandler)`. Empat event terpenting di aplikasi kasir adalah `click` (klik/ketukan), `input` (setiap karakter yang diketik pada kotak teks), `submit` (form dikirim atau tombol `Enter` ditekan di dalam form), dan `keydown` (tombol keyboard atau scanner ditekan). Saat event terjadi, browser otomatis mengirim objek `event` yang memuat informasi penting seperti `event.target` (elemen terdalam yang benar-benar diklik), `event.currentTarget` (elemen tempat `addEventListener` dipasang), dan `event.key` (nama tombol keyboard yang ditekan).',
         'Perilaku bawaan browser yang paling sering mengejutkan pemula adalah ketika `<form>` dikirim: secara bawaan browser akan **me-reload seluruh halaman web** dan mengosongkan semua data di memori JavaScript! Oleh karena itu, biasakan menulis **`event.preventDefault()`** di baris pertama setiap handler `submit`. Selain itu, pahami sifat **Event Bubbling**: saat kamu mengklik `<button>` di dalam `<li>` yang berada di dalam `<ul>`, sinyal klik tersebut merambat naik dari tombol ke `<li>`, lalu `<ul>`, hingga `window`. Jika suatu saat kamu memang perlu menahan rambatan naik itu (misalnya tombol "Hapus" di dalam kartu yang seluruh permukaannya bisa diklik), gunakan `event.stopPropagation()`.',
         'Kabar baiknya, sifat Bubbling ini sangat menguntungkan lewat pola **Event Delegation**! Alih-alih memasang listener satu per satu di setiap tombol `+` atau `Hapus` yang terus dibuat ulang oleh `renderKeranjang()`, kita cukup memasang **satu** listener `click` di elemen induk `<ul>`. Di dalamnya kita menulis `const tombol = event.target.closest("button");` untuk memastikan yang diklik memang sebuah tombol (termasuk bila ada elemen di dalam tombol tersebut), lalu membaca `tombol.dataset.aksi` dan `tombol.dataset.sku`.',
         'Di Toko Karsa, pola event ini juga langsung mendukung perangkat kasir nyata: **Barcode Scanner USB** bekerja persis seperti keyboard cepat yang mengetik kode SKU lalu mengirim tombol `Enter` (langsung ditangkap event `submit` pada `<form>`). Sementara pintasan global `window.addEventListener("keydown", ...)` membuat tombol `F2` langsung memfokuskan kursor ke kotak scan. Coba sendiri: tekan `F12` di browser, buka tab `Console`, lalu dengarkan `keydown` dan tekan beberapa tombol untuk melihat nilai `event.key`.',
@@ -727,7 +727,7 @@ export const PHASE_F07: RawPhaseModule = {
         title: 'Bedah Baris demi Baris: Scanner Barcode, Shortcut F2 & Event Delegation',
         language: 'javascript',
         caption:
-          'Versi Vanilla JS murni (tanpa TypeScript) yang langsung bekerja di browser.',
+          'Kode JavaScript murni yang langsung bekerja di browser.',
         lines: [
           {
             code: 'const formScan = document.querySelector("#form-scan");',
@@ -1101,7 +1101,7 @@ export const PHASE_F07: RawPhaseModule = {
             'Lengkapi `prosesBayar(totalBelanja, uangMentah, statusEl)`:\n- Jika `totalBelanja <= 0`: isi `textContent = "Keranjang kosong."`, tambah kelas `"error"`.\n- Jika `uangMentah` kosong / `NaN`: isi `textContent = "Masukkan nominal bayar."`, tambah kelas `"error"`.\n- Jika `uang < totalBelanja`: isi `textContent = "Uang kurang."`, tambah kelas `"error"`.\n- Jika cukup: hapus kelas `"error"`, isi `textContent = "Lunas! Kembalian: Rp <selisih>"`.\nOutput harus:\nKeranjang kosong. [error]\nMasukkan nominal bayar. [error]\nUang kurang. [error]\nLunas! Kembalian: Rp 5000 [ok]',
           difficulty: 3,
           starterCode:
-            'function buatStatus() {\n  return {\n    textContent: "",\n    kelas: [],\n    classList: {\n      daftar: null,\n      add(n) { if (!this.daftar.includes(n)) this.daftar.push(n); },\n      remove(n) { const i = this.daftar.indexOf(n); if (i >= 0) this.daftar.splice(i, 1); },\n      contains(n) { return this.daftar.includes(n); },\n    },\n  };\n}\n\nfunction siapkanStatus() {\n  const s = buatStatus();\n  s.classList.daftar = s.kelas;\n  return s;\n}\n\nfunction prosesBayar(totalBelanja, uangMentah, statusEl) {\n  // TODO: Validasi keranjang, nominal angka, dan kecukupan uang bayar\n}\n\nconst s1 = siapkanStatus();\nprosesBayar(0, "50000", s1);\nconst s2 = siapkanStatus();\nprosesBayar(45000, "lima puluh", s2);\nconst s3 = siapkanStatus();\nprosesBayar(45000, "30000", s3);\nconst s4 = siapkanStatus();\nprosesBayar(45000, "50000", s4);\n\n[s1, s2, s3, s4].forEach((s) => {\n  const tag = s.classList.contains("error") ? "error" : "ok";\n  console.log(`${s.textContent} [${tag}]`);\n});\n',
+            'function buatStatus() {\n  return {\n    textContent: "",\n    kelas: [],\n    classList: {\n      daftar: null,\n      add(n) { if (!this.daftar.includes(n)) this.daftar.push(n); },\n      remove(n) { const i = this.daftar.indexOf(n); if (i >= 0) this.daftar.splice(i, 1); },\n      contains(n) { return this.daftar.includes(n); },\n    },\n  };\n}\n\nfunction siapkanStatus() {\n  const s = buatStatus();\n  s.classList.daftar = s.kelas;\n  return s;\n}\n\nfunction prosesBayar(totalBelanja, uangMentah, statusEl) {\n  // TODO: Validasi keranjang, nominal angka, dan kecukupan uang bayar\n}\n\nconst s1 = siapkanStatus();\nprosesBayar(0, "50000", s1);\nconst s2 = siapkanStatus();\nprosesBayar(45000, "lima puluh", s2);\nconst s3 = siapkanStatus();\nprosesBayar(45000, "30000", s3);\nconst s4 = siapkanStatus();\ns4.classList.add("error");\nprosesBayar(45000, "50000", s4);\n\n[s1, s2, s3, s4].forEach((s) => {\n  const tag = s.classList.contains("error") ? "error" : "ok";\n  console.log(`${s.textContent} [${tag}]`);\n});\n',
           expectedOutput: [
             'Keranjang kosong. [error]',
             'Masukkan nominal bayar. [error]',
@@ -1114,7 +1114,7 @@ export const PHASE_F07: RawPhaseModule = {
             'Saat uang cukup, panggil `statusEl.classList.remove("error");` dan hitung `uang - totalBelanja`.',
           ],
           solution:
-            'function buatStatus() {\n  return {\n    textContent: "",\n    kelas: [],\n    classList: {\n      daftar: null,\n      add(n) { if (!this.daftar.includes(n)) this.daftar.push(n); },\n      remove(n) { const i = this.daftar.indexOf(n); if (i >= 0) this.daftar.splice(i, 1); },\n      contains(n) { return this.daftar.includes(n); },\n    },\n  };\n}\n\nfunction siapkanStatus() {\n  const s = buatStatus();\n  s.classList.daftar = s.kelas;\n  return s;\n}\n\nfunction prosesBayar(totalBelanja, uangMentah, statusEl) {\n  if (totalBelanja <= 0) {\n    statusEl.textContent = "Keranjang kosong.";\n    statusEl.classList.add("error");\n    return;\n  }\n  const uangTeks = uangMentah.trim();\n  const uang = Number(uangTeks);\n  if (uangTeks === "" || Number.isNaN(uang)) {\n    statusEl.textContent = "Masukkan nominal bayar.";\n    statusEl.classList.add("error");\n    return;\n  }\n  if (uang < totalBelanja) {\n    statusEl.textContent = "Uang kurang.";\n    statusEl.classList.add("error");\n    return;\n  }\n  statusEl.classList.remove("error");\n  statusEl.textContent = `Lunas! Kembalian: Rp ${uang - totalBelanja}`;\n}\n\nconst s1 = siapkanStatus();\nprosesBayar(0, "50000", s1);\nconst s2 = siapkanStatus();\nprosesBayar(45000, "lima puluh", s2);\nconst s3 = siapkanStatus();\nprosesBayar(45000, "30000", s3);\nconst s4 = siapkanStatus();\nprosesBayar(45000, "50000", s4);\n\n[s1, s2, s3, s4].forEach((s) => {\n  const tag = s.classList.contains("error") ? "error" : "ok";\n  console.log(`${s.textContent} [${tag}]`);\n});',
+            'function buatStatus() {\n  return {\n    textContent: "",\n    kelas: [],\n    classList: {\n      daftar: null,\n      add(n) { if (!this.daftar.includes(n)) this.daftar.push(n); },\n      remove(n) { const i = this.daftar.indexOf(n); if (i >= 0) this.daftar.splice(i, 1); },\n      contains(n) { return this.daftar.includes(n); },\n    },\n  };\n}\n\nfunction siapkanStatus() {\n  const s = buatStatus();\n  s.classList.daftar = s.kelas;\n  return s;\n}\n\nfunction prosesBayar(totalBelanja, uangMentah, statusEl) {\n  if (totalBelanja <= 0) {\n    statusEl.textContent = "Keranjang kosong.";\n    statusEl.classList.add("error");\n    return;\n  }\n  const uangTeks = uangMentah.trim();\n  const uang = Number(uangTeks);\n  if (uangTeks === "" || Number.isNaN(uang)) {\n    statusEl.textContent = "Masukkan nominal bayar.";\n    statusEl.classList.add("error");\n    return;\n  }\n  if (uang < totalBelanja) {\n    statusEl.textContent = "Uang kurang.";\n    statusEl.classList.add("error");\n    return;\n  }\n  statusEl.classList.remove("error");\n  statusEl.textContent = `Lunas! Kembalian: Rp ${uang - totalBelanja}`;\n}\n\nconst s1 = siapkanStatus();\nprosesBayar(0, "50000", s1);\nconst s2 = siapkanStatus();\nprosesBayar(45000, "lima puluh", s2);\nconst s3 = siapkanStatus();\nprosesBayar(45000, "30000", s3);\nconst s4 = siapkanStatus();\ns4.classList.add("error");\nprosesBayar(45000, "50000", s4);\n\n[s1, s2, s3, s4].forEach((s) => {\n  const tag = s.classList.contains("error") ? "error" : "ok";\n  console.log(`${s.textContent} [${tag}]`);\n});',
         },
       ],
       pitfalls: [
@@ -1676,9 +1676,9 @@ export const PHASE_F07: RawPhaseModule = {
       },
       {
         id: 'r6',
-        label: 'Menerapkan Event Delegation memakai .closest( dan dataset',
+        label: 'Menerapkan Event Delegation memakai .closest( dan .dataset',
         anyPatterns: ['.closest('],
-        allPatterns: ['.closest(', 'dataset'],
+        allPatterns: ['.closest(', '.dataset'],
       },
       {
         id: 'r7',
@@ -1706,9 +1706,9 @@ export const PHASE_F07: RawPhaseModule = {
         'Mengapa kita menambahkan atribut defer pada <script defer src="./kasir.js"></script> di dalam <head>?',
       options: [
         'Agar file JS baru dijalankan setelah seluruh elemen HTML selesai dibaca menjadi pohon DOM',
-        'Agar file JS otomatis berubah menjadi file CSS',
-        'Agar browser menyimpan isi file JS ke localStorage',
-        'Agar form HTML tidak pernah me-reload halaman',
+        'Agar file JS diunduh hanya ketika pengguna menekan tombol klik pertama di dalam halaman',
+        'Agar seluruh variabel di dalam file JS otomatis tersimpan rapi di localStorage browser',
+        'Agar pengiriman formulir HTML tidak perlu lagi memanggil perintah event.preventDefault()',
       ],
       correctIndex: 0,
       explanation:
@@ -1718,10 +1718,10 @@ export const PHASE_F07: RawPhaseModule = {
       id: 'f07-q2',
       question: 'Apa perbedaan hasil document.querySelector(".kartu") dan document.querySelectorAll(".kartu")?',
       options: [
-        'Keduanya selalu mengembalikan 1 elemen pertama',
-        'querySelector mengembalikan 1 elemen pertama (atau null), sedangkan querySelectorAll mengembalikan daftar (NodeList) semua elemen yang cocok',
-        'querySelectorAll hanya bekerja untuk selektor ID (#)',
-        'querySelector menghapus elemen lain yang berkelas sama',
+        'Keduanya mengembalikan daftar lengkap berisi seluruh elemen .kartu yang ditemukan di halaman',
+        'querySelector mengembalikan 1 elemen pertama (atau null), sedangkan querySelectorAll mengembalikan daftar (NodeList)',
+        'querySelectorAll hanya bisa dipakai untuk selektor ID (#) sedangkan querySelector khusus class (.)',
+        'querySelector otomatis menyembunyikan elemen .kartu lain yang tidak cocok pada urutan pertama',
       ],
       correctIndex: 1,
       explanation:
@@ -1732,10 +1732,10 @@ export const PHASE_F07: RawPhaseModule = {
       question:
         'Cara paling tepat untuk mengaktifkan kembali tombol yang sebelumnya dinonaktifkan dengan setAttribute("disabled", "true") adalah...',
       options: [
-        'tombol.setAttribute("disabled", "false")',
-        'tombol.classList.remove("disabled")',
-        'tombol.removeAttribute("disabled")',
-        'tombol.textContent = "aktif"',
+        'Memanggil tombol.setAttribute("disabled", "false") agar nilai teksnya berubah menjadi false',
+        'Memanggil tombol.classList.remove("disabled") agar kelas CSS pengunci tombol langsung dicabut',
+        'Memanggil tombol.removeAttribute("disabled") agar atribut disabled benar-benar dihapus dari tag',
+        'Memanggil tombol.setAttribute("enabled", "true") untuk menimpa status atribut tombol sebelumnya',
       ],
       correctIndex: 2,
       explanation:
@@ -1746,9 +1746,9 @@ export const PHASE_F07: RawPhaseModule = {
       question:
         'Mengapa kita sebaiknya menulis wadah.textContent = "" di awal fungsi renderKeranjang()?',
       options: [
-        'Untuk menghapus seluruh file HTML dari hard disk',
-        'Untuk mematikan semua event listener keyboard',
-        'Untuk mengonversi array menjadi string JSON',
+        'Untuk mengosongkan isi data di dalam array keranjang sebelum proses perhitungan ulang dimulai',
+        'Untuk menghapus seluruh event listener klik yang pernah dipasang pada wadah daftar keranjang',
+        'Untuk membersihkan data kunci keranjang yang tersimpan di localStorage setiap kali halaman dibuka',
         'Untuk mencegah baris item lama dan baru menumpuk ganda saat fungsi render dipanggil ulang',
       ],
       correctIndex: 3,
@@ -1760,10 +1760,10 @@ export const PHASE_F07: RawPhaseModule = {
       question:
         'Ketika menampilkan nama produk hasil ketikan pengguna ke layar, mengapa createElement + textContent lebih aman daripada innerHTML?',
       options: [
-        'Karena innerHTML tidak bisa menampilkan huruf kapital',
-        'Karena textContent memperlakukan input murni sebagai teks biasa sehingga tag HTML tak diinginkan tidak dieksekusi browser',
-        'Karena textContent otomatis menyimpan teks ke localStorage',
-        'Karena createElement membuat kode berjalan tanpa browser',
+        'Karena innerHTML tidak dapat menampilkan karakter huruf besar, simbol mata uang, maupun angka',
+        'Karena textContent memperlakukan input sebagai teks biasa sehingga tag HTML tidak dieksekusi browser',
+        'Karena textContent otomatis memvalidasi agar kotak input tidak boleh kosong atau berisi spasi saja',
+        'Karena createElement secara otomatis merapikan gaya CSS tanpa perlu memanggil classList.add()',
       ],
       correctIndex: 1,
       explanation:
@@ -1774,10 +1774,10 @@ export const PHASE_F07: RawPhaseModule = {
       question:
         'Apa yang terjadi jika kita lupa memanggil event.preventDefault() di dalam handler event submit pada <form>?',
       options: [
-        'Browser otomatis memperbaiki kesalahan dan menyimpan keranjang',
-        'Tombol Enter berhenti bekerja selamanya',
+        'Browser otomatis membatalkan aksi reload bila mendeteksi adanya listener submit di JavaScript',
+        'Tombol Enter di dalam kotak input tidak memicu event submit sehingga hanya tombol klik yang jalan',
         'Browser menjalankan aksi bawaan yaitu me-reload halaman sehingga data keranjang di memori hilang',
-        'Browser menghapus file kasir.js',
+        'Nilai input.value di dalam form berubah menjadi null sebelum fungsi handler selesai dijalankan',
       ],
       correctIndex: 2,
       explanation:
@@ -1788,10 +1788,10 @@ export const PHASE_F07: RawPhaseModule = {
       question:
         'Pada pola Event Delegation, mengapa kita memasang satu listener click di <ul> induk lalu memanggil event.target.closest("button")?',
       options: [
-        'Agar satu listener tetap sanggup menangani tombol yang baru dibuat dinamis saat render ulang berkat Event Bubbling',
-        'Agar browser otomatis mengubah CSS tombol menjadi biru',
-        'Agar localStorage dapat menyimpan fungsi klik',
-        'Agar event tidak pernah bisa dibatalkan',
+        'Agar satu listener tetap sanggup menangani tombol yang baru dibuat dinamis berkat Event Bubbling',
+        'Agar klik pada teks biasa di dalam <li> tetap ikut menjalankan aksi tombol hapus secara otomatis',
+        'Agar fungsi event.stopPropagation() berjalan di semua elemen anak tanpa perlu dipanggil manual',
+        'Agar tombol yang diklik langsung dihapus dari DOM setelah listener selesai dijalankan satu kali',
       ],
       correctIndex: 0,
       explanation:
@@ -1801,10 +1801,10 @@ export const PHASE_F07: RawPhaseModule = {
       id: 'f07-q8',
       question: 'Apa tipe data asli dari inputHarga.value pada elemen <input type="number">?',
       options: [
-        'Selalu number',
-        'Selalu boolean',
-        'Selalu null',
-        'Selalu string (sehingga perlu dikonversi dengan Number() dan dicek Number.isNaN())',
+        'Selalu number apabila pengguna mengetik digit angka yang valid ke dalam kotak input tersebut',
+        'Berubah menjadi null secara otomatis saat kotak input dibiarkan kosong tanpa diisi karakter',
+        'Berubah menjadi NaN secara otomatis apabila pengguna tidak sengaja mengetik huruf di kotak input',
+        'Selalu string sehingga perlu dicek kosong, dikonversi dengan Number(), dan dicek Number.isNaN()',
       ],
       correctIndex: 3,
       explanation:
@@ -1815,10 +1815,10 @@ export const PHASE_F07: RawPhaseModule = {
       question:
         'Apa akibatnya jika kita menjalankan localStorage.setItem("keranjang", keranjang) langsung pada array of objects tanpa JSON.stringify()?',
       options: [
-        'Array tersimpan rapi lengkap beserta semua propertinya',
-        'Array diubah paksa menjadi teks rusak seperti "[object Object]" karena localStorage hanya menyimpan string',
-        'Browser otomatis memanggil JSON.stringify() di belakang layar',
-        'Data otomatis dikirim ke server backend',
+        'Array tersimpan rapi lengkap beserta seluruh propertinya sehingga dapat langsung dibaca ulang',
+        'Array diubah paksa menjadi teks seperti "[object Object]" karena localStorage hanya menyimpan string',
+        'Browser otomatis memanggil JSON.stringify() di belakang layar lalu memberi peringatan di console',
+        'Perintah setItem() dilewati diam-diam sehingga kunci "keranjang" bernilai null saat getItem()',
       ],
       correctIndex: 1,
       explanation:
@@ -1829,10 +1829,10 @@ export const PHASE_F07: RawPhaseModule = {
       question:
         'Saat pengunjung pertama kali membuka aplikasi, localStorage.getItem("tokokarsa_keranjang") mengembalikan null. Tindakan mana yang paling tepat?',
       options: [
-        'Langsung memanggil keranjang.forEach(...) pada nilai null',
-        'Menyimpan password pengguna di localStorage agar mudah dibaca',
-        'Mengecek if (!mentah) { return []; } sebelum memanggil JSON.parse(mentah), lalu memastikan hasilnya array',
-        'Menghapus tag <script defer> dari HTML',
+        'Langsung memanggil keranjang.forEach(...) karena null dianggap sama seperti array kosong []',
+        'Memanggil JSON.parse(mentah) langsung tanpa pengecekan lalu mengubah hasilnya menjadi string',
+        'Mengecek if (!mentah) { return []; } sebelum JSON.parse(mentah), lalu memastikan Array.isArray()',
+        'Menghapus seluruh isi localStorage memakai removeItem() setiap kali halaman selesai dimuat',
       ],
       correctIndex: 2,
       explanation:

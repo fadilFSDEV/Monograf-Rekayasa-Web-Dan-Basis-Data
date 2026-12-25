@@ -263,23 +263,53 @@ export const PHASE_ARCHITECTURE_GUIDES: Partial<Record<PhaseId, LabArchitectureO
   },
   9: {
     whatWeBuild:
-      'Kontrak tipe domain TypeScript ketat (`Product`, `CartItem`, `OrderSummary` tanpa `any`), fungsi hitung keranjang imutabel (PPN 11% bulat), dan pembungkus `apiRequest<T>` asinkron.',
+      'Proyek mini katalog produk asinkron TokoKarsa (belajar-web/katalog-api-tokokarsa/) berbasis ES Modules & npm yang mengambil data dari API publik dengan 4 kondisi UI (loading, error, empty, ready), Custom Error, dan AbortController.',
     whyItMatters:
-      'Kesalahan tipe data dan pecahan desimal uang bisa merusak laporan keuangan toko, sedangkan `fetch()` bawaan browser tidak otomatis melempar error saat server membalas status 400/500.',
+      'Sebelum memakai TypeScript dan framework UI modern, kamu perlu menguasai cara JavaScript mengelola memori referensi, sintaks ES6+, imutabilitas data, pemisahan file modul, penanganan error, Event Loop, dan komunikasi jaringan async/await yang aman.',
     flowSummary:
-      'Data Produk (Typed Interface) ──▶ Pure Function Imutabel (map/filter/reduce + Math.round) ──▶ apiRequest<T> (Guard response.ok)',
+      'ES Modules (import/export + package.json) ──▶ Transformasi Imutabel & ES6+ ──▶ Promise & Event Loop ──▶ fetch() + Guard res.ok + 4 Kondisi UI',
     components: [
       {
-        component: 'types/pos.ts (Interface & Union Type)',
-        purpose: 'Mengunci bentuk objek produk dan metode bayar sejak kode ditulis (Compile-Time Safety).',
+        component: 'ES Modules & npm (package.json)',
+        purpose: 'Memecah kode ke src/format.js, src/api.js, dan src/app.js dengan "type": "module" serta menjaga node_modules/ di .gitignore.',
       },
       {
-        component: 'utils/cartMath.ts (Imutabilitas)',
-        purpose: 'Menghasilkan array keranjang baru tanpa memutasi data lama agar React selalu mendeteksi perubahan.',
+        component: 'Transformasi Imutabel & ES6+',
+        purpose: 'Destructuring, spread/rest, ?., ??, dan method array (map/filter/reduce/sort aman) tanpa mutasi data asli.',
       },
       {
-        component: 'api/http.ts (Async/Await + Guard res.ok)',
-        purpose: 'Memastikan setiap status HTTP 4xx/5xx dari server diubah menjadi pesan Error yang jelas.',
+        component: 'Error Handling & Custom Error',
+        purpose: 'Class ApiHttpError extends Error, try/catch/finally untuk selalu mematikan loading, serta penanganan AbortError.',
+      },
+      {
+        component: 'async/await, fetch() & 4 Kondisi UI',
+        purpose: 'Guard wajib if (!res.ok), status loading/error/empty/ready, dan pembatalan request memakai AbortController.',
+      },
+    ],
+  },
+  10: {
+    whatWeBuild:
+      'Mesin keranjang TokoKarsa berbasis TypeScript ketat (belajar-web/keranjang-ts-tokokarsa/, Zero any) hasil migrasi bertahap dari JavaScript: kontrak interface, literal union, generics ApiResult<T>, utility types, dan parser JSON aman dari unknown.',
+    whyItMatters:
+      'TypeScript menangkap typo nama properti, salah tipe angka/teks, dan mutasi array langsung saat kode masih ditulis — menghemat waktu debugging dan menjaga kualitas kode saat proyek membesar.',
+    flowSummary:
+      'tsconfig.json (strict + noEmit) ──▶ Kontrak Tipe (src/types/pos.ts) ──▶ Mesin Keranjang Imutabel (cartEngine.ts) ──▶ Audit npm run typecheck (0 Error)',
+    components: [
+      {
+        component: 'tsconfig.json & tsc --noEmit',
+        purpose: 'Menjalankan pemeriksaan tipe ketat saat compile-time tanpa mengotori folder dengan output JS sementara.',
+      },
+      {
+        component: 'src/types/pos.ts',
+        purpose: 'Satu sumber kebenaran tipe domain: PaymentMethod literal union, Product, CartItem, CartSummary, dan ApiResult<T>.',
+      },
+      {
+        component: 'src/domain/cartEngine.ts',
+        purpose: 'Logika keranjang imutabel (readonly CartItem[]), Math.round() Rupiah bulat, dan parseSavedCart() dari unknown.',
+      },
+      {
+        component: 'Migrasi JS → TS (Zero any)',
+        purpose: 'Menghilangkan implicit any, menjaga null/undefined, serta memvalidasi data luar saat runtime.',
       },
     ],
   },

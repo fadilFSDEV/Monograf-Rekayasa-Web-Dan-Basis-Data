@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 interface SimulatorProps {
   onInteract: () => void;
+  eventLoopOnly?: boolean;
 }
 
 interface LoopStep {
@@ -97,7 +98,7 @@ const method: PaymentMethod = "QRIS";`,
   },
 ];
 
-export function Phase2AsyncTsSimulator({ onInteract }: SimulatorProps) {
+export function Phase2AsyncTsSimulator({ onInteract, eventLoopOnly = false }: SimulatorProps) {
   const [stepIdx, setStepIdx] = useState(0);
   const [tsSampleId, setTsSampleId] = useState(TS_SAMPLES[0].id);
 
@@ -213,44 +214,46 @@ export function Phase2AsyncTsSimulator({ onInteract }: SimulatorProps) {
         </p>
       </div>
 
-      <div className="space-y-3 border-t border-app-border pt-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="font-mono text-[11px] uppercase tracking-wider text-app-accent">
-            Bagian B · Uji Kontrak TypeScript (Compile-Time Safety)
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {TS_SAMPLES.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  setTsSampleId(item.id);
-                  onInteract();
-                }}
-                className={`rounded-md px-2.5 py-1 text-xs ${
-                  tsSampleId === item.id
-                    ? 'bg-app-primary text-white'
-                    : 'border border-app-border bg-app-surface text-app-muted'
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
+      {!eventLoopOnly && (
+        <div className="space-y-3 border-t border-app-border pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-mono text-[11px] uppercase tracking-wider text-app-accent">
+              Bagian B · Uji Kontrak TypeScript (Compile-Time Safety)
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {TS_SAMPLES.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setTsSampleId(item.id);
+                    onInteract();
+                  }}
+                  className={`rounded-md px-2.5 py-1 text-xs ${
+                    tsSampleId === item.id
+                      ? 'bg-app-primary text-white'
+                      : 'border border-app-border bg-app-surface text-app-muted'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <pre className="overflow-x-auto rounded-md bg-[#070B14] p-3 font-mono text-xs text-[#E5E7EB]">
+            {sample.code}
+          </pre>
+          <div
+            className={`rounded-md border px-3 py-2 font-mono text-xs ${
+              sample.valid
+                ? 'border-app-success-border bg-app-success-soft text-app-success'
+                : 'border-app-danger-border bg-app-danger-soft text-app-danger'
+            }`}
+          >
+            <strong>{sample.valid ? '[LULUS KOMPILASI]' : '[DITOLAK COMPILER]'}</strong> {sample.diagnostic}
           </div>
         </div>
-        <pre className="overflow-x-auto rounded-md bg-[#070B14] p-3 font-mono text-xs text-[#E5E7EB]">
-          {sample.code}
-        </pre>
-        <div
-          className={`rounded-md border px-3 py-2 font-mono text-xs ${
-            sample.valid
-              ? 'border-app-success-border bg-app-success-soft text-app-success'
-              : 'border-app-danger-border bg-app-danger-soft text-app-danger'
-          }`}
-        >
-          <strong>{sample.valid ? '[LULUS KOMPILASI]' : '[DITOLAK COMPILER]'}</strong> {sample.diagnostic}
-        </div>
-      </div>
+      )}
     </div>
   );
 }

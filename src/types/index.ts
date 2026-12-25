@@ -84,6 +84,7 @@ export interface PracticeExercise {
   title: string;
   instruction: string;
   difficulty: PracticeDifficulty;
+  language?: 'javascript' | 'typescript';
   starterCode: string;
   expectedOutput: string[];
   alternativeExpectedOutputs?: string[][];
@@ -143,6 +144,9 @@ export interface ScratchRubricRule {
   label: string;
   anyPatterns: string[];
   allPatterns?: string[];
+  /** Setiap grup wajib cocok minimal satu pola (AND antar grup, OR di dalam grup). */
+  patternGroups?: string[][];
+  forbiddenPatterns?: string[];
 }
 
 export interface GuidedScratchStep {
@@ -171,7 +175,7 @@ export interface LabCodeSnippet {
   filePath: string;
   language: string;
   code: string;
-  actionLabel?: 'BUAT FILE BARU' | 'TIMPA SELURUH ISI FILE';
+  actionLabel?: 'BUAT FILE BARU' | 'TIMPA SELURUH ISI FILE' | 'TAMBAHKAN DI BAGIAN BAWAH';
   instruction?: string;
 }
 

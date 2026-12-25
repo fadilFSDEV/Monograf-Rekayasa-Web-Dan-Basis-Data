@@ -500,33 +500,43 @@ export const PHASE_META: PhaseMeta[] = [
     "id": 9,
     "blockId": "C",
     "status": "ready",
-    "edition": "migrated",
+    "edition": "new",
     "layer": "Blok C · Frontend Modern",
     "title": "JavaScript Modern & Asynchronous",
     "shortTitle": "JS Modern & Async",
-    "subtitle": "Memori primitif vs referensi, closure, ES6+, transformasi data imutabel, Event Loop, Promise, dan async/await + fetch(). Memuat simulator, tantangan, misi, praktik laptop, dan kuis dari Fase 02 lama.",
+    "subtitle": "Pendalaman JavaScript modern sebelum masuk framework: memori primitif vs referensi & closure, sintaks ES6+ harian (destructuring, spread/rest, ?., ??), transformasi data imutabel, ES Modules & npm, error handling (try/catch/finally & custom Error), Event Loop & Promise, hingga async/await, fetch(), dan AbortController.",
     "estimatedMinutes": 1080,
-    "posMilestone": "Mesin hitung keranjang imutabel & pemanggilan API publik async/await",
+    "posMilestone": "Katalog produk TokoKarsa yang mengambil data dari API publik (loading, error, empty, ready)",
     "hasSimulator": true,
     "simulatorId": "async-ts",
-    "submoduleCount": 5,
-    "labStepCount": 3,
-    "quizCount": 8,
+    "submoduleCount": 7,
+    "labStepCount": 4,
+    "quizCount": 10,
     "submodules": [
       {
         "id": "f09-m1",
         "code": "09.1",
-        "title": "Variabel (const/let), Memori Primitif vs Referensi, Scope & Closure"
+        "title": "Memori Primitif vs Referensi, Scope & Closure"
       },
       {
         "id": "f09-m2",
         "code": "09.2",
-        "title": "Sintaks ES6+ Harian: Arrow Function, Destructuring, ?. & ??"
+        "title": "Sintaks ES6+ Harian: Destructuring, Spread/Rest, ?. & ??"
       },
       {
         "id": "f09-m3",
         "code": "09.3",
-        "title": "Transformasi Data Imutabel: map, filter, reduce, find & sort Aman"
+        "title": "Transformasi Data Imutabel: map, filter, reduce, find, some & sort Aman"
+      },
+      {
+        "id": "f09-m4",
+        "code": "09.4",
+        "title": "ES Modules (import/export) & npm (package.json, npm install, node_modules)"
+      },
+      {
+        "id": "f09-m5",
+        "code": "09.5",
+        "title": "Error Handling: try/catch/finally, throw & Custom Error"
       },
       {
         "id": "f09-m6",
@@ -543,22 +553,48 @@ export const PHASE_META: PhaseMeta[] = [
   {
     "id": 10,
     "blockId": "C",
-    "status": "partial",
+    "status": "ready",
+    "edition": "new",
     "layer": "Blok C · Frontend Modern",
     "title": "TypeScript",
     "shortTitle": "TypeScript",
-    "subtitle": "Tipe statis, interface, union/narrowing, generics, utility types, dan migrasi JS ke TS. Saat ini berisi materi awal hasil pemindahan dari kurikulum lama.",
+    "subtitle": "Lapisan keamanan tipe statis di atas JavaScript: setup tsc & tipe dasar, object/array/optional/readonly serta type vs interface, union/literal/discriminated union & narrowing, fungsi bertipe & generics, utility types & unknown vs any, hingga migrasi proyek keranjang JS ke TS.",
     "estimatedMinutes": 720,
-    "posMilestone": "Mesin keranjang TypeScript ketat (Zero any)",
+    "posMilestone": "Mesin keranjang TypeScript ketat (Zero any) hasil migrasi dari proyek JS",
     "hasSimulator": false,
-    "submoduleCount": 1,
-    "labStepCount": 1,
-    "quizCount": 1,
+    "submoduleCount": 6,
+    "labStepCount": 4,
+    "quizCount": 10,
     "submodules": [
+      {
+        "id": "f10-m1",
+        "code": "10.1",
+        "title": "Kenapa TypeScript & Setup (tsc, Tipe Dasar & Type Inference)"
+      },
+      {
+        "id": "f10-m2",
+        "code": "10.2",
+        "title": "Object, Array, Optional (?), readonly & type vs interface"
+      },
       {
         "id": "f10-m3",
         "code": "10.3",
-        "title": "TypeScript Mendalam: Interface, Union, Narrowing, Generics & Utility Types"
+        "title": "Union Type, Literal Union, Discriminated Union & Type Narrowing"
+      },
+      {
+        "id": "f10-m4",
+        "code": "10.4",
+        "title": "Fungsi Bertipe & Generics Dasar (<T>)"
+      },
+      {
+        "id": "f10-m5",
+        "code": "10.5",
+        "title": "Utility Types (Pick, Omit, Partial, Record), unknown vs any & Respons API"
+      },
+      {
+        "id": "f10-m6",
+        "code": "10.6",
+        "title": "Migrasi Proyek JS → TS (Mesin Keranjang TokoKarsa)"
       }
     ]
   },

@@ -608,6 +608,7 @@ export function HandsOnLabWorkspace({
                   const snippetCopyId = `${step.id}-file-${selectedMode}-${sIdx}`;
                   const badge = snippet.actionLabel ?? 'ISI LENGKAP FILE';
                   const isReplace = badge === 'TIMPA SELURUH ISI FILE';
+                  const isAppend = badge === 'TAMBAHKAN DI BAGIAN BAWAH';
 
                   return (
                     <div
@@ -622,7 +623,9 @@ export function HandsOnLabWorkspace({
                             className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
                               isReplace
                                 ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40'
-                                : 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
+                                : isAppend
+                                  ? 'bg-sky-500/20 text-sky-300 border border-sky-400/40'
+                                  : 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
                             }`}
                           >
                             {badge}
@@ -636,12 +639,12 @@ export function HandsOnLabWorkspace({
                           {copiedKey === snippetCopyId ? (
                             <>
                               <Check className="h-3 w-3 text-[#34D399]" />
-                              Tersalin Utuh
+                              {isAppend ? 'Tersalin' : 'Tersalin Utuh'}
                             </>
                           ) : (
                             <>
                               <Copy className="h-3 w-3" />
-                              Salin Seluruh File
+                              {isAppend ? 'Salin Tambahan' : 'Salin Seluruh File'}
                             </>
                           )}
                         </button>

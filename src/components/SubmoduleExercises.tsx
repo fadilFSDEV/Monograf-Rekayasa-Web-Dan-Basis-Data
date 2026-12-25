@@ -101,6 +101,9 @@ export function SubmoduleExercises({
   const remainingAttemptsForSolution = Math.max(0, 2 - attempts);
   const difficultyMeta = DIFFICULTY_META[activeExercise.difficulty];
   const isNonJsPhase = phaseId !== undefined && phaseId <= 4;
+  const isTypeScriptExercise = activeExercise.language === 'typescript' || phaseId === 10;
+  const isTypeScriptPhase =
+    phaseId === 10 || exercises.every((ex) => ex.language === 'typescript');
   const isConceptFillBlank =
     activeExercise.hideExpectedOutput ??
     (isNonJsPhase || activeExercise.starterCode.includes('???'));
@@ -121,7 +124,8 @@ export function SubmoduleExercises({
       submittedCode,
       activeExercise.expectedOutput,
       2000,
-      activeExercise.alternativeExpectedOutputs
+      activeExercise.alternativeExpectedOutputs,
+      { stripTypeScript: isTypeScriptExercise }
     );
     if (runRequestIdRef.current !== requestId) {
       return;
@@ -194,11 +198,18 @@ export function SubmoduleExercises({
               kutip sesuai pemahaman materimu, lalu tekan{' '}
               <strong className="text-app-ink">Jalankan</strong> untuk memeriksa jawaban otomatis.
             </>
+          ) : isTypeScriptPhase ? (
+            <>
+              Tulis kode TypeScript langsung di bawah lalu tekan{' '}
+              <strong className="text-app-ink">Jalankan</strong>. Kode akan dijalankan di sandbox
+              dan output <code className="font-mono text-app-brand">console.log</code> kamu
+              dibandingkan otomatis dengan hasil yang diharapkan.
+            </>
           ) : (
             <>
               Tulis kode JavaScript langsung di bawah lalu tekan{' '}
               <strong className="text-app-ink">Jalankan</strong>. Output{' '}
-              <code className="font-mono text-app-brand">console.log</code> kamu akan dibandingkan
+              <code className="font-mono text-app-brand">console.log</code> kamu dibandingkan
               otomatis dengan hasil yang diharapkan.
             </>
           )}
@@ -303,7 +314,11 @@ export function SubmoduleExercises({
           value={code}
           onChange={setCode}
           fileName={
-            isConceptFillBlank ? `Latihan ${activeExercise.id}` : `${activeExercise.id}.js`
+            isConceptFillBlank
+              ? `Latihan ${activeExercise.id}`
+              : isTypeScriptExercise
+                ? `${activeExercise.id}.ts`
+                : `${activeExercise.id}.js`
           }
           subtitle={
             isConceptFillBlank
@@ -313,6 +328,14 @@ export function SubmoduleExercises({
           rows={10}
           onRunShortcut={handleRun}
         />
+
+        {isTypeScriptExercise && (
+          <p className="text-[11px] leading-relaxed text-app-muted">
+            Catatan TypeScript: sandbox browser menjalankan logika kode untuk mengecek output;
+            pengecekan error tipe penuh dilakukan lewat{' '}
+            <code className="font-mono text-app-brand">npx tsc --noEmit</code> di laptop.
+          </p>
+        )}
 
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2">
@@ -504,7 +527,12 @@ export function SubmoduleExercises({
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-app-border bg-app-elevated/80 px-4 py-2 font-mono text-xs text-app-brand">
               <span>
                 Contoh Solusi (
-                {isConceptFillBlank ? `Latihan ${activeExercise.id}` : `${activeExercise.id}.js`})
+                {isConceptFillBlank
+                  ? `Latihan ${activeExercise.id}`
+                  : isTypeScriptExercise
+                    ? `${activeExercise.id}.ts`
+                    : `${activeExercise.id}.js`}
+                )
               </span>
               <div className="flex items-center gap-3">
                 <button

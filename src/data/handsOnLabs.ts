@@ -675,19 +675,19 @@ code .`,
           </thead>
           <tbody>
             <tr>
-              <th scope="row">TK-01</th>
+              <th scope="row">KPI-01</th>
               <td>Kopi Arabika Gayo</td>
               <td>Rp 45.000</td>
               <td>18</td>
             </tr>
             <tr>
-              <th scope="row">TK-02</th>
+              <th scope="row">TEH-01</th>
               <td>Teh Melati</td>
               <td>Rp 25.000</td>
               <td>24</td>
             </tr>
             <tr>
-              <th scope="row">TK-03</th>
+              <th scope="row">ROT-01</th>
               <td>Roti Gandum</td>
               <td>Rp 18.000</td>
               <td>12</td>
@@ -776,19 +776,19 @@ code .`,
           </thead>
           <tbody>
             <tr>
-              <th scope="row">TK-01</th>
+              <th scope="row">KPI-01</th>
               <td>Kopi Arabika Gayo</td>
               <td>Rp 45.000</td>
               <td>18</td>
             </tr>
             <tr>
-              <th scope="row">TK-02</th>
+              <th scope="row">TEH-01</th>
               <td>Teh Melati</td>
               <td>Rp 25.000</td>
               <td>24</td>
             </tr>
             <tr>
-              <th scope="row">TK-03</th>
+              <th scope="row">ROT-01</th>
               <td>Roti Gandum</td>
               <td>Rp 18.000</td>
               <td>12</td>
@@ -1048,19 +1048,19 @@ h1 {
           </thead>
           <tbody>
             <tr>
-              <th scope="row">TK-01</th>
+              <th scope="row">KPI-01</th>
               <td>Kopi Arabika Gayo</td>
               <td>Rp 45.000</td>
               <td>18</td>
             </tr>
             <tr>
-              <th scope="row">TK-02</th>
+              <th scope="row">TEH-01</th>
               <td>Teh Melati</td>
               <td>Rp 25.000</td>
               <td>24</td>
             </tr>
             <tr>
-              <th scope="row">TK-03</th>
+              <th scope="row">ROT-01</th>
               <td>Roti Gandum</td>
               <td>Rp 18.000</td>
               <td>12</td>
@@ -2854,7 +2854,7 @@ git commit -m "chore(phase-0): initialize full-stack workspace with express and 
 │   └── investigasi-devtools.txt  # Dari Fase 01
 └── toko-karsa/
     ├── index.html                # Diperbarui: hero, grid kartu produk & area tata letak
-    ├── tentang.html              # Halaman sekunder (tetap memakai styles.css)
+    ├── tentang.html              # Diperbarui: navbar seragam & tautan ./kasir.html
     ├── kasir.html                # BARU: pratinjau layar kasir 2 kolom statis
     ├── styles.css                # Diperbarui: Flexbox, CSS Grid, Mobile-First @media
     └── gambar/
@@ -2998,19 +2998,19 @@ code .`,
             </thead>
             <tbody>
               <tr>
-                <th scope="row">TK-01</th>
+                <th scope="row">KPI-01</th>
                 <td>Kopi Arabika Gayo</td>
                 <td>Rp 45.000</td>
                 <td>18</td>
               </tr>
               <tr>
-                <th scope="row">TK-02</th>
+                <th scope="row">TEH-01</th>
                 <td>Teh Melati Seduh</td>
                 <td>Rp 25.000</td>
                 <td>24</td>
               </tr>
               <tr>
-                <th scope="row">TK-03</th>
+                <th scope="row">ROT-01</th>
                 <td>Roti Gandum</td>
                 <td>Rp 18.000</td>
                 <td>12</td>
@@ -3199,6 +3199,11 @@ h3 {
   border-radius: var(--radius);
   padding: 1.25rem;
   margin-bottom: 1.25rem;
+}
+
+/* Beri jarak atas kartu pertama di halaman sederhana seperti tentang.html */
+main.wadah > .kartu-bagian:first-child {
+  margin-top: 1.25rem;
 }
 
 .hero-toko {
@@ -3449,6 +3454,44 @@ h3 {
   </body>
 </html>`,
           },
+          {
+            filePath: 'belajar-web/toko-karsa/tentang.html',
+            language: 'html',
+            actionLabel: 'TIMPA SELURUH ISI FILE',
+            instruction:
+              'Perbarui tentang.html agar memakai navbar seragam dan menyertakan tautan menuju ./kasir.html.',
+            code: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tentang Kami — Toko Karsa</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="header-toko">
+      <div class="wadah navbar">
+        <a class="nav-logo" href="./index.html">Toko Karsa</a>
+        <nav class="nav-utama" aria-label="Navigasi utama">
+          <a href="./index.html">Beranda</a>
+          <a href="./kasir.html">Pratinjau Kasir</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wadah">
+      <section class="kartu-bagian">
+        <h1>Tentang Toko Karsa</h1>
+        <p>Toko Karsa berdiri sejak 2020 untuk menghadirkan kopi sangrai segar, teh melati, dan roti gandum lokal.</p>
+      </section>
+    </main>
+    <footer class="footer-toko">
+      <div class="wadah">
+        <p>&copy; 2026 Toko Karsa — Bandung</p>
+      </div>
+    </footer>
+  </body>
+</html>`,
+          },
         ],
         verification:
           'Klik tautan "Pratinjau Kasir" dari index.html: pada layar laptop katalog berada di kiri dan panel Struk Sementara selebar 360px berada di kanan.',
@@ -3626,7 +3669,7 @@ code .`,
           {
             filePath: 'belajar-web/toko-karsa/styles.css',
             language: 'css',
-            actionLabel: 'BUAT FILE BARU',
+            actionLabel: 'TAMBAHKAN DI BAGIAN BAWAH',
             instruction:
               'Salin aturan tambahan ini ke bagian PALING BAWAH file styles.css milikmu dari Fase 04 (jangan hapus isi styles.css lama).',
             code: `/* Tambahan gaya interaktif Fase 07 (tempel di bagian paling bawah styles.css) */
@@ -3680,6 +3723,11 @@ code .`,
   gap: 0.4rem;
   padding: 0.65rem 0;
   border-bottom: 1px solid var(--garis);
+}
+
+.item-keranjang .baris-struk {
+  padding: 0;
+  border-bottom: none;
 }
 
 .item-keranjang-kosong {
@@ -4273,11 +4321,15 @@ formScan.addEventListener("submit", (event) => {
   }
 });
 
-btnKosongkan.addEventListener("click", () => {
+function kosongkanKeranjang() {
   keranjang = [];
   localStorage.removeItem(KUNCI_KERANJANG);
   pesanError.textContent = "";
   renderKeranjang();
+}
+
+btnKosongkan.addEventListener("click", () => {
+  kosongkanKeranjang();
 });
 
 window.addEventListener("keydown", (event) => {
@@ -4405,14 +4457,65 @@ git status`,
               },
             ],
           },
+          {
+            label: 'Blok 3 (PowerShell) — Staging Selektif & Commit Awal (Setelah Membuat .gitignore & README.md)',
+            shellType: 'powershell',
+            command: `git add .gitignore README.md index.html tentang.html kasir.html kasir.js styles.css gambar/kopi-arabika.svg
+git commit -m "feat: simpan versi awal toko karsa"
+git log --oneline
+git status`,
+            warningNote:
+              'Jalankan Blok 3 SETELAH file `.gitignore` dan `README.md` di bawah selesai dibuat dan disimpan.',
+            breakdowns: [
+              {
+                command: 'git add .gitignore README.md ...',
+                meaning: 'Memilih seluruh file proyek Toko Karsa ke Staging Area secara selektif (tanpa `git add .` buta).',
+              },
+              {
+                command: 'git commit -m "feat: simpan versi awal toko karsa"',
+                meaning: 'Menyimpan titik aman permanen pertama di cabang `main`.',
+              },
+              {
+                command: 'git log --oneline',
+                meaning: 'Memastikan 1 commit awal tampil rapi dengan kode hash pendek.',
+              },
+              {
+                command: 'git status',
+                meaning: 'Memastikan kondisi akhir bersih (`nothing to commit, working tree clean`).',
+              },
+            ],
+          },
         ],
-        alternativeTerminal: {
+        alternativeTrack: {
           primaryLabel: 'Windows PowerShell',
           secondaryLabel: 'macOS / Linux',
-          command: `cd belajar-web/toko-karsa
+          secondaryTerminalBlocks: [
+            {
+              label: 'Blok 1 (Terminal macOS/Linux) — Cek Git & Atur Identitas Global',
+              shellType: 'bash',
+              command: `git --version
+git config --global user.name "Nama Kamu"
+git config --global user.email "email-github-kamu@contoh.id"
+git config --global init.defaultBranch main
+git config --list`,
+            },
+            {
+              label: 'Blok 2 (Terminal macOS/Linux) — Masuk ke toko-karsa/ & Mulai Repositori',
+              shellType: 'bash',
+              command: `cd belajar-web/toko-karsa
 ls
 git init
 git status`,
+            },
+            {
+              label: 'Blok 3 (Terminal macOS/Linux) — Staging Selektif & Commit Awal',
+              shellType: 'bash',
+              command: `git add .gitignore README.md index.html tentang.html kasir.html kasir.js styles.css gambar/kopi-arabika.svg
+git commit -m "feat: simpan versi awal toko karsa"
+git log --oneline
+git status`,
+            },
+          ],
         },
         fileSnippets: [
           {
@@ -4458,11 +4561,11 @@ Proyek belajar web dari nol (Blok A + Blok B): halaman profil responsif dan apli
           },
         ],
         practicalTips: [
-          'Setelah membuat `.gitignore` dan `README.md`, jalankan perintah commit awal di bawah secara selektif (bukan `git add .` buta).',
+          'Setelah membuat `.gitignore` dan `README.md`, lanjutkan dengan menjalankan Blok 3 di atas agar commit awal tersimpan rapi secara selektif (bukan `git add .` buta).',
           'Pastikan nama file `index.html`, `tentang.html`, `kasir.html`, `kasir.js`, dan `styles.css` seluruhnya memakai huruf kecil.',
         ],
         verification:
-          'Jalankan `git add .gitignore README.md index.html tentang.html kasir.html kasir.js styles.css gambar/kopi-arabika.svg`, lalu `git commit -m "feat: simpan versi awal toko karsa"`, lalu `git log --oneline` dan `git status`. Hasilnya menampilkan 1 commit dan `nothing to commit, working tree clean`.',
+          'Output `git log --oneline` menampilkan 1 commit (`feat: simpan versi awal toko karsa`) dan `git status` menampilkan `nothing to commit, working tree clean`.',
       },
       {
         id: 'f08-lab-2',
@@ -4610,267 +4713,549 @@ git push`,
         fix: 'Pindah dulu ke folder proyek dengan `cd belajar-web/toko-karsa` (atau `dir` untuk mengecek posisimu).',
       },
       {
+        errorSignature: 'Autentikasi git push gagal atau jendela login Git Credential Manager (GCM) tidak muncul',
+        cause: 'Jendela browser login tersembunyi di belakang aplikasi lain, GCM belum aktif, atau terminal meminta kredensial manual (password akun GitHub biasa sudah tidak berlaku).',
+        fix: 'Cek ikon browser/login di taskbar Windows, atau aktifkan GCM dengan `git config --global credential.helper manager` lalu ulangi `git push -u origin main`. Jika tetap gagal, buat Personal Access Token (PAT) di GitHub (`Settings → Developer settings → Personal access tokens`) lalu tempelkan sebagai password saat diminta.',
+      },
+      {
         errorSignature: 'Perubahan yang baru di-push belum terlihat di URL GitHub Pages',
         cause: 'GitHub Pages membutuhkan waktu sekitar 1–2 menit untuk membangun ulang situs dan browser kadang menyimpan cache lama.',
-        fix: 'Cek tab `Actions` atau `Settings → Pages` di GitHub sampai status selesai, lalu tekan `Ctrl + Shift + R` di browser untuk refresh keras.',
+        fix: 'Cek tab `Actions` (penunjuk progres publikasi di bagian atas halaman repositori GitHub) atau menu `Settings → Pages` sampai status selesai hijau, lalu tekan `Ctrl + Shift + R` di browser untuk refresh keras.',
       },
     ],
   },
 
   // ============================================================================
-  // FASE 02 — KONTRAK TYPESCRIPT KETAT, MATEMATIKA KERANJANG & HTTP CLIENT
+  // FASE 09 — KATALOG PRODUK API PUBLIK (ES MODULES, NPM & ASYNC/AWAIT)
   // ============================================================================
   9: {
-    title: 'Bangun Kontrak Tipe Kasir, Matematika Keranjang Imutabel & HTTP Client Generik',
+    title: 'Proyek Mini: Katalog Produk API Publik TokoKarsa (ES Modules & Async/Await)',
     subtitle:
-      'Sebelum menyentuh state React yang kompleks, kita merakit pondasi logika murni TypeScript (0% tipe any): kontrak data pos.ts, mesin hitung Rupiah bulat cartMath.ts, dan pembungkus jaringan http.ts.',
+      'Bangun proyek kecil terstruktur memakai package.json ("type": "module"), ES Modules (import/export), Custom Error, AbortController, dan fetch() ke API publik dengan 4 kondisi UI lengkap.',
     projectFolderStatus:
-      'Tahap 02 · Lapisan Domain & Jaringan TypeScript Ketat di client/src/',
-    folderTree: `tokokarsa-pos/client/src/
-├── api/
-│   └── http.ts               # Pembungkus fetchJson<T>() + guard res.ok
-├── types/
-│   └── pos.ts                # Kontrak interface Product, CartItem, OrderReceipt
-├── utils/
-│   └── cartMath.ts           # Fungsi murni imutabel keranjang & format Rupiah
-├── components/
-│   └── PosLayout.tsx
-└── App.tsx`,
-    prerequisites: ['Fase 01 selesai dengan `npm run typecheck` (`tsc -b`) bersih di `client/`'],
+      'Tahap 09 · Proyek Mini JS Modern di belajar-web/katalog-api-tokokarsa/',
+    folderTree: `belajar-web/katalog-api-tokokarsa/
+├── .gitignore                # Mengabaikan node_modules/
+├── package.json              # "type": "module" & skrip uji Node.js
+├── index.html                # Halaman katalog 4 kondisi UI
+└── src/
+    ├── format.js             # Helper format Rupiah & ringkasan imutabel
+    ├── api.js                # ApiHttpError, fetch() + guard res.ok + AbortSignal
+    └── app.js                # Menghubungkan DOM + 4 kondisi UI + AbortController`,
+    prerequisites: [
+      'Node.js LTS terpasang (cek dengan `node -v`) dan ekstensi Live Server aktif di VS Code',
+      'Koneksi internet saat menguji API publik `https://dummyjson.com/products?limit=6`',
+    ],
     steps: [
       {
         id: 'f09-lab-1',
-        title: 'Buat Kontrak Tipe Domain Kasir Bebas-any (client/src/types/pos.ts)',
-        goal: 'Mendefinisikan bentuk pasti data Produk, Item Keranjang, Ringkasan Tagihan, dan Bukti Struk Pesanan menggunakan TypeScript interface.',
+        title: 'Siapkan Folder, package.json ("type": "module") & .gitignore',
+        goal: 'Membuat struktur folder proyek katalog, menyiapkan konfigurasi ES Modules di package.json, dan melindungi Git dari node_modules/.',
         whyArchitecturally:
-          'Menetapkan satu sumber kontrak tipe membuat editor langsung memberi garis merah otomatis bila ada komponen yang salah mengeja nama properti atau mencampur teks dengan angka harga.',
-        fileSnippets: [
+          'Menandai "type": "module" sejak awal membuat kode di Node.js dan browser sama-sama memakai standar import/export yang seragam.',
+        terminalBlocks: [
           {
-            filePath: 'tokokarsa-pos/client/src/types/pos.ts',
-            language: 'ts',
-            actionLabel: 'BUAT FILE BARU',
-            instruction:
-              'Buat subfolder types di dalam client/src/, lalu buat file pos.ts dengan isi lengkap berikut.',
-            code: `export interface Product {
-  id: number;
-  sku: string;
-  name: string;
-  price: number;
-  stock: number;
-}
-
-export interface CartItem {
-  productId: number;
-  sku: string;
-  name: string;
-  unitPrice: number;
-  qty: number;
-}
-
-export interface CartSummary {
-  totalQty: number;
-  subtotal: number;
-  taxAmount: number;
-  grandTotal: number;
-}
-
-export interface CreateOrderPayload {
-  items: Array<{
-    sku: string;
-    qty: number;
-  }>;
-  paymentMethod?: 'CASH' | 'QRIS';
-}
-
-export interface OrderReceipt {
-  orderId: number;
-  invoiceNumber: string;
-  status: 'PENDING' | 'PAID' | 'VOID';
-  totalAmount: number;
-  createdAt: string;
-}`,
+            label: 'Blok 1 (PowerShell) — Buat Folder Proyek Katalog',
+            shellType: 'powershell',
+            command: `mkdir belajar-web\\katalog-api-tokokarsa
+mkdir belajar-web\\katalog-api-tokokarsa\\src
+cd belajar-web\\katalog-api-tokokarsa
+npm.cmd init -y`,
+            breakdowns: [
+              {
+                command: 'npm.cmd init -y',
+                meaning: 'Membuat file package.json awal otomatis tanpa tanya-jawab.',
+              },
+            ],
           },
         ],
-        verification: 'File `client/src/types/pos.ts` tersimpan tanpa garis merah di editor.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/katalog-api-tokokarsa/package.json',
+            language: 'json',
+            actionLabel: 'TIMPA SELURUH ISI FILE',
+            instruction: 'Perbarui isi package.json agar mengaktifkan ES Modules.',
+            code: `{
+  "name": "katalog-api-tokokarsa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check src/format.js"
+  }
+}`,
+          },
+          {
+            filePath: 'belajar-web/katalog-api-tokokarsa/.gitignore',
+            language: 'text',
+            actionLabel: 'BUAT FILE BARU',
+            instruction: 'Pastikan node_modules/ tidak pernah ikut masuk ke Git.',
+            code: `node_modules/
+.DS_Store`,
+          },
+        ],
+        verification: 'File `package.json` memiliki `"type": "module"` dan `.gitignore` memuat `node_modules/`.',
       },
       {
         id: 'f09-lab-2',
-        title: 'Tulis Mesin Matematika Keranjang Imutabel (client/src/utils/cartMath.ts)',
-        goal: 'Membuat fungsi murni penambah item (dibatasi sisa stok), pengubah kuantitas, penghitung PPN 11% bilangan bulat Rupiah, dan pemformat mata uang.',
+        title: 'Buat Modul Helper & Klien API Aman (src/format.js & src/api.js)',
+        goal: 'Memisahkan logika format Rupiah imutabel dan pemanggil API fetch() dengan ApiHttpError serta guard res.ok.',
         whyArchitecturally:
-          'Memisahkan rumus bisnis keranjang ke fungsi TypeScript murni di luar komponen React membuat rumus ini tidak mungkin merusak state lama (imutabel) dan sangat mudah diuji otomatis dengan Vitest pada Fase 08.',
+          'Pemisahan modul membuat setiap file singkat, mudah dibaca ulang, dan mudah diuji langsung lewat Node.js sebelum dipasang ke browser.',
         fileSnippets: [
           {
-            filePath: 'tokokarsa-pos/client/src/utils/cartMath.ts',
-            language: 'ts',
+            filePath: 'belajar-web/katalog-api-tokokarsa/src/format.js',
+            language: 'javascript',
             actionLabel: 'BUAT FILE BARU',
-            instruction:
-              'Buat subfolder utils di dalam client/src/, lalu buat file cartMath.ts dengan isi lengkap berikut.',
-            code: `import type { CartItem, CartSummary, Product } from '../types/pos';
-
-export function addItemToCart(cart: readonly CartItem[], product: Product): CartItem[] {
-  if (product.stock <= 0) {
-    return [...cart];
-  }
-
-  const existing = cart.find((item) => item.sku === product.sku);
-  if (!existing) {
-    return [
-      ...cart,
-      {
-        productId: product.id,
-        sku: product.sku,
-        name: product.name,
-        unitPrice: product.price,
-        qty: 1,
-      },
-    ];
-  }
-
-  if (existing.qty >= product.stock) {
-    return [...cart];
-  }
-
-  return cart.map((item) =>
-    item.sku === product.sku ? { ...item, qty: item.qty + 1 } : item
-  );
+            instruction: 'Simpan helper format dan ringkasan katalog imutabel.',
+            code: `export function formatRupiah(nominal) {
+  return 'Rp ' + Math.round(nominal ?? 0).toLocaleString('id-ID');
 }
 
-export function updateItemQty(
-  cart: readonly CartItem[],
-  sku: string,
-  nextQty: number,
-  maxStock?: number
-): CartItem[] {
-  if (nextQty <= 0) {
-    return cart.filter((item) => item.sku !== sku);
-  }
-
-  const cappedQty =
-    typeof maxStock === 'number' && maxStock >= 0 ? Math.min(nextQty, maxStock) : nextQty;
-
-  if (cappedQty <= 0) {
-    return cart.filter((item) => item.sku !== sku);
-  }
-
-  return cart.map((item) =>
-    item.sku === sku ? { ...item, qty: cappedQty } : item
-  );
-}
-
-export function calculateCartSummary(
-  cart: readonly CartItem[],
-  taxRate = 0.11
-): CartSummary {
-  const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
-  const subtotal = cart.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
-  const taxAmount = Math.round(subtotal * taxRate);
-
-  return {
-    totalQty,
-    subtotal,
-    taxAmount,
-    grandTotal: subtotal + taxAmount,
-  };
-}
-
-export function formatRupiah(amount: number): string {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(amount);
+export function hitungRingkasan(items) {
+  const daftar = [...items];
+  const totalHarga = daftar.reduce((acc, item) => acc + (item.priceIdr ?? 0), 0);
+  const rataHarga = daftar.length === 0 ? 0 : Math.round(totalHarga / daftar.length);
+  return { jumlah: daftar.length, totalHarga, rataHarga };
 }`,
           },
-        ],
-        verification:
-          'Seluruh fungsi menggunakan `import type` dan transformasi imutabel (`map`, `filter`, `reduce`) tanpa pernah memanggil `.push()` atau mengubah objek asli.',
-      },
-      {
-        id: 'f09-lab-3',
-        title:
-          'Rakit Pembungkus Fetch Generik dengan Guard res.ok (client/src/api/http.ts) & Verifikasi tsc',
-        goal: 'Membuat fungsi tunggal fetchJson<T> yang otomatis mengirim Cookie sesi (credentials: "include") dan selalu melempar pesan error rapi jika server membalas status 4xx/5xx.',
-        whyArchitecturally:
-          'Fungsi fetch() bawaan browser tidak menganggap error 400/401/500 sebagai kegagalan Promise. Memusatkan pemeriksaan !res.ok di satu file mencegah duplikasi kode penanganan error di seluruh komponen UI.',
-        fileSnippets: [
           {
-            filePath: 'tokokarsa-pos/client/src/api/http.ts',
-            language: 'ts',
+            filePath: 'belajar-web/katalog-api-tokokarsa/src/api.js',
+            language: 'javascript',
             actionLabel: 'BUAT FILE BARU',
-            instruction:
-              'Buat subfolder api di dalam client/src/, lalu buat file http.ts dengan isi lengkap berikut.',
-            code: `export class ApiClientError extends Error {
-  readonly status: number;
-  readonly code: string;
-
-  constructor(status: number, code: string, message: string) {
+            instruction: 'Buat Custom Error ApiHttpError dan fungsi async ambilProdukPublik().',
+            code: `export class ApiHttpError extends Error {
+  constructor(message, status) {
     super(message);
-    this.name = 'ApiClientError';
+    this.name = 'ApiHttpError';
     this.status = status;
-    this.code = code;
   }
 }
 
-interface ErrorEnvelope {
-  error?: {
-    code?: string;
-    message?: string;
-  };
-}
-
-export async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const headers = new Headers(init?.headers);
-  if (init?.body && !headers.has('Content-Type')) {
-    headers.set('Content-Type', 'application/json');
+export async function ambilProdukPublik(limit = 6, signal) {
+  const url = 'https://dummyjson.com/products?limit=' + limit;
+  const res = await fetch(url, { signal });
+  if (!res.ok) {
+    throw new ApiHttpError('Gagal memuat katalog (HTTP ' + res.status + ')', res.status);
   }
-
-  const response = await fetch(url, {
-    ...init,
-    credentials: 'include',
-    headers,
-  });
-
-  const text = await response.text();
-  const parsed: unknown = text ? JSON.parse(text) : null;
-
-  if (!response.ok) {
-    const errBody = (parsed ?? {}) as ErrorEnvelope;
-    throw new ApiClientError(
-      response.status,
-      errBody.error?.code ?? 'HTTP_ERROR',
-      errBody.error?.message ?? \`Permintaan gagal dengan kode HTTP \${response.status}\`
-    );
-  }
-
-  return parsed as T;
+  const data = await res.json();
+  const rawList = Array.isArray(data.products) ? data.products : [];
+  return rawList.map((item) => ({
+    id: item.id,
+    title: item.title,
+    priceIdr: Math.round((item.price ?? 0) * 16000),
+  }));
 }`,
           },
         ],
         terminalBlocks: [
           {
-            label: 'Blok 1 (Tab Terminal 3 di tokokarsa-pos/client) — Audit Ketat TypeScript',
+            label: 'Blok 1 (PowerShell) — Cek Sintaks Modul dengan Node.js',
             shellType: 'powershell',
-            command: `cd client
-npm run typecheck`,
+            command: `node --check src/format.js
+node --check src/api.js`,
+          },
+        ],
+        verification: 'Kedua perintah `node --check` selesai tanpa pesan error merah.',
+      },
+      {
+        id: 'f09-lab-3',
+        title: 'Rakit Halaman Katalog 4 Kondisi UI (index.html & src/app.js)',
+        goal: 'Menampilkan status loading, error, empty, dan ready di browser dengan tombol Muat Ulang dan Batalkan (AbortController).',
+        whyArchitecturally:
+          'Setiap pemanggilan jaringan nyata harus jujur kepada pengguna: memberi tanda saat memuat, pesan ramah saat gagal, dan tombol batal bila request terlalu lama.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/katalog-api-tokokarsa/index.html',
+            language: 'html',
+            actionLabel: 'BUAT FILE BARU',
+            instruction: 'Buat kerangka HTML bersih yang memuat src/app.js sebagai ES Module.',
+            code: `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Katalog API TokoKarsa</title>
+</head>
+<body>
+  <main>
+    <h1>Katalog API TokoKarsa</h1>
+    <button id="btn-muat" type="button">Muat Ulang</button>
+    <button id="btn-kosong" type="button">Uji Empty</button>
+    <button id="btn-batal" type="button">Batalkan</button>
+    <p id="status">Menunggu...</p>
+    <p id="ringkasan"></p>
+    <ul id="daftar"></ul>
+  </main>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>`,
           },
           {
-            label: 'Blok 2 (Tab Terminal 3) — Simpan Commit Fase 02',
-            shellType: 'powershell',
-            command: `cd ..
-git add .
-git commit -m "feat(phase-2): add strict pos domain types, immutable cart math, and typed http client"`,
+            filePath: 'belajar-web/katalog-api-tokokarsa/src/app.js',
+            language: 'javascript',
+            actionLabel: 'BUAT FILE BARU',
+            instruction: 'Hubungkan tombol, AbortController, dan 4 kondisi UI ke DOM.',
+            code: `import { ambilProdukPublik, ApiHttpError } from './api.js';
+import { formatRupiah, hitungRingkasan } from './format.js';
+
+const statusEl = document.querySelector('#status');
+const ringkasanEl = document.querySelector('#ringkasan');
+const daftarEl = document.querySelector('#daftar');
+let activeController = null;
+
+function renderItems(items) {
+  daftarEl.innerHTML = '';
+  for (const item of items) {
+    const li = document.createElement('li');
+    li.textContent = item.title + ' — ' + formatRupiah(item.priceIdr);
+    daftarEl.append(li);
+  }
+}
+
+async function muatKatalog(limit = 6) {
+  if (activeController) activeController.abort();
+  activeController = new AbortController();
+
+  statusEl.textContent = 'Sedang memuat katalog...';
+  ringkasanEl.textContent = '';
+  daftarEl.innerHTML = '';
+
+  try {
+    const items = await ambilProdukPublik(limit, activeController.signal);
+    if (items.length === 0) {
+      statusEl.textContent = 'Belum ada produk (empty).';
+      return;
+    }
+    const info = hitungRingkasan(items);
+    statusEl.textContent = 'Katalog siap (' + info.jumlah + ' produk).';
+    ringkasanEl.textContent = 'Rata-rata harga: ' + formatRupiah(info.rataHarga);
+    renderItems(items);
+  } catch (err) {
+    if (err && err.name === 'AbortError') {
+      statusEl.textContent = 'Permintaan dibatalkan.';
+    } else if (err instanceof ApiHttpError) {
+      statusEl.textContent = err.message;
+    } else {
+      statusEl.textContent = 'Gagal terhubung ke API.';
+    }
+  } finally {
+    activeController = null;
+  }
+}
+
+document.querySelector('#btn-muat').addEventListener('click', () => muatKatalog(6));
+document.querySelector('#btn-kosong').addEventListener('click', () => muatKatalog(0));
+document.querySelector('#btn-batal').addEventListener('click', () => {
+  if (activeController) activeController.abort();
+});
+
+muatKatalog(6);`,
           },
         ],
         verification:
-          'Perintah `npm run typecheck` (`tsc -b`) keluar dengan kode sukses (kosong tanpa satu pun pesan error merah).',
+          'Buka `index.html` memakai ekstensi Live Server. Daftar produk tampil (ready), tombol Uji Empty menampilkan pesan empty, dan tidak ada error merah di DevTools Console.',
+      },
+      {
+        id: 'f09-lab-4',
+        title: 'Uji Kondisi Error di DevTools & Simpan Commit Git',
+        goal: 'Memverifikasi status error dengan mode Offline di tab Network DevTools lalu menyimpan progres proyek ke Git.',
+        whyArchitecturally:
+          'Aplikasi wajib diuji juga saat jaringan mati, bukan hanya saat internet lancar.',
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (PowerShell) — Simpan Snapshot Git',
+            shellType: 'powershell',
+            command: `git init -b main
+git status
+git add .gitignore package.json index.html src
+git commit -m "feat(f09): katalog produk API publik dengan 4 kondisi UI"`,
+          },
+        ],
+        verification:
+          'Saat DevTools → Network disetel ke Offline lalu klik Muat Ulang, muncul pesan "Gagal terhubung ke API." Kembalikan ke No throttling dan pastikan `node_modules/` tidak muncul di `git status`.',
+      },
+    ],
+    troubleshooting: [
+      {
+        errorSignature: 'CORS error / Failed to load module script',
+        cause: 'File index.html dibuka langsung dengan klik dua kali (file://) bukan lewat server lokal.',
+        fix: 'Klik kanan `index.html` di VS Code lalu pilih **Open with Live Server** agar ES Modules berjalan melalui http://.',
+      },
+      {
+        errorSignature: 'ERR_MODULE_NOT_FOUND saat menjalankan node',
+        cause: 'Lupa menambahkan ekstensi `.js` di belakang path impor lokal.',
+        fix: 'Pastikan selalu menulis `from "./format.js"` (bukan `from "./format"`).',
+      },
+    ],
+  },
+
+  // ============================================================================
+  // FASE 10 — MIGRASI MESIN KERANJANG KE TYPESCRIPT KETAT (ZERO any)
+  // ============================================================================
+  10: {
+    title: 'Proyek Mini: Mesin Keranjang TypeScript Ketat (Zero any)',
+    subtitle:
+      'Migrasikan logika keranjang belanja TokoKarsa menjadi proyek TypeScript ketat dengan tsconfig.json, kontrak tipe domain, parser JSON aman dari unknown, dan pengujian error tipe nyata lewat tsc.',
+    projectFolderStatus:
+      'Tahap 10 · Proyek Mini TypeScript di belajar-web/keranjang-ts-tokokarsa/',
+    folderTree: `belajar-web/keranjang-ts-tokokarsa/
+├── .gitignore                # Mengabaikan node_modules/
+├── package.json              # Skrip typecheck (tsc --noEmit) & start (tsx)
+├── tsconfig.json             # strict: true & noEmit: true
+└── src/
+    ├── types/
+    │   └── pos.ts            # PaymentMethod, Product, CartItem, CartSummary, ApiResult<T>
+    ├── domain/
+    │   └── cartEngine.ts     # addCartItem, calculateSummary, parseSavedCart
+    └── index.ts              # Demo terminal & verifikasi output`,
+    prerequisites: [
+      'Node.js LTS terpasang (cek `node -v`) dan F09 selesai',
+    ],
+    steps: [
+      {
+        id: 'f10-lab-1',
+        title: 'Inisialisasi Proyek TypeScript Ketat (tsconfig.json)',
+        goal: 'Memasang TypeScript, tsx, dan @types/node lalu mengaktifkan strict mode dan noEmit di tsconfig.json.',
+        whyArchitecturally:
+          'Mengaktifkan `"strict": true` sejak awal membuat editor langsung menolak implicit any dan potensi bug null/undefined.',
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (PowerShell) — Buat Folder & Pasang Paket Dev TypeScript',
+            shellType: 'powershell',
+            command: `mkdir belajar-web\\keranjang-ts-tokokarsa
+mkdir belajar-web\\keranjang-ts-tokokarsa\\src\\types
+mkdir belajar-web\\keranjang-ts-tokokarsa\\src\\domain
+cd belajar-web\\keranjang-ts-tokokarsa
+npm.cmd init -y
+npm.cmd install -D typescript tsx @types/node`,
+          },
+        ],
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/keranjang-ts-tokokarsa/tsconfig.json',
+            language: 'json',
+            actionLabel: 'BUAT FILE BARU',
+            instruction: 'Aktifkan strict mode dan noEmit agar tsc fokus memeriksa tipe.',
+            code: `{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "verbatimModuleSyntax": true
+  },
+  "include": ["src"]
+}`,
+          },
+          {
+            filePath: 'belajar-web/keranjang-ts-tokokarsa/package.json',
+            language: 'json',
+            actionLabel: 'TIMPA SELURUH ISI FILE',
+            instruction: 'Tambahkan skrip typecheck dan start.',
+            code: `{
+  "name": "keranjang-ts-tokokarsa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "start": "tsx src/index.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}`,
+          },
+        ],
+        verification: 'Folder `node_modules/` dan `tsconfig.json` terbentuk rapi di dalam proyek.',
+      },
+      {
+        id: 'f10-lab-2',
+        title: 'Buat Kontrak Tipe Domain (src/types/pos.ts)',
+        goal: 'Mendefinisikan PaymentMethod, Product (readonly id), CartItem, CartSummary, CreateProduct (Omit), dan ApiResult<T>.',
+        whyArchitecturally:
+          'Satu file kontrak tipe mencegah duplikasi struktur data dan membuat perubahan skema langsung terlihat di seluruh file lain.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/keranjang-ts-tokokarsa/src/types/pos.ts',
+            language: 'ts',
+            actionLabel: 'BUAT FILE BARU',
+            instruction: 'Tulis seluruh kontrak tipe domain TokoKarsa bebas any.',
+            code: `export type PaymentMethod = 'CASH' | 'QRIS' | 'DEBIT';
+
+export interface Product {
+  readonly id: number;
+  sku: string;
+  name: string;
+  price: number;
+  stock: number;
+  discount?: number;
+}
+
+export type CreateProduct = Omit<Product, 'id'>;
+
+export interface CartItem {
+  productId: number;
+  name: string;
+  price: number;
+  qty: number;
+}
+
+export interface CartSummary {
+  subtotal: number;
+  discount: number;
+  tax: number;
+  grandTotal: number;
+}
+
+export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: string };`,
+          },
+        ],
+        verification: 'Tidak ada garis merah maupun kata kunci `any` di `src/types/pos.ts`.',
+      },
+      {
+        id: 'f10-lab-3',
+        title: 'Tulis Mesin Keranjang & Parser JSON Aman (src/domain/cartEngine.ts & src/index.ts)',
+        goal: 'Memigrasikan logika keranjang imutabel serta mengamankan JSON.parse() dari unknown memakai validasi runtime nyata.',
+        whyArchitecturally:
+          'Menggunakan `import type` dan `readonly CartItem[]` menjamin disiplin imutabilitas sekaligus lolos aturan `verbatimModuleSyntax`.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/keranjang-ts-tokokarsa/src/domain/cartEngine.ts',
+            language: 'ts',
+            actionLabel: 'BUAT FILE BARU',
+            instruction: 'Buat fungsi addCartItem, calculateSummary, dan parseSavedCart.',
+            code: `import type { CartItem, CartSummary, Product } from '../types/pos.js';
+
+export function addCartItem(cart: readonly CartItem[], product: Product): CartItem[] {
+  if (product.stock <= 0) {
+    return [...cart];
+  }
+  const existing = cart.find((item) => item.productId === product.id);
+  if (existing) {
+    return cart.map((item) =>
+      item.productId === product.id
+        ? { ...item, qty: Math.min(item.qty + 1, product.stock) }
+        : item
+    );
+  }
+  return [...cart, { productId: product.id, name: product.name, price: product.price, qty: 1 }];
+}
+
+export function calculateSummary(cart: readonly CartItem[], discountPercent = 0): CartSummary {
+  const subtotal = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+  const discount = Math.round(subtotal * (discountPercent / 100));
+  const taxable = Math.max(0, subtotal - discount);
+  const tax = Math.round(taxable * 0.11);
+  return { subtotal, discount, tax, grandTotal: taxable + tax };
+}
+
+export function parseSavedCart(raw: string): CartItem[] {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
+    const items: CartItem[] = [];
+    for (const row of parsed) {
+      if (typeof row !== 'object' || row === null) continue;
+      const obj = row as Record<string, unknown>;
+      if (
+        typeof obj.productId === 'number' &&
+        typeof obj.name === 'string' &&
+        typeof obj.price === 'number' &&
+        typeof obj.qty === 'number'
+      ) {
+        items.push({
+          productId: obj.productId,
+          name: obj.name,
+          price: obj.price,
+          qty: obj.qty,
+        });
+      }
+    }
+    return items;
+  } catch {
+    return [];
+  }
+}`,
+          },
+          {
+            filePath: 'belajar-web/keranjang-ts-tokokarsa/src/index.ts',
+            language: 'ts',
+            actionLabel: 'BUAT FILE BARU',
+            instruction: 'Buat titik masuk terminal untuk menguji mesin keranjang.',
+            code: `import type { PaymentMethod, Product } from './types/pos.js';
+import { addCartItem, calculateSummary, parseSavedCart } from './domain/cartEngine.js';
+
+const kopi: Product = { id: 1, sku: 'KOP-01', name: 'Arabika', price: 45000, stock: 5 };
+const metode: PaymentMethod = 'QRIS';
+const cart1 = addCartItem([], kopi);
+const cart2 = addCartItem(cart1, kopi);
+const summary = calculateSummary(cart2, 0);
+const restored = parseSavedCart(JSON.stringify(cart2));
+
+console.log('Metode:', metode);
+console.log('Qty:', cart2[0].qty, '| Grand Total:', summary.grandTotal);
+console.log('Pulih dari JSON:', restored.length, 'item');
+console.log('JSON rusak:', parseSavedCart('{rusak').length, 'item');`,
+          },
+        ],
+        verification: 'Kedua file tersimpan rapi tanpa error merah di editor.',
+      },
+      {
+        id: 'f10-lab-4',
+        title: 'Uji TypeScript (typecheck), Jalankan via tsx & Simpan Git',
+        goal: 'Membuktikan npm run typecheck lolos 0 error, menjalankan program di Node via tsx, dan menguji bahwa typo tipe benar-benar ditolak tsc.',
+        whyArchitecturally:
+          'Uji coba sengaja (misal menulis `"qris"` huruf kecil) membuktikan TypeScript benar-benar bekerja menjaga kode sebelum rilis.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/keranjang-ts-tokokarsa/.gitignore',
+            language: 'gitignore',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat file .gitignore langsung di VS Code agar tersimpan dalam format UTF-8 bersih (hindari `echo node_modules/ > .gitignore` di PowerShell 5.1 karena menghasilkan UTF-16 LE BOM yang tidak terbaca Git).',
+            code: `node_modules/
+`,
+          },
+        ],
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (PowerShell) — Audit Tipe & Jalankan Proyek',
+            shellType: 'powershell',
+            command: `npm.cmd run typecheck
+npm.cmd start`,
+          },
+          {
+            label: 'Blok 2 (PowerShell) — Simpan Snapshot Git',
+            shellType: 'powershell',
+            command: `git init -b main
+git add .gitignore package.json package-lock.json tsconfig.json src
+git commit -m "feat(f10): mesin keranjang TypeScript ketat zero any"`,
+            warningNote:
+              'Pastikan file `.gitignore` di atas sudah dibuat dan disimpan lewat VS Code sebelum menjalankan `git add`. Jangan memakai `echo node_modules/ > .gitignore` di PowerShell 5.1 karena encoding UTF-16 LE BOM membuat Git mengabaikan isinya.',
+          },
+        ],
+        verification:
+          '`npm.cmd run typecheck` selesai dengan 0 error, dan `npm.cmd start` mencetak `Qty: 2 | Grand Total: 99900`, `Pulih dari JSON: 1 item`, serta `JSON rusak: 0 item`.',
       },
     ],
     troubleshooting: [
       {
         errorSignature: "error TS1484: 'Product' is a type and must be imported using a type-only import",
-        cause: 'Template Vite terbaru mengaktifkan aturan verbatimModuleSyntax: true di tsconfig.app.json.',
-        fix: 'Gunakan `import type { Product } ...` persis seperti pada kotak kode di atas setiap kali mengimpor interface atau type.',
+        cause: 'Opsi `verbatimModuleSyntax: true` mewajibkan `import type` khusus untuk interface dan type.',
+        fix: 'Ubah menjadi `import type { Product } from ...` seperti pada contoh kode di atas.',
+      },
+      {
+        errorSignature: 'error TS2322: Type \'"qris"\' is not assignable to type \'PaymentMethod\'',
+        cause: 'Literal union hanya menerima huruf besar `CASH`, `QRIS`, atau `DEBIT`.',
+        fix: 'Ganti menjadi `QRIS` (huruf besar semua).',
       },
     ],
   },

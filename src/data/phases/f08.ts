@@ -224,7 +224,7 @@ export const PHASE_F08: RawPhaseModule = {
         'Untuk mulai mencatat riwayat sebuah folder proyek (misalnya `belajar-web/toko-karsa/`), jalankan **`git init`** tepat di dalam folder tersebut. Git akan membuat folder tersembunyi bernama **`.git`**—folder ini adalah kotak hitam tempat seluruh riwayat disimpan. Jangan pernah menghapus atau mengedit isi `.git` secara manual.',
         'Selama bekerja dengan Git, file milikmu berpindah melewati **tiga zona**. Pertama, **Working Directory** (folder kerja biasa tempat kamu mengedit file). Kedua, **Staging Area** (meja seleksi sementara: kamu memilih file mana yang siap masuk catatan lewat **`git add <nama-file>`**). Ketiga, **Local Repository** (arsip titik simpan permanen setelah kamu menjalankan **`git commit -m "pesan jelas"`**).',
         'Dua perintah pengawas yang wajib kamu biasakan sebelum menyimpan adalah **`git status`** (melihat file mana yang baru, berubah, atau sudah di Staging Area) dan **`git diff`** (melihat perbandingan baris demi baris: tanda `+` berarti baris ditambahkan, tanda `-` berarti baris dihapus). Setelah file dimasukkan dengan `git add`, `git diff` biasa akan tampak kosong—untuk mengintip perubahan yang sudah masuk Staging Area, gunakan **`git diff --staged`**.',
-        'Biasakan menulis **commit atomik**: satu commit mewakili satu perubahan kecil yang utuh dan masuk akal, bukan menumpuk 30 perubahan acak dengan judul `"update"`. Pola pesan rapi yang sering dipakai insinyur disebut *Conventional Commits* sederhana: **`feat:`** untuk fitur baru, **`fix:`** untuk perbaikan bug, **`style:`** untuk perapian tampilan CSS, dan **`docs:`** untuk dokumentasi.',
+        'Biasakan menulis **commit atomik**: satu commit mewakili satu perubahan kecil yang utuh dan masuk akal, bukan menumpuk 30 perubahan acak dengan judul `"update"`. Pola pesan rapi yang sering dipakai insinyur disebut *Conventional Commits* sederhana: **`feat:`** untuk fitur baru, **`fix:`** untuk perbaikan bug, **`style:`** untuk perapian tampilan CSS, dan **`docs:`** untuk dokumentasi. Kamu juga boleh menambahkan *scope* (area fitur) di dalam tanda kurung—misalnya **`feat(kasir): ...`** atau **`style(kasir): ...`**—agar pembaca langsung tahu bagian aplikasi mana yang diubah.',
         'Coba sendiri: nanti di tab **04 Praktik di Laptop**, kamu akan menjalankan `git init` di `belajar-web/toko-karsa/`, mengecek daftar file lewat `git status`, menambahkan file satu per satu, lalu melihat commit pertamamu lewat `git log --oneline`.',
       ],
       analogy:
@@ -339,8 +339,14 @@ export const PHASE_F08: RawPhaseModule = {
             'Lihat perubahan di Staging Area: git diff --staged',
             'Lihat riwayat commit satu baris per item: git log --oneline',
           ],
+          alternativeExpectedOutputs: [
+            [
+              'Lihat perubahan di Staging Area: git diff --cached',
+              'Lihat riwayat commit satu baris per item: git log --oneline',
+            ],
+          ],
           hints: [
-            'Tambahkan bendera --staged di belakang git diff.',
+            'Tambahkan bendera --staged (atau padanannya --cached) di belakang git diff.',
             'Untuk riwayat satu baris ringkas, gunakan git log --oneline.',
           ],
           solution:
@@ -414,7 +420,7 @@ export const PHASE_F08: RawPhaseModule = {
       },
       paragraphs: [
         'Salah satu manfaat terbesar Git adalah kamu boleh membuat kesalahan tanpa panik. Namun, pilih perintah penyelamat sesuai **posisi** perubahannya. Kalau file baru diedit di Working Directory dan belum di-`add`, jalankan **`git restore nama-file`** untuk mengembalikannya ke kondisi commit terakhir. Kalau sudah terlanjur di-`add` ke Staging Area, keluarkan dulu dengan **`git restore --staged nama-file`** (isi kodemu tidak hilang!).',
-        'Kalau sudah terlanjur menjadi **commit**, bedakan dua situasi. Pertama, jika commit itu masih lokal (belum dibagikan ke siapa pun), kamu bisa memakai **`git reset --soft HEAD~1`** (membatalkan commit tetapi semua perubahan tetap aman di Staging Area) atau **`git reset --mixed HEAD~1`** (kembali ke Working Directory). Hindari **`git reset --hard`** jika belum benar-benar yakin, karena perintah itu membuang editan tanpa ampun. Kedua, jika commit itu sudah pernah dibagikan atau diunggah ke server bersama, JANGAN menulis ulang sejarah dengan `reset`: gunakan **`git revert <kode-hash>`** yang membuat commit baru berisi kebalikan dari commit bermasalah secara aman.',
+        'Kalau sudah terlanjur menjadi **commit**, bedakan dua situasi. Pertama, jika commit itu masih lokal (belum dibagikan ke siapa pun), kamu bisa memakai **`git reset --soft HEAD~1`** (membatalkan commit tetapi semua perubahan tetap aman di Staging Area) atau **`git reset --mixed HEAD~1`** (kembali ke Working Directory). Sebagai catatan, **`HEAD`** adalah penunjuk posisi commit terbaru tempat kamu sedang bekerja saat ini, sehingga `HEAD~1` berarti satu commit tepat sebelum posisi sekarang. Hindari **`git reset --hard`** jika belum benar-benar yakin, karena perintah itu membuang editan tanpa ampun. Kedua, jika commit itu sudah pernah dibagikan atau diunggah ke server bersama, JANGAN menulis ulang sejarah dengan `reset`: gunakan **`git revert <kode-hash>`** yang membuat commit baru berisi kebalikan dari commit bermasalah secara aman.',
         'Kadang kamu baru mengedit setengah jalan lalu mendadak harus mengecek hal lain tanpa mau membuat commit setengah matang. Pakai **`git stash`** untuk menyimpan sementara pekerjaan ke "laci darurat" sehingga folder kerjamu kembali bersih, dan ambil lagi kapan saja memakai **`git stash pop`**.',
         'Terakhir, buat file teks bernama **`.gitignore`** di folder utama proyek untuk memberi tahu Git file mana yang **harus diabaikan** selamanya, misalnya `.DS_Store`, `Thumbs.db`, `*.log`, `catatan-pribadi.txt`, atau `.vscode/`. Catatan penting: `.gitignore` hanya mencegah file **baru** ikut terlacak. Jika suatu file sudah terlanjur masuk commit sebelumnya, keluarkan dari pengawasan Git tanpa menghapus file aslinya di laptop memakai **`git rm --cached <nama-file>`**.',
         'Coba sendiri: nanti di tab **04 Praktik di Laptop**, kamu akan membuat file `.gitignore` nyata di dalam `belajar-web/toko-karsa/` sebelum commit awal.',
@@ -425,7 +431,7 @@ export const PHASE_F08: RawPhaseModule = {
         'Editan belum di-add yang ingin dibuang: `git restore <file>` (hati-hati, editan yang belum pernah di-commit tidak kembali).',
         'File terlanjur di-add tapi batal di-commit: `git restore --staged <file>` (file tetap utuh di folder).',
         'Membatalkan 1 commit lokal terbaru tanpa kehilangan kode: `git reset --soft HEAD~1`.',
-        'Membatalkan commit yang sudah dibagikan: selalu pilih `git revert <hash>` (bukan `reset --hard`).',
+        'Membatalkan commit yang sudah dibagikan: selalu pilih `git revert <kode-hash>` (bukan `reset --hard`).',
         'Catat file sampah/lokal di `.gitignore`; bila sudah terlanjur terlacak, cabut pelacakannya dengan `git rm --cached <file>`.',
       ],
       table: {
@@ -513,15 +519,21 @@ export const PHASE_F08: RawPhaseModule = {
           starterCode:
             '// Ganti ??? dengan perintah yang tepat\nconsole.log("Batalkan commit yang sudah dibagikan secara aman:", "???");\nconsole.log("Ambil kembali editan dari laci stash:", "???");\n',
           expectedOutput: [
-            'Batalkan commit yang sudah dibagikan secara aman: git revert <hash>',
+            'Batalkan commit yang sudah dibagikan secara aman: git revert <kode-hash>',
             'Ambil kembali editan dari laci stash: git stash pop',
           ],
+          alternativeExpectedOutputs: [
+            [
+              'Batalkan commit yang sudah dibagikan secara aman: git revert <hash>',
+              'Ambil kembali editan dari laci stash: git stash pop',
+            ],
+          ],
           hints: [
-            'Untuk membuat commit kebalikan yang aman tanpa menghapus sejarah, pakai git revert <hash>.',
+            'Untuk membuat commit kebalikan yang aman tanpa menghapus sejarah, pakai git revert <kode-hash> (atau git revert <hash>).',
             'Pasangan dari git stash untuk mengembalikan pekerjaan adalah git stash pop.',
           ],
           solution:
-            'console.log("Batalkan commit yang sudah dibagikan secara aman:", "git revert <hash>");\nconsole.log("Ambil kembali editan dari laci stash:", "git stash pop");',
+            'console.log("Batalkan commit yang sudah dibagikan secara aman:", "git revert <kode-hash>");\nconsole.log("Ambil kembali editan dari laci stash:", "git stash pop");',
         },
         {
           id: 'f08-m3-ex3',
@@ -707,7 +719,7 @@ export const PHASE_F08: RawPhaseModule = {
           id: 'f08-m4-ex3',
           title: 'Langkah Akhir Menyelesaikan Merge Conflict',
           instruction:
-            'Setelah memilih baris yang benar dan menghapus ketiga penanda konflik (`<<<<<<<`, `=======`, `>>>>>>>`) lalu menyimpan file, dua perintah apa yang wajib dijalankan agar merge tuntas? Ganti ???.',
+            'Setelah memilih baris yang benar dan menghapus ketiga penanda konflik (`<<<<<<<`, `=======`, `>>>>>>>`) lalu menyimpan file, dua perintah apa yang wajib dijalankan agar merge tuntas? Untuk langkah 2, tulis perintah commit tanpa `-m` (pesan merge otomatis sudah disiapkan Git). Ganti ???.',
           difficulty: 2,
           hideExpectedOutput: true,
           starterCode:
@@ -716,9 +728,15 @@ export const PHASE_F08: RawPhaseModule = {
             'Langkah 1 setelah simpan file: git add index.html',
             'Langkah 2 menutup penggabungan: git commit',
           ],
+          alternativeExpectedOutputs: [
+            [
+              'Langkah 1 setelah simpan file: git add index.html',
+              'Langkah 2 menutup penggabungan: git merge --continue',
+            ],
+          ],
           hints: [
             'Tandai file yang sudah rapi di Staging Area memakai git add index.html.',
-            'Akhiri status merge dengan git commit (pesan otomatis merge sudah disiapkan Git).',
+            'Akhiri status merge dengan git commit tanpa -m (atau padanannya git merge --continue); pesan otomatis merge sudah disiapkan Git.',
           ],
           solution:
             'console.log("Langkah 1 setelah simpan file:", "git add index.html");\nconsole.log("Langkah 2 menutup penggabungan:", "git commit");',
@@ -771,7 +789,7 @@ export const PHASE_F08: RawPhaseModule = {
       paragraphs: [
         'Sejauh ini semua riwayat Git-mu masih tersimpan di laptop sendiri. Sekarang saatnya menyambungkannya ke **GitHub**. Buat repositori baru di GitHub (misalnya bernama `toko-karsa`, pilih **Public** supaya nanti mudah diaktifkan ke GitHub Pages dan ditunjukkan sebagai portofolio). Karena di laptop kita sudah punya commit awal, biarkan opsi "Add a README file" dan ".gitignore" di halaman GitHub **kosong** agar riwayatnya langsung cocok.',
         'Hubungkan folder lokal dengan alamat GitHub memakai **`git remote add origin https://github.com/<username>/toko-karsa.git`**. Kata **`origin`** hanyalah nama alias standar untuk alamat URL tersebut. Periksa hasilnya lewat **`git remote -v`**. Lalu unggah cabang `main` untuk pertama kali memakai **`git push -u origin main`**—opsi **`-u`** (*upstream*) mengikat cabang `main` lokal dengan `origin/main` agar di lain waktu kamu cukup mengetik **`git push`** saja.',
-        'Saat pertama kali melakukan `git push`, GitHub **tidak lagi menerima password akun biasa** lewat terminal. Di Windows, **Git Credential Manager** akan otomatis membuka jendela login browser yang jauh lebih aman—cukup ikuti proses masuk dan otorisasi sekali saja. Sementara untuk menarik pembaruan dari GitHub ke laptopmu pakai **`git pull`**, dan untuk mengunduh salinan penuh proyek ke komputer lain pakai **`git clone <url>`**.',
+        'Saat pertama kali melakukan `git push`, GitHub **tidak lagi menerima password akun biasa** lewat terminal. Di Windows, **Git Credential Manager (GCM)** akan otomatis membuka jendela login browser yang jauh lebih aman—cukup ikuti proses masuk dan otorisasi sekali saja. Sebagai alternatif (misalnya bila jendela browser GCM tidak muncul atau kamu bekerja di terminal tanpa browser), kamu bisa membuat **Personal Access Token (PAT)** di menu **Settings → Developer settings → Personal access tokens** di GitHub lalu memasukkannya saat diminta password—ingat, simpan PAT dengan aman dan jangan pernah menuliskannya di dalam kode proyek atau `README.md`. Sementara untuk menarik pembaruan dari GitHub ke laptopmu pakai **`git pull`**, dan untuk mengunduh salinan penuh proyek ke komputer lain pakai **`git clone <url>`**.',
         'Jangan lupa menambahkan file **`README.md`** di folder utama proyek. Ekstensi `.md` berarti **Markdown**—bahasa teks sederhana memakai `#` untuk judul, `-` untuk daftar poin, dan `[teks](url)` untuk tautan. GitHub otomatis merender `README.md` menjadi halaman sampul proyek yang enak dibaca pengunjung.',
         'Coba sendiri: nanti di tab **04 Praktik di Laptop**, kamu akan benar-benar membuat repositori `toko-karsa` di GitHub, menghubungkan `origin`, melakukan `push`, dan membuka halaman proyekmu langsung di browser.',
       ],
@@ -842,23 +860,23 @@ export const PHASE_F08: RawPhaseModule = {
       exercises: [
         {
           id: 'f08-m5-ex1',
-          title: 'Daftarkan Remote origin & Cek Alamatnya',
+          title: 'Daftarkan Remote GitHub & Cek Alamatnya',
           instruction:
-            'Lengkapi perintah untuk mendaftarkan alamat remote bernama `origin` dan perintah untuk memverifikasi daftar URL remote yang aktif.',
+            'Lengkapi perintah untuk mendaftarkan URL `https://github.com/budi/toko-karsa.git` ke nama alias remote standar GitHub, serta perintah untuk memverifikasi daftar URL remote yang aktif.',
           difficulty: 1,
           hideExpectedOutput: true,
           starterCode:
-            '// Ganti ??? dengan perintah Git yang tepat\nconsole.log("Nama alias remote standar:", "???");\nconsole.log("Cek daftar URL remote:", "???");\n',
+            '// Ganti ??? dengan perintah Git yang tepat\nconsole.log("Daftarkan remote utama:", "???");\nconsole.log("Cek daftar URL remote:", "???");\n',
           expectedOutput: [
-            'Nama alias remote standar: origin',
+            'Daftarkan remote utama: git remote add origin https://github.com/budi/toko-karsa.git',
             'Cek daftar URL remote: git remote -v',
           ],
           hints: [
-            'Nama alias bawaan untuk repositori utama di GitHub adalah origin.',
+            'Gunakan git remote add diikuti nama alias standar GitHub dan URL https://github.com/budi/toko-karsa.git.',
             'Tambahkan opsi -v (verbose) di belakang git remote.',
           ],
           solution:
-            'console.log("Nama alias remote standar:", "origin");\nconsole.log("Cek daftar URL remote:", "git remote -v");',
+            'console.log("Daftarkan remote utama:", "git remote add origin https://github.com/budi/toko-karsa.git");\nconsole.log("Cek daftar URL remote:", "git remote -v");',
         },
         {
           id: 'f08-m5-ex2',
@@ -948,7 +966,7 @@ export const PHASE_F08: RawPhaseModule = {
       paragraphs: [
         'Inilah momen besar penutup Blok B: **menayangkan website Toko Karsa agar bisa dibuka lewat URL publik dari HP siapa pun!** Karena proyek `toko-karsa/` hanya terdiri dari file statis (`index.html`, `kasir.html`, `styles.css`, `kasir.js`, dan folder `gambar/`), kamu bisa menayangkannya gratis memakai **GitHub Pages**. Caranya: buka repositori GitHub → **Settings** → **Pages** → pada bagian *Build and deployment* pilih *Source: Deploy from a branch* → pilih **`main`** dan folder **`/ (root)`** → klik **Save**. Tunggu 1–2 menit lalu buka `https://<username>.github.io/toko-karsa/`.',
         'Selain GitHub Pages, ada juga layanan hosting statis populer lain seperti **Netlify** dan **Vercel** yang sama-sama terhubung ke GitHub dan otomatis memperbarui tampilan situs setiap kali kamu menjalankan `git push`. Untuk proyek belajar HTML/CSS/JS pertama, GitHub Pages adalah pilihan paling sederhana karena tidak perlu akun tambahan.',
-        'Dua jebakan paling sering saat pertama kali online: Pertama, **server web Linux bersifat *case-sensitive*** (membedakan huruf besar dan kecil). Di Windows `Styles.css` dan `styles.css` dianggap sama, tetapi saat online gambar atau CSS bisa gagal dimuat dengan error `404`! Biasakan seluruh nama file dan folder memakai huruf kecil semua (terutama **`index.html`**). Kedua, **jangan memakai garis miring di depan path** (seperti `/styles.css`); gunakan path relatif **`./styles.css`** agar tetap ditemukan di dalam alamat `.../toko-karsa/`.',
+        'Dua jebakan paling sering saat pertama kali online: Pertama, **server web Linux bersifat *case-sensitive*** (membedakan huruf besar dan kecil). Di Windows `Styles.css` dan `styles.css` dianggap sama, tetapi saat online gambar atau CSS bisa gagal dimuat dengan error `404`! Biasakan seluruh nama file dan folder memakai huruf kecil semua (terutama **`index.html`**). Kedua, **jangan memakai garis miring di depan path** (seperti `/styles.css`); gunakan path relatif **`./styles.css`** atau tautan halaman **`<a href="./kasir.html">`** agar tetap ditemukan di dalam alamat `.../toko-karsa/`.',
         'Terakhir, jadikan Git sebagai **sabuk pengaman nomor satu saat bekerja bersama AI**. AI dapat mengubah banyak file sekaligus dengan cepat, namun kadang perubahan itu diam-diam merusak fitur lain yang kemarin sudah berjalan baik. Selalu ikuti alur aman: pastikan `git status` bersih → buat cabang eksperimen (`git switch -c feat/nama`) → minta bantuan AI → periksa **`git diff --stat`** dan **`git diff`** baris demi baris → tes ulang di browser → baru `git add` selektif dan `git commit` atomik. Jika hasil eksperimen berantakan, kamu selalu bisa kembali ke kondisi aman dalam satu detik!',
         'Coba sendiri: nanti di tab **04 Praktik di Laptop**, kamu akan mengaktifkan GitHub Pages, membuka URL publik dari laptop atau HP, dan mengecek tab Network DevTools agar 0 error 404.',
       ],
@@ -1025,23 +1043,23 @@ export const PHASE_F08: RawPhaseModule = {
       exercises: [
         {
           id: 'f08-m6-ex1',
-          title: 'Pilih Path Relatif yang Aman untuk GitHub Pages',
+          title: 'Pilih Path Relatif styles.css yang Aman untuk GitHub Pages',
           instruction:
-            'Situsmu tayang di `https://budi.github.io/toko-karsa/`. Pilih penulisan path CSS dan nama file halaman utama yang aman di server Linux.',
+            'Situsmu tayang di `https://budi.github.io/toko-karsa/`. Pilih penulisan path relatif untuk file `styles.css` dan nama file halaman utama huruf kecil yang aman di server Linux.',
           difficulty: 1,
           hideExpectedOutput: true,
           starterCode:
-            '// Ganti ??? dengan pilihan yang aman untuk GitHub Pages\nconsole.log("Path CSS relatif yang aman:", "???");\nconsole.log("Nama file halaman utama huruf kecil:", "???");\n',
+            '// Ganti ??? dengan pilihan yang aman untuk GitHub Pages\nconsole.log("Path relatif untuk styles.css:", "???");\nconsole.log("Nama file halaman utama huruf kecil:", "???");\n',
           expectedOutput: [
-            'Path CSS relatif yang aman: ./styles.css',
+            'Path relatif untuk styles.css: ./styles.css',
             'Nama file halaman utama huruf kecil: index.html',
           ],
           hints: [
-            'Gunakan awalan titik-garis miring (./) untuk path relatif di folder yang sama.',
+            'Gunakan awalan titik-garis miring (./) diikuti nama file styles.css.',
             'Halaman utama wajib ditulis huruf kecil seluruhnya: index.html.',
           ],
           solution:
-            'console.log("Path CSS relatif yang aman:", "./styles.css");\nconsole.log("Nama file halaman utama huruf kecil:", "index.html");',
+            'console.log("Path relatif untuk styles.css:", "./styles.css");\nconsole.log("Nama file halaman utama huruf kecil:", "index.html");',
         },
         {
           id: 'f08-m6-ex2',
@@ -1112,9 +1130,9 @@ export const PHASE_F08: RawPhaseModule = {
     fileName: 'alur-git-tokokarsa.ps1',
     language: 'bash',
     context:
-      'Lengkapi 6 bagian perintah Git di PowerShell (tanpa &&) mulai dari membuat repositori lokal, membuat cabang fitur, memeriksa perubahan, menyimpan commit, hingga mendorong ke GitHub.',
+      'Lengkapi 6 bagian perintah Git berurutan di PowerShell (tanpa &&) mulai dari inisialisasi repo, commit awal di main, daftarkan remote origin, buat cabang fitur, audit perubahan, commit, merge ke main, hingga push ke GitHub.',
     lines: [
-      { lineNumber: 1, parts: [{ type: 'text', value: '# 1. Mulai Git di folder toko-karsa' }] },
+      { lineNumber: 1, parts: [{ type: 'text', value: '# 1. Mulai Git, commit awal di main & daftarkan remote origin' }] },
       {
         lineNumber: 2,
         parts: [
@@ -1122,43 +1140,48 @@ export const PHASE_F08: RawPhaseModule = {
           { type: 'blank', blankId: 'b1' },
         ],
       },
-      { lineNumber: 3, parts: [{ type: 'text', value: '# 2. Buat & pindah ke branch fitur baru' }] },
+      { lineNumber: 3, parts: [{ type: 'text', value: 'git add index.html styles.css' }] },
+      { lineNumber: 4, parts: [{ type: 'text', value: 'git commit -m "feat: simpan versi awal toko karsa"' }] },
+      { lineNumber: 5, parts: [{ type: 'text', value: 'git remote add origin https://github.com/budi-belajar/toko-karsa.git' }] },
+      { lineNumber: 6, parts: [{ type: 'text', value: '# 2. Buat & pindah ke branch fitur baru' }] },
       {
-        lineNumber: 4,
+        lineNumber: 7,
         parts: [
           { type: 'blank', blankId: 'b2' },
           { type: 'text', value: ' feat/banner-promo' },
         ],
       },
-      { lineNumber: 5, parts: [{ type: 'text', value: '# 3. Audit daftar file yang berubah' }] },
+      { lineNumber: 8, parts: [{ type: 'text', value: '# 3. Audit daftar file yang berubah' }] },
       {
-        lineNumber: 6,
+        lineNumber: 9,
         parts: [
           { type: 'text', value: 'git diff ' },
           { type: 'blank', blankId: 'b3' },
         ],
       },
-      { lineNumber: 7, parts: [{ type: 'text', value: '# 4. Masukkan index.html ke Staging Area secara selektif' }] },
+      { lineNumber: 10, parts: [{ type: 'text', value: '# 4. Masukkan index.html ke Staging Area secara selektif' }] },
       {
-        lineNumber: 8,
+        lineNumber: 11,
         parts: [
           { type: 'text', value: 'git ' },
           { type: 'blank', blankId: 'b4' },
           { type: 'text', value: ' index.html' },
         ],
       },
-      { lineNumber: 9, parts: [{ type: 'text', value: '# 5. Simpan commit atomik' }] },
+      { lineNumber: 12, parts: [{ type: 'text', value: '# 5. Simpan commit atomik lalu gabungkan ke main' }] },
       {
-        lineNumber: 10,
+        lineNumber: 13,
         parts: [
           { type: 'text', value: 'git ' },
           { type: 'blank', blankId: 'b5' },
           { type: 'text', value: ' -m "feat: tambah banner promo"' },
         ],
       },
-      { lineNumber: 11, parts: [{ type: 'text', value: '# 6. Unggah cabang main ke remote origin (pertama kali)' }] },
+      { lineNumber: 14, parts: [{ type: 'text', value: 'git switch main' }] },
+      { lineNumber: 15, parts: [{ type: 'text', value: 'git merge feat/banner-promo' }] },
+      { lineNumber: 16, parts: [{ type: 'text', value: '# 6. Unggah cabang main ke remote origin (pertama kali)' }] },
       {
-        lineNumber: 12,
+        lineNumber: 17,
         parts: [
           { type: 'text', value: 'git ' },
           { type: 'blank', blankId: 'b6' },
@@ -1265,7 +1288,7 @@ export const PHASE_F08: RawPhaseModule = {
     starterCode:
       '# Milestone 08: Alur Rilis Toko Karsa ke GitHub\n# Tulis satu perintah per baris (tanpa &&). Ikuti Langkah 1–4.\n',
     solutionCode:
-      'git init\ngit status\ngit add index.html tentang.html kasir.html kasir.js styles.css .gitignore README.md\ngit commit -m "feat: simpan versi awal toko karsa"\ngit switch -c feat/banner-promo\ngit switch main\ngit merge feat/banner-promo\ngit remote add origin https://github.com/budi-belajar/toko-karsa.git\ngit push -u origin main\n',
+      'git init\ngit status\ngit add .gitignore README.md index.html tentang.html kasir.html kasir.js styles.css gambar/kopi-arabika.svg\ngit commit -m "feat: simpan versi awal toko karsa"\ngit switch -c feat/banner-promo\ngit switch main\ngit merge feat/banner-promo\ngit remote add origin https://github.com/budi-belajar/toko-karsa.git\ngit push -u origin main\n',
     rules: [
       {
         id: 'r1',
@@ -1280,7 +1303,15 @@ export const PHASE_F08: RawPhaseModule = {
       {
         id: 'r3',
         label: 'Staging file selektif dengan git add <file>',
-        anyPatterns: ['git add index.html', 'git add kasir.js', 'git add styles.css'],
+        anyPatterns: [
+          'git add index.html',
+          'git add kasir.js',
+          'git add styles.css',
+          'git add .gitignore',
+          'git add readme.md',
+          'git add tentang.html',
+          'git add kasir.html',
+        ],
       },
       {
         id: 'r4',
