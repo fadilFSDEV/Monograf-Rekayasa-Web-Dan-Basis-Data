@@ -403,44 +403,96 @@ export const PHASE_META: PhaseMeta[] = [
   {
     "id": 7,
     "blockId": "B",
-    "status": "partial",
+    "status": "ready",
+    "edition": "new",
     "layer": "Blok B · Frontend Dasar",
     "title": "JavaScript di Browser: DOM & Event",
     "shortTitle": "DOM & Event",
-    "subtitle": "Menghubungkan JS ke HTML, memanipulasi DOM, event, validasi form, dan localStorage. Saat ini berisi materi awal hasil pemindahan dari kurikulum lama.",
+    "subtitle": "Menghubungkan JavaScript ke HTML dengan <script defer>, membaca pohon DOM, mengubah teks/atribut/classList/style, membuat dan menghapus elemen, menangani event (click, input, submit, keydown) & Event Delegation, validasi form sederhana, serta menyimpan keranjang di localStorage dengan JSON.",
     "estimatedMinutes": 960,
-    "posMilestone": "Keranjang belanja vanilla JS tersimpan di localStorage",
+    "posMilestone": "Keranjang belanja vanilla JS (tambah, ubah jumlah, hapus, total) tersimpan di localStorage",
     "hasSimulator": false,
-    "submoduleCount": 1,
-    "labStepCount": 1,
-    "quizCount": 1,
+    "submoduleCount": 6,
+    "labStepCount": 4,
+    "quizCount": 10,
     "submodules": [
       {
         "id": "f07-m1",
         "code": "07.1",
-        "title": "DOM Tree & Browser Events Dasar (Jembatan Penting Sebelum Masuk React)"
+        "title": "Menghubungkan JS ke HTML (<script defer>, querySelector & DOM Tree)"
+      },
+      {
+        "id": "f07-m2",
+        "code": "07.2",
+        "title": "Mengubah Halaman (textContent, Atribut, classList & style)"
+      },
+      {
+        "id": "f07-m3",
+        "code": "07.3",
+        "title": "Membuat & Menghapus Elemen (createElement, append, remove & Render List)"
+      },
+      {
+        "id": "f07-m4",
+        "code": "07.4",
+        "title": "Event Browser (click, input, submit, keydown, preventDefault & Event Delegation)"
+      },
+      {
+        "id": "f07-m5",
+        "code": "07.5",
+        "title": "Form & Validasi Sederhana di Browser"
+      },
+      {
+        "id": "f07-m6",
+        "code": "07.6",
+        "title": "JSON & localStorage (Menyimpan Keranjang Agar Tidak Hilang Saat Refresh)"
       }
     ]
   },
   {
     "id": 8,
     "blockId": "B",
-    "status": "partial",
+    "status": "ready",
+    "edition": "new",
     "layer": "Blok B · Frontend Dasar",
     "title": "Git, GitHub & Online Pertama Kali",
     "shortTitle": "Git & Deploy Statis",
-    "subtitle": "Version control Git, siklus commit, branch & merge, GitHub, dan deploy situs statis pertama. Saat ini berisi materi awal hasil pemindahan dari kurikulum lama.",
+    "subtitle": "Menguasai version control Git dari nol: instalasi & konfigurasi, siklus init/status/add/commit/log/diff, membatalkan kesalahan & .gitignore, branch/merge & menyelesaikan conflict, GitHub (remote, push, pull, clone, README.md), hingga deploy statis pertama di GitHub Pages dan Git sebagai sabuk pengaman kerja bersama AI.",
     "estimatedMinutes": 720,
-    "posMilestone": "Website Toko Karsa online pertama kali dengan URL publik",
+    "posMilestone": "Website Toko Karsa (landing page responsif F04 + kasir interaktif F07) online dengan URL publik",
     "hasSimulator": false,
-    "submoduleCount": 1,
-    "labStepCount": 1,
-    "quizCount": 1,
+    "submoduleCount": 6,
+    "labStepCount": 4,
+    "quizCount": 10,
     "submodules": [
       {
         "id": "f08-m1",
         "code": "08.1",
-        "title": "Git Workflow Harian sebagai Sabuk Pengaman Kerja Bersama AI"
+        "title": "Kenapa Version Control, Instal & Konfigurasi Git"
+      },
+      {
+        "id": "f08-m2",
+        "code": "08.2",
+        "title": "Siklus Dasar Git: init, status, add, commit, log & diff"
+      },
+      {
+        "id": "f08-m3",
+        "code": "08.3",
+        "title": "Membatalkan Kesalahan & .gitignore (restore, reset Aman, revert & stash)"
+      },
+      {
+        "id": "f08-m4",
+        "code": "08.4",
+        "title": "Branch, Merge & Menyelesaikan Merge Conflict"
+      },
+      {
+        "id": "f08-m5",
+        "code": "08.5",
+        "title": "GitHub: Remote, Push, Pull, Clone & README.md"
+      },
+      {
+        "id": "f08-m6",
+        "code": "08.6",
+        "title": "Deploy Statis Pertama & Git sebagai Sabuk Pengaman Kerja Bersama AI"
       }
     ]
   },

@@ -126,34 +126,6 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'f07-m1': {
-    plainExplanation:
-      'Sebelum memakai kerangka modern seperti React, kita wajib kenal dulu bagaimana browser membaca halaman web aslinya. Browser mengubah tag HTML (<form>, <input>, <button>) menjadi struktur pohon hidup di memori bernama DOM. Di sub-bab ini kita belajar bagaimana browser menangkap ketukan tombol keyboard atau alat pemindai barcode USB, serta kenapa halaman web suka me-refresh sendiri saat tombol Enter ditekan di dalam formulir.',
-    reassurance:
-      'Alat scanner barcode kasir sungguhan di minimarket ternyata tidak butuh ilmu sihir: begitu ditembakkan ke kemasan barang, alat itu cuma mengetik huruf kode barang super cepat lalu menekan tombol Enter, persis seperti keyboard biasa!',
-    glossary: [
-      {
-        term: 'DOM (Document Object Model)',
-        plainMeaning:
-          'Pohon objek hidup di dalam memori browser yang mewakili setiap kotak, tulisan, dan tombol HTML di layar.',
-      },
-      {
-        term: 'Browser Event',
-        plainMeaning:
-          'Sinyal kejadian di layar ketika pengguna melakukan sesuatu, misalnya klik mouse (click), mengetik (keydown), atau mengirim form (submit).',
-      },
-      {
-        term: 'event.preventDefault()',
-        plainMeaning:
-          'Perintah penting untuk menahan kebiasaan kuno browser yang suka me-refresh seluruh layar saat formulir dikirim, agar isi keranjang belanja tidak hilang.',
-      },
-      {
-        term: 'Event Bubbling',
-        plainMeaning:
-          'Sifat klik yang merambat naik dari tombol kecil di dalam ke kotak pembungkus di luarnya, seperti gelembung air naik ke permukaan.',
-      },
-    ],
-  },
   // ============================================================================
   // FASE 01 — CARA KERJA INTERNET & BROWSER
   // ============================================================================
@@ -1861,31 +1833,8 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
   },
 
   // ============================================================================
-  // FASE 08 — PENGUJIAN OTOMATIS, DOCKER, CI/CD & DEPLOY PRODUKSI
+  // FASE 20 — PENGUJIAN OTOMATIS & DEBUGGING
   // ============================================================================
-  'f08-m1': {
-    plainExplanation:
-      'Pernahkah kode Anda yang tadinya sudah jalan bagus tiba-tiba rusak total setelah diubah-ubah (apalagi setelah meminta bantuan AI), lalu Anda lupa bagian mana saja yang tadi berubah? Disiplin memakai cabang kerja (Git Branch) dan menyimpan titik aman kecil-kecil (Atomic Commit) adalah sabuk pengaman terbaik supaya Anda selalu bebas bereksperimen tanpa takut kehilangan kode yang sudah sehat.',
-    reassurance:
-      'Biasakan selalu mengetik git status dan git diff sebelum menyimpan commit—dua perintah ringan ini membuat Anda sadar 100% baris mana saja yang bertambah atau terhapus.',
-    glossary: [
-      {
-        term: 'Feature Branch',
-        plainMeaning:
-          'Cabang kerja terpisah di Git untuk mengerjakan fitur baru sehingga cabang utama (main) selalu bersih dan siap jalan.',
-      },
-      {
-        term: 'git diff',
-        plainMeaning:
-          'Perintah untuk menampilkan perbandingan baris demi baris antara kode lama dengan perubahan yang baru saja Anda ketik.',
-      },
-      {
-        term: 'Atomic Commit',
-        plainMeaning:
-          'Kebiasaan menyimpan satu perubahan fokus yang sudah lolos tes dalam satu commit berpesan jelas, bukan menumpuk 50 file acak sekaligus.',
-      },
-    ],
-  },
   'f20-m1': {
     plainExplanation:
       'Saat aplikasi mengalami bug, pemula sering panik lalu asal mengubah-ubah lima tempat sekaligus sambil berharap ajaib sembuh. Engineer profesional bekerja seperti dokter memakai metode ilmiah: baca pesan error paling atas beserta nomor barisnya, periksa bukti di tab Network apakah salahnya di kiriman browser atau balasan server, perkecil sumber masalahnya, baru perbaiki satu titik penyebab aslinya.',
@@ -2907,6 +2856,414 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
         term: 'Edge Case',
         plainMeaning:
           'Kasus pinggiran yang tidak biasa tapi sering terjadi di dunia nyata, seperti keranjang kosong [] atau SKU tidak ditemukan.',
+      },
+    ],
+  },
+  // ============================================================================
+  // FASE 07 — JAVASCRIPT DI BROWSER: DOM & EVENT
+  // ============================================================================
+  'f07-m1': {
+    plainExplanation:
+      'Di sini kita menyambungkan JavaScript ke halaman HTML sungguhan. Browser mengubah tag HTML (<header>, <h1>, <button>) menjadi pohon objek hidup di memori yang disebut DOM. Agar JavaScript tidak jalan terlalu cepat sebelum HTML selesai dibaca, kita memasang atribut defer pada tag <script>, lalu mencari elemen halaman memakai querySelector (satu elemen) atau querySelectorAll (banyak elemen).',
+    reassurance:
+      'Error "Cannot read properties of null" di awal belajar DOM itu sangat normal. Hampir selalu penyebabnya cuma dua: lupa atribut defer pada tag <script>, atau salah ketik tanda # / . di dalam querySelector.',
+    glossary: [
+      {
+        term: 'DOM (Document Object Model)',
+        plainMeaning:
+          'Pohon objek hidup di memori browser yang mewakili setiap elemen HTML sehingga bisa dibaca dan diubah oleh JavaScript.',
+      },
+      {
+        term: '<script defer>',
+        plainMeaning:
+          'Atribut pada tag <script> agar file JavaScript baru dieksekusi setelah seluruh file HTML selesai dibaca.',
+      },
+      {
+        term: 'document.querySelector()',
+        plainMeaning:
+          'Perintah untuk mengambil 1 elemen pertama yang cocok dengan selektor CSS (#id atau .class), atau null jika tidak ditemukan.',
+      },
+      {
+        term: 'document.querySelectorAll()',
+        plainMeaning:
+          'Perintah untuk mengambil semua elemen yang cocok sekaligus dalam bentuk daftar bernama NodeList.',
+      },
+      {
+        term: 'NodeList',
+        plainMeaning:
+          'Daftar hasil querySelectorAll yang mirip array: punya properti .length dan bisa ditelusuri dengan .forEach().',
+      },
+    ],
+  },
+  'f07-m2': {
+    plainExplanation:
+      'Setelah berhasil memegang elemen HTML, kita belajar mengubahnya. Gunakan textContent untuk mengganti tulisan polos secara aman, classList untuk menambah/menghapus/membalik kelas CSS, style untuk perubahan gaya kecil, setAttribute/removeAttribute untuk atribut HTML seperti disabled, serta dataset untuk membaca atribut kustom seperti data-sku.',
+    reassurance:
+      'Kamu tidak perlu menghafal semua properti CSS dalam versi camelCase di JavaScript. Biasakan cukup menaruh warna/layout di file styles.css, lalu menyalakan atau mematikannya memakai classList.',
+    glossary: [
+      {
+        term: 'textContent',
+        plainMeaning:
+          'Properti untuk membaca atau mengganti teks polos di dalam elemen tanpa risiko teks dianggap tag HTML.',
+      },
+      {
+        term: 'classList',
+        plainMeaning:
+          'Alat bantu di elemen DOM untuk menambah (add), menghapus (remove), membalik (toggle), atau mengecek (contains) kelas CSS.',
+      },
+      {
+        term: 'Atribut disabled',
+        plainMeaning:
+          'Penanda HTML agar tombol tidak bisa diklik. Untuk mengaktifkannya kembali wajib memakai removeAttribute("disabled").',
+      },
+      {
+        term: 'dataset',
+        plainMeaning:
+          'Pintu cepat JavaScript untuk membaca atribut buatan sendiri yang diawali data-, misalnya data-sku dibaca lewat el.dataset.sku.',
+      },
+      {
+        term: 'style inline',
+        plainMeaning:
+          'Cara mengubah satu properti gaya langsung dari JS dengan nama camelCase, misalnya el.style.backgroundColor.',
+      },
+    ],
+  },
+  'f07-m3': {
+    plainExplanation:
+      'Di aplikasi kasir, jumlah baris keranjang terus berubah mengikuti belanjaan pembeli. Kita belajar menciptakan elemen HTML baru dari JavaScript dengan siklus 3 langkah: buat (createElement), isi teks/kelasnya (textContent), lalu tempelkan ke wadah di halaman (append). Sebelum merender ulang dari array, kita mengosongkan wadahnya dulu agar baris lama dan baru tidak menumpuk ganda.',
+    reassurance:
+      'Jika elemen yang kamu buat belum muncul di layar, jangan panik dulu: cek apakah kamu sudah memanggil induk.append(elemen). Itu langkah kecil yang paling sering terlewat oleh pemula.',
+    glossary: [
+      {
+        term: 'document.createElement()',
+        plainMeaning:
+          'Perintah untuk membuat elemen HTML baru (misalnya <li>) di memori sebelum ditempel ke halaman.',
+      },
+      {
+        term: 'append()',
+        plainMeaning:
+          'Perintah untuk menempelkan elemen baru ke bagian akhir elemen induk sehingga akhirnya tampil di layar.',
+      },
+      {
+        term: 'remove()',
+        plainMeaning:
+          'Perintah untuk mencabut dan menghapus sebuah elemen dari pohon DOM di halaman.',
+      },
+      {
+        term: 'Render Ulang',
+        plainMeaning:
+          'Kebiasaan mengosongkan wadah (textContent = "") lalu menggambar ulang seluruh isi daftar berdasarkan data array terbaru.',
+      },
+      {
+        term: 'innerHTML',
+        plainMeaning:
+          'Properti lama yang menafsirkan teks sebagai tag HTML. Hindari untuk teks ketikan pengguna agar aman dari sisipan tag berbahaya.',
+      },
+    ],
+  },
+  'f07-m4': {
+    plainExplanation:
+      'Event adalah sinyal kejadian saat pengguna mengklik tombol, mengetik teks, mengirim formulir, atau menekan tombol keyboard. Kita belajar menangkapnya dengan addEventListener, mencegah halaman me-reload saat form dikirim memakai event.preventDefault(), memahami sifat rambatan naik klik (Event Bubbling), serta memakai Event Delegation agar satu listener pada wadah induk mampu melayani seluruh tombol yang dibuat dinamis.',
+    reassurance:
+      'Alat scanner barcode USB di kasir sungguhan sebenarnya sangat sederhana: ia mengetik kode barang super cepat lalu menekan tombol Enter, persis seperti keyboard biasa — jadi langsung tertangkap event submit!',
+    glossary: [
+      {
+        term: 'addEventListener()',
+        plainMeaning:
+          'Perintah untuk memasang "telinga" pada elemen agar menjalankan fungsi tertentu saat event seperti click, input, submit, atau keydown terjadi.',
+      },
+      {
+        term: 'event.preventDefault()',
+        plainMeaning:
+          'Perintah untuk membatalkan aksi bawaan browser, paling sering dipakai agar submit <form> tidak me-reload halaman dan menghapus data.',
+      },
+      {
+        term: 'Event Bubbling',
+        plainMeaning:
+          'Sifat event yang merambat naik dari elemen kecil di dalam (<button>) menuju pembungkus di luarnya (<li>, <ul>, window).',
+      },
+      {
+        term: 'Event Delegation',
+        plainMeaning:
+          'Pola cerdas memasang 1 listener saja pada elemen induk (<ul>) untuk menangani klik dari semua tombol anak yang baru lahir secara dinamis.',
+      },
+      {
+        term: 'closest()',
+        plainMeaning:
+          'Metode untuk mencari pembungkus terdekat ke atas yang cocok dengan selektor (misalnya event.target.closest("button")).',
+      },
+      {
+        term: 'event.stopPropagation()',
+        plainMeaning:
+          'Perintah untuk menahan agar sinyal event tidak terus merambat naik ke elemen pembungkusnya.',
+      },
+    ],
+  },
+  'f07-m5': {
+    plainExplanation:
+      'Semua isi kotak input form di browser selalu masuk sebagai string (teks), termasuk kotak angka (<input type="number">). Di sub-modul ini kita belajar merapikan teks dengan trim(), mengecek kotak kosong sebelum konversi Number(), menolak teks bukan angka lewat Number.isNaN(), menampilkan pesan error ramah langsung di halaman, dan mereset form hanya setelah seluruh isian lolos validasi.',
+    reassurance:
+      'Validasi yang baik menjaga agar pengguna tidak perlu mengetik ulang seluruh form hanya karena satu kolom salah. Hapus isi form (form.reset()) hanya saat semua data sudah diterima.',
+    glossary: [
+      {
+        term: 'input.value',
+        plainMeaning:
+          'Properti untuk membaca isi teks dari kotak input HTML; tipenya selalu string.',
+      },
+      {
+        term: 'Number.isNaN()',
+        plainMeaning:
+          'Fungsi untuk mengecek apakah hasil konversi angka gagal menjadi NaN (Not a Number), misalnya akibat teks "abc".',
+      },
+      {
+        term: 'novalidate',
+        plainMeaning:
+          'Atribut opsional pada <form> untuk mematikan balon pesan bawaan browser agar kita bisa menampilkan pesan error kustom yang seragam.',
+      },
+      {
+        term: 'form.reset()',
+        plainMeaning:
+          'Metode bawaan elemen <form> untuk mengembalikan seluruh kotak input ke nilai kosong awalnya setelah transaksi valid.',
+      },
+      {
+        term: 'Pesan Error DOM',
+        plainMeaning:
+          'Teks peringatan yang ditampilkan langsung di dekat form lewat textContent, jauh lebih ramah daripada popup alert().',
+      },
+    ],
+  },
+  'f07-m6': {
+    plainExplanation:
+      'Variabel JavaScript biasa hilang begitu halaman di-refresh (F5). Untuk menyimpan keranjang belanja secara sederhana di browser, kita memakai localStorage. Karena localStorage hanya menerima teks string, kita mengubah array menjadi teks JSON dengan JSON.stringify() saat menyimpan, dan menghidupkannya kembali dengan JSON.parse() saat membaca ulang.',
+    reassurance:
+      'Kamu bisa mengintip isi localStorage langsung di DevTools → Application → Local Storage. Kalau ada yang aneh, cukup hapus barisnya dari sana dan refresh halaman untuk mulai bersih lagi.',
+    glossary: [
+      {
+        term: 'localStorage',
+        plainMeaning:
+          'Penyimpanan lokal kecil di browser berbasis pasangan kunci–nilai bertipe string yang bertahan walau halaman di-refresh.',
+      },
+      {
+        term: 'JSON.stringify()',
+        plainMeaning:
+          'Fungsi bawaan JavaScript untuk mengubah array atau object menjadi teks JSON agar aman disimpan di localStorage.',
+      },
+      {
+        term: 'JSON.parse()',
+        plainMeaning:
+          'Fungsi kebalikan stringify() untuk menguraikan teks JSON kembali menjadi array atau object JavaScript yang bisa diolah.',
+      },
+      {
+        term: 'setItem / getItem / removeItem',
+        plainMeaning:
+          'Tiga perintah dasar localStorage: menyimpan data, membaca data (menghasilkan null bila belum ada), dan menghapus satu kunci.',
+      },
+      {
+        term: 'Array.isArray()',
+        plainMeaning:
+          'Fungsi pengecekan untuk memastikan data hasil JSON.parse() benar-benar berbentuk array sebelum dijalankan loop .forEach().',
+      },
+    ],
+  },
+
+  // ============================================================================
+  // FASE 08 — GIT, GITHUB & ONLINE PERTAMA KALI
+  // ============================================================================
+  'f08-m1': {
+    plainExplanation:
+      'Mulai fase ini kita tidak lagi menyimpan salinan proyek dengan menggandakan folder seperti toko-karsa-final-revisi2. Git membantu laptopmu mengingat setiap titik perubahan secara rapi, sedangkan GitHub menjadi tempat penyimpanan online sekaligus etalase proyekmu di internet.',
+    reassurance:
+      'Instalasi dan konfigurasi git config --global cukup dilakukan satu kali di laptopmu. Setelah perintah git --version menampilkan nomor versi, kamu siap melangkah ke siklus simpan pertama.',
+    glossary: [
+      {
+        term: 'Version Control',
+        plainMeaning:
+          'Sistem pencatat riwayat perubahan file sehingga kamu bisa melihat apa yang berubah dan kembali ke versi aman sebelumnya kapan saja.',
+      },
+      {
+        term: 'Git vs GitHub',
+        plainMeaning:
+          'Git adalah program lokal di laptop yang mencatat riwayat (bisa offline); GitHub adalah situs web online tempat menyimpan cadangan repositori Git.',
+      },
+      {
+        term: 'Repository (Repo)',
+        plainMeaning:
+          'Satu folder proyek yang riwayat perubahannya sudah diawasi dan dicatat oleh Git.',
+      },
+      {
+        term: 'Git Credential Manager',
+        plainMeaning:
+          'Alat bantu bawaan Git di Windows yang memudahkan login aman ke GitHub lewat browser tanpa menyimpan password biasa di terminal.',
+      },
+      {
+        term: 'git config --global',
+        plainMeaning:
+          'Perintah untuk mengatur nama, email, dan cabang utama bawaan (main) sekali saja untuk seluruh proyek di laptop.',
+      },
+    ],
+  },
+  'f08-m2': {
+    plainExplanation:
+      'Setiap kali selesai membuat satu bagian kecil Toko Karsa, Git memintamu melewati tiga langkah sadar: cek kondisi dengan git status, pilih file yang siap masuk meja seleksi memakai git add, lalu kunci sebagai titik simpan permanen lewat git commit -m "pesan jelas".',
+    reassurance:
+      'Tidak perlu hafal semua opsi Git sekaligus. Empat kebiasaan inti—status, diff, add selektif, dan commit berpesan jelas—sudah mencakup 80% aktivitas harian programmer.',
+    glossary: [
+      {
+        term: 'Working Directory',
+        plainMeaning:
+          'Folder proyek biasa tempat kamu mengedit file HTML, CSS, atau JS sehari-hari di VS Code.',
+      },
+      {
+        term: 'Staging Area (Index)',
+        plainMeaning:
+          'Meja seleksi sementara tempat file yang sudah kamu pilih dengan git add menunggu untuk disimpan permanen.',
+      },
+      {
+        term: 'Commit Atomik',
+        plainMeaning:
+          'Satu titik simpan kecil yang hanya mewakili satu perubahan utuh dan masuk akal, bukan menumpuk puluhan file acak sekaligus.',
+      },
+      {
+        term: 'git diff & git diff --staged',
+        plainMeaning:
+          'Perintah untuk mengintip baris tambah (+) dan hapus (-) sebelum masuk staging (git diff) atau sesudah masuk staging (git diff --staged).',
+      },
+      {
+        term: 'Hash Commit & git log --oneline',
+        plainMeaning:
+          'Kode pengenal unik pendek untuk setiap titik simpan yang tampil rapi satu baris per riwayat lewat git log --oneline.',
+      },
+    ],
+  },
+  'f08-m3': {
+    plainExplanation:
+      'Salah edit atau salah memasukkan file adalah hal yang sangat biasa. Git menyediakan beberapa tombol "batalkan" sesuai kondisinya—mulai dari mengeluarkan file dari Staging Area, menyimpan editan sementara di laci stash, hingga membatalkan commit lama secara aman lewat git revert.',
+    reassurance:
+      'Aturan aman untuk pemula: hindari git reset --hard sebelum benar-benar yakin tidak butuh editannya. Kalau commit sudah dibagikan ke GitHub, selalu pilih git revert agar sejarah tetap jujur.',
+    glossary: [
+      {
+        term: 'git restore & --staged',
+        plainMeaning:
+          'git restore membatalkan editan belum disimpan; git restore --staged hanya mengeluarkan file dari Staging Area tanpa menghapus isi kodemu.',
+      },
+      {
+        term: 'git reset --soft HEAD~1',
+        plainMeaning:
+          'Membatalkan 1 commit lokal terakhir sambil menjaga semua perubahan kodemu tetap utuh di Staging Area.',
+      },
+      {
+        term: 'git revert <hash>',
+        plainMeaning:
+          'Membuat commit baru berisi kebalikan dari commit bermasalah—cara paling aman untuk membatalkan commit yang sudah dibagikan.',
+      },
+      {
+        term: 'git stash & git stash pop',
+        plainMeaning:
+          'Menyimpan sementara editan setengah jadi ke laci darurat agar folder kerja bersih, lalu mengambilnya kembali nanti.',
+      },
+      {
+        term: '.gitignore & git rm --cached',
+        plainMeaning:
+          '.gitignore menyaring file sampah baru agar tidak terlacak; git rm --cached melepas pelacakan file lama tanpa menghapus file aslinya di laptop.',
+      },
+    ],
+  },
+  'f08-m4': {
+    plainExplanation:
+      'Cabang (branch) memberimu ruang eksperimen terpisah supaya tampilan utama Toko Karsa di branch main selalu aman. Setelah fitur barumu selesai dicoba di browser, barulah kamu menggabungkannya kembali ke main memakai git merge.',
+    reassurance:
+      'Melihat pesan "CONFLICT" saat merge pertama kali memang sering mengagetkan, padahal Git hanya meminta kamu memilih baris mana yang benar. Cukup hapus tiga penanda konflik (<<<, ===, >>>), simpan, add, lalu commit.',
+    glossary: [
+      {
+        term: 'Branch (Cabang)',
+        plainMeaning:
+          'Jalur sejarah paralel untuk bereksperimen membuat fitur baru tanpa mengganggu kode stabil di branch main.',
+      },
+      {
+        term: 'git switch -c (vs checkout -b)',
+        plainMeaning:
+          'Perintah modern untuk membuat dan langsung pindah ke branch baru; di tutorial lama sering ditulis git checkout -b.',
+      },
+      {
+        term: 'git merge',
+        plainMeaning:
+          'Perintah untuk menggabungkan seluruh commit dari branch fitur ke branch yang sedang aktif (biasanya main).',
+      },
+      {
+        term: 'Merge Conflict',
+        plainMeaning:
+          'Kondisi saat dua cabang mengubah baris yang persis sama sehingga Git berhenti sejenak meminta keputusanmu.',
+      },
+      {
+        term: 'HEAD',
+        plainMeaning:
+          'Penanda posisi commit dan cabang tempat kamu sedang berdiri bekerja saat ini.',
+      },
+    ],
+  },
+  'f08-m5': {
+    plainExplanation:
+      'Menghubungkan laptop ke GitHub membuat seluruh kerja kerasmu di Blok B punya cadangan aman di internet. Kamu cukup mendaftarkan alamat URL repositori dengan nama alias origin, lalu mengirim commit memakai git push.',
+    reassurance:
+      'Saat membuat repo baru di GitHub untuk folder yang sudah punya commit lokal, biarkan opsi README dan .gitignore kosong dulu supaya perintah git push -u origin main langsung mulus tanpa bentrok.',
+    glossary: [
+      {
+        term: 'Remote (origin)',
+        plainMeaning:
+          'Nama panggilan standar di Git untuk alamat URL repositori proyekmu di GitHub.',
+      },
+      {
+        term: 'git push -u origin main',
+        plainMeaning:
+          'Mengunggah commit cabang main ke GitHub sekaligus mengikat pasangan lokal–online agar berikutnya cukup ketik git push.',
+      },
+      {
+        term: 'git pull',
+        plainMeaning:
+          'Menarik pembaruan commit terbaru dari GitHub ke folder proyek yang sudah ada di laptopmu.',
+      },
+      {
+        term: 'git clone',
+        plainMeaning:
+          'Mengunduh seluruh isi repositori beserta riwayatnya dari GitHub ke folder baru di komputer lain.',
+      },
+      {
+        term: 'README.md & Markdown',
+        plainMeaning:
+          'File teks berformat sederhana (# judul, - poin) yang otomatis ditampilkan GitHub sebagai halaman sampul proyek.',
+      },
+    ],
+  },
+  'f08-m6': {
+    plainExplanation:
+      'Inilah puncak Blok B: website Toko Karsa milikmu resmi tayang online lewat GitHub Pages dan bisa dibuka siapa saja dari HP! Selain itu, kebiasaan membuat branch dan membaca git diff akan melindungimu setiap kali meminta bantuan AI.',
+    reassurance:
+      'Kalau tampilan di GitHub Pages tiba-tiba polos tanpa warna, jangan panik dulu. Hampir selalu penyebabnya cuma satu: huruf besar/kecil nama file atau tanda garis miring di depan path seperti /styles.css (seharusnya ./styles.css).',
+    glossary: [
+      {
+        term: 'Deploy Statis',
+        plainMeaning:
+          'Menaruh file HTML, CSS, JS, dan gambar ke server hosting agar bisa diakses publik lewat alamat URL.',
+      },
+      {
+        term: 'GitHub Pages',
+        plainMeaning:
+          'Layanan hosting statis gratis bawaan GitHub yang otomatis menayangkan cabang main menjadi situs ber-HTTPS.',
+      },
+      {
+        term: 'Case-Sensitive',
+        plainMeaning:
+          'Sifat server Linux yang membedakan huruf besar dan kecil—misalnya Index.html dianggap berbeda dari index.html.',
+      },
+      {
+        term: 'Path Relatif Subpath (./)',
+        plainMeaning:
+          'Cara aman menulis alamat file seperti ./styles.css agar tetap ketemu saat situs tayang di /toko-karsa/.',
+      },
+      {
+        term: 'git diff --stat',
+        plainMeaning:
+          'Ringkasan cepat daftar file dan jumlah baris yang berubah—sangat berguna untuk mengaudit perubahan buatan AI sebelum commit.',
       },
     ],
   },

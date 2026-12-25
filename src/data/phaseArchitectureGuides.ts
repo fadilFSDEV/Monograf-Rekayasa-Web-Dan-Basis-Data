@@ -157,6 +157,58 @@ export const PHASE_ARCHITECTURE_GUIDES: Partial<Record<PhaseId, LabArchitectureO
       },
     ],
   },
+  7: {
+    whatWeBuild:
+      'Aplikasi mini keranjang belanja Vanilla JS "Toko Karsa" (kasir.html + kasir.js) di dalam folder belajar-web/toko-karsa/: katalog dinamis, tambah/ubah jumlah/hapus item via Event Delegation, form scan SKU tervalidasi, shortcut keyboard F2, serta persistensi keranjang di localStorage memakai JSON.',
+    whyItMatters:
+      'Menghubungkan HTML, CSS, dan JavaScript murni secara langsung di browser membuatmu benar-benar paham cara kerja DOM, Event Bubbling, dan penyimpanan lokal sebelum melangkah ke Git di Fase 08 maupun React di Fase 11.',
+    flowSummary:
+      '<script defer> + Data Katalog ──▶ Render DOM Aman (createElement + textContent) ──▶ Event Delegation & Validasi Form ──▶ Simpan JSON ke localStorage',
+    components: [
+      {
+        component: 'Koneksi DOM & Render Dinamis',
+        purpose: 'Memuat kasir.js dengan defer, memilih elemen via querySelector, dan merender ulang katalog/keranjang tanpa duplikasi.',
+      },
+      {
+        component: 'Event Delegation & Shortcut F2',
+        purpose: 'Satu listener pada wadah daftar (event.target.closest("button") + dataset) untuk semua tombol aksi, plus fokus cepat tombol F2.',
+      },
+      {
+        component: 'Validasi Form Scan SKU',
+        purpose: 'Menahan reload bawaan dengan event.preventDefault(), merapikan input trim/toUpperCase, dan menampilkan pesan error di DOM.',
+      },
+      {
+        component: 'Persistensi JSON + localStorage',
+        purpose: 'Menyimpan dan memuat ulang array keranjang (guard null & Array.isArray) agar belanjaan tidak hilang saat tab di-refresh.',
+      },
+    ],
+  },
+  8: {
+    whatWeBuild:
+      'Repositori Git lengkap untuk folder belajar-web/toko-karsa/ (landing page F04 + kasir interaktif F07), tersinkron ke GitHub dengan README.md, dan tayang online publik lewat GitHub Pages.',
+    whyItMatters:
+      'Git menjadi sabuk pengaman utama agar kamu bebas bereksperimen (sendiri maupun bersama AI) tanpa takut merusak proyek, sedangkan deploy statis pertama memberimu URL publik nyata sebagai penutup Blok B.',
+    flowSummary:
+      'Konfigurasi Git ──▶ init + .gitignore + commit ──▶ Branch/Merge ──▶ Push ke GitHub (origin) ──▶ GitHub Pages Live URL',
+    components: [
+      {
+        component: 'Konfigurasi & Siklus Git',
+        purpose: 'Identitas global, 3 zona Git, staging selektif, pesan commit atomik, serta audit perubahan dengan status/diff/log.',
+      },
+      {
+        component: 'Branch, Merge & .gitignore',
+        purpose: 'Isolasi eksperimen di branch fitur, penyaringan file lokal via .gitignore, pembatalan aman (restore/revert/stash), dan resolusi conflict.',
+      },
+      {
+        component: 'GitHub Remote & README.md',
+        purpose: 'Cadangan cloud online melalui remote origin (push/pull/clone) dan halaman sampul proyek berbahasa Markdown.',
+      },
+      {
+        component: 'Deploy Statis & Sabuk Pengaman AI',
+        purpose: 'Publikasi HTTPS gratis lewat GitHub Pages (path relatif ./ & huruf kecil semua) serta disiplin audit git diff --stat saat bekerja bersama AI.',
+      },
+    ],
+  },
   16: {
     whatWeBuild:
       'Pondasi workspace lokal 3-lapis dari folder kosong: Frontend React (`client/` di Port 3000/5173), Backend Express (`server/` di Port 4000), dan mesin Database PostgreSQL 16 asli (`localhost:5432`).',

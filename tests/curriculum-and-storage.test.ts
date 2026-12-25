@@ -860,8 +860,8 @@ test('S05 renumbering yields 24 phases with all new IDs, 60 mapped submodules, g
     }
   }
 
-  assert.equal(readyCount, 16);
-  assert.equal(partialCount, 8);
+  assert.equal(readyCount, 18);
+  assert.equal(partialCount, 6);
   assert.equal(draftCount, 0);
 
   const primaryTargets = Object.values(LEGACY_PRIMARY_SUBMODULE_MAP);
@@ -1035,6 +1035,16 @@ test('S06-fix: legacy v4 (10-phase) progress without completedSubmodules migrate
     { targetSchema: 'curriculum-24' }
   );
   assert.equal(fallbackF04?.activeSubmoduleId, 'f04-m1');
+  const fallbackF07 = migrateProgress(
+    { version: 5, activePhaseId: 7, activeSubmoduleId: 'f07-m99', phases: {} },
+    { targetSchema: 'curriculum-24' }
+  );
+  assert.equal(fallbackF07?.activeSubmoduleId, 'f07-m1');
+  const fallbackF08 = migrateProgress(
+    { version: 5, activePhaseId: 8, activeSubmoduleId: 'f08-m99', phases: {} },
+    { targetSchema: 'curriculum-24' }
+  );
+  assert.equal(fallbackF08?.activeSubmoduleId, 'f08-m1');
   const fallbackF10 = migrateProgress(
     { version: 5, activePhaseId: 10, activeSubmoduleId: 'f10-m1', phases: {} },
     { targetSchema: 'curriculum-24' }
@@ -2424,5 +2434,512 @@ test('S12-fix-B: F02/F03/F04 exercise fixes, alternative outputs, challenge orde
     for (let idx = 0; idx < 4; idx++) {
       assert.ok(counts[idx] >= 2 && counts[idx] <= 4, `${label} quiz distribution unbalanced: ${JSON.stringify(counts)}`);
     }
+  }
+});
+
+test('F07 (S13) meets Definition of Done: 6 submodules, 18 runnable JS exercises, beginner guides, Toko Karsa DOM & localStorage lab, challenge, scratch mission, and 10 balanced quiz questions', async () => {
+  const phase7 = await loadPhase(7);
+  const meta7 = PHASE_META.find((m) => m.id === 7)!;
+  assert.equal(phase7.status, 'ready');
+  assert.equal(meta7.edition, 'new');
+  assert.equal(phase7.blockId, 'B');
+  assert.equal(phase7.submodules.length, 6);
+  assert.equal(phase7.handsOnLab.steps.length, 4);
+  assert.equal(phase7.quiz.length, 10);
+  assert.equal(phase7.simulatorId, undefined);
+  assert.ok(PHASE_ARCHITECTURE_GUIDES[7]);
+  assert.ok(HANDS_ON_LABS[7]);
+
+  // No premature F09+/TS/React/Backend/Git syntax allowed in F07 code/snippets
+  const forbiddenCodeSyntax = [
+    /\?\./,
+    /\?\?/,
+    /\btry\s*\{/,
+    /\bcatch\s*\(/,
+    /\bfinally\s*\{/,
+    /\bthrow\s+/,
+    /\bimport\s+/,
+    /\bexport\s+/,
+    /\basync\s+/,
+    /\bawait\s+/,
+    /\bfetch\s*\(/,
+    /\bconst\s*\{/,
+    /\bconst\s*\[/,
+    /\[\s*\.\.\./,
+    /\{\s*\.\.\./,
+    /<HTMLFormElement>/,
+    /<HTMLInputElement>/,
+    /:\s*SubmitEvent\b/,
+    /:\s*KeyboardEvent\b/,
+    /input!\.value/,
+    /\binterface\s+[A-Z]/,
+    /\buseState\b/,
+    /\buseEffect\b/,
+    /\bclassName\b/,
+    /\bhtmlFor\b/,
+    /\bonClick\b/,
+    /\bonSubmit\b/,
+    /\bTailwind\b/i,
+    /\bExpress\b/,
+    /\bPostgreSQL\b/i,
+    /\bJWT\b/,
+    /\bBearer\b/,
+    /\bgit\s+(init|commit)\b/i,
+  ];
+
+  let f07ExerciseCount = 0;
+
+  for (let idx = 0; idx < phase7.submodules.length; idx++) {
+    const sub = phase7.submodules[idx];
+    const guide = BEGINNER_SUBMODULE_GUIDES[sub.id];
+    assert.ok(guide, `Missing beginner guide for F07 submodule ${sub.id}`);
+    assert.ok(guide.glossary.length >= 4, `F07 ${sub.id} glossary should have >= 4 entries`);
+    assert.ok((sub.pitfalls?.length ?? 0) >= 2, `F07 ${sub.id} must have >= 2 pitfalls`);
+    assert.ok((sub.exercises?.length ?? 0) >= 3, `F07 ${sub.id} must have >= 3 exercises`);
+
+    // Check internal progression in dissectedCode and exercises
+    const dissectedCodeOnly = stripCommentsForRubric(
+      sub.dissectedCode.lines.map((l) => l.code).join('\n')
+    );
+    for (const pattern of forbiddenCodeSyntax) {
+      assert.equal(
+        pattern.test(dissectedCodeOnly),
+        false,
+        `F07 ${sub.id} dissectedCode should not use forbidden syntax ${pattern}`
+      );
+    }
+    if (idx < 2) {
+      assert.equal(
+        /createElement/.test(dissectedCodeOnly),
+        false,
+        `F07 ${sub.id} should not use createElement before 07.3`
+      );
+    }
+    if (idx < 3) {
+      assert.equal(
+        /addEventListener/.test(dissectedCodeOnly),
+        false,
+        `F07 ${sub.id} should not use addEventListener before 07.4`
+      );
+    }
+    if (idx < 5) {
+      assert.equal(
+        /localStorage|JSON\.stringify|JSON\.parse/.test(dissectedCodeOnly),
+        false,
+        `F07 ${sub.id} should not use localStorage/JSON before 07.6`
+      );
+    }
+
+    const diffs = (sub.exercises ?? []).map((e) => e.difficulty);
+    for (let i = 1; i < diffs.length; i++) {
+      assert.ok(
+        diffs[i] >= diffs[i - 1],
+        `F07 ${sub.id} exercise difficulties must be non-decreasing: ${JSON.stringify(diffs)}`
+      );
+    }
+
+    for (const ex of sub.exercises ?? []) {
+      f07ExerciseCount++;
+      assert.equal(
+        ex.starterCode.includes('???'),
+        false,
+        `F07 ${ex.id} must be runnable JS without '???' placeholder`
+      );
+
+      const solOnly = stripCommentsForRubric(ex.solution);
+      const startOnly = stripCommentsForRubric(ex.starterCode);
+      for (const pattern of forbiddenCodeSyntax) {
+        assert.equal(
+          pattern.test(solOnly),
+          false,
+          `F07 ${ex.id} solution should not use forbidden syntax ${pattern}`
+        );
+        assert.equal(
+          pattern.test(startOnly),
+          false,
+          `F07 ${ex.id} starterCode should not use forbidden syntax ${pattern}`
+        );
+      }
+
+      if (idx < 2) {
+        assert.equal(/createElement/.test(solOnly), false, `F07 ${ex.id} must not use createElement before 07.3`);
+      }
+      if (idx < 3) {
+        assert.equal(/addEventListener/.test(solOnly), false, `F07 ${ex.id} must not use addEventListener before 07.4`);
+      }
+      if (idx < 5) {
+        assert.equal(
+          /localStorage|JSON\.stringify|JSON\.parse/.test(solOnly),
+          false,
+          `F07 ${ex.id} must not use localStorage/JSON before 07.6`
+        );
+      }
+
+      // Must pass both direct VM execution and stripBasicTypeScript
+      const strippedCmp = compareExpectedOutput(
+        executeInTestVm(stripBasicTypeScript(ex.solution)),
+        ex.expectedOutput
+      );
+      assert.equal(
+        strippedCmp.passed,
+        true,
+        `F07 ${ex.id} failed after stripBasicTypeScript: ${strippedCmp.mismatchSummary ?? 'unknown'}`
+      );
+    }
+  }
+  assert.equal(f07ExerciseCount, 18);
+
+  // Challenge validation: ordered b1..b6, wide placeholders, normalized answers
+  const blankOrder = phase7.challenge.lines.flatMap((l) =>
+    l.parts.filter((p) => p.type === 'blank').map((p) => p.blankId)
+  );
+  assert.deepEqual(blankOrder, ['b1', 'b2', 'b3', 'b4', 'b5', 'b6']);
+  for (const blank of Object.values(phase7.challenge.blanks)) {
+    assert.ok(
+      (blank.widthCh ?? 0) >= blank.placeholder.length + 2,
+      `F07 blank ${blank.id} widthCh (${blank.widthCh}) too narrow for "${blank.placeholder}"`
+    );
+    assert.ok(normalizeChallengeToken(blank.acceptedAnswers[0]).length > 0);
+  }
+
+  // Scratch mission validation: HTML file (non-JS), starter satisfies 0 rules, solution satisfies 100% raw & stripped
+  assert.equal(isRunnableJsFile(phase7.scratchMission.fileName), false);
+  const starterStripped = stripCommentsForRubric(
+    phase7.scratchMission.starterCode,
+    phase7.scratchMission.fileName
+  ).toLowerCase();
+  const solutionRaw = phase7.scratchMission.solutionCode.toLowerCase();
+  const solutionStripped = stripCommentsForRubric(
+    phase7.scratchMission.solutionCode,
+    phase7.scratchMission.fileName
+  ).toLowerCase();
+  for (const pattern of forbiddenCodeSyntax) {
+    assert.equal(
+      pattern.test(stripCommentsForRubric(phase7.scratchMission.solutionCode, phase7.scratchMission.fileName)),
+      false,
+      `F07 scratchMission solutionCode should not use forbidden syntax ${pattern}`
+    );
+  }
+  for (const rule of phase7.scratchMission.rules) {
+    assert.equal(
+      evaluateScratchRule(starterStripped, rule),
+      false,
+      `F07 scratch starterCode must not match rule ${rule.id} (${rule.label})`
+    );
+    assert.equal(
+      evaluateScratchRule(solutionRaw, rule),
+      true,
+      `F07 scratch solutionCode (raw) must match rule ${rule.id} (${rule.label})`
+    );
+    assert.equal(
+      evaluateScratchRule(solutionStripped, rule),
+      true,
+      `F07 scratch solutionCode (stripped) must match rule ${rule.id} (${rule.label})`
+    );
+  }
+  // Anti-cheat: HTML comments cannot satisfy rules
+  const commentOnly = stripCommentsForRubric(
+    '<!-- <form><ul> document.querySelector( document.createElement( .append( .textContent .addEventListener( .preventDefault() .closest( dataset JSON.stringify( localStorage.setItem( localStorage.getItem( JSON.parse( -->',
+    phase7.scratchMission.fileName
+  ).toLowerCase();
+  for (const rule of phase7.scratchMission.rules) {
+    assert.equal(evaluateScratchRule(commentOnly, rule), false, `F07 comment-only must fail rule ${rule.id}`);
+  }
+
+  // Lab invariants: keywords, 0 && in PowerShell commands, and all .js snippets parse cleanly via vm.Script
+  const labAllText = JSON.stringify(phase7.handsOnLab);
+  for (const keyword of [
+    'Live Server',
+    'DevTools',
+    'Application',
+    'toko-karsa',
+    'kasir.html',
+    'kasir.js',
+    '<script defer',
+    'addEventListener',
+    'preventDefault',
+    'closest',
+    'JSON.stringify',
+    'localStorage',
+  ]) {
+    assert.ok(labAllText.includes(keyword), `F07 lab must mention ${keyword}`);
+  }
+  const labAllCommands = phase7.handsOnLab.steps
+    .flatMap((step) => step.terminalBlocks ?? [])
+    .map((block) => block.command)
+    .join('\n');
+  assert.equal(
+    labAllCommands.includes('&&'),
+    false,
+    'F07 PowerShell lab terminalBlocks must not chain commands with &&'
+  );
+  for (const step of phase7.handsOnLab.steps) {
+    for (const snippet of step.fileSnippets ?? []) {
+      if (snippet.language === 'javascript') {
+        assert.doesNotThrow(() => new vm.Script(snippet.code), `F07 lab JS syntax invalid in ${step.id}`);
+        for (const pattern of forbiddenCodeSyntax) {
+          assert.equal(
+            pattern.test(stripCommentsForRubric(snippet.code, snippet.filePath)),
+            false,
+            `F07 lab ${step.id} (${snippet.filePath}) should not use forbidden syntax ${pattern}`
+          );
+        }
+      }
+    }
+  }
+
+  // Quiz validation: no forbidden syntax and balanced A-D distribution
+  const quizCounts = [0, 0, 0, 0];
+  for (const q of phase7.quiz) {
+    quizCounts[q.correctIndex]++;
+    const qText = [q.question, q.codeSnippet ?? '', ...q.options, q.explanation].join('\n');
+    for (const pattern of forbiddenCodeSyntax) {
+      assert.equal(
+        pattern.test(qText),
+        false,
+        `F07 quiz ${q.id} should not leak forbidden syntax ${pattern}`
+      );
+    }
+  }
+  for (let idx = 0; idx < 4; idx++) {
+    assert.ok(
+      quizCounts[idx] >= 2 && quizCounts[idx] <= 4,
+      `F07 quiz distribution unbalanced: ${JSON.stringify(quizCounts)}`
+    );
+  }
+});
+
+test('F08 (S14) meets Definition of Done: 6 submodules, 18 beginner-safe exercises, beginner guides, GitHub Pages deploy lab, challenge, scratch mission, and 10 balanced quiz questions', async () => {
+  const phase8 = await loadPhase(8);
+  const meta8 = PHASE_META.find((m) => m.id === 8)!;
+  assert.equal(phase8.status, 'ready');
+  assert.equal(meta8.edition, 'new');
+  assert.equal(phase8.blockId, 'B');
+  assert.equal(phase8.submodules.length, 6);
+  assert.equal(phase8.handsOnLab.steps.length, 4);
+  assert.equal(phase8.quiz.length, 10);
+  assert.equal(phase8.simulatorId, undefined);
+  assert.ok(PHASE_ARCHITECTURE_GUIDES[8]);
+  assert.ok(HANDS_ON_LABS[8]);
+
+  // No JS programming syntax allowed in F08 concept-check exercises
+  const forbiddenJsSyntax = [
+    /\bconst\s+/,
+    /\blet\s+/,
+    /\bvar\s+/,
+    /\bfunction\s+/,
+    /=>/,
+    /\bif\s*\(/,
+    /\bfor\s*\(/,
+    /\bwhile\s*\(/,
+    /\bdocument\./,
+    /\bfetch\s*\(/,
+  ];
+
+  // No premature F09-F23 jargon/syntax in F08 content, challenge, scratch, lab, or quiz
+  const forbiddenJargon = [
+    /\bPostgreSQL\b/i,
+    /\bExpress\b/,
+    /\bReact\b/,
+    /\bTypeScript\b/,
+    /\bVite\b/,
+    /\bTailwind\b/i,
+    /\bDocker\b/i,
+    /\bCI\/CD\b/i,
+    /\bGitHub Actions\b/i,
+    /\bFOR UPDATE\b/i,
+    /\bJWT\b/,
+    /\bidempotency\b/i,
+    /\bpackage\.json\b/i,
+    /\bnpm run\b/i,
+    /\bnpm test\b/i,
+    /\bfetch\s*\(/,
+    /\basync\s+/,
+    /\bawait\s+/,
+    /\btry\s*\{/,
+  ];
+
+  let f08ExerciseCount = 0;
+
+  for (let idx = 0; idx < phase8.submodules.length; idx++) {
+    const sub = phase8.submodules[idx];
+    const guide = BEGINNER_SUBMODULE_GUIDES[sub.id];
+    assert.ok(guide, `Missing beginner guide for F08 submodule ${sub.id}`);
+    assert.ok(guide.glossary.length >= 4, `F08 ${sub.id} glossary should have >= 4 entries`);
+    assert.ok((sub.pitfalls?.length ?? 0) >= 2, `F08 ${sub.id} must have >= 2 pitfalls`);
+    assert.ok((sub.exercises?.length ?? 0) >= 3, `F08 ${sub.id} must have >= 3 exercises`);
+
+    const subText = [
+      sub.title,
+      sub.summary,
+      ...sub.paragraphs,
+      sub.analogy ?? '',
+      ...(sub.bullets ?? []),
+      sub.dissectedCode.lines.map((l) => `${l.code} ${l.explanation} ${l.whyUsed}`).join('\n'),
+      ...(sub.pitfalls ?? []).map((p) => `${p.title} ${p.mistake} ${p.industryFix}`),
+    ].join('\n');
+    for (const pattern of forbiddenJargon) {
+      assert.equal(
+        pattern.test(subText),
+        false,
+        `F08 ${sub.id} should not leak premature jargon ${pattern}`
+      );
+    }
+
+    // Internal progression inside dissectedCode
+    const dissectedCodeOnly = sub.dissectedCode.lines.map((l) => l.code).join('\n');
+    if (idx === 0) {
+      assert.equal(/git\s+(init|commit|merge|push)\b/.test(dissectedCodeOnly), false, 'F08 08.1 must not use init/commit/merge/push');
+    }
+    if (idx <= 2) {
+      assert.equal(/git\s+merge\b/.test(dissectedCodeOnly), false, `F08 ${sub.id} must not use git merge before 08.4`);
+    }
+    if (idx <= 3) {
+      assert.equal(/git\s+(push|clone)\b/.test(dissectedCodeOnly), false, `F08 ${sub.id} must not use git push/clone before 08.5`);
+    }
+
+    const diffs = (sub.exercises ?? []).map((e) => e.difficulty);
+    for (let i = 1; i < diffs.length; i++) {
+      assert.ok(
+        diffs[i] >= diffs[i - 1],
+        `F08 ${sub.id} exercise difficulties must be non-decreasing: ${JSON.stringify(diffs)}`
+      );
+    }
+
+    for (const ex of sub.exercises ?? []) {
+      f08ExerciseCount++;
+      assert.equal(ex.hideExpectedOutput, true, `F08 ${ex.id} must set hideExpectedOutput: true`);
+      const solOnly = stripCommentsForRubric(ex.solution);
+      const startOnly = stripCommentsForRubric(ex.starterCode);
+      for (const pattern of forbiddenJsSyntax) {
+        assert.equal(pattern.test(solOnly), false, `F08 ${ex.id} solution should not use JS syntax ${pattern}`);
+        assert.equal(pattern.test(startOnly), false, `F08 ${ex.id} starterCode should not use JS syntax ${pattern}`);
+      }
+      // Starter code must run cleanly and NOT pass
+      const starterCmp = compareExpectedOutput(
+        executeInTestVm(stripBasicTypeScript(ex.starterCode)),
+        ex.expectedOutput,
+        ex.alternativeExpectedOutputs
+      );
+      assert.equal(starterCmp.passed, false, `F08 ${ex.id} starterCode must not prematurely pass`);
+
+      // Solution must pass VM + stripBasicTypeScript
+      const solCmp = compareExpectedOutput(
+        executeInTestVm(stripBasicTypeScript(ex.solution)),
+        ex.expectedOutput,
+        ex.alternativeExpectedOutputs
+      );
+      assert.equal(
+        solCmp.passed,
+        true,
+        `F08 ${ex.id} failed after stripBasicTypeScript: ${solCmp.mismatchSummary ?? 'unknown'}`
+      );
+    }
+  }
+  assert.equal(f08ExerciseCount, 18);
+
+  // Challenge validation: ordered b1..b6, wide placeholders, normalized answers, no premature jargon
+  const blankOrder = phase8.challenge.lines.flatMap((l) =>
+    l.parts.filter((p) => p.type === 'blank').map((p) => p.blankId)
+  );
+  assert.deepEqual(blankOrder, ['b1', 'b2', 'b3', 'b4', 'b5', 'b6']);
+  for (const blank of Object.values(phase8.challenge.blanks)) {
+    assert.ok(
+      (blank.widthCh ?? 0) >= blank.placeholder.length + 2,
+      `F08 blank ${blank.id} widthCh (${blank.widthCh}) too narrow for "${blank.placeholder}"`
+    );
+    assert.ok(normalizeChallengeToken(blank.acceptedAnswers[0]).length > 0);
+  }
+  const challengeText = JSON.stringify(phase8.challenge);
+  for (const pattern of forbiddenJargon) {
+    assert.equal(pattern.test(challengeText), false, `F08 challenge should not leak premature jargon ${pattern}`);
+  }
+
+  // Scratch mission validation: non-JS PS1 file, starter 0/8, solution 8/8 raw & stripped, comment-only 0/8
+  assert.equal(isRunnableJsFile(phase8.scratchMission.fileName), false);
+  const scratchText = JSON.stringify(phase8.scratchMission);
+  for (const pattern of forbiddenJargon) {
+    assert.equal(pattern.test(scratchText), false, `F08 scratchMission should not leak premature jargon ${pattern}`);
+  }
+  const starterStripped = stripCommentsForRubric(
+    phase8.scratchMission.starterCode,
+    phase8.scratchMission.fileName
+  ).toLowerCase();
+  const solutionRaw = phase8.scratchMission.solutionCode.toLowerCase();
+  const solutionStripped = stripCommentsForRubric(
+    phase8.scratchMission.solutionCode,
+    phase8.scratchMission.fileName
+  ).toLowerCase();
+  assert.equal(phase8.scratchMission.rules.length, 8);
+  for (const rule of phase8.scratchMission.rules) {
+    assert.equal(
+      evaluateScratchRule(starterStripped, rule),
+      false,
+      `F08 scratch starterCode must not match rule ${rule.id} (${rule.label})`
+    );
+    assert.equal(
+      evaluateScratchRule(solutionRaw, rule),
+      true,
+      `F08 scratch solutionCode (raw) must match rule ${rule.id} (${rule.label})`
+    );
+    assert.equal(
+      evaluateScratchRule(solutionStripped, rule),
+      true,
+      `F08 scratch solutionCode (stripped) must match rule ${rule.id} (${rule.label})`
+    );
+  }
+  const commentOnly = stripCommentsForRubric(
+    '# git init git status git add index.html git commit -m "x" git switch -c feat/a git merge feat/a git remote add origin https://github.com/a/b.git git push -u origin main',
+    phase8.scratchMission.fileName
+  ).toLowerCase();
+  for (const rule of phase8.scratchMission.rules) {
+    assert.equal(evaluateScratchRule(commentOnly, rule), false, `F08 comment-only must fail rule ${rule.id}`);
+  }
+
+  // Lab invariants: keywords, 0 && in PowerShell commands, no premature jargon
+  const labAllText = JSON.stringify(phase8.handsOnLab);
+  for (const keyword of [
+    'toko-karsa',
+    'git init',
+    'git status',
+    'git add',
+    'git commit',
+    '.gitignore',
+    'README.md',
+    'git switch',
+    'git merge',
+    'git push',
+    'GitHub Pages',
+    './styles.css',
+  ]) {
+    assert.ok(labAllText.includes(keyword), `F08 lab must mention ${keyword}`);
+  }
+  for (const pattern of forbiddenJargon) {
+    assert.equal(pattern.test(labAllText), false, `F08 lab should not leak premature jargon ${pattern}`);
+  }
+  const labAllCommands = phase8.handsOnLab.steps
+    .flatMap((step) => step.terminalBlocks ?? [])
+    .map((block) => block.command)
+    .join('\n');
+  assert.equal(
+    labAllCommands.includes('&&'),
+    false,
+    'F08 PowerShell lab terminalBlocks must not chain commands with &&'
+  );
+
+  // Quiz validation: no premature jargon and balanced A-D distribution
+  const quizCounts = [0, 0, 0, 0];
+  for (const q of phase8.quiz) {
+    quizCounts[q.correctIndex]++;
+    const qText = [q.question, q.codeSnippet ?? '', ...q.options, q.explanation].join('\n');
+    for (const pattern of forbiddenJargon) {
+      assert.equal(pattern.test(qText), false, `F08 quiz ${q.id} should not leak premature jargon ${pattern}`);
+    }
+  }
+  for (let idx = 0; idx < 4; idx++) {
+    assert.ok(
+      quizCounts[idx] >= 2 && quizCounts[idx] <= 4,
+      `F08 quiz distribution unbalanced: ${JSON.stringify(quizCounts)}`
+    );
   }
 });

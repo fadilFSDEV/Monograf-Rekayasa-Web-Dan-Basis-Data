@@ -3477,9 +3477,1142 @@ h3 {
         fix: 'Pastikan baris meta viewport terpasang di index.html, tentang.html, dan kasir.html.',
       },
       {
-        errorSignature: 'Aturan 2 kolom di laptop 1280px tidak berubah atau kembali seperti tablet',
+        errorSignature: 'Aturan 2 kolom di laptop 1024px/1280px tidak berubah atau kembali seperti tablet',
         cause: 'Urutan @media (min-width: ...) terbalik atau salah ketik tanda titik koma pada styles.css.',
         fix: 'Pastikan urutan selalu naik: gaya dasar ponsel -> @media (min-width: 768px) -> @media (min-width: 1024px).',
+      },
+    ],
+  },
+
+  // ============================================================================
+  // FASE 07 — JAVASCRIPT DI BROWSER: DOM & EVENT (KERANJANG BELANJA VANILLA JS)
+  // ============================================================================
+  7: {
+    title: 'Bangun Keranjang Belanja Vanilla JS "Toko Karsa" (DOM, Event & localStorage)',
+    subtitle:
+      'Proyek mini Fase 07: menghidupkan halaman kasir.html dari Fase 04 memakai JavaScript murni (kasir.js) — katalog dinamis, tambah/ubah jumlah/hapus barang dengan Event Delegation, validasi form scan SKU, shortcut F2, dan simpan keranjang otomatis di localStorage.',
+    projectFolderStatus:
+      'Tahap 07 · Melanjutkan folder belajar-web/toko-karsa/ dari Fase 04 (menghidupkan kasir.html dengan kasir.js)',
+    folderTree: `belajar-web/
+├── catatan/
+│   ├── rencana-belajar.txt       # Dari Fase 00
+│   └── investigasi-devtools.txt  # Dari Fase 01
+└── toko-karsa/
+    ├── index.html                # Dari Fase 04
+    ├── tentang.html              # Dari Fase 04
+    ├── kasir.html                # Diperbarui: tambah <script defer>, form scan & wadah keranjang
+    ├── kasir.js                  # BARU: logika DOM, Event Delegation, validasi & localStorage
+    ├── styles.css                # Ditambah gaya tombol aksi keranjang & pesan error
+    └── gambar/
+        └── kopi-arabika.svg      # Ilustrasi lokal offline`,
+    prerequisites: [
+      'Folder belajar-web/toko-karsa/ hasil proyek mini Fase 04 sudah memiliki index.html, kasir.html, dan styles.css',
+      'VS Code dengan ekstensi Live Server aktif',
+      'Sudah memahami dasar fungsi, array of objects, map/filter/find/reduce dari Fase 06',
+    ],
+    steps: [
+      {
+        id: 'f07-lab-1',
+        title: 'Siapkan HTML Interaktif kasir.html & Gaya Pelengkap styles.css',
+        goal: 'Masuk ke folder belajar-web/toko-karsa lewat terminal, memperbarui kasir.html agar memuat <script defer src="./kasir.js"></script>, form scan SKU, wadah katalog dinamis, daftar keranjang, dan menambah kelas CSS tombol aksi serta pesan error.',
+        whyArchitecturally:
+          'Memasang <script defer> di <head> menjamin seluruh tag HTML siap menjadi pohon DOM sebelum kasir.js mulai mencari elemen memakai querySelector.',
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (PowerShell) — Masuk ke Folder toko-karsa & Buka VS Code',
+            shellType: 'powershell',
+            command: `cd belajar-web/toko-karsa
+dir
+code .`,
+            warningNote:
+              'Jalankan satu baris per Enter tanpa &&. Pastikan kasir.html dan styles.css hasil Fase 04 sudah ada.',
+            breakdowns: [
+              {
+                command: 'cd belajar-web/toko-karsa',
+                meaning: 'Masuk ke folder proyek Toko Karsa yang kita lanjutkan dari Fase 04.',
+              },
+              {
+                command: 'dir',
+                meaning: 'Memeriksa daftar file sebelum kita menambahkan kasir.js.',
+              },
+              {
+                command: 'code .',
+                meaning: 'Membuka folder toko-karsa langsung di VS Code.',
+              },
+            ],
+          },
+        ],
+        alternativeTerminal: {
+          primaryLabel: 'Windows PowerShell',
+          secondaryLabel: 'macOS / Linux',
+          command: `cd belajar-web/toko-karsa
+ls
+code .`,
+          breakdowns: [
+            {
+              command: 'ls',
+              meaning: 'Perintah melihat isi folder di macOS dan Linux.',
+            },
+          ],
+        },
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/toko-karsa/kasir.html',
+            language: 'html',
+            actionLabel: 'TIMPA SELURUH ISI FILE',
+            instruction:
+              'Perbarui kasir.html agar menyediakan wadah katalog (#grid-katalog), form scan SKU (#form-scan), daftar keranjang (#daftar-keranjang), dan memuat kasir.js dengan atribut defer.',
+            code: `<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kasir Interaktif — Toko Karsa</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script defer src="./kasir.js"></script>
+  </head>
+  <body>
+    <header class="header-toko">
+      <div class="wadah navbar">
+        <a class="nav-logo" href="./index.html">Toko Karsa</a>
+        <nav class="nav-utama" aria-label="Navigasi kasir">
+          <a href="./index.html">Beranda</a>
+          <a href="./tentang.html">Tentang</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wadah">
+      <div class="layar-kasir">
+        <section aria-label="Katalog kasir">
+          <h1>Meja Kasir Interaktif</h1>
+          <form id="form-scan" class="form-scan" novalidate>
+            <label for="input-sku" class="label-scan">Scan / Ketik Kode SKU (Pintasan: F2)</label>
+            <div class="baris-form-scan">
+              <input
+                id="input-sku"
+                type="text"
+                placeholder="Contoh: KPI-01, TEH-01, atau ROT-01"
+                autocomplete="off"
+              />
+              <button class="btn-utama" type="submit">Tambah SKU</button>
+            </div>
+            <p id="pesan-error" class="pesan-error" role="alert"></p>
+          </form>
+
+          <div id="grid-katalog" class="grid-produk"></div>
+        </section>
+
+        <aside class="kartu-bagian panel-struk" aria-label="Keranjang belanja">
+          <h2>Keranjang Belanja</h2>
+          <ul id="daftar-keranjang" class="daftar-keranjang"></ul>
+          <div class="baris-struk">
+            <span>Jumlah Item</span>
+            <strong id="total-item">0</strong>
+          </div>
+          <div class="baris-struk">
+            <span>Total Belanja</span>
+            <strong id="total-belanja">Rp 0</strong>
+          </div>
+          <button id="btn-kosongkan" class="btn-sekunder tombol-sidebar" type="button">
+            Kosongkan Keranjang
+          </button>
+        </aside>
+      </div>
+    </main>
+  </body>
+</html>`,
+          },
+          {
+            filePath: 'belajar-web/toko-karsa/styles.css',
+            language: 'css',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Salin aturan tambahan ini ke bagian PALING BAWAH file styles.css milikmu dari Fase 04 (jangan hapus isi styles.css lama).',
+            code: `/* Tambahan gaya interaktif Fase 07 (tempel di bagian paling bawah styles.css) */
+.form-scan {
+  background-color: var(--permukaan);
+  border: 1px solid var(--garis);
+  border-radius: var(--radius);
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.label-scan {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.baris-form-scan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.baris-form-scan input {
+  flex: 1 1 220px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.9375rem;
+}
+
+.pesan-error {
+  margin: 0.5rem 0 0;
+  min-height: 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #b91c1c;
+}
+
+.daftar-keranjang {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+
+.item-keranjang {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--garis);
+}
+
+.item-keranjang-kosong {
+  color: var(--teks-redup);
+  font-size: 0.9375rem;
+  padding: 0.5rem 0;
+}
+
+.aksi-keranjang {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.btn-kecil {
+  border: 1px solid #cbd5e1;
+  background-color: #ffffff;
+  color: var(--teks);
+  border-radius: 6px;
+  padding: 0.25rem 0.6rem;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.btn-kecil:hover {
+  background-color: var(--permukaan-lembut);
+}
+
+.btn-hapus {
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.btn-sekunder {
+  display: inline-block;
+  background-color: #ffffff;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  padding: 0.6rem 1rem;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-sekunder:hover {
+  background-color: #fef2f2;
+}`,
+          },
+        ],
+        verification:
+          'Buka kasir.html lewat Live Server: muncul kotak "Scan / Ketik Kode SKU", area katalog kosong (siap diisi kasir.js), dan panel Keranjang Belanja.',
+      },
+      {
+        id: 'f07-lab-2',
+        title: 'Buat kasir.js Tahap 1: Render Katalog & Keranjang dari Array',
+        goal: 'Membuat file baru kasir.js yang mengambil referensi DOM dengan querySelector lalu merender kartu katalog dan daftar keranjang memakai createElement, textContent, dan append.',
+        whyArchitecturally:
+          'Memulai dari fungsi render satu pintu memastikan seluruh tampilan berasal dari array data sehingga selalu konsisten saat nanti diubah oleh klik pengguna.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/toko-karsa/kasir.js',
+            language: 'javascript',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat file kasir.js di sebelah kasir.html dengan isi tahap 1 ini untuk menguji render katalog dinamis.',
+            code: `const katalog = [
+  { sku: "KPI-01", nama: "Kopi Arabika Gayo", harga: 45000, stok: 18 },
+  { sku: "TEH-01", nama: "Teh Melati Seduh", harga: 25000, stok: 24 },
+  { sku: "ROT-01", nama: "Roti Gandum", harga: 18000, stok: 12 },
+];
+
+let keranjang = [];
+
+const gridKatalog = document.querySelector("#grid-katalog");
+const daftarKeranjang = document.querySelector("#daftar-keranjang");
+const totalItemEl = document.querySelector("#total-item");
+const totalBelanjaEl = document.querySelector("#total-belanja");
+
+function formatRupiah(nominal) {
+  return "Rp " + nominal.toLocaleString("id-ID");
+}
+
+function renderKatalog() {
+  gridKatalog.textContent = "";
+  katalog.forEach((produk) => {
+    const kartu = document.createElement("article");
+    kartu.classList.add("kartu-produk");
+
+    const judul = document.createElement("h3");
+    judul.textContent = produk.nama;
+
+    const info = document.createElement("p");
+    info.textContent = "SKU: " + produk.sku + " · Stok: " + produk.stok;
+
+    const bawah = document.createElement("div");
+    bawah.classList.add("kartu-bawah");
+
+    const harga = document.createElement("strong");
+    harga.textContent = formatRupiah(produk.harga);
+
+    const tombol = document.createElement("button");
+    tombol.type = "button";
+    tombol.classList.add("btn-utama");
+    tombol.textContent = "+ Keranjang";
+    tombol.dataset.sku = produk.sku;
+
+    bawah.append(harga, tombol);
+    kartu.append(judul, info, bawah);
+    gridKatalog.append(kartu);
+  });
+}
+
+function renderKeranjang() {
+  daftarKeranjang.textContent = "";
+  if (keranjang.length === 0) {
+    const kosong = document.createElement("li");
+    kosong.classList.add("item-keranjang-kosong");
+    kosong.textContent = "Keranjang masih kosong.";
+    daftarKeranjang.append(kosong);
+    totalItemEl.textContent = "0";
+    totalBelanjaEl.textContent = "Rp 0";
+    return;
+  }
+
+  keranjang.forEach((item) => {
+    const li = document.createElement("li");
+    li.classList.add("item-keranjang");
+
+    const barisInfo = document.createElement("div");
+    barisInfo.classList.add("baris-struk");
+    const nama = document.createElement("span");
+    nama.textContent = item.nama + " x" + item.qty;
+    const subtotal = document.createElement("strong");
+    subtotal.textContent = formatRupiah(item.harga * item.qty);
+    barisInfo.append(nama, subtotal);
+
+    const aksi = document.createElement("div");
+    aksi.classList.add("aksi-keranjang");
+
+    const btnKurang = document.createElement("button");
+    btnKurang.type = "button";
+    btnKurang.classList.add("btn-kecil");
+    btnKurang.textContent = "-";
+    btnKurang.dataset.aksi = "kurang";
+    btnKurang.dataset.sku = item.sku;
+
+    const btnTambah = document.createElement("button");
+    btnTambah.type = "button";
+    btnTambah.classList.add("btn-kecil");
+    btnTambah.textContent = "+";
+    btnTambah.dataset.aksi = "tambah";
+    btnTambah.dataset.sku = item.sku;
+
+    const btnHapus = document.createElement("button");
+    btnHapus.type = "button";
+    btnHapus.classList.add("btn-kecil", "btn-hapus");
+    btnHapus.textContent = "Hapus";
+    btnHapus.dataset.aksi = "hapus";
+    btnHapus.dataset.sku = item.sku;
+
+    aksi.append(btnKurang, btnTambah, btnHapus);
+    li.append(barisInfo, aksi);
+    daftarKeranjang.append(li);
+  });
+
+  const jumlahItem = keranjang.reduce((acc, item) => acc + item.qty, 0);
+  const totalHarga = keranjang.reduce((acc, item) => acc + item.harga * item.qty, 0);
+  totalItemEl.textContent = String(jumlahItem);
+  totalBelanjaEl.textContent = formatRupiah(totalHarga);
+}
+
+renderKatalog();
+renderKeranjang();`,
+          },
+        ],
+        verification:
+          'Segarkan kasir.html di Live Server: 3 kartu produk muncul otomatis dari array katalog dan panel kanan menampilkan "Keranjang masih kosong." tanpa error merah di DevTools Console.',
+      },
+      {
+        id: 'f07-lab-3',
+        title: 'Perbarui kasir.js Tahap 2: Event Delegation, Validasi Form & Shortcut F2',
+        goal: 'Menghidupkan tombol + Keranjang, tombol -, +, Hapus memakai Event Delegation (event.target.closest("button")), form scan SKU dengan event.preventDefault() + validasi, serta pintasan keyboard F2.',
+        whyArchitecturally:
+          'Satu listener pada gridKatalog dan daftarKeranjang menangani seluruh tombol yang dibuat ulang secara dinamis tanpa memasang listener satu per satu.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/toko-karsa/kasir.js',
+            language: 'javascript',
+            actionLabel: 'TIMPA SELURUH ISI FILE',
+            instruction:
+              'Perbarui kasir.js dengan fungsi tambahBySku, Event Delegation, validasi form scan SKU, dan listener shortcut F2.',
+            code: `const katalog = [
+  { sku: "KPI-01", nama: "Kopi Arabika Gayo", harga: 45000, stok: 18 },
+  { sku: "TEH-01", nama: "Teh Melati Seduh", harga: 25000, stok: 24 },
+  { sku: "ROT-01", nama: "Roti Gandum", harga: 18000, stok: 12 },
+];
+
+let keranjang = [];
+
+const formScan = document.querySelector("#form-scan");
+const inputSku = document.querySelector("#input-sku");
+const pesanError = document.querySelector("#pesan-error");
+const gridKatalog = document.querySelector("#grid-katalog");
+const daftarKeranjang = document.querySelector("#daftar-keranjang");
+const totalItemEl = document.querySelector("#total-item");
+const totalBelanjaEl = document.querySelector("#total-belanja");
+const btnKosongkan = document.querySelector("#btn-kosongkan");
+
+function formatRupiah(nominal) {
+  return "Rp " + nominal.toLocaleString("id-ID");
+}
+
+function renderKatalog() {
+  gridKatalog.textContent = "";
+  katalog.forEach((produk) => {
+    const kartu = document.createElement("article");
+    kartu.classList.add("kartu-produk");
+
+    const judul = document.createElement("h3");
+    judul.textContent = produk.nama;
+
+    const info = document.createElement("p");
+    info.textContent = "SKU: " + produk.sku + " · Stok: " + produk.stok;
+
+    const bawah = document.createElement("div");
+    bawah.classList.add("kartu-bawah");
+
+    const harga = document.createElement("strong");
+    harga.textContent = formatRupiah(produk.harga);
+
+    const tombol = document.createElement("button");
+    tombol.type = "button";
+    tombol.classList.add("btn-utama");
+    tombol.textContent = "+ Keranjang";
+    tombol.dataset.sku = produk.sku;
+
+    bawah.append(harga, tombol);
+    kartu.append(judul, info, bawah);
+    gridKatalog.append(kartu);
+  });
+}
+
+function renderKeranjang() {
+  daftarKeranjang.textContent = "";
+  if (keranjang.length === 0) {
+    const kosong = document.createElement("li");
+    kosong.classList.add("item-keranjang-kosong");
+    kosong.textContent = "Keranjang masih kosong.";
+    daftarKeranjang.append(kosong);
+    totalItemEl.textContent = "0";
+    totalBelanjaEl.textContent = "Rp 0";
+    return;
+  }
+
+  keranjang.forEach((item) => {
+    const li = document.createElement("li");
+    li.classList.add("item-keranjang");
+
+    const barisInfo = document.createElement("div");
+    barisInfo.classList.add("baris-struk");
+    const nama = document.createElement("span");
+    nama.textContent = item.nama + " x" + item.qty;
+    const subtotal = document.createElement("strong");
+    subtotal.textContent = formatRupiah(item.harga * item.qty);
+    barisInfo.append(nama, subtotal);
+
+    const aksi = document.createElement("div");
+    aksi.classList.add("aksi-keranjang");
+
+    const btnKurang = document.createElement("button");
+    btnKurang.type = "button";
+    btnKurang.classList.add("btn-kecil");
+    btnKurang.textContent = "-";
+    btnKurang.dataset.aksi = "kurang";
+    btnKurang.dataset.sku = item.sku;
+
+    const btnTambah = document.createElement("button");
+    btnTambah.type = "button";
+    btnTambah.classList.add("btn-kecil");
+    btnTambah.textContent = "+";
+    btnTambah.dataset.aksi = "tambah";
+    btnTambah.dataset.sku = item.sku;
+
+    const btnHapus = document.createElement("button");
+    btnHapus.type = "button";
+    btnHapus.classList.add("btn-kecil", "btn-hapus");
+    btnHapus.textContent = "Hapus";
+    btnHapus.dataset.aksi = "hapus";
+    btnHapus.dataset.sku = item.sku;
+
+    aksi.append(btnKurang, btnTambah, btnHapus);
+    li.append(barisInfo, aksi);
+    daftarKeranjang.append(li);
+  });
+
+  const jumlahItem = keranjang.reduce((acc, item) => acc + item.qty, 0);
+  const totalHarga = keranjang.reduce((acc, item) => acc + item.harga * item.qty, 0);
+  totalItemEl.textContent = String(jumlahItem);
+  totalBelanjaEl.textContent = formatRupiah(totalHarga);
+}
+
+function tambahBySku(sku) {
+  const produk = katalog.find((p) => p.sku === sku);
+  if (!produk) {
+    pesanError.textContent = "SKU " + sku + " tidak ditemukan. Coba KPI-01, TEH-01, atau ROT-01.";
+    return;
+  }
+  pesanError.textContent = "";
+  const sudahAda = keranjang.find((item) => item.sku === sku);
+  if (sudahAda) {
+    sudahAda.qty += 1;
+  } else {
+    keranjang.push({ sku: produk.sku, nama: produk.nama, harga: produk.harga, qty: 1 });
+  }
+  renderKeranjang();
+}
+
+gridKatalog.addEventListener("click", (event) => {
+  const tombol = event.target.closest("button");
+  if (!tombol) {
+    return;
+  }
+  tambahBySku(tombol.dataset.sku);
+});
+
+daftarKeranjang.addEventListener("click", (event) => {
+  const tombol = event.target.closest("button");
+  if (!tombol) {
+    return;
+  }
+  const aksi = tombol.dataset.aksi;
+  const sku = tombol.dataset.sku;
+  if (aksi === "tambah") {
+    const item = keranjang.find((x) => x.sku === sku);
+    if (item) {
+      item.qty += 1;
+    }
+  } else if (aksi === "kurang") {
+    const item = keranjang.find((x) => x.sku === sku);
+    if (item) {
+      item.qty -= 1;
+      if (item.qty <= 0) {
+        keranjang = keranjang.filter((x) => x.sku !== sku);
+      }
+    }
+  } else if (aksi === "hapus") {
+    keranjang = keranjang.filter((x) => x.sku !== sku);
+  }
+  renderKeranjang();
+});
+
+formScan.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const sku = inputSku.value.trim().toUpperCase();
+  if (sku === "") {
+    pesanError.textContent = "Masukkan kode SKU terlebih dahulu.";
+    return;
+  }
+  tambahBySku(sku);
+  if (pesanError.textContent === "") {
+    formScan.reset();
+  }
+});
+
+btnKosongkan.addEventListener("click", () => {
+  keranjang = [];
+  pesanError.textContent = "";
+  renderKeranjang();
+});
+
+window.addEventListener("keydown", (event) => {
+  if (event.key === "F2") {
+    event.preventDefault();
+    inputSku.focus();
+  }
+});
+
+renderKatalog();
+renderKeranjang();`,
+          },
+        ],
+        practicalTips: [
+          'Coba ketik "kpi-01" huruf kecil lalu tekan Enter: halaman tidak me-reload dan Kopi Arabika Gayo langsung masuk keranjang.',
+          'Jika tombol F2 di laptop Windows malah mengatur kecerahan layar, tekan kombinasi Fn + F2.',
+        ],
+        verification:
+          'Klik + Keranjang, uji tombol +, -, dan Hapus, coba kirim form kosong (muncul pesan error), serta uji F2 (atau Fn + F2). Perhatikan: saat ini jika menekan F5, keranjang masih hilang — kita akan memperbaikinya di Langkah 4.',
+      },
+      {
+        id: 'f07-lab-4',
+        title: 'Perbarui kasir.js Tahap 3: Simpan Keranjang di localStorage (JSON) & Cek DevTools',
+        goal: 'Menambahkan fungsi simpanKeranjang(), muatKeranjang(), dan kosongkanKeranjang() memakai JSON.stringify, JSON.parse, dan localStorage lalu memverifikasinya di tab Application DevTools.',
+        whyArchitecturally:
+          'Menyimpan setiap perubahan array keranjang ke localStorage membuat pengalaman kasir langsung tahan terhadap refresh halaman (F5) tanpa memerlukan server backend terlebih dahulu.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/toko-karsa/kasir.js',
+            language: 'javascript',
+            actionLabel: 'TIMPA SELURUH ISI FILE',
+            instruction:
+              'Perbarui kasir.js dengan persistensi JSON + localStorage (versi final proyek mini Fase 07).',
+            code: `const KUNCI_KERANJANG = "tokokarsa_keranjang";
+const katalog = [
+  { sku: "KPI-01", nama: "Kopi Arabika Gayo", harga: 45000, stok: 18 },
+  { sku: "TEH-01", nama: "Teh Melati Seduh", harga: 25000, stok: 24 },
+  { sku: "ROT-01", nama: "Roti Gandum", harga: 18000, stok: 12 },
+];
+
+function simpanKeranjang() {
+  localStorage.setItem(KUNCI_KERANJANG, JSON.stringify(keranjang));
+}
+
+function muatKeranjang() {
+  const mentah = localStorage.getItem(KUNCI_KERANJANG);
+  if (!mentah) {
+    return [];
+  }
+  const hasil = JSON.parse(mentah);
+  return Array.isArray(hasil) ? hasil : [];
+}
+
+let keranjang = muatKeranjang();
+
+const formScan = document.querySelector("#form-scan");
+const inputSku = document.querySelector("#input-sku");
+const pesanError = document.querySelector("#pesan-error");
+const gridKatalog = document.querySelector("#grid-katalog");
+const daftarKeranjang = document.querySelector("#daftar-keranjang");
+const totalItemEl = document.querySelector("#total-item");
+const totalBelanjaEl = document.querySelector("#total-belanja");
+const btnKosongkan = document.querySelector("#btn-kosongkan");
+
+function formatRupiah(nominal) {
+  return "Rp " + nominal.toLocaleString("id-ID");
+}
+
+function renderKatalog() {
+  gridKatalog.textContent = "";
+  katalog.forEach((produk) => {
+    const kartu = document.createElement("article");
+    kartu.classList.add("kartu-produk");
+
+    const judul = document.createElement("h3");
+    judul.textContent = produk.nama;
+
+    const info = document.createElement("p");
+    info.textContent = "SKU: " + produk.sku + " · Stok: " + produk.stok;
+
+    const bawah = document.createElement("div");
+    bawah.classList.add("kartu-bawah");
+
+    const harga = document.createElement("strong");
+    harga.textContent = formatRupiah(produk.harga);
+
+    const tombol = document.createElement("button");
+    tombol.type = "button";
+    tombol.classList.add("btn-utama");
+    tombol.textContent = "+ Keranjang";
+    tombol.dataset.sku = produk.sku;
+
+    bawah.append(harga, tombol);
+    kartu.append(judul, info, bawah);
+    gridKatalog.append(kartu);
+  });
+}
+
+function renderKeranjang() {
+  daftarKeranjang.textContent = "";
+  if (keranjang.length === 0) {
+    const kosong = document.createElement("li");
+    kosong.classList.add("item-keranjang-kosong");
+    kosong.textContent = "Keranjang masih kosong.";
+    daftarKeranjang.append(kosong);
+    totalItemEl.textContent = "0";
+    totalBelanjaEl.textContent = "Rp 0";
+    return;
+  }
+
+  keranjang.forEach((item) => {
+    const li = document.createElement("li");
+    li.classList.add("item-keranjang");
+
+    const barisInfo = document.createElement("div");
+    barisInfo.classList.add("baris-struk");
+    const nama = document.createElement("span");
+    nama.textContent = item.nama + " x" + item.qty;
+    const subtotal = document.createElement("strong");
+    subtotal.textContent = formatRupiah(item.harga * item.qty);
+    barisInfo.append(nama, subtotal);
+
+    const aksi = document.createElement("div");
+    aksi.classList.add("aksi-keranjang");
+
+    const btnKurang = document.createElement("button");
+    btnKurang.type = "button";
+    btnKurang.classList.add("btn-kecil");
+    btnKurang.textContent = "-";
+    btnKurang.dataset.aksi = "kurang";
+    btnKurang.dataset.sku = item.sku;
+
+    const btnTambah = document.createElement("button");
+    btnTambah.type = "button";
+    btnTambah.classList.add("btn-kecil");
+    btnTambah.textContent = "+";
+    btnTambah.dataset.aksi = "tambah";
+    btnTambah.dataset.sku = item.sku;
+
+    const btnHapus = document.createElement("button");
+    btnHapus.type = "button";
+    btnHapus.classList.add("btn-kecil", "btn-hapus");
+    btnHapus.textContent = "Hapus";
+    btnHapus.dataset.aksi = "hapus";
+    btnHapus.dataset.sku = item.sku;
+
+    aksi.append(btnKurang, btnTambah, btnHapus);
+    li.append(barisInfo, aksi);
+    daftarKeranjang.append(li);
+  });
+
+  const jumlahItem = keranjang.reduce((acc, item) => acc + item.qty, 0);
+  const totalHarga = keranjang.reduce((acc, item) => acc + item.harga * item.qty, 0);
+  totalItemEl.textContent = String(jumlahItem);
+  totalBelanjaEl.textContent = formatRupiah(totalHarga);
+}
+
+function tambahBySku(sku) {
+  const produk = katalog.find((p) => p.sku === sku);
+  if (!produk) {
+    pesanError.textContent = "SKU " + sku + " tidak ditemukan. Coba KPI-01, TEH-01, atau ROT-01.";
+    return;
+  }
+  pesanError.textContent = "";
+  const sudahAda = keranjang.find((item) => item.sku === sku);
+  if (sudahAda) {
+    sudahAda.qty += 1;
+  } else {
+    keranjang.push({ sku: produk.sku, nama: produk.nama, harga: produk.harga, qty: 1 });
+  }
+  simpanKeranjang();
+  renderKeranjang();
+}
+
+gridKatalog.addEventListener("click", (event) => {
+  const tombol = event.target.closest("button");
+  if (!tombol) {
+    return;
+  }
+  tambahBySku(tombol.dataset.sku);
+});
+
+daftarKeranjang.addEventListener("click", (event) => {
+  const tombol = event.target.closest("button");
+  if (!tombol) {
+    return;
+  }
+  const aksi = tombol.dataset.aksi;
+  const sku = tombol.dataset.sku;
+  if (aksi === "tambah") {
+    const item = keranjang.find((x) => x.sku === sku);
+    if (item) {
+      item.qty += 1;
+    }
+  } else if (aksi === "kurang") {
+    const item = keranjang.find((x) => x.sku === sku);
+    if (item) {
+      item.qty -= 1;
+      if (item.qty <= 0) {
+        keranjang = keranjang.filter((x) => x.sku !== sku);
+      }
+    }
+  } else if (aksi === "hapus") {
+    keranjang = keranjang.filter((x) => x.sku !== sku);
+  }
+  simpanKeranjang();
+  renderKeranjang();
+});
+
+formScan.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const sku = inputSku.value.trim().toUpperCase();
+  if (sku === "") {
+    pesanError.textContent = "Masukkan kode SKU terlebih dahulu.";
+    return;
+  }
+  tambahBySku(sku);
+  if (pesanError.textContent === "") {
+    formScan.reset();
+  }
+});
+
+btnKosongkan.addEventListener("click", () => {
+  keranjang = [];
+  localStorage.removeItem(KUNCI_KERANJANG);
+  pesanError.textContent = "";
+  renderKeranjang();
+});
+
+window.addEventListener("keydown", (event) => {
+  if (event.key === "F2") {
+    event.preventDefault();
+    inputSku.focus();
+  }
+});
+
+renderKatalog();
+renderKeranjang();`,
+          },
+        ],
+        practicalTips: [
+          'Tambahkan minimal 2 barang ke keranjang di Live Server, lalu tekan F5 untuk me-refresh tab: barang dan total belanja wajib tetap muncul utuh!',
+          'Buka DevTools (F12) -> tab Application -> Local Storage -> alamat http://127.0.0.1:5500 -> perhatikan kunci "tokokarsa_keranjang" berisi teks JSON.',
+          'Klik tombol "Kosongkan Keranjang" dan pastikan kunci tokokarsa_keranjang ikut terhapus dari tab Application.',
+        ],
+        verification:
+          'Isi keranjang tetap bertahan setelah refresh (F5), kunci tokokarsa_keranjang terlihat rapi sebagai string JSON di DevTools → Application → Local Storage, dan tidak ada error merah di Console.',
+      },
+    ],
+    troubleshooting: [
+      {
+        errorSignature: "TypeError: Cannot read properties of null (reading 'addEventListener')",
+        cause: 'Tag <script src="./kasir.js"> dipasang di <head> tanpa atribut defer, atau ada salah ketik ID di querySelector.',
+        fix: 'Pastikan <script defer src="./kasir.js"></script> ada di <head> dan ejaan id di kasir.html sama persis dengan selektor #... di kasir.js.',
+      },
+      {
+        errorSignature: 'Halaman berkedip reload dan keranjang langsung hilang saat menekan Enter di form SKU',
+        cause: 'Lupa memanggil event.preventDefault() di baris pertama handler submit.',
+        fix: 'Tambahkan event.preventDefault(); tepat di baris pertama callback formScan.addEventListener("submit", ...).',
+      },
+      {
+        errorSignature: 'Data di DevTools -> Application -> Local Storage hanya bertuliskan [object Object]',
+        cause: 'Menyimpan array/object langsung ke localStorage.setItem tanpa mengubahnya ke string JSON.',
+        fix: 'Bungkus data dengan JSON.stringify(keranjang) saat setItem, lalu parse dengan JSON.parse(mentah) saat getItem.',
+      },
+      {
+        errorSignature: 'Tombol +, -, atau Hapus yang baru muncul tidak bereaksi saat diklik',
+        cause: 'Memasang addEventListener langsung ke elemen tombol sebelum tombol itu dibuat ulang oleh renderKeranjang().',
+        fix: 'Pasang 1 listener click di wadah induk #daftar-keranjang lalu cari tombolnya dengan event.target.closest("button").',
+      },
+    ],
+  },
+
+  // ============================================================================
+  // FASE 08 — GIT, GITHUB & DEPLOY STATIS PERTAMA (TOKO KARSA ONLINE)
+  // ============================================================================
+  8: {
+    title: 'Simpan Riwayat Git, Unggah ke GitHub & Tayangkan Toko Karsa di GitHub Pages',
+    subtitle:
+      'Proyek mini penutup Blok B: melengkapi folder belajar-web/toko-karsa/ (hasil F04 + F07) dengan Git, file .gitignore dan README.md, latihan branch/merge aman, unggah ke GitHub, lalu menayangkan URL publik gratis lewat GitHub Pages.',
+    projectFolderStatus:
+      'Tahap 08 · Melanjutkan folder belajar-web/toko-karsa/ dari F04 + F07 hingga resmi online',
+    folderTree: `belajar-web/
+└── toko-karsa/
+    ├── .git/                     # BARU: riwayat lokal otomatis dari git init (jangan diubah manual)
+    ├── .gitignore                # BARU: daftar file sistem/sementara yang diabaikan Git
+    ├── README.md                 # BARU: halaman sampul proyek untuk GitHub
+    ├── index.html                # Dari F04 (pastikan huruf kecil & path ./)
+    ├── tentang.html              # Dari F04
+    ├── kasir.html                # Dari F07
+    ├── kasir.js                  # Dari F07
+    ├── styles.css                # Dari F04 + F07
+    └── gambar/
+        └── kopi-arabika.svg      # Ilustrasi lokal offline`,
+    prerequisites: [
+      'Folder belajar-web/toko-karsa/ sudah berisi index.html, tentang.html, kasir.html, kasir.js, styles.css, dan gambar/kopi-arabika.svg',
+      'Git sudah terpasang di laptop (unduh dari https://git-scm.com bila belum)',
+      'Akun GitHub gratis sudah aktif (daftar di https://github.com)',
+    ],
+    steps: [
+      {
+        id: 'f08-lab-1',
+        title: 'Konfigurasi Git, Inisialisasi Repo, .gitignore, README.md & Commit Awal',
+        goal: 'Memastikan Git aktif dengan identitas milikmu, memulai pencatatan Git di folder toko-karsa/, menambahkan .gitignore serta README.md, lalu menyimpan commit pertama secara selektif.',
+        whyArchitecturally:
+          'Memasang .gitignore sebelum commit pertama mencegah file sampah sistem (seperti Thumbs.db atau .DS_Store) maupun file catatan pribadi ikut masuk ke riwayat sejak awal.',
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (PowerShell) — Cek Git & Atur Identitas Global (Cukup Sekali)',
+            shellType: 'powershell',
+            command: `git --version
+git config --global user.name "Nama Kamu"
+git config --global user.email "email-github-kamu@contoh.id"
+git config --global init.defaultBranch main
+git config --list`,
+            warningNote:
+              'Ganti "Nama Kamu" dan email dengan data milikmu sendiri. Jalankan satu baris per Enter tanpa &&.',
+            breakdowns: [
+              {
+                command: 'git --version',
+                meaning: 'Memastikan Git sudah dikenali terminal.',
+              },
+              {
+                command: 'git config --global user.name / user.email',
+                meaning: 'Mencatat identitas pemilik pada setiap commit di laptop.',
+              },
+              {
+                command: 'git config --global init.defaultBranch main',
+                meaning: 'Menjadikan `main` sebagai nama cabang utama otomatis.',
+              },
+            ],
+          },
+          {
+            label: 'Blok 2 (PowerShell) — Masuk ke toko-karsa/ & Mulai Repositori',
+            shellType: 'powershell',
+            command: `cd belajar-web/toko-karsa
+dir
+git init
+git status`,
+            breakdowns: [
+              {
+                command: 'cd belajar-web/toko-karsa',
+                meaning: 'Masuk ke folder proyek Toko Karsa yang akan diberi version control.',
+              },
+              {
+                command: 'git init',
+                meaning: 'Membuat folder tersembunyi `.git` untuk mulai mencatat riwayat.',
+              },
+              {
+                command: 'git status',
+                meaning: 'Mengecek daftar file awal yang masih berstatus untracked (merah).',
+              },
+            ],
+          },
+        ],
+        alternativeTerminal: {
+          primaryLabel: 'Windows PowerShell',
+          secondaryLabel: 'macOS / Linux',
+          command: `cd belajar-web/toko-karsa
+ls
+git init
+git status`,
+        },
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/toko-karsa/.gitignore',
+            language: 'bash',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat file bernama `.gitignore` (diawali tanda titik, tanpa ekstensi lain) di dalam folder `toko-karsa/`.',
+            code: `# File sistem operasi otomatis
+.DS_Store
+Thumbs.db
+
+# File sementara dan log lokal
+*.log
+catatan-pribadi.txt
+
+# Pengaturan editor lokal
+.vscode/`,
+          },
+          {
+            filePath: 'belajar-web/toko-karsa/README.md',
+            language: 'markdown',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat file sampul `README.md` di dalam folder `toko-karsa/` agar halaman GitHub nanti terlihat rapi.',
+            code: `# Toko Karsa — Web Statis & Kasir Mini
+
+Proyek belajar web dari nol (Blok A + Blok B): halaman profil responsif dan aplikasi kasir sederhana yang menyimpan keranjang di localStorage.
+
+## Fitur Utama
+- Landing page responsif (HTML5 semantik & CSS Flexbox/Grid)
+- Halaman kasir interaktif dengan validasi scan SKU & shortcut F2
+- Keranjang belanja tersimpan otomatis di browser (JSON + localStorage)
+
+## Struktur File
+- \`index.html\` — Halaman utama Toko Karsa
+- \`tentang.html\` — Profil singkat toko
+- \`kasir.html\` & \`kasir.js\` — Simulasi layar kasir lokal
+- \`styles.css\` — Gaya responsif utama
+
+## Demo Live
+(Tautan GitHub Pages akan ditambahkan pada Langkah 4)`,
+          },
+        ],
+        practicalTips: [
+          'Setelah membuat `.gitignore` dan `README.md`, jalankan perintah commit awal di bawah secara selektif (bukan `git add .` buta).',
+          'Pastikan nama file `index.html`, `tentang.html`, `kasir.html`, `kasir.js`, dan `styles.css` seluruhnya memakai huruf kecil.',
+        ],
+        verification:
+          'Jalankan `git add .gitignore README.md index.html tentang.html kasir.html kasir.js styles.css gambar/kopi-arabika.svg`, lalu `git commit -m "feat: simpan versi awal toko karsa"`, lalu `git log --oneline` dan `git status`. Hasilnya menampilkan 1 commit dan `nothing to commit, working tree clean`.',
+      },
+      {
+        id: 'f08-lab-2',
+        title: 'Latihan Branch Fitur, Audit git diff & Merge ke main',
+        goal: 'Mencoba alur kerja profesional: membuat cabang baru `feat/catatan-rilis`, melakukan satu perubahan kecil, memeriksa `git status` & `git diff`, menyimpan commit atomik, lalu menggabungkannya kembali ke `main`.',
+        whyArchitecturally:
+          'Membiasakan branch + diff pada perubahan kecil membuatmu siap memakai Git sebagai sabuk pengaman ketika nanti bereksperimen besar atau bekerja bersama AI.',
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (PowerShell) — Buat Branch Fitur & Cek Posisi Aktif',
+            shellType: 'powershell',
+            command: `git switch -c feat/catatan-rilis
+git branch`,
+            breakdowns: [
+              {
+                command: 'git switch -c feat/catatan-rilis',
+                meaning: 'Membuat cabang baru bernama `feat/catatan-rilis` dan langsung berpindah ke sana.',
+              },
+              {
+                command: 'git branch',
+                meaning: 'Memastikan tanda bintang `*` berada di samping `feat/catatan-rilis`.',
+              },
+            ],
+          },
+          {
+            label: 'Blok 2 (PowerShell) — Audit Diff, Commit Atomik & Merge ke main',
+            shellType: 'powershell',
+            command: `git status
+git diff --stat
+git diff README.md
+git add README.md
+git commit -m "docs: tambah catatan status rilis pertama"
+git switch main
+git merge feat/catatan-rilis
+git branch -d feat/catatan-rilis
+git log --oneline`,
+            warningNote:
+              'Sebelum menjalankan Blok 2, edit dulu `README.md` (tambahkan 1 baris catatan versi, misalnya `Versi belajar: Blok B selesai.`).',
+            breakdowns: [
+              {
+                command: 'git diff --stat',
+                meaning: 'Melihat ringkasan file mana saja yang tersentuh sebelum di-add.',
+              },
+              {
+                command: 'git merge feat/catatan-rilis',
+                meaning: 'Menggabungkan hasil kerja cabang fitur kembali ke cabang utama `main`.',
+              },
+              {
+                command: 'git branch -d feat/catatan-rilis',
+                meaning: 'Menghapus label cabang fitur yang sudah selesai digabung agar rapi.',
+              },
+            ],
+          },
+        ],
+        verification:
+          '`git log --oneline` menampilkan 2 commit rapi di cabang `main`, dan `git branch` hanya menyisakan `* main`.',
+      },
+      {
+        id: 'f08-lab-3',
+        title: 'Buat Repositori GitHub & Unggah dengan git push',
+        goal: 'Menyambungkan repositori lokal `toko-karsa/` ke GitHub memakai alias remote `origin`, lalu mengunggah riwayat commit cabang `main` ke internet.',
+        whyArchitecturally:
+          'Menaruh salinan repositori di GitHub memberi cadangan cloud di luar laptop sekaligus menjadi syarat langsung untuk mengaktifkan URL publik di GitHub Pages.',
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (PowerShell) — Sambungkan Remote origin & Push Pertama',
+            shellType: 'powershell',
+            command: `git remote add origin https://github.com/USERNAME_KAMU/toko-karsa.git
+git remote -v
+git push -u origin main`,
+            warningNote:
+              'Ganti `USERNAME_KAMU` dengan username GitHub aslimu. Saat muncul jendela login Git Credential Manager, klik sign-in lewat browser (bukan memasukkan password biasa di terminal).',
+            breakdowns: [
+              {
+                command: 'git remote add origin ...',
+                meaning: 'Mendaftarkan alamat URL repositori GitHub dengan nama alias `origin`.',
+              },
+              {
+                command: 'git remote -v',
+                meaning: 'Memeriksa bahwa URL `fetch` dan `push` sudah benar tanpa salah ketik.',
+              },
+              {
+                command: 'git push -u origin main',
+                meaning: 'Mengunggah cabang `main` ke GitHub sekaligus mengikatnya agar berikutnya cukup `git push`.',
+              },
+            ],
+          },
+        ],
+        practicalTips: [
+          'Di GitHub.com, klik tombol `+` → `New repository`, beri nama `toko-karsa`, pilih `Public`, dan BIARKAN opsi "Add a README file" serta ".gitignore" TIDAK dicentang.',
+          'Jika muncul salah ketik URL pada `origin`, perbaiki dengan `git remote set-url origin https://github.com/USERNAME_KAMU/toko-karsa.git`.',
+        ],
+        verification:
+          'Buka `https://github.com/USERNAME_KAMU/toko-karsa` di browser: semua file proyek terlihat lengkap dan isi `README.md` otomatis tampil rapi di halaman utama repositori.',
+      },
+      {
+        id: 'f08-lab-4',
+        title: 'Aktifkan GitHub Pages & Verifikasi Website Online Pertama',
+        goal: 'Menayangkan website Toko Karsa ke URL publik HTTPS lewat GitHub Pages, menguji halaman utama & kasir di DevTools Network (0 error 404), lalu memperbarui tautan demo live di `README.md`.',
+        whyArchitecturally:
+          'Menguji situs langsung di URL publik subpath `/toko-karsa/` membuktikan seluruh path relatif `./styles.css`, `./kasir.js`, dan `./gambar/...` benar serta peka huruf kecil/besar aman di server Linux.',
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (PowerShell) — Simpan Tautan Demo Live ke README.md & Push',
+            shellType: 'powershell',
+            command: `git status
+git diff README.md
+git add README.md
+git commit -m "docs: tambahkan tautan demo live github pages"
+git push`,
+            warningNote:
+              'Perbarui dulu baris "(Tautan GitHub Pages akan ditambahkan pada Langkah 4)" di `README.md` dengan URL aktifmu `https://USERNAME_KAMU.github.io/toko-karsa/`.',
+            breakdowns: [
+              {
+                command: 'git push',
+                meaning: 'Karena Langkah 3 sudah memakai `-u`, kini cukup mengetik `git push` saja.',
+              },
+            ],
+          },
+        ],
+        practicalTips: [
+          'Di halaman repo GitHub, buka menu `Settings` → `Pages` (di sidebar kiri) → pada `Build and deployment`, pilih Source `Deploy from a branch` → Branch `main` dan folder `/ (root)` → klik `Save`.',
+          'Tunggu 1–2 menit lalu refresh halaman `Settings → Pages` hingga muncul banner URL publik `https://USERNAME_KAMU.github.io/toko-karsa/`.',
+          'Buka URL tersebut (dan tambahkan `kasir.html` di belakangnya untuk mencoba keranjang lokal). Tekan `F12` → tab `Network` → refresh (`F5`) dan pastikan 0 file berstatus `404`.',
+          'Alternatif bila ingin mencoba layanan lain di proyek berikutnya: Netlify dan Vercel juga menyediakan deploy statis gratis langsung dari repositori GitHub.',
+        ],
+        verification:
+          'Website Toko Karsa dapat dibuka lewat URL publik HTTPS dari laptop maupun HP, CSS & gambar tampil utuh tanpa error 404, fitur kasir berjalan, dan tautan demo tercatat di `README.md`.',
+      },
+    ],
+    troubleshooting: [
+      {
+        errorSignature: "error: failed to push some refs to 'https://github.com/...'",
+        cause: 'Repositori GitHub dibuat dengan mencentang README atau .gitignore otomatis sehingga memiliki commit berbeda dari laptop.',
+        fix: 'Buat ulang repo kosong di GitHub (tanpa centang README/.gitignore), atau gabungkan dengan `git pull origin main --allow-unrelated-histories` lalu `git push -u origin main`.',
+      },
+      {
+        errorSignature: 'Tampilan online di GitHub Pages polos tanpa warna CSS atau gambar pecah (404)',
+        cause: 'Path memakai garis miring di depan (`/styles.css`) atau ada perbedaan huruf besar/kecil nama file di server Linux.',
+        fix: 'Ubah menjadi path relatif `./styles.css`, `./kasir.js`, dan `./gambar/kopi-arabika.svg` serta pastikan seluruh nama file huruf kecil semua, lalu commit & `git push`.',
+      },
+      {
+        errorSignature: "fatal: not a git repository (or any of the parent directories): .git",
+        cause: 'Terminal masih berada di folder induk (mis. `belajar-web/`), belum masuk ke dalam folder `toko-karsa/` tempat `.git` berada.',
+        fix: 'Pindah dulu ke folder proyek dengan `cd belajar-web/toko-karsa` (atau `dir` untuk mengecek posisimu).',
+      },
+      {
+        errorSignature: 'Perubahan yang baru di-push belum terlihat di URL GitHub Pages',
+        cause: 'GitHub Pages membutuhkan waktu sekitar 1–2 menit untuk membangun ulang situs dan browser kadang menyimpan cache lama.',
+        fix: 'Cek tab `Actions` atau `Settings → Pages` di GitHub sampai status selesai, lalu tekan `Ctrl + Shift + R` di browser untuk refresh keras.',
       },
     ],
   },
