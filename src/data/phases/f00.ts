@@ -548,7 +548,7 @@ export const PHASE_F00: RawPhaseModule = {
       ],
       table: {
         caption: 'Tabel 0.4 - Shortcut & Ekstensi Awal VS Code',
-        headers: ['Shortcut / Ekstensi', 'Jenis', 'Fungsi Harian', 'Tips Pemula'],
+        headers: ['Shortcut / Ekstensi', 'Jenis', 'Fungsi', 'Tips Pemula'],
         rows: [
           ['Ctrl + S', 'Shortcut', 'Menyimpan file yang sedang dibuka', 'Cek titik putih di tab; jika hilang berarti sudah tersimpan'],
           ['Ctrl + `', 'Shortcut', 'Membuka/menutup Terminal bawaan VS Code', 'Tombol ` berada di bawah Esc, sebelah kiri angka 1'],
@@ -702,7 +702,7 @@ export const PHASE_F00: RawPhaseModule = {
     {
       id: 'f00-m5',
       code: '00.5',
-      title: 'Terminal dari Nol',
+      title: 'Terminal',
       summary:
         'Setelah sub-modul ini kamu bisa memahami teks prompt terminal, berpindah serta membuat folder dengan pwd, dir/ls, mkdir, cd, dan cd .., serta memakai Tab completion dan Ctrl + C.',
       estimatedMinutes: 90,
@@ -724,7 +724,7 @@ export const PHASE_F00: RawPhaseModule = {
         'Di Windows PowerShell 5.1, ketik satu perintah per baris lalu Enter, jangan pakai &&.',
       ],
       table: {
-        caption: 'Tabel 0.5 - Daftar Perintah Terminal Dasar',
+        caption: 'Tabel 0.5 - Dasar-Dasar Terminal',
         headers: ['Perintah PowerShell', 'Padanan macOS / Linux', 'Arti & Fungsi', 'Contoh Pemakaian'],
         rows: [
           ['pwd', 'pwd', 'Print Working Directory: cetak alamat folder aktif', 'pwd'],
@@ -737,10 +737,10 @@ export const PHASE_F00: RawPhaseModule = {
         ],
       },
       dissectedCode: {
-        title: 'Bedah Perintah Terminal Membangun Struktur belajar-web/',
+        title: 'Contoh Perintah di Terminal untuk Membuat Folder',
         language: 'powershell',
         caption:
-          'Setiap baris diketik satu per satu lalu tekan Enter agar 100% aman di Windows PowerShell 5.1.',
+          'Jalankan tiap baris perintah satu per satu di PowerShell.',
         lines: [
           {
             code: 'pwd',
@@ -895,8 +895,8 @@ export const PHASE_F00: RawPhaseModule = {
       paragraphs: [
         'Tulisan merah di terminal itu wajar dan bukan berarti laptopmu rusak. Pesan error cuma memberi tahu bagian mana yang tidak cocok. Cara membacanya: (1) cari kalimat inti error-nya (biasanya di baris pertama atau paling akhir), (2) lihat nama perintah atau file yang disebut, dan (3) cek apakah ada typo, salah folder, atau tanda baca yang kurang.',
         'Kalau sudah mencoba 10-15 menit masih buntu, cari di Google atau dokumentasi resmi seperti MDN Web Docs (developer.mozilla.org). Tulis nama alatnya (misalnya powershell atau javascript) lalu tempel inti pesan error dalam bahasa Inggris. Hapus nama folder pribadi seperti C:\\Users\\Budi\\Downloads supaya hasilnya lebih tepat dan privasi terjaga.',
-        'AI juga bisa dipakai belajar, tapi bedakan cara joki dan cara tutor. Gaya joki ("kerjakan latihan ini buat saya") memang cepat, tapi bikin kamu tidak paham saat proyek membesar. Gaya tutor lebih berguna: tulis tujuanmu, tempel perintah atau kode plus pesan error-nya, lalu minta AI menjelaskan penyebab salahnya dan petunjuk langkah berikutnya.',
-        'Coba sendiri: di langkah 4 tab 04 Praktik di Laptop nanti, kamu akan sengaja mengetik cd folder-khayalan supaya terbiasa membaca teks merah di PowerShell.',
+        'AI boleh dipakai saat belajar, asal jangan langsung disuruh mengerjakan latihannya. Kalau cuma menyalin jawaban, kamu bakal kesulitan saat proyek makin besar. Lebih baik kirim kode dan pesan error-nya, lalu minta AI jelaskan penyebab salahnya dan cara memperbaikinya.',
+        'Di tab 04 Praktik di Laptop (langkah 4), kamu akan mencoba membuka folder yang tidak ada untuk melihat langsung bentuk pesan error di PowerShell.',
       ],
       analogy:
         'Pesan error itu seperti lampu indikator di dasbor mobil yang menunjukkan bagian mana yang perlu dicek. AI tutor seperti pelatih renang yang mengoreksi gerakanmu dari pinggir kolam. Kalau pelatihnya yang disuruh berenang (joki), kamu tidak akan bisa berenang sendiri.',
@@ -908,19 +908,19 @@ export const PHASE_F00: RawPhaseModule = {
         'Pakai AI sebagai tutor: sertakan tujuan, percobaanmu, dan pesan error, lalu minta penjelasan konsepnya.',
       ],
       table: {
-        caption: 'Tabel 0.6 - Bertanya ke AI: Gaya Joki vs Gaya Tutor',
-        headers: ['Aspek', 'Gaya Joki (Merugikan Pemula)', 'Gaya Tutor (Membuat Cepat Paham)'],
+        caption: 'Tabel 0.6 - Perbandingan Cara Bertanya ke AI',
+        headers: ['Bagian', 'Hindari', 'Disarankan'],
         rows: [
-          ['Contoh pertanyaan', '"Buatkan tugas folder belajar-web untuk saya."', '"Saya mau buat folder catatan di dalam belajar-web, tapi muncul Cannot find path. Kenapa ya?"'],
-          ['Sertakan percobaan?', 'Tidak ada, langsung minta jawaban akhir', 'Ya, menempel perintah yang dicoba & teks error asli'],
-          ['Hasil belajar', 'Cepat selesai tapi lupa & bingung saat error lagi', 'Paham penyebab masalah & bisa memperbaikinya sendiri lain kali'],
+          ['Contoh pertanyaan', '"Buatkan tugas folder belajar-web untuk saya."', '"Saya mau buat folder catatan di dalam belajar-web, tapi muncul Cannot find path. Salahnya di mana?"'],
+          ['Konteks', 'Langsung minta jawaban jadi', 'Menyertakan perintah yang dijalankan dan pesan error-nya'],
+          ['Dampak', 'Cepat selesai, tapi bingung lagi saat terkena kasus error yang sama', 'Paham penyebab error dan bisa memperbaiki sendiri'],
         ],
       },
       dissectedCode: {
-        title: 'Bedah Anatomi Pesan Error Nyata di Windows PowerShell',
+        title: 'Bedah Pesan Error di Terminal Windows PowerShell',
         language: 'text',
         caption:
-          'Klik tiap baris untuk belajar memilah mana bagian yang wajib dibaca dan mana yang cukup dilirik sekilas.',
+          'Klik tiap baris untuk melihat bagian penting dari pesan error.',
         lines: [
           {
             code: 'PS C:\\Users\\Budi\\belajar-web> cd folder-salah',

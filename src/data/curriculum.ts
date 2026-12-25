@@ -87,7 +87,7 @@ export const PHASE_META: PhaseMeta[] = [
       {
         "id": "f00-m5",
         "code": "00.5",
-        "title": "Terminal dari Nol"
+        "title": "Terminal"
       },
       {
         "id": "f00-m6",
