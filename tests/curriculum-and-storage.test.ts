@@ -217,6 +217,27 @@ test('stripCommentsForRubric ignores comments while preserving string literals',
   assert.equal(stripped.includes('const ok = true;'), true);
 });
 
+test('stripCommentsForRubric strips SQL -- and /* */ comments while preserving SQL strings', () => {
+  const sample = `
+    -- CREATE TABLE fake_line (id BIGINT);
+    /* CREATE TABLE fake_block (id BIGINT);
+       /* nested comment inside PostgreSQL */
+       SELECT SUM(qty) FROM fake_nested;
+    */
+    INSERT INTO products (sku, name)
+    VALUES ('KPI-01', '-- bukan komentar'),
+           ('TEH-01', '/* bukan blok */'),
+           ('ROT-01', 'Toko''s -- promo');
+  `;
+  const stripped = stripCommentsForRubric(sample, 'tokokarsa_schema_reports.sql');
+  assert.equal(stripped.includes('fake_line'), false);
+  assert.equal(stripped.includes('fake_block'), false);
+  assert.equal(stripped.includes('fake_nested'), false);
+  assert.equal(stripped.includes("'-- bukan komentar'"), true);
+  assert.equal(stripped.includes("'/* bukan blok */'"), true);
+  assert.equal(stripped.includes("'Toko''s -- promo'"), true);
+});
+
 test('challenge normalization and beginner diagnostics behave as expected', () => {
   assert.equal(normalizeChallengeToken(" 'hello' "), normalizeChallengeToken('"hello"'));
   assert.equal(
@@ -720,6 +741,8 @@ async function executeInTestVmAsync(
       Promise,
       Set,
       Map,
+      URL,
+      URLSearchParams,
       setTimeout: trackedSetTimeout,
       clearTimeout: trackedClearTimeout,
       AbortController,
@@ -992,8 +1015,8 @@ test('S05 renumbering yields 24 phases with all new IDs, 60 mapped submodules, g
     }
   }
 
-  assert.equal(readyCount, 20);
-  assert.equal(partialCount, 4);
+  assert.equal(readyCount, 21);
+  assert.equal(partialCount, 3);
   assert.equal(draftCount, 0);
 
   const primaryTargets = Object.values(LEGACY_PRIMARY_SUBMODULE_MAP);
@@ -1187,6 +1210,11 @@ test('S06-fix: legacy v4 (10-phase) progress without completedSubmodules migrate
     { targetSchema: 'curriculum-24' }
   );
   assert.equal(fallbackF12?.activeSubmoduleId, 'f12-m1');
+  const fallbackF14 = migrateProgress(
+    { version: 5, activePhaseId: 14, activeSubmoduleId: 'f14-m99', phases: {} },
+    { targetSchema: 'curriculum-24' }
+  );
+  assert.equal(fallbackF14?.activeSubmoduleId, 'f14-m1');
 
   // calculatePhaseBreakdown ignores phantom migrated submodule IDs not in phase metadata
   const f00Meta = PHASE_META.find((m) => m.id === 0)!;
@@ -4764,4 +4792,654 @@ test('S16-fix-B regressions: F12 instructions, anti-mutation, try/finally, chall
   assert.ok(lab4AltCmds.includes('npx tsc --noEmit'));
   assert.ok(lab4AltCmds.includes('npm run api'));
   assert.ok(lab4AltCmds.includes('npm run dev'));
+});
+
+test('F13 (S17) meets Definition of Done: 6 submodules, 18 runnable TS exercises, isolated simulator, zero F14+ leaks, in-memory CRUD lab with PS 5.1 safety + macOS/Linux track, challenge, scratch mission, and 10 balanced quiz questions', async () => {
+  const fs = await import('node:fs');
+  const phase13 = await loadPhase(13);
+  const meta13 = PHASE_META.find((m) => m.id === 13)!;
+
+  assert.equal(phase13.status, 'ready');
+  assert.equal(meta13.edition, 'new');
+  assert.equal(phase13.blockId, 'D');
+  assert.equal(phase13.simulatorId, 'rest-api');
+  assert.equal(meta13.hasSimulator, true);
+  assert.equal(phase13.submodules.length, 6);
+  assert.equal(phase13.handsOnLab.steps.length, 4);
+  assert.equal(phase13.quiz.length, 10);
+  assert.ok(PHASE_ARCHITECTURE_GUIDES[13]);
+  assert.ok(HANDS_ON_LABS[13]);
+
+  // Simulator hanya terpasang pada 13.5 (f13-m5)
+  for (let i = 0; i < phase13.submodules.length; i++) {
+    assert.equal(
+      Boolean(phase13.submodules[i].includeSimulator),
+      phase13.submodules[i].id === 'f13-m5',
+      `Only f13-m5 should include simulator, got mismatch on ${phase13.submodules[i].id}`
+    );
+  }
+
+  // Isolasi simulator di Phase4RestApiSimulator & PhaseSimulatorHost
+  const simRaw = fs.readFileSync('src/components/simulators/Phase4RestApiSimulator.tsx', 'utf8');
+  const hostRaw = fs.readFileSync('src/components/simulators/PhaseSimulatorHost.tsx', 'utf8');
+  assert.ok(simRaw.includes('expressInMemoryOnly'), 'Phase4RestApiSimulator must support expressInMemoryOnly');
+  assert.ok(
+    hostRaw.includes('expressInMemoryOnly={phaseId === 13}'),
+    'PhaseSimulatorHost must pass expressInMemoryOnly={phaseId === 13}'
+  );
+
+  // Ekstrak blok EXPRESS_IN_MEMORY_SCENARIOS dan pastikan bebas F14+
+  const exprStart = simRaw.indexOf('const EXPRESS_IN_MEMORY_SCENARIOS');
+  const exprEnd = simRaw.indexOf('const API_SCENARIOS');
+  assert.ok(exprStart >= 0 && exprEnd > exprStart);
+  const exprSimText = simRaw.slice(exprStart, exprEnd);
+
+  const forbiddenF14Plus = [
+    /\bPostgreSQL\b/i,
+    /\bPostgres\b/i,
+    /\bpg\b/,
+    /CREATE\s+TABLE/i,
+    /SELECT\s+.+\s+FROM/i,
+    /\bSQL\b/,
+    /\bZod\b/,
+    /\bRepository\b/i,
+    /\bCLIENT_ORIGIN\b/,
+    /\bcors\b/i,
+    /Vite\s+proxy/i,
+    /\bIdempotency-Key\b/i,
+    /\bJWT\b/,
+    /\bBearer\b/,
+    /\bbcrypt\b/i,
+    /\bArgon2\b/i,
+    /\bRBAC\b/,
+    /\brequireAuth\b/,
+    /\brequireRole\b/,
+    /\bHttpOnly\b/i,
+    /\bOAuth\b/i,
+    /\bQRIS\b/i,
+    /\bWebhook\b/i,
+    /\bHMAC\b/i,
+    /\bDocker\b/i,
+    /TanStack\s+Query/i,
+  ];
+
+  for (const pattern of forbiddenF14Plus) {
+    assert.equal(
+      pattern.test(exprSimText),
+      false,
+      `EXPRESS_IN_MEMORY_SCENARIOS must not leak ${pattern}`
+    );
+  }
+
+  const archText = JSON.stringify(PHASE_ARCHITECTURE_GUIDES[13]);
+  for (const pattern of forbiddenF14Plus) {
+    assert.equal(pattern.test(archText), false, `F13 architecture guide must not leak ${pattern}`);
+  }
+
+  // Validasi 6 sub-modul, beginnerGuide, progresi internal, dan 18 latihan TS runnable
+  let f13ExerciseCount = 0;
+  for (let i = 0; i < phase13.submodules.length; i++) {
+    const sub = phase13.submodules[i];
+    const guide = BEGINNER_SUBMODULE_GUIDES[sub.id];
+    assert.ok(guide, `Missing beginner guide for F13 submodule ${sub.id}`);
+    assert.ok(guide.glossary.length >= 4, `F13 ${sub.id} glossary should have >= 4 entries`);
+    assert.ok((sub.pitfalls?.length ?? 0) >= 2, `F13 ${sub.id} must have >= 2 pitfalls`);
+    assert.ok((sub.exercises?.length ?? 0) >= 3, `F13 ${sub.id} must have >= 3 exercises`);
+
+    const guideText = JSON.stringify(guide);
+    for (const pattern of forbiddenF14Plus) {
+      assert.equal(pattern.test(guideText), false, `F13 guide ${sub.id} must not leak ${pattern}`);
+    }
+
+    const subText = [
+      sub.title,
+      sub.summary,
+      ...sub.paragraphs,
+      sub.analogy ?? '',
+      ...(sub.bullets ?? []),
+      sub.dissectedCode.lines.map((l) => `${l.code} ${l.explanation} ${l.whyUsed}`).join('\n'),
+      ...(sub.pitfalls ?? []).map((p) => `${p.title} ${p.mistake} ${p.industryFix}`),
+    ].join('\n');
+    for (const pattern of forbiddenF14Plus) {
+      assert.equal(pattern.test(subText), false, `F13 ${sub.id} must not leak ${pattern}`);
+    }
+
+    // Progresi internal ketat
+    if (i <= 1) {
+      const codeOnly = sub.dissectedCode.lines.map((l) => l.code).join('\n');
+      assert.equal(/node:http/.test(codeOnly), false, `F13 ${sub.id} dissectedCode must not use node:http yet`);
+      assert.equal(/\bexpress\b/i.test(codeOnly), false, `F13 ${sub.id} dissectedCode must not use express yet`);
+    }
+    if (i === 2) {
+      const codeOnly = sub.dissectedCode.lines.map((l) => l.code).join('\n');
+      assert.equal(/\bexpress\b/i.test(codeOnly), false, 'F13 13.3 dissectedCode must not use express');
+    }
+
+    const diffs = (sub.exercises ?? []).map((e) => e.difficulty);
+    for (let d = 1; d < diffs.length; d++) {
+      assert.ok(diffs[d] >= diffs[d - 1], `F13 ${sub.id} difficulties must be non-decreasing: ${JSON.stringify(diffs)}`);
+    }
+
+    for (const ex of sub.exercises ?? []) {
+      f13ExerciseCount++;
+      assert.equal(ex.language, 'typescript', `F13 ${ex.id} must declare language: 'typescript'`);
+
+      const solOnly = stripCommentsForRubric(ex.solution);
+      if (i <= 1) {
+        assert.equal(/node:http/.test(solOnly), false, `F13 ${ex.id} must not use node:http`);
+        assert.equal(/\bexpress\b/i.test(solOnly), false, `F13 ${ex.id} must not use express`);
+      }
+      if (i === 2) {
+        assert.equal(/\bexpress\b/i.test(solOnly), false, `F13 ${ex.id} must not use express`);
+      }
+
+      assert.equal(/:\s*any\b|\bas\s+any\b|<any>|,\s*any>|\bany\[\]|array<any>/i.test(solOnly), false, `F13 ${ex.id} must not use any`);
+      for (const pattern of forbiddenF14Plus) {
+        assert.equal(pattern.test(solOnly), false, `F13 ${ex.id} must not leak ${pattern}`);
+      }
+
+      const solLogs = await executeInTestVmAsync(ex.solution, { stripTypeScript: true });
+      const solCmp = compareExpectedOutput(solLogs, ex.expectedOutput);
+      assert.equal(solCmp.passed, true, `F13 ${ex.id} solution mismatch: ${solCmp.mismatchSummary ?? 'unknown'}`);
+
+      const startLogs = await executeInTestVmAsync(ex.starterCode, { stripTypeScript: true });
+      assert.equal(
+        compareExpectedOutput(startLogs, ex.expectedOutput).passed,
+        false,
+        `F13 ${ex.id} starterCode must not pass`
+      );
+    }
+  }
+  assert.equal(f13ExerciseCount, 18);
+
+  // Uji anti-false-pass & anti-mutasi F13
+  const f13m2ex3 = phase13.submodules[1].exercises!.find((e) => e.id === 'f13-m2-ex3')!;
+  const m2ex3Tampered = f13m2ex3.solution.replace(
+    'total += product.price * item.qty;',
+    'total += (item.unitPrice ?? product.price) * item.qty;'
+  );
+  assert.equal(
+    compareExpectedOutput(await executeInTestVmAsync(m2ex3Tampered, { stripTypeScript: true }), f13m2ex3.expectedOutput).passed,
+    false,
+    'f13-m2-ex3 must reject trusting client unitPrice'
+  );
+
+  const f13m4ex2 = phase13.submodules[3].exercises!.find((e) => e.id === 'f13-m4-ex2')!;
+  const m4ex2Mutated = f13m4ex2.solution.replace('let result = products.slice();', 'let result = products;');
+  assert.equal(
+    compareExpectedOutput(await executeInTestVmAsync(m4ex2Mutated, { stripTypeScript: true }), f13m4ex2.expectedOutput).passed,
+    false,
+    'f13-m4-ex2 must reject returning original products reference'
+  );
+
+  const f13m5ex1 = phase13.submodules[4].exercises!.find((e) => e.id === 'f13-m5-ex1')!;
+  const m5ex1LoopAll = f13m5ex1.starterCode.replace(
+    '// TODO: implementasikan dispatch(index) yang berhenti saat res.sent atau next() tidak dipanggil',
+    'for (const mw of middlewares) { mw(req, res, () => {}); }'
+  );
+  assert.equal(
+    compareExpectedOutput(await executeInTestVmAsync(m5ex1LoopAll, { stripTypeScript: true }), f13m5ex1.expectedOutput).passed,
+    false,
+    'f13-m5-ex1 must reject running middleware after response is already sent'
+  );
+
+  const f13m5ex3 = phase13.submodules[4].exercises!.find((e) => e.id === 'f13-m5-ex3')!;
+  const m5ex3NoSkip = f13m5ex3.solution.replace(
+    'if (err) {',
+    'if (err) { dispatch(index + 1);'
+  );
+  assert.notEqual(m5ex3NoSkip, f13m5ex3.solution, 'mutation must actually alter solution');
+  assert.equal(
+    compareExpectedOutput(await executeInTestVmAsync(m5ex3NoSkip, { stripTypeScript: true }), f13m5ex3.expectedOutput).passed,
+    false,
+    'f13-m5-ex3 must stop normal middleware chain after next(err)'
+  );
+
+  // Challenge validation: ordered b1..b6 & sufficient widthCh
+  const blankOrder = phase13.challenge.lines.flatMap((l) =>
+    l.parts.filter((p) => p.type === 'blank').map((p) => p.blankId)
+  );
+  assert.deepEqual(blankOrder, ['b1', 'b2', 'b3', 'b4', 'b5', 'b6']);
+  for (const blank of Object.values(phase13.challenge.blanks)) {
+    const minNeeded = Math.max(blank.placeholder.length, blank.acceptedAnswers[0].length) + 2;
+    assert.ok(
+      (blank.widthCh ?? 0) >= minNeeded,
+      `F13 blank ${blank.id} widthCh (${blank.widthCh}) should be >= ${minNeeded}`
+    );
+  }
+
+  // Scratch mission validation: runnableInSandbox === false, 8 rules, starter 0/8, solution raw/stripped 8/8, comment-only 0/8, full any ban
+  assert.equal(phase13.scratchMission.runnableInSandbox, false);
+  const starterStripped = stripCommentsForRubric(
+    phase13.scratchMission.starterCode,
+    phase13.scratchMission.fileName
+  ).toLowerCase();
+  const solutionRaw = phase13.scratchMission.solutionCode.toLowerCase();
+  const solutionStripped = stripCommentsForRubric(
+    phase13.scratchMission.solutionCode,
+    phase13.scratchMission.fileName
+  ).toLowerCase();
+  assert.equal(phase13.scratchMission.rules.length, 8);
+  for (const rule of phase13.scratchMission.rules) {
+    assert.equal(evaluateScratchRule(starterStripped, rule), false, `F13 scratch starter must fail ${rule.id}`);
+    assert.equal(evaluateScratchRule(solutionRaw, rule), true, `F13 scratch solution raw must pass ${rule.id}`);
+    assert.equal(evaluateScratchRule(solutionStripped, rule), true, `F13 scratch solution stripped must pass ${rule.id}`);
+  }
+  const f13CommentOnly = stripCommentsForRubric(
+    "// express.json() (req, res, next) => { next(); } '/api/products' '/api/products/:sku' req.params status(404) .post( status(400) status(409) status(201) .patch( .delete( status(204) /preview .find( app.use((err, _req, res, _next) => { res.status(500); }); interface Product {}",
+    phase13.scratchMission.fileName
+  ).toLowerCase();
+  for (const rule of phase13.scratchMission.rules) {
+    assert.equal(evaluateScratchRule(f13CommentOnly, rule), false, `F13 comment-only must fail ${rule.id}`);
+  }
+  const f13R3 = phase13.scratchMission.rules.find((r) => r.id === 'r3')!;
+  const f13R8 = phase13.scratchMission.rules.find((r) => r.id === 'r8')!;
+  assert.equal(
+    evaluateScratchRule('router.get("/api/products", h); router.get("/:sku", (q, s) => { const k = req.params.sku; s.status(404); });', f13R3),
+    true
+  );
+  assert.equal(evaluateScratchRule('type p = record<string, any>;', f13R8), false);
+  assert.equal(evaluateScratchRule('type p = record<string,any>;', f13R8), false);
+  assert.equal(evaluateScratchRule('type p = any[];', f13R8), false);
+  assert.equal(evaluateScratchRule('type p = array<any>;', f13R8), false);
+  for (const pattern of forbiddenF14Plus) {
+    assert.equal(pattern.test(phase13.scratchMission.solutionCode), false, `F13 scratch must not leak ${pattern}`);
+  }
+
+  // Lab F13 invariants: zero F14+, 0 &&, 0 echo >, 0 curl.exe -d, macOS/Linux alternativeTrack on every step with terminalBlocks
+  const labAllText = JSON.stringify(phase13.handsOnLab);
+  for (const pattern of forbiddenF14Plus) {
+    assert.equal(pattern.test(labAllText), false, `F13 lab must not leak ${pattern}`);
+  }
+  for (const kw of ['api-produk-tokokarsa', 'curl.exe', 'Invoke-RestMethod', '.http', 'KPI-01', 'TEH-01', 'ROT-01', 'SUS-01']) {
+    assert.ok(labAllText.includes(kw), `F13 lab must mention ${kw}`);
+  }
+  for (const step of phase13.handsOnLab.steps) {
+    if ((step.terminalBlocks?.length ?? 0) > 0) {
+      assert.ok(step.alternativeTrack, `F13 lab ${step.id} must provide alternativeTrack`);
+      assert.equal(step.alternativeTrack!.secondaryLabel, 'macOS / Linux');
+      const psCmds = step.terminalBlocks!.map((b) => b.command).join('\n');
+      assert.equal(psCmds.includes('&&'), false, `F13 ${step.id} PowerShell commands must not use &&`);
+      assert.equal(/echo\s+.*>/i.test(psCmds), false, `F13 ${step.id} must not use echo ... >`);
+      assert.equal(/curl\.exe[\s\S]*\s-d\s/i.test(psCmds), false, `F13 ${step.id} must not use curl.exe -d inline`);
+    }
+    for (const snip of step.fileSnippets ?? []) {
+      if (snip.language === 'ts' || snip.language === 'tsx') {
+        assert.equal(
+          /:\s*any\b|\bas\s+any\b|<any>|,\s*any>|\bany\[\]|array<any>/i.test(stripCommentsForRubric(snip.code, snip.filePath)),
+          false,
+          `F13 lab ${step.id} (${snip.filePath}) must not use any`
+        );
+      }
+    }
+  }
+
+  // Quiz validation: zero F14+ leaks, exact 2/3/3/2, balanced lengths
+  const quizCounts = [0, 0, 0, 0];
+  let qLongest = 0;
+  let qShortest = 0;
+  for (const q of phase13.quiz) {
+    quizCounts[q.correctIndex]++;
+    const qText = [q.question, q.codeSnippet ?? '', ...q.options, q.explanation].join('\n');
+    for (const pattern of forbiddenF14Plus) {
+      assert.equal(pattern.test(qText), false, `F13 quiz ${q.id} must not leak ${pattern}`);
+    }
+    const cLen = q.options[q.correctIndex].length;
+    const otherLens = q.options.filter((_, idx) => idx !== q.correctIndex).map((o) => o.length);
+    if (cLen > Math.max(...otherLens)) qLongest++;
+    if (cLen < Math.min(...otherLens)) qShortest++;
+  }
+  assert.deepEqual(quizCounts, [2, 3, 3, 2], `F13 quiz distribution must be 2/3/3/2, got ${JSON.stringify(quizCounts)}`);
+  assert.ok(qLongest <= 4, `F13 quiz correct answer strictly longest in ${qLongest}/10 (must be <= 4)`);
+  assert.ok(qShortest <= 4, `F13 quiz correct answer strictly shortest in ${qShortest}/10 (must be <= 4)`);
+});
+
+test('F14 (S18a + S18b) meets Definition of Done: 9 submodules, 34 runnable SQL exercises, challenge, SQL scratch mission, 4-step lab with 20 reports, 10 balanced quiz questions, and zero F15+/F16+ leaks', async () => {
+  const phase14 = await loadPhase(14);
+  const meta14 = PHASE_META[14];
+  assert.equal(phase14.status, 'ready');
+  assert.equal(meta14.status, 'ready');
+  assert.equal(meta14.edition, 'new');
+  assert.equal(meta14.hasSimulator, false);
+  assert.equal(phase14.simulatorId, undefined);
+  assert.equal(phase14.blockId, 'D');
+  assert.equal(meta14.submoduleCount, 9);
+  assert.equal(meta14.labStepCount, 4);
+  assert.equal(meta14.quizCount, 10);
+  assert.ok(PHASE_ARCHITECTURE_GUIDES[14], 'PHASE_ARCHITECTURE_GUIDES[14] must exist');
+  assert.ok(HANDS_ON_LABS[14], 'HANDS_ON_LABS[14] must exist');
+  assert.deepEqual(
+    phase14.submodules.map((s) => s.id),
+    ['f14-m1', 'f14-m2', 'f14-m3', 'f14-m4', 'f14-m5', 'f14-m6', 'f14-m7', 'f14-m8', 'f14-m9']
+  );
+
+  // Zero bocoran F15+ dan F16+ di seluruh F14
+  const forbiddenF15Plus = [
+    // F15+
+    /001_init\.sql/i,
+    /\bmigrate\.ts\b/i,
+    /\bCTE\b/,
+    /\bWITH\s+[a-z_][a-z0-9_]*\s+AS\s*\(/i,
+    /\bROW_NUMBER\b/i,
+    /\bOVER\s*\(/i,
+    /\bCREATE\s+VIEW\b/i,
+    /\bUPSERT\b/i,
+    /\bON\s+CONFLICT\b/i,
+    /\bCREATE\s+TRIGGER\b/i,
+    /\bpg_trgm\b/i,
+    /full-text\s+search/i,
+    /\btsvector\b/i,
+    /\bCREATE\s+INDEX\b/i,
+    /\bB-Tree\b/i,
+    /\bEXPLAIN\s+ANALYZE\b/i,
+    /\bSeq\s+Scan\b/i,
+    /\bN\+1\b/,
+    /\bACID\b/,
+    /\bBEGIN;/i,
+    /\bCOMMIT\b/,
+    /\bROLLBACK\b/,
+    /\bFOR\s+UPDATE\b/i,
+    /\bdeadlock\b/i,
+    /\bpg_dump\b/i,
+    /\bpg_restore\b/i,
+    // F16+
+    /pg\.Pool/i,
+    /npm\s+install\s+pg\b/i,
+    /\bpool\.query\b/i,
+    /\$1\b/,
+    /\$2\b/,
+    /\bDATABASE_URL\b/,
+    /\.env\b/,
+    /\bPrisma\b/i,
+    /\bDrizzle\b/i,
+    /\bORM\b/,
+    /\bCORS\b/,
+    /Vite\s+proxy/i,
+    /\bJWT\b/,
+    /\bbcrypt\b/i,
+    /\bRBAC\b/,
+    /\bZod\b/,
+    /TanStack\s+Query/i,
+    /\bExpress\b/,
+  ];
+
+  // Zero bocoran 14.6-14.9 dini pada 14.1-14.5 (jaga progresi S18a)
+  const forbiddenEarlyLateF14 = [
+    /\bGROUP\s+BY\b/i,
+    /\bHAVING\b/i,
+    /\bINNER\s+JOIN\b/i,
+    /\bLEFT\s+JOIN\b/i,
+    /\bJOIN\b/,
+    /\bCOUNT\s*\(/i,
+    /\bSUM\s*\(/i,
+    /\bAVG\s*\(/i,
+    /\bERD\b/,
+    /\b1:N\b/,
+    /\bM:N\b/,
+    /Junction\s+Table/i,
+    /\border_items\b/i,
+    /\bFOREIGN\s+KEY\b/i,
+    /\bREFERENCES\b/i,
+    /ON\s+DELETE\s+(CASCADE|RESTRICT)/i,
+    /\b1NF\b/,
+    /\b2NF\b/,
+    /\b3NF\b/,
+    /\bDenormalisasi\b/i,
+    /Snapshot\s+Harga/i,
+    /\bCOALESCE\b/i,
+  ];
+
+  let totalF14Exercises = 0;
+
+  for (let idx = 0; idx < phase14.submodules.length; idx++) {
+    const sub = phase14.submodules[idx];
+    const guide = BEGINNER_SUBMODULE_GUIDES[sub.id];
+    assert.ok(guide, `Missing beginner guide for ${sub.id}`);
+    assert.ok(guide.glossary.length >= 4, `${sub.id} glossary must have >= 4 entries`);
+    assert.ok((sub.pitfalls?.length ?? 0) >= 2, `${sub.id} must have >= 2 pitfalls`);
+    assert.ok((sub.bullets?.length ?? 0) >= 3, `${sub.id} must have >= 3 bullets`);
+    assert.ok((sub.exercises?.length ?? 0) >= 3, `${sub.id} must have >= 3 exercises`);
+
+    const subText = [
+      sub.title,
+      sub.summary,
+      sub.windowsPowerShellNote ?? '',
+      ...sub.paragraphs,
+      sub.analogy ?? '',
+      ...(sub.bullets ?? []),
+      sub.table ? JSON.stringify(sub.table) : '',
+      sub.dissectedCode.title,
+      sub.dissectedCode.caption ?? '',
+      sub.dissectedCode.lines.map((l) => `${l.code} ${l.syntaxFocus} ${l.explanation} ${l.whyUsed}`).join('\n'),
+      ...(sub.pitfalls ?? []).map((p) => `${p.title} ${p.mistake} ${p.industryFix}`),
+      JSON.stringify(guide),
+    ].join('\n');
+
+    for (const pattern of forbiddenF15Plus) {
+      assert.equal(
+        pattern.test(subText),
+        false,
+        `F14 ${sub.id} (incl. guide) must not leak F15+/F16+ term ${pattern}`
+      );
+    }
+
+    if (idx < 5) {
+      for (const pattern of forbiddenEarlyLateF14) {
+        assert.equal(
+          pattern.test(subText),
+          false,
+          `F14 ${sub.id} (S18a) must not leak 14.6-14.9 term ${pattern}`
+        );
+      }
+    }
+
+    const diffs = (sub.exercises ?? []).map((e) => e.difficulty);
+    for (let d = 1; d < diffs.length; d++) {
+      assert.ok(diffs[d] >= diffs[d - 1], `F14 ${sub.id} difficulties must be non-decreasing`);
+    }
+
+    for (const ex of sub.exercises ?? []) {
+      totalF14Exercises++;
+      assert.equal(ex.language, 'javascript', `${ex.id} should run as JS SQL-runner`);
+      assert.equal(ex.starterCode.includes('???'), false, `${ex.id} must not use ??? placeholder`);
+
+      const solLogs = await executeInTestVmAsync(ex.solution);
+      const solCmp = compareExpectedOutput(solLogs, ex.expectedOutput);
+      assert.equal(solCmp.passed, true, `${ex.id} solution failed: ${solCmp.mismatchSummary ?? ''}`);
+
+      const startLogs = await executeInTestVmAsync(ex.starterCode);
+      assert.equal(
+        compareExpectedOutput(startLogs, ex.expectedOutput).passed,
+        false,
+        `${ex.id} starterCode must not already pass`
+      );
+    }
+  }
+  assert.ok(totalF14Exercises >= 30, `F14 must contain >= 30 SQL exercises, got ${totalF14Exercises}`);
+  assert.equal(totalF14Exercises, 34, 'F14 S18a+S18b must contain 34 SQL exercises (18+16)');
+
+  // PowerShell 5.1 safety check pada 14.2
+  const m2CommandsText = [
+    ...(phase14.submodules[1].table?.rows ?? []).map((r) => r[0]),
+    ...phase14.submodules[1].dissectedCode.lines.map((l) => l.code),
+  ].join('\n');
+  assert.equal(m2CommandsText.includes('&&'), false, '14.2 commands must not use && in PowerShell');
+  assert.equal(/\becho\s+[^>]*>/i.test(m2CommandsText), false, '14.2 commands must not use echo ... >');
+  assert.ok(m2CommandsText.includes('Get-Service *postgres*'));
+  assert.ok(m2CommandsText.includes('5432'));
+
+  // Helper mengganti isi const sql / const query pada latihan untuk uji toleransi & anti-cheat
+  const findEx = (subIdx: number, exId: string) =>
+    phase14.submodules[subIdx].exercises!.find((e) => e.id === exId)!;
+
+  const replaceTemplateVar = (src: string, varName: string, newSql: string) =>
+    src.replace(new RegExp(`const\\s+${varName}\\s*=\\s*\`[\\s\\S]*?\`;`), `const ${varName} = \`${newSql}\`;`);
+
+  const expectPass = async (subIdx: number, exId: string, varName: string, sql: string, label: string) => {
+    const ex = findEx(subIdx, exId);
+    const code = replaceTemplateVar(ex.starterCode, varName, sql);
+    const logs = await executeInTestVmAsync(code);
+    const cmp = compareExpectedOutput(logs, ex.expectedOutput);
+    assert.equal(cmp.passed, true, `[TOLERANCE] ${exId} (${label}) should pass: ${cmp.mismatchSummary ?? ''}`);
+  };
+
+  const expectFail = async (subIdx: number, exId: string, varName: string, sql: string, label: string) => {
+    const ex = findEx(subIdx, exId);
+    const code = replaceTemplateVar(ex.starterCode, varName, sql);
+    const logs = await executeInTestVmAsync(code);
+    const cmp = compareExpectedOutput(logs, ex.expectedOutput);
+    assert.equal(cmp.passed, false, `[ANTI-CHEAT] ${exId} (${label}) must fail`);
+  };
+
+  // Uji toleransi sintaks SQL pemula 14.1-14.9
+  await expectPass(0, 'f14-m1-ex1', 'query', '  select   sku , name ,  price\n  from   products  ', 'lowercase no semicolon');
+  await expectPass(1, 'f14-m2-ex1', 'sql', "create   user   tokokarsa\npassword 'rahasia_lokal'", 'lowercase without WITH or semicolon');
+  await expectPass(2, 'f14-m3-ex1', 'sql', 'create table products (\n id bigint generated always as identity primary key,\n sku text unique not null,\n name text not null,\n price numeric(12, 2) not null,\n stock int not null\n)', 'lowercase NUMERIC(12,2) reordered modifiers');
+  await expectPass(3, 'f14-m4-ex2', 'sql', 'select sku, name, price from products where stock > 0 and price <= 35000 order by price', 'reordered AND & implicit ASC no semicolon');
+  await expectPass(4, 'f14-m5-ex1', 'sql', "update products set stock = stock + 5, price = 48000 where sku = 'KPI-01'", 'reordered SET no semicolon');
+  await expectPass(4, 'f14-m5-ex4', 'sql', 'select sku, name, price\nfrom products\nwhere deleted_at is null\norder by sku', 'lowercase implicit ASC no semicolon');
+  await expectPass(5, 'f14-m6-ex1', 'sql', 'select count(*), sum(stock), min(price), max(price) from products', 'lowercase aggregation no alias no semicolon');
+  await expectPass(5, 'f14-m6-ex3', 'sql', 'select category, sum(stock) from products where deleted_at is null group by category having sum(stock) >= 20 order by sum(stock) desc', 'HAVING without alias');
+  await expectPass(6, 'f14-m7-ex1', 'sql', 'create table products (id bigint generated always as identity primary key, sku text not null unique, price numeric(12, 2) not null, category_id bigint not null, foreign key (category_id) references categories(id))', 'table-level FOREIGN KEY');
+  await expectPass(7, 'f14-m8-ex1', 'sql', 'select p.sku, p.name, c.name from products p join categories c on p.category_id = c.id order by p.sku', 'JOIN shorthand & swapped ON');
+  await expectPass(7, 'f14-m8-ex3', 'sql', 'select p.sku, p.name from products p left outer join transaction_items ti on p.id = ti.product_id where ti.product_id is null order by p.sku', 'LEFT OUTER JOIN with ti.product_id IS NULL');
+  await expectPass(8, 'f14-m9-ex4', 'sql', 'select p.sku, sum(ti.unit_price * ti.qty) from transaction_items ti join products p on ti.product_id = p.id group by p.sku order by p.sku', 'lowercase reversed multiplication');
+
+  // Uji anti-cheat 14.1-14.9
+  await expectFail(0, 'f14-m1-ex1', 'query', 'SELECT * FROM products;', 'SELECT * rejected');
+  await expectFail(0, 'f14-m1-ex1', 'query', '-- SELECT sku, name, price FROM products;', 'comment-only rejected');
+  await expectFail(1, 'f14-m2-ex1', 'sql', "CREATE USER postgres WITH PASSWORD 'rahasia_lokal';", 'superuser postgres rejected');
+  await expectFail(2, 'f14-m3-ex1', 'sql', 'CREATE TABLE products (id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, sku TEXT NOT NULL UNIQUE, name TEXT NOT NULL, price FLOAT NOT NULL, stock INTEGER NOT NULL);', 'FLOAT rejected in ex1');
+  await expectFail(2, 'f14-m3-ex2', 'sql', 'CREATE TABLE store_prices (sku TEXT NOT NULL UNIQUE, price FLOAT NOT NULL, recorded_at TIMESTAMPTZ NOT NULL DEFAULT NOW());', 'FLOAT rejected in ex2');
+  await expectFail(2, 'f14-m3-ex2', 'sql', 'CREATE TABLE store_prices (sku TEXT NOT NULL UNIQUE, price BIGINT NOT NULL, recorded_at TIMESTAMP NOT NULL DEFAULT NOW());', 'plain TIMESTAMP rejected in ex2');
+  await expectFail(3, 'f14-m4-ex3', 'sql', "SELECT sku, name FROM products WHERE name LIKE '%kopi%' ORDER BY sku ASC;", 'case-sensitive LIKE rejected');
+  await expectFail(3, 'f14-m4-ex4', 'sql', 'SELECT sku, name, price FROM products ORDER BY price DESC LIMIT 2;', 'missing WHERE stock > 0 rejected');
+  await expectFail(3, 'f14-m4-ex4', 'sql', 'SELECT sku, name, price FROM products WHERE stock > 0 ORDER BY price DESC;', 'missing LIMIT 2 rejected');
+  await expectFail(4, 'f14-m5-ex1', 'sql', 'UPDATE products SET price = 48000, stock = stock + 5;', 'UPDATE without WHERE rejected');
+  await expectFail(4, 'f14-m5-ex2', 'sql', 'DELETE FROM products;', 'DELETE without WHERE rejected');
+  await expectFail(4, 'f14-m5-ex3', 'sql', "DELETE FROM products WHERE sku = 'ROT-01';", 'hard DELETE rejected in soft delete exercise');
+  await expectFail(4, 'f14-m5-ex4', 'sql', 'SELECT sku, name, price FROM products WHERE deleted_at = NULL ORDER BY sku ASC;', 'deleted_at = NULL rejected');
+  await expectFail(5, 'f14-m6-ex3', 'sql', 'SELECT category, SUM(stock) FROM products WHERE deleted_at IS NULL AND SUM(stock) >= 20 GROUP BY category ORDER BY SUM(stock) DESC;', 'WHERE SUM rejected');
+  await expectFail(6, 'f14-m7-ex1', 'sql', 'CREATE TABLE products (id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, sku TEXT NOT NULL UNIQUE, price BIGINT NOT NULL, category_id BIGINT NOT NULL);', 'missing REFERENCES rejected');
+  await expectFail(6, 'f14-m7-ex2', 'sql', 'CREATE TABLE transaction_items (id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, transaction_id BIGINT NOT NULL REFERENCES transactions(id) ON DELETE CASCADE, product_id BIGINT NOT NULL REFERENCES products(id) ON DELETE CASCADE, qty INTEGER NOT NULL CHECK (qty > 0), unit_price FLOAT NOT NULL CHECK (unit_price >= 0));', 'FLOAT & wrong ON DELETE rejected');
+  await expectFail(7, 'f14-m8-ex3', 'sql', 'SELECT p.sku, p.name FROM products p INNER JOIN transaction_items ti ON ti.product_id = p.id WHERE ti.id IS NULL ORDER BY p.sku ASC;', 'INNER JOIN dead stock rejected');
+  await expectFail(7, 'f14-m8-ex4', 'sql', 'SELECT p.sku, COALESCE(SUM(ti.qty), 0), COALESCE(SUM(ti.qty * p.price), 0) FROM products p LEFT JOIN transaction_items ti ON ti.product_id = p.id GROUP BY p.id, p.sku ORDER BY p.sku ASC;', 'p.price rejected in revenue report');
+  await expectFail(8, 'f14-m9-ex4', 'sql', 'SELECT p.sku, SUM(ti.qty * p.price) FROM transaction_items ti INNER JOIN products p ON p.id = ti.product_id GROUP BY p.sku ORDER BY p.sku ASC;', 'p.price rejected in historical audit');
+
+  // Challenge validation: ordered b1..b6, sufficient widthCh, no answer leaked on same line
+  const blankOrder = phase14.challenge.lines.flatMap((l) =>
+    l.parts.filter((p) => p.type === 'blank').map((p) => p.blankId)
+  );
+  assert.deepEqual(blankOrder, ['b1', 'b2', 'b3', 'b4', 'b5', 'b6']);
+  for (const blank of Object.values(phase14.challenge.blanks)) {
+    const minNeeded = Math.max(blank.placeholder.length, blank.acceptedAnswers[0].length) + 2;
+    assert.ok(
+      (blank.widthCh ?? 0) >= minNeeded,
+      `F14 blank ${blank.id} widthCh (${blank.widthCh}) should be >= ${minNeeded}`
+    );
+  }
+  for (const line of phase14.challenge.lines) {
+    const textOnly = line.parts
+      .filter((p) => p.type === 'text')
+      .map((p) => p.value)
+      .join(' ')
+      .toLowerCase();
+    for (const part of line.parts) {
+      if (part.type === 'blank') {
+        const primaryAnswer = phase14.challenge.blanks[part.blankId].acceptedAnswers[0].toLowerCase();
+        assert.equal(
+          textOnly.includes(primaryAnswer),
+          false,
+          `F14 challenge line ${line.lineNumber} must not leak answer "${primaryAnswer}"`
+        );
+      }
+    }
+  }
+
+  // Scratch mission validation (.sql): runnableInSandbox === false, 8 rules, anti-comment -- & /* */, block FLOAT/REAL/DOUBLE
+  assert.equal(phase14.scratchMission.fileName, 'tokokarsa_schema_reports.sql');
+  assert.equal(phase14.scratchMission.runnableInSandbox, false);
+  const starterStripped = stripCommentsForRubric(
+    phase14.scratchMission.starterCode,
+    phase14.scratchMission.fileName
+  ).toLowerCase();
+  const solutionRaw = phase14.scratchMission.solutionCode.toLowerCase();
+  const solutionStripped = stripCommentsForRubric(
+    phase14.scratchMission.solutionCode,
+    phase14.scratchMission.fileName
+  ).toLowerCase();
+  assert.equal(phase14.scratchMission.rules.length, 8);
+  for (const rule of phase14.scratchMission.rules) {
+    assert.equal(evaluateScratchRule(starterStripped, rule), false, `F14 scratch starter must fail ${rule.id}`);
+    assert.equal(evaluateScratchRule(solutionRaw, rule), true, `F14 scratch solution raw must pass ${rule.id}`);
+    assert.equal(evaluateScratchRule(solutionStripped, rule), true, `F14 scratch solution stripped must pass ${rule.id}`);
+  }
+  const f14CommentOnly = stripCommentsForRubric(
+    `-- CREATE TABLE categories (id BIGINT PRIMARY KEY); CREATE TABLE products (id BIGINT PRIMARY KEY, price BIGINT, created_at TIMESTAMPTZ NOT NULL UNIQUE CHECK (price >= 0) CHECK (qty > 0));
+/* CREATE TABLE transactions (invoice_number TEXT); CREATE TABLE transaction_items (unit_price BIGINT REFERENCES products(id) ON DELETE RESTRICT);
+   INSERT INTO products VALUES ('KPI-01','TEH-01','ROT-01','SUS-01');
+   SELECT * FROM products p INNER JOIN transaction_items ti ON ti.product_id = p.id LEFT JOIN categories c ON c.id = p.category_id WHERE ti.id IS NULL GROUP BY p.id HAVING SUM(ti.qty) > 0 COALESCE(SUM(ti.qty), 0); */`,
+    phase14.scratchMission.fileName
+  ).toLowerCase();
+  for (const rule of phase14.scratchMission.rules) {
+    assert.equal(evaluateScratchRule(f14CommentOnly, rule), false, `F14 comment-only must fail ${rule.id}`);
+  }
+  const f14R2 = phase14.scratchMission.rules.find((r) => r.id === 'r2')!;
+  const f14R5 = phase14.scratchMission.rules.find((r) => r.id === 'r5')!;
+  assert.equal(evaluateScratchRule('create table p (price float not null, created_at timestamptz);', f14R2), false);
+  assert.equal(evaluateScratchRule('create table p (price real not null, created_at timestamptz);', f14R2), false);
+  assert.equal(evaluateScratchRule('create table p (price double precision not null, created_at timestamptz);', f14R2), false);
+  assert.equal(evaluateScratchRule('create table p (price numeric(12, 2) not null, created_at timestamptz);', f14R2), true);
+  assert.equal(evaluateScratchRule('create table transactions (invoice_no text); create table transaction_items (unit_price_at_sale bigint);', f14R5), false);
+  for (const pattern of forbiddenF15Plus) {
+    assert.equal(pattern.test(phase14.scratchMission.solutionCode), false, `F14 scratch must not leak ${pattern}`);
+  }
+
+  // Architecture guide & Lab F14 invariants
+  const archText = JSON.stringify(PHASE_ARCHITECTURE_GUIDES[14]);
+  for (const pattern of forbiddenF15Plus) {
+    assert.equal(pattern.test(archText), false, `F14 architecture guide must not leak ${pattern}`);
+  }
+
+  const lab14 = phase14.handsOnLab;
+  assert.equal(lab14.steps.length, 4);
+  const labAllText = JSON.stringify(lab14);
+  for (const pattern of forbiddenF15Plus) {
+    assert.equal(pattern.test(labAllText), false, `F14 lab must not leak ${pattern}`);
+  }
+  for (const kw of ['database-tokokarsa', 'schema.sql', 'seed.sql', 'reports.sql', 'KPI-01', 'TEH-01', 'ROT-01', 'SUS-01', 'C:\\\\Program Files\\\\PostgreSQL\\\\16\\\\bin']) {
+    assert.ok(labAllText.includes(kw), `F14 lab must mention ${kw}`);
+  }
+  const reportMatches = labAllText.match(/-- Laporan (?:0[1-9]|1[0-9]|20):/g) ?? [];
+  assert.equal(new Set(reportMatches).size, 20, `F14 lab reports.sql must contain 20 numbered reports, found ${new Set(reportMatches).size}`);
+
+  for (const step of lab14.steps) {
+    if ((step.terminalBlocks?.length ?? 0) > 0) {
+      assert.ok(step.alternativeTrack, `F14 lab ${step.id} must provide alternativeTrack`);
+      assert.equal(step.alternativeTrack!.secondaryLabel, 'macOS / Linux');
+      const psCmds = step.terminalBlocks!.map((b) => b.command).join('\n');
+      assert.equal(psCmds.includes('&&'), false, `F14 ${step.id} PowerShell commands must not use &&`);
+      assert.equal(/echo\s+.*>/i.test(psCmds), false, `F14 ${step.id} must not use echo ... >`);
+    }
+  }
+
+  // Quiz validation: 10 questions, zero F15+/F16+ leaks, exact 2/3/3/2, balanced lengths
+  assert.equal(phase14.quiz.length, 10);
+  const quizCounts = [0, 0, 0, 0];
+  let qLongest = 0;
+  let qShortest = 0;
+  for (const q of phase14.quiz) {
+    quizCounts[q.correctIndex]++;
+    const qText = [q.question, q.codeSnippet ?? '', ...q.options, q.explanation].join('\n');
+    for (const pattern of forbiddenF15Plus) {
+      assert.equal(pattern.test(qText), false, `F14 quiz ${q.id} must not leak ${pattern}`);
+    }
+    const cLen = q.options[q.correctIndex].length;
+    const otherLens = q.options.filter((_, idx) => idx !== q.correctIndex).map((o) => o.length);
+    if (cLen > Math.max(...otherLens)) qLongest++;
+    if (cLen < Math.min(...otherLens)) qShortest++;
+  }
+  assert.deepEqual(quizCounts, [2, 3, 3, 2], `F14 quiz distribution must be 2/3/3/2, got ${JSON.stringify(quizCounts)}`);
+  assert.ok(qLongest <= 4, `F14 quiz correct answer strictly longest in ${qLongest}/10 (must be <= 4)`);
+  assert.ok(qShortest <= 4, `F14 quiz correct answer strictly shortest in ${qShortest}/10 (must be <= 4)`);
 });

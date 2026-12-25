@@ -359,23 +359,49 @@ export const PHASE_ARCHITECTURE_GUIDES: Partial<Record<PhaseId, LabArchitectureO
   },
   13: {
     whatWeBuild:
-      'Arsitektur Backend Express berlapis (`Route → Controller → Service`) untuk `GET /api/products` dan `POST /api/orders` dengan perhitungan harga wajib di sisi server dan `errorHandler` terpusat.',
+      'Server CRUD API produk TokoKarsa berbasis Node.js + Express dengan array in-memory (`KPI-01`, `TEH-01`, `ROT-01`, `SUS-01`), diawali server murni `node:http` lalu pipa middleware `requestLogger`, `express.json()`, `validateProduct`, `productsRouter`, dan `errorHandler` 4-argumen.',
     whyItMatters:
-      'Prinsip "Never Trust the Client": penyerang dapat memalsukan `unitPrice: 1` lewat cURL/DevTools, sehingga server wajib memvalidasi kuantitas dan menghitung total resmi dari katalog server sendiri.',
+      'Memahami anatomi HTTP, stream body `node:http`, alur `next()`, dan prinsip "Never Trust the Client" menjadi fondasi wajib sebelum menghubungkan server ke penyimpanan data permanen pada fase berikutnya.',
     flowSummary:
-      'Request JSON Klien ──▶ express.json() ──▶ Validasi Input & Hitung Harga Server ──▶ Respons 201 Created / AppError Terpusat',
+      'Alat Uji (Thunder Client / .http / curl.exe / Invoke-RestMethod) ──▶ requestLogger ──▶ express.json() ──▶ productsRouter (Array RAM) ──▶ 404 Fallback / errorHandler (4 Argumen)',
     components: [
       {
-        component: 'AppError & errorHandler (4 Argumen)',
-        purpose: 'Menyeragamkan semua format error JSON (400/404/409/500) tanpa membocorkan stack trace internal.',
+        component: 'Server Murni node:http (src/rawServer.ts)',
+        purpose: 'Memahami request/response, parsing URL, dan pengumpulan chunk stream body tanpa bantuan framework.',
       },
       {
-        component: 'Pipa Middleware Express (cors, json, router)',
-        purpose: 'Memproses izin origin dan mengurai body JSON secara berurutan sebelum masuk ke logika bisnis.',
+        component: 'Middleware Express (Logger, JSON Parser, Validator)',
+        purpose: 'Mengatur alur pipa `(req, res, next)` secara berurutan agar data cacat ditolak 400 sebelum masuk handler.',
       },
       {
-        component: 'Kalkulasi Harga Server-Side',
-        purpose: 'Menjamin total tagihan selalu bersumber dari harga resmi di server, bukan kiriman browser.',
+        component: 'Router CRUD In-Memory & Preview Harga Server',
+        purpose: 'Menyediakan GET/POST/PATCH/DELETE (200/201/204/404/409) sekaligus menghitung total dari harga katalog server.',
+      },
+      {
+        component: 'Paket Uji Happy Path & Sad Path',
+        purpose: 'Memverifikasi seluruh status code dan jebakan alias `curl` PowerShell 5.1 lewat `requests/products.http`, `curl.exe`, dan `Invoke-RestMethod`.',
+      },
+    ],
+  },
+  14: {
+    whatWeBuild:
+      'Skema relasional PostgreSQL 16 TokoKarsa yang bersih (`schema.sql`), data contoh konsisten 4 SKU inti + uji arsip/belum laku (`seed.sql`), serta 20 query laporan penjualan dan stok (`reports.sql`).',
+    whyItMatters:
+      'Data yang rapi di 5 tabel ternormalisasi 3NF mencegah salah ketik kategori/pemasok, sementara snapshot harga `unit_price` dan tipe angka eksak (`BIGINT`/`NUMERIC`) melindungi akurasi pembukuan selamanya.',
+    flowSummary:
+      'categories & suppliers ──(1:N)──▶ products ◀──(M:N lewat transaction_items ber-snapshot unit_price)──▶ transactions ──▶ 20 Query Laporan (JOIN / GROUP BY / HAVING)',
+    components: [
+      {
+        component: 'schema.sql (5 Tabel + Constraints)',
+        purpose: 'Mendefinisikan `categories`, `suppliers`, `products`, `transactions`, dan `transaction_items` lengkap dengan `BIGINT`, `TIMESTAMPTZ`, `CHECK`, `UNIQUE`, dan `FOREIGN KEY ON DELETE`.',
+      },
+      {
+        component: 'seed.sql (Data Uji Lengkap)',
+        purpose: 'Mengisi 4 SKU inti (`KPI-01`, `TEH-01`, `ROT-01`, `SUS-01`), produk belum laku (`GUL-01`), produk arsip (`deleted_at`), dan 4 transaksi `INV-2026-001`..`004`.',
+      },
+      {
+        component: 'reports.sql (20 Query Laporan)',
+        purpose: 'Melatih seluruh kebutuhan laporan harian TokoKarsa mulai dari `SELECT`/`ILIKE`, agregasi `GROUP BY`/`HAVING`, `INNER JOIN` 3 tabel, `LEFT JOIN` + `COALESCE`, hingga audit snapshot `unit_price`.',
       },
     ],
   },

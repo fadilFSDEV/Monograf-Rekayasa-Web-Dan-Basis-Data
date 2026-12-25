@@ -55,7 +55,8 @@ export function CodelabWorkspace({
   const [sandboxResult, setSandboxResult] = useState<SandboxRunResult | null>(null);
   const [isRunningSandbox, setIsRunningSandbox] = useState(false);
 
-  const canRunInSandbox = isRunnableJsFile(phase.scratchMission.fileName);
+  const canRunInSandbox =
+    phase.scratchMission.runnableInSandbox ?? isRunnableJsFile(phase.scratchMission.fileName);
 
   useEffect(() => {
     setAnswers(progress.challenge.answers);

@@ -13,7 +13,7 @@ function isUrlSchemePrefix(outputSoFar: string): boolean {
 }
 
 /**
- * Menghapus komentar sesuai jenis file (JS/TS, HTML, Shell/PS1, CSS, teks polos)
+ * Menghapus komentar sesuai jenis file (JS/TS, HTML, Shell/PS1, CSS, SQL, teks polos)
  * di luar string literal dan tanpa memotong "//" pada URL (http://, https://, dll.),
  * agar komentar tidak dianggap memenuhi rubrik penulisan kode.
  */
@@ -34,6 +34,7 @@ export function stripCommentsForRubric(code: string, fileName?: string): string 
     lowerName.endsWith('.env') ||
     lowerName.endsWith('dockerfile');
   const isCss = lowerName.endsWith('.css');
+  const isSql = lowerName.endsWith('.sql');
   const isPlainText =
     lowerName.endsWith('.txt') || lowerName.endsWith('.md') || lowerName.endsWith('.http');
 
@@ -57,8 +58,13 @@ export function stripCommentsForRubric(code: string, fileName?: string): string 
     const next = code[i + 1];
 
     if (inSingle) {
+      if (isSql && ch === "'" && next === "'") {
+        result += "''";
+        i += 2;
+        continue;
+      }
       result += ch;
-      if (ch === '\\' && i + 1 < code.length) {
+      if (!isSql && ch === '\\' && i + 1 < code.length) {
         result += code[i + 1];
         i += 2;
         continue;
@@ -69,8 +75,13 @@ export function stripCommentsForRubric(code: string, fileName?: string): string 
     }
 
     if (inDouble) {
+      if (isSql && ch === '"' && next === '"') {
+        result += '""';
+        i += 2;
+        continue;
+      }
       result += ch;
-      if (ch === '\\' && i + 1 < code.length) {
+      if (!isSql && ch === '\\' && i + 1 < code.length) {
         result += code[i + 1];
         i += 2;
         continue;
@@ -80,7 +91,7 @@ export function stripCommentsForRubric(code: string, fileName?: string): string 
       continue;
     }
 
-    if (inTemplate && !isShell && !isPlainText && !isCss) {
+    if (inTemplate && !isShell && !isPlainText && !isCss && !isSql) {
       result += ch;
       if (ch === '\\' && i + 1 < code.length) {
         result += code[i + 1];
@@ -129,6 +140,34 @@ export function stripCommentsForRubric(code: string, fileName?: string): string 
         i += 2;
         while (i < code.length && !(code[i] === '*' && code[i + 1] === '/')) i++;
         i += 2;
+        continue;
+      }
+      if (ch === "'") inSingle = true;
+      else if (ch === '"') inDouble = true;
+      result += ch;
+      i++;
+      continue;
+    }
+
+    if (isSql) {
+      if (ch === '-' && next === '-') {
+        while (i < code.length && code[i] !== '\n') i++;
+        continue;
+      }
+      if (ch === '/' && next === '*') {
+        let depth = 1;
+        i += 2;
+        while (i < code.length && depth > 0) {
+          if (code[i] === '/' && code[i + 1] === '*') {
+            depth++;
+            i += 2;
+          } else if (code[i] === '*' && code[i + 1] === '/') {
+            depth--;
+            i += 2;
+          } else {
+            i++;
+          }
+        }
         continue;
       }
       if (ch === "'") inSingle = true;

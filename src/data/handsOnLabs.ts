@@ -7145,65 +7145,343 @@ export default function App() {
     ],
   },
   // ============================================================================
-  // FASE 04 — REST API EXPRESS BERLAPIS, APPERROR & ANTI-MANIPULASI HARGA
+  // FASE 13 — CRUD API PRODUK TOKOKARSA IN-MEMORY (node:http & EXPRESS)
   // ============================================================================
   13: {
-    title: 'Bangun REST API Express Berlapis, Penanganan Error Terpusat & Anti-Manipulasi Harga',
+    title: 'Proyek Mini: CRUD API Produk TokoKarsa In-Memory (node:http → Express)',
     subtitle:
-      'Kita memindahkan sumber katalog dan perhitungan total tagihan ke server Express (:4000). Browser hanya boleh mengirim kode SKU dan jumlah beli—harga resmi wajib dihitung ulang di server (Never Trust the Client).',
+      'Membangun server HTTP pertama tanpa framework (`node:http`), lalu naik ke REST API CRUD produk Express dengan penyimpanan array di RAM (`KPI-01`, `TEH-01`, `ROT-01`, `SUS-01`), middleware lengkap, dan pengujian menyeluruh memakai Thunder Client / `.http` / `curl.exe` / `Invoke-RestMethod`.',
     projectFolderStatus:
-      'Tahap 04 · React (:3000) Tersambung Penuh ke Endpoint GET /api/products & POST /api/orders (:4000)',
-    folderTree: `tokokarsa-pos/
-├── server/src/
-│   ├── db.ts
-│   ├── errors/
-│   │   └── AppError.ts          # Kelas error operasional ber-kode HTTP
-│   ├── middleware/
-│   │   └── errorHandler.ts      # Pintu tunggal pembungkus respons JSON error
-│   ├── routes/
-│   │   └── posRoutes.ts         # GET /api/products & POST /api/orders
-│   └── index.ts                 # Mendaftarkan posRouter + errorHandler paling bawah
-└── client/src/
-    └── App.tsx                  # Mengambil produk & mengirim checkout ke API nyata`,
+      'Tahap 13 · Folder mandiri `belajar-web/api-produk-tokokarsa/` (array in-memory, belum database permanen)',
+    folderTree: `belajar-web/api-produk-tokokarsa/
+├── .gitignore
+├── package.json
+├── tsconfig.json
+├── requests/
+│   └── products.http             # Paket uji Happy Path & Sad Path
+└── src/
+    ├── rawServer.ts              # Server HTTP pertama tanpa framework (node:http)
+    ├── data/
+    │   └── productsStore.ts      # Array katalog in-memory (KPI-01, TEH-01, ROT-01, SUS-01)
+    ├── middleware/
+    │   ├── requestLogger.ts      # Pencatat method, URL, status & durasi
+    │   ├── validateProduct.ts    # Pemeriksaan body POST (400)
+    │   └── errorHandler.ts       # Penangkap error 4-argumen (500 generik)
+    ├── routes/
+    │   └── productsRouter.ts     # CRUD + preview total anti manipulasi harga
+    └── index.ts                  # Titik masuk server Express (:4000)`,
+    architectureOverview: {
+      whatWeBuild:
+        'Server backend API mandiri untuk mengelola produk TokoKarsa di port `4000` dengan penyimpanan array sementara di RAM.',
+      whyItMatters:
+        'Karena data masih berada di array memori, seluruh perubahan akan kembali ke 4 produk awal saat server dimatikan—itulah alasan kamu akan belajar penyimpanan permanen di fase berikutnya.',
+      flowSummary:
+        'Thunder Client / .http / curl.exe / Invoke-RestMethod ──▶ requestLogger ──▶ express.json() ──▶ productsRouter (Array RAM) ──▶ 404 Fallback / errorHandler',
+      components: [
+        {
+          component: 'rawServer.ts (node:http)',
+          purpose: 'Membuktikan cara kerja request, URL query, header JSON, dan penutupan respons tanpa framework.',
+        },
+        {
+          component: 'productsStore.ts',
+          purpose: 'Menyimpan 4 produk seragam TokoKarsa (KPI-01, TEH-01, ROT-01, SUS-01) di memori RAM.',
+        },
+        {
+          component: 'Middleware (Logger, Validator, Error Handler)',
+          purpose: 'Menegakkan urutan pipa Express, menolak data cacat (400), dan menyembunyikan detail error internal (500).',
+        },
+        {
+          component: 'requests/products.http & curl.exe',
+          purpose: 'Menguji kasus sukses (200/201/204) maupun gagal (400/404/409) secara aman di Windows PowerShell 5.1.',
+        },
+      ],
+    },
     prerequisites: [
-      'Fase 03 selesai',
-      'Tab Terminal 1 menjalankan `npm run dev` di `server/` dan Tab Terminal 2 menjalankan `npm run dev` di `client/`',
+      'Node.js LTS terpasang (cek dengan `node -v`)',
+      'VS Code terpasang (opsional: ekstensi Thunder Client atau REST Client untuk membuka file `.http`)',
     ],
     steps: [
       {
         id: 'f13-lab-1',
-        title:
-          'Buat Kelas AppError (server/src/errors/AppError.ts) & Middleware errorHandler Terpusat',
-        goal: 'Membuat standar error operasional tunggal di server Express sehingga setiap pelanggaran aturan bisnis otomatis dibalas dalam amplop JSON { error: { code, message } } yang rapi.',
+        title: 'Buat Proyek, Pasang Paket Versi Terkunci & Jalankan Server node:http Pertama',
+        goal: 'Menyiapkan folder `belajar-web/api-produk-tokokarsa/`, memasang versi paket Express + TypeScript + tsx yang terkunci, lalu mencoba server HTTP murni tanpa framework (`src/rawServer.ts`).',
         whyArchitecturally:
-          'Memisahkan Operational Error (seperti 400 input salah atau 409 stok kurang) dari Unexpected Crash (500) mencegah bocornya stack trace internal kode server ke layar pengguna luar.',
+          'Mengunci versi paket (`express@4.21.2`, `tsx@4.19.3`, `typescript@5.8.2`, `@types/node@22.13.10`, `@types/express@4.17.21`) mencegah perbedaan API antar-versi ketika pemula mengulang lab ini nanti.',
         fileSnippets: [
           {
-            filePath: 'tokokarsa-pos/server/src/errors/AppError.ts',
-            language: 'ts',
-            actionLabel: 'BUAT FILE BARU',
+            filePath: 'belajar-web/api-produk-tokokarsa/package.json',
+            language: 'json',
+            actionLabel: 'TIMPA SELURUH ISI FILE',
             instruction:
-              'Buat subfolder errors di dalam server/src/, lalu simpan file AppError.ts berikut.',
-            code: `export class AppError extends Error {
-  readonly statusCode: number;
-  readonly code: string;
-
-  constructor(statusCode: number, code: string, message: string) {
-    super(message);
-    this.name = 'AppError';
-    this.statusCode = statusCode;
-    this.code = code;
+              'Setelah `npm.cmd init -y` dan instalasi paket selesai, timpa isi `package.json` agar skrip `raw`, `dev`, dan `typecheck` siap dipakai.',
+            code: `{
+  "name": "api-produk-tokokarsa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "raw": "tsx watch src/rawServer.ts",
+    "dev": "tsx watch src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "express": "4.21.2"
+  },
+  "devDependencies": {
+    "@types/express": "4.17.21",
+    "@types/node": "22.13.10",
+    "tsx": "4.19.3",
+    "typescript": "5.8.2"
   }
 }`,
           },
           {
-            filePath: 'tokokarsa-pos/server/src/middleware/errorHandler.ts',
+            filePath: 'belajar-web/api-produk-tokokarsa/tsconfig.json',
+            language: 'json',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat file `tsconfig.json` ketat untuk server TypeScript ESM di Node.js.',
+            code: `{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts"]
+}`,
+          },
+          {
+            filePath: 'belajar-web/api-produk-tokokarsa/.gitignore',
+            language: 'text',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat file `.gitignore` UTF-8 langsung dari editor VS Code (jangan pakai `echo ... > .gitignore` di PowerShell 5.1 karena akan menulis UTF-16 BOM).',
+            code: `node_modules/
+.env
+`,
+          },
+          {
+            filePath: 'belajar-web/api-produk-tokokarsa/src/rawServer.ts',
             language: 'ts',
             actionLabel: 'BUAT FILE BARU',
             instruction:
-              'Buat subfolder middleware di dalam server/src/, lalu simpan file errorHandler.ts berikut.',
+              'Buat folder `src/` lalu simpan server HTTP pertama tanpa Express ini untuk merasakan cara kerja `node:http`.',
+            code: `import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+
+const PORT = Number(process.env.PORT ?? 4000);
+
+function sendJson(res: ServerResponse, status: number, payload: unknown): void {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
+  res.end(JSON.stringify(payload));
+}
+
+const server = createServer((req: IncomingMessage, res: ServerResponse) => {
+  const url = new URL(req.url ?? '/', 'http://localhost');
+
+  if (url.pathname === '/api/health') {
+    if (req.method !== 'GET') {
+      sendJson(res, 405, { error: 'Method tidak diizinkan' });
+      return;
+    }
+    sendJson(res, 200, { ok: true, mode: 'node:http' });
+    return;
+  }
+
+  if (req.method === 'GET' && url.pathname === '/api/halo') {
+    const nama = (url.searchParams.get('nama') ?? 'Kasir').trim();
+    sendJson(res, 200, { message: 'Halo, ' + nama + '!' });
+    return;
+  }
+
+  sendJson(res, 404, { error: 'Rute tidak ditemukan' });
+});
+
+server.listen(PORT, () => {
+  console.log('[RAW] Server node:http siap di http://localhost:' + PORT);
+});`,
+          },
+        ],
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (PowerShell 5.1) — Buat Folder & Pasang Paket Versi Terkunci',
+            shellType: 'powershell',
+            command: `mkdir belajar-web\\api-produk-tokokarsa
+cd belajar-web\\api-produk-tokokarsa
+npm.cmd init -y
+npm.cmd install express@4.21.2
+npm.cmd install -D typescript@5.8.2 tsx@4.19.3 @types/node@22.13.10 @types/express@4.17.21`,
+            warningNote:
+              'Di Windows PowerShell 5.1 jangan memakai operator `&&` dan selalu gunakan `npm.cmd` / `npx.cmd`.',
+          },
+          {
+            label: 'Blok 2 (PowerShell 5.1) — Jalankan Server node:http',
+            shellType: 'powershell',
+            command: `npm.cmd run raw`,
+            breakdowns: [
+              {
+                command: 'npm.cmd run raw',
+                meaning:
+                  'Membuka server node:http di http://localhost:4000. Coba buka http://localhost:4000/api/health di browser, lalu hentikan dengan Ctrl+C sebelum lanjut ke Langkah 3.',
+              },
+            ],
+          },
+        ],
+        alternativeTrack: {
+          primaryLabel: 'Windows (PowerShell)',
+          secondaryLabel: 'macOS / Linux',
+          secondaryTerminalBlocks: [
+            {
+              label: 'Blok 1 (Bash/Zsh) — Buat Folder & Pasang Paket Versi Terkunci',
+              shellType: 'bash',
+              command: `mkdir -p belajar-web/api-produk-tokokarsa
+cd belajar-web/api-produk-tokokarsa
+npm init -y
+npm install express@4.21.2
+npm install -D typescript@5.8.2 tsx@4.19.3 @types/node@22.13.10 @types/express@4.17.21`,
+            },
+            {
+              label: 'Blok 2 (Bash/Zsh) — Jalankan Server node:http',
+              shellType: 'bash',
+              command: `npm run raw`,
+            },
+          ],
+        },
+        verification:
+          'Buka `http://localhost:4000/api/health` dan `http://localhost:4000/api/halo?nama=TokoKarsa` di browser: harus tampil JSON `{"ok":true,"mode":"node:http"}` dan `{"message":"Halo, TokoKarsa!"}`.',
+      },
+      {
+        id: 'f13-lab-2',
+        title: 'Buat Store Array In-Memory & Tiga Middleware Express',
+        goal: 'Menyusun katalog sementara 4 SKU TokoKarsa di RAM serta menulis middleware `requestLogger`, `validateProduct`, dan `errorHandler` 4-argumen.',
+        whyArchitecturally:
+          'Memisahkan penyimpanan array dan fungsi middleware membuat file utama `src/index.ts` tetap ringkas dan urutan eksekusinya mudah dibaca.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/api-produk-tokokarsa/src/data/productsStore.ts',
+            language: 'ts',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat folder `src/data/` lalu simpan file katalog in-memory dengan 4 SKU standar TokoKarsa.',
+            code: `export interface Product {
+  sku: string;
+  name: string;
+  price: number;
+  stock: number;
+}
+
+const initialProducts: Product[] = [
+  { sku: 'KPI-01', name: 'Kopi Arabika 250g', price: 45000, stock: 8 },
+  { sku: 'TEH-01', name: 'Teh Melati 100g', price: 22000, stock: 6 },
+  { sku: 'ROT-01', name: 'Roti Sourdough', price: 28000, stock: 4 },
+  { sku: 'SUS-01', name: 'Susu Oat Barista 1L', price: 32000, stock: 5 },
+];
+
+let store: Product[] = initialProducts.map((p) => ({ ...p }));
+
+export function listProducts(): Product[] {
+  return store.map((p) => ({ ...p }));
+}
+
+export function findProductBySku(sku: string): Product | undefined {
+  const key = sku.trim().toUpperCase();
+  const found = store.find((p) => p.sku === key);
+  return found ? { ...found } : undefined;
+}
+
+export function addProduct(product: Product): Product {
+  const normalized: Product = {
+    sku: product.sku.trim().toUpperCase(),
+    name: product.name.trim(),
+    price: product.price,
+    stock: product.stock,
+  };
+  store = [...store, normalized];
+  return { ...normalized };
+}
+
+export function updateProduct(
+  sku: string,
+  patch: { name?: string; price?: number; stock?: number }
+): Product | undefined {
+  const key = sku.trim().toUpperCase();
+  const existing = store.find((p) => p.sku === key);
+  if (!existing) return undefined;
+
+  const updated: Product = {
+    ...existing,
+    name: patch.name !== undefined ? patch.name.trim() : existing.name,
+    price: patch.price !== undefined ? patch.price : existing.price,
+    stock: patch.stock !== undefined ? patch.stock : existing.stock,
+  };
+  store = store.map((p) => (p.sku === key ? updated : p));
+  return { ...updated };
+}
+
+export function removeProduct(sku: string): boolean {
+  const key = sku.trim().toUpperCase();
+  const before = store.length;
+  store = store.filter((p) => p.sku !== key);
+  return store.length < before;
+}`,
+          },
+          {
+            filePath: 'belajar-web/api-produk-tokokarsa/src/middleware/requestLogger.ts',
+            language: 'ts',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat folder `src/middleware/` lalu buat pencatat setiap request masuk.',
             code: `import type { NextFunction, Request, Response } from 'express';
-import { AppError } from '../errors/AppError';
+
+export function requestLogger(req: Request, res: Response, next: NextFunction): void {
+  const start = Date.now();
+  res.on('finish', () => {
+    const duration = Date.now() - start;
+    console.log(req.method + ' ' + req.originalUrl + ' ' + res.statusCode + ' (' + duration + 'ms)');
+  });
+  next();
+}`,
+          },
+          {
+            filePath: 'belajar-web/api-produk-tokokarsa/src/middleware/validateProduct.ts',
+            language: 'ts',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat middleware validasi body khusus untuk `POST /api/products`.',
+            code: `import type { NextFunction, Request, Response } from 'express';
+
+export function validateProduct(req: Request, res: Response, next: NextFunction): void {
+  const body = req.body as { sku?: unknown; name?: unknown; price?: unknown; stock?: unknown };
+  if (typeof body?.sku !== 'string' || body.sku.trim().length === 0) {
+    res.status(400).json({ error: { code: 'INVALID_SKU', message: 'SKU wajib diisi' } });
+    return;
+  }
+  if (typeof body.name !== 'string' || body.name.trim().length < 3) {
+    res.status(400).json({ error: { code: 'INVALID_NAME', message: 'Nama minimal 3 huruf' } });
+    return;
+  }
+  if (typeof body.price !== 'number' || !Number.isInteger(body.price) || body.price <= 0) {
+    res.status(400).json({ error: { code: 'INVALID_PRICE', message: 'Harga harus lebih dari 0' } });
+    return;
+  }
+  if (typeof body.stock !== 'number' || !Number.isInteger(body.stock) || body.stock < 0) {
+    res.status(400).json({ error: { code: 'INVALID_STOCK', message: 'Stok tidak boleh negatif' } });
+    return;
+  }
+  next();
+}`,
+          },
+          {
+            filePath: 'belajar-web/api-produk-tokokarsa/src/middleware/errorHandler.ts',
+            language: 'ts',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat penangkap error 4-argumen yang akan dipasang di urutan paling akhir `src/index.ts`.',
+            code: `import type { NextFunction, Request, Response } from 'express';
 
 export function errorHandler(
   err: unknown,
@@ -7211,366 +7489,905 @@ export function errorHandler(
   res: Response,
   _next: NextFunction
 ): void {
-  if (err instanceof AppError) {
-    res.status(err.statusCode).json({
-      error: {
-        code: err.code,
-        message: err.message,
+  console.error('[SERVER_ERROR]', err);
+  res.status(500).json({
+    error: {
+      code: 'INTERNAL_ERROR',
+      message: 'Gangguan internal server',
+    },
+  });
+}`,
+          },
+        ],
+        verification:
+          'Keempat file tersimpan rapi di `src/data/` dan `src/middleware/` tanpa tipe `any`.',
       },
+      {
+        id: 'f13-lab-3',
+        title: 'Buat productsRouter (CRUD + Preview Harga) & Jalankan Server Express',
+        goal: 'Menyambungkan seluruh operasi CRUD produk (`GET`, `POST`, `PATCH`, `DELETE`) dan endpoint `POST /api/orders/preview` anti-manipulasi harga ke server Express di `src/index.ts`.',
+        whyArchitecturally:
+          'Urutan pendaftaran di `src/index.ts` sangat penting: `requestLogger` → `express.json()` → router → fallback 404 → `errorHandler` 4-argumen.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/api-produk-tokokarsa/src/routes/productsRouter.ts',
+            language: 'ts',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat folder `src/routes/` lalu simpan file `productsRouter.ts` berikut.',
+            code: `import { Router, type Request, type Response } from 'express';
+import {
+  addProduct,
+  findProductBySku,
+  listProducts,
+  removeProduct,
+  updateProduct,
+} from '../data/productsStore.js';
+import { validateProduct } from '../middleware/validateProduct.js';
+
+export const productsRouter = Router();
+
+productsRouter.get('/', (req: Request, res: Response) => {
+  const q = typeof req.query.q === 'string' ? req.query.q.trim().toLowerCase() : '';
+  const rawMax = typeof req.query.maxPrice === 'string' ? req.query.maxPrice.trim() : '';
+  let items = listProducts();
+
+  if (q.length > 0) {
+    items = items.filter(
+      (p) => p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q)
+    );
+  }
+  if (rawMax.length > 0) {
+    const maxPrice = Number(rawMax);
+    if (Number.isFinite(maxPrice) && maxPrice > 0) {
+      items = items.filter((p) => p.price <= maxPrice);
+    }
+  }
+
+  res.status(200).json({ count: items.length, data: items });
+});
+
+productsRouter.get('/:sku', (req: Request, res: Response) => {
+  const found = findProductBySku(req.params.sku);
+  if (!found) {
+    res.status(404).json({
+      error: { code: 'PRODUCT_NOT_FOUND', message: 'Produk tidak ditemukan' },
+    });
+    return;
+  }
+  res.status(200).json({ data: found });
+});
+
+productsRouter.post('/', validateProduct, (req: Request, res: Response) => {
+  const body = req.body as { sku: string; name: string; price: number; stock: number };
+  if (findProductBySku(body.sku)) {
+    res.status(409).json({
+      error: { code: 'DUPLICATE_SKU', message: 'SKU sudah terdaftar' },
+    });
+    return;
+  }
+  const created = addProduct(body);
+  res.status(201).json({ data: created });
+});
+
+productsRouter.patch('/:sku', (req: Request, res: Response) => {
+  const body = req.body as { name?: unknown; price?: unknown; stock?: unknown };
+  const patch: { name?: string; price?: number; stock?: number } = {};
+
+  if (body?.name !== undefined) {
+    if (typeof body.name !== 'string' || body.name.trim().length < 3) {
+      res.status(400).json({ error: { code: 'INVALID_NAME', message: 'Nama minimal 3 huruf' } });
+      return;
+    }
+    patch.name = body.name;
+  }
+  if (body?.price !== undefined) {
+    if (typeof body.price !== 'number' || !Number.isInteger(body.price) || body.price <= 0) {
+      res.status(400).json({ error: { code: 'INVALID_PRICE', message: 'Harga harus lebih dari 0' } });
+      return;
+    }
+    patch.price = body.price;
+  }
+  if (body?.stock !== undefined) {
+    if (typeof body.stock !== 'number' || !Number.isInteger(body.stock) || body.stock < 0) {
+      res.status(400).json({ error: { code: 'INVALID_STOCK', message: 'Stok tidak boleh negatif' } });
+      return;
+    }
+    patch.stock = body.stock;
+  }
+
+  const updated = updateProduct(req.params.sku, patch);
+  if (!updated) {
+    res.status(404).json({
+      error: { code: 'PRODUCT_NOT_FOUND', message: 'Produk tidak ditemukan' },
+    });
+    return;
+  }
+  res.status(200).json({ data: updated });
+});
+
+productsRouter.delete('/:sku', (req: Request, res: Response) => {
+  const deleted = removeProduct(req.params.sku);
+  if (!deleted) {
+    res.status(404).json({
+      error: { code: 'PRODUCT_NOT_FOUND', message: 'Produk tidak ditemukan' },
+    });
+    return;
+  }
+  res.status(204).send();
+});`,
+          },
+          {
+            filePath: 'belajar-web/api-produk-tokokarsa/src/index.ts',
+            language: 'ts',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat titik masuk utama `src/index.ts` lengkap dengan urutan middleware yang benar dan endpoint `POST /api/orders/preview` anti-manipulasi harga.',
+            code: `import express, { type Request, type Response } from 'express';
+import { findProductBySku } from './data/productsStore.js';
+import { errorHandler } from './middleware/errorHandler.js';
+import { requestLogger } from './middleware/requestLogger.js';
+import { productsRouter } from './routes/productsRouter.js';
+
+const app = express();
+const rawPort = process.env.PORT !== undefined ? Number(process.env.PORT) : Number.NaN;
+const PORT =
+  Number.isInteger(rawPort) && rawPort >= 1024 && rawPort <= 65535 ? rawPort : 4000;
+
+app.use(requestLogger);
+app.use(express.json({ limit: '100kb' }));
+
+app.get('/api/health', (_req: Request, res: Response) => {
+  res.status(200).json({ ok: true, service: 'api-produk-tokokarsa' });
+});
+
+app.use('/api/products', productsRouter);
+
+app.post('/api/orders/preview', (req: Request, res: Response) => {
+  const body = req.body as { sku?: unknown; qty?: unknown };
+  if (
+    typeof body?.sku !== 'string' ||
+    body.sku.trim().length === 0 ||
+    typeof body.qty !== 'number' ||
+    !Number.isInteger(body.qty) ||
+    body.qty <= 0
+  ) {
+    res.status(400).json({
+      error: { code: 'INVALID_PREVIEW', message: 'SKU dan qty bulat positif wajib diisi' },
     });
     return;
   }
 
-  console.error('[UNEXPECTED_SERVER_ERROR]', err);
-  res.status(500).json({
-    error: {
-      code: 'INTERNAL_SERVER_ERROR',
-      message: 'Terjadi gangguan internal pada server.',
-    },
-  });
-}`,
-          },
-        ],
-        verification: 'Kedua file error tersimpan di dalam `server/src/` tanpa error kompilasi.',
-      },
-      {
-        id: 'f13-lab-2',
-        title:
-          'Buat Rute Kasir Anti-Manipulasi Harga (posRoutes.ts) & Perbarui Penuh server/src/index.ts',
-        goal: 'Menyediakan endpoint GET /api/products dan POST /api/orders yang menghitung ulang harga resmi + PPN 11% di sisi server, lalu mendaftarkannya secara eksplisit di server/src/index.ts.',
-        whyArchitecturally:
-          'Walaupun penyerang memodifikasi paket JSON di F12 dan menyelundupkan "unitPrice": 1, server sama sekali tidak membaca properti harga dari req.body—server mengambil harga asli dari katalog server.',
-        fileSnippets: [
-          {
-            filePath: 'tokokarsa-pos/server/src/routes/posRoutes.ts',
-            language: 'ts',
-            actionLabel: 'BUAT FILE BARU',
-            instruction:
-              'Buat subfolder routes di dalam server/src/, lalu buat file posRoutes.ts dengan isi lengkap berikut.',
-            code: `import { Router } from 'express';
-import { AppError } from '../errors/AppError';
-
-export const posRouter = Router();
-
-const TEMP_CATALOG = [
-  { id: 1, sku: 'KOPI-001', name: 'Kopi Susu Gula Aren', price: 18000, stock: 24 },
-  { id: 2, sku: 'MATC-002', name: 'Matcha Latte Dingin', price: 24000, stock: 15 },
-  { id: 3, sku: 'CROI-003', name: 'Croissant Mentega', price: 22000, stock: 9 },
-  { id: 4, sku: 'TEHM-004', name: 'Teh Melati Seduh', price: 12000, stock: 30 },
-];
-
-posRouter.get('/products', (_req, res) => {
-  res.status(200).json({ data: TEMP_CATALOG });
-});
-
-posRouter.post('/orders', (req, res) => {
-  const rawItems: unknown = req.body?.items;
-  if (!Array.isArray(rawItems) || rawItems.length === 0) {
-    throw new AppError(400, 'EMPTY_ITEMS', 'Daftar item pesanan tidak boleh kosong.');
+  const product = findProductBySku(body.sku);
+  if (!product) {
+    res.status(404).json({
+      error: { code: 'PRODUCT_NOT_FOUND', message: 'Produk tidak ditemukan' },
+    });
+    return;
   }
 
-  let subtotal = 0;
-  const validatedItems: Array<{ sku: string; qty: number }> = [];
-
-  for (const raw of rawItems) {
-    const sku = typeof raw?.sku === 'string' ? raw.sku.trim().toUpperCase() : '';
-    const qty = typeof raw?.qty === 'number' ? raw.qty : Number.NaN;
-
-    if (!sku || !Number.isInteger(qty) || qty <= 0) {
-      throw new AppError(
-        400,
-        'INVALID_ITEM_PAYLOAD',
-        'Setiap item wajib memiliki kode SKU teks dan qty bilangan bulat positif.'
-      );
-    }
-
-    const product = TEMP_CATALOG.find((p) => p.sku === sku);
-    if (!product) {
-      throw new AppError(404, 'SKU_NOT_FOUND', \`Produk dengan SKU \${sku} tidak terdaftar.\`);
-    }
-    if (product.stock < qty) {
-      throw new AppError(
-        409,
-        'OUT_OF_STOCK',
-        \`Stok \${product.name} tidak mencukupi (tersisa \${product.stock}).\`
-      );
-    }
-
-    subtotal += product.price * qty;
-    validatedItems.push({ sku, qty });
-  }
-
-  for (const item of validatedItems) {
-    const target = TEMP_CATALOG.find((p) => p.sku === item.sku);
-    if (target) {
-      target.stock -= item.qty;
-    }
-  }
-
-  const taxAmount = Math.round(subtotal * 0.11);
-  const totalAmount = subtotal + taxAmount;
-
-  res.status(201).json({
+  // Never Trust the Client: properti price kiriman klien sengaja diabaikan!
+  res.status(200).json({
     data: {
-      orderId: Date.now(),
-      invoiceNumber: \`INV-TEMP-\${Date.now()}\`,
-      status: 'PAID',
-      totalAmount,
-      createdAt: new Date().toISOString(),
+      sku: product.sku,
+      qty: body.qty,
+      officialPrice: product.price,
+      trustedTotal: product.price * body.qty,
     },
   });
-});`,
-          },
-          {
-            filePath: 'tokokarsa-pos/server/src/index.ts',
-            language: 'ts',
-            actionLabel: 'TIMPA SELURUH ISI FILE',
-            instruction:
-              'Timpa seluruh isi server/src/index.ts agar posRouter terdaftar di /api dan errorHandler berada tepat di urutan paling bawah sebelum app.listen.',
-            code: `import 'dotenv/config';
-import cors from 'cors';
-import express from 'express';
-import { pool } from './db';
-import { errorHandler } from './middleware/errorHandler';
-import { posRouter } from './routes/posRoutes';
-
-const app = express();
-const PORT = Number(process.env.PORT ?? 4000);
-const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN ?? 'http://localhost:3000';
-
-app.use(cors({ origin: CLIENT_ORIGIN, credentials: true }));
-app.use(express.json());
-
-app.get('/api/health', async (_req, res) => {
-  try {
-    await pool.query('SELECT 1');
-    res.status(200).json({
-      status: 'ok',
-      service: 'tokokarsa-api',
-      database: 'connected',
-    });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : 'Unknown database error';
-    res.status(503).json({
-      status: 'error',
-      database: 'disconnected',
-      detail: message,
-    });
-  }
 });
 
-app.use('/api', posRouter);
+app.use((_req: Request, res: Response) => {
+  res.status(404).json({
+    error: { code: 'ROUTE_NOT_FOUND', message: 'Rute tidak ditemukan' },
+  });
+});
+
 app.use(errorHandler);
 
 app.listen(PORT, () => {
-  console.log(\`[SERVER] Express siap di http://localhost:\${PORT}\`);
+  console.log('[EXPRESS] API produk TokoKarsa siap di http://localhost:' + PORT);
 });`,
           },
         ],
-        verification:
-          'Tab Terminal 1 (tsx watch) otomatis me-reload server Express tanpa pesan error merah.',
-      },
-      {
-        id: 'f13-lab-3',
-        title:
-          'Sambungkan React App.tsx ke Endpoint Nyata GET /api/products & POST /api/orders',
-        goal: 'Mengganti data produk statis di client/src/App.tsx menjadi pemanggilan jaringan nyata menggunakan fetchJson<T>() yang sudah kita buat di Fase 02.',
-        fileSnippets: [
+        terminalBlocks: [
           {
-            filePath: 'tokokarsa-pos/client/src/App.tsx',
-            language: 'tsx',
-            actionLabel: 'TIMPA SELURUH ISI FILE',
-            instruction:
-              'Timpa seluruh isi client/src/App.tsx agar katalog dan tombol Bayar Sekarang berbicara langsung dengan server Express di port 4000.',
-            code: `import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { fetchJson } from './api/http';
-import { PosLayout } from './components/PosLayout';
-import { useBarcodeShortcut } from './hooks/useBarcodeShortcut';
-import type { CartItem, OrderReceipt, Product } from './types/pos';
-import {
-  addItemToCart,
-  calculateCartSummary,
-  formatRupiah,
-  updateItemQty,
-} from './utils/cartMath';
-
-export default function App() {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [isLoadingProducts, setIsLoadingProducts] = useState(true);
-  const [productsError, setProductsError] = useState<string | null>(null);
-
-  const [cart, setCart] = useState<CartItem[]>([]);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [feedback, setFeedback] = useState<{
-    type: 'success' | 'error';
-    text: string;
-  } | null>(null);
-
-  const searchInputRef = useRef<HTMLInputElement | null>(null);
-  useBarcodeShortcut(searchInputRef);
-
-  const loadProducts = useCallback(async () => {
-    setIsLoadingProducts(true);
-    setProductsError(null);
-    try {
-      const res = await fetchJson<{ data: Product[] }>('/api/products');
-      setProducts(res.data);
-    } catch (err) {
-      setProductsError(
-        err instanceof Error ? err.message : 'Gagal memuat katalog dari server.'
-      );
-    } finally {
-      setIsLoadingProducts(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void loadProducts();
-  }, [loadProducts]);
-
-  const normalizedQuery = searchQuery.trim().toLowerCase();
-  const filteredProducts = normalizedQuery
-    ? products.filter(
-        (p) =>
-          p.name.toLowerCase().includes(normalizedQuery) ||
-          p.sku.toLowerCase().includes(normalizedQuery)
-      )
-    : products;
-
-  const summary = calculateCartSummary(cart);
-
-  const handleAddProduct = (product: Product) => {
-    setFeedback(null);
-    setCart((prev) => addItemToCart(prev, product));
-  };
-
-  const handleChangeQty = (sku: string, nextQty: number) => {
-    const product = products.find((p) => p.sku === sku);
-    setCart((prev) => updateItemQty(prev, sku, nextQty, product?.stock));
-  };
-
-  const handleScanSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const raw = searchQuery.trim().toUpperCase();
-    if (!raw) return;
-
-    const exactProduct =
-      products.find((p) => p.sku.toUpperCase() === raw) ??
-      (filteredProducts.length === 1 ? filteredProducts[0] : undefined);
-
-    if (!exactProduct) {
-      setFeedback({
-        type: 'error',
-        text: \`SKU "\${raw}" tidak ditemukan di katalog.\`,
-      });
-      return;
-    }
-
-    handleAddProduct(exactProduct);
-    setSearchQuery('');
-  };
-
-  const handleCheckout = async () => {
-    if (cart.length === 0 || isSubmitting) return;
-    setIsSubmitting(true);
-    setFeedback(null);
-
-    try {
-      const res = await fetchJson<{ data: OrderReceipt }>('/api/orders', {
-        method: 'POST',
-        body: JSON.stringify({
-          items: cart.map((item) => ({ sku: item.sku, qty: item.qty })),
-        }),
-      });
-      setCart([]);
-      await loadProducts();
-      setFeedback({
-        type: 'success',
-        text: \`Nota \${res.data.invoiceNumber} lunas! Total resmi server: \${formatRupiah(res.data.totalAmount)}\`,
-      });
-    } catch (err) {
-      setFeedback({
-        type: 'error',
-        text: err instanceof Error ? err.message : 'Gagal memproses pesanan.',
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  return (
-    <PosLayout
-      products={filteredProducts}
-      cart={cart}
-      summary={summary}
-      searchQuery={searchQuery}
-      onSearchChange={setSearchQuery}
-      onScanSubmit={handleScanSubmit}
-      onAddProduct={handleAddProduct}
-      onChangeQty={handleChangeQty}
-      onClearCart={() => setCart([])}
-      onCheckout={handleCheckout}
-      isLoadingProducts={isLoadingProducts}
-      productsError={productsError}
-      onRetryProducts={() => void loadProducts()}
-      isSubmitting={isSubmitting}
-      feedbackMessage={feedback}
-      searchInputRef={searchInputRef}
-    />
-  );
-}`,
+            label: 'Blok 1 (PowerShell 5.1) — Cek Tipe TypeScript',
+            shellType: 'powershell',
+            command: `npx.cmd tsc --noEmit`,
+          },
+          {
+            label: 'Blok 2 (Terminal 1 PowerShell 5.1) — Jalankan Server Express',
+            shellType: 'powershell',
+            command: `npm.cmd run dev`,
+            warningNote:
+              'Biarkan Terminal 1 tetap menyala saat kamu menjalankan pengujian di Langkah 4.',
           },
         ],
+        alternativeTrack: {
+          primaryLabel: 'Windows (PowerShell)',
+          secondaryLabel: 'macOS / Linux',
+          secondaryTerminalBlocks: [
+            {
+              label: 'Blok 1 (Bash/Zsh) — Cek Tipe TypeScript',
+              shellType: 'bash',
+              command: `npx tsc --noEmit`,
+            },
+            {
+              label: 'Blok 2 (Terminal 1 Bash/Zsh) — Jalankan Server Express',
+              shellType: 'bash',
+              command: `npm run dev`,
+            },
+          ],
+        },
         verification:
-          'Buka `http://localhost:3000`: katalog dimuat dari `GET /api/products`, dan saat tombol **Bayar Sekarang** diklik muncul nomor nota `INV-TEMP-...` dari server Express!',
+          '`npx.cmd tsc --noEmit` keluar tanpa error dan terminal mencetak `[EXPRESS] API produk TokoKarsa siap di http://localhost:4000`.',
       },
       {
         id: 'f13-lab-4',
-        title:
-          'Uji Serangan Manipulasi Harga (unitPrice: 1) dengan curl.exe & Simpan Commit Fase 04',
-        goal: 'Membuktikan langsung dari PowerShell bahwa server mengabaikan harga palsu kiriman klien dan menolak kuantitas negatif dengan HTTP 400.',
+        title: 'Uji CRUD Lengkap dengan File .http, Invoke-RestMethod & curl.exe',
+        goal: 'Menguji Happy Path (`200`, `201`, `204`) dan Sad Path (`400`, `404`, `409`, serta manipulasi `price: 1`) tanpa terjebak alias `curl` di Windows PowerShell 5.1.',
+        whyArchitecturally:
+          'Di Windows PowerShell 5.1, `curl` biasa adalah alias `Invoke-WebRequest` sehingga flag `-X`, `-H`, dan `-d` gagal. Menggunakan `curl.exe` + `--data-binary "@file.json"`, `Invoke-RestMethod`, atau file `.http` menjamin pengujian selalu konsisten.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/api-produk-tokokarsa/requests/products.http',
+            language: 'http',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat folder `requests/` lalu simpan file uji ini. Buka di VS Code dengan ekstensi REST Client atau salin skenarionya ke Thunder Client / Postman.',
+            code: `@baseUrl = http://localhost:4000
+
+### 1. Ambil semua produk (harap 200 OK)
+GET {{baseUrl}}/api/products
+
+### 2. Cari kopi dengan query string (harap 200 OK)
+GET {{baseUrl}}/api/products?q=kopi&maxPrice=50000
+
+### 3. Tambah produk baru GUL-01 (harap 201 Created)
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{ "sku": "GUL-01", "name": "Gula Aren 500g", "price": 25000, "stock": 10 }
+
+### 4. Uji duplikat SKU GUL-01 (harap 409 Conflict)
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{ "sku": "GUL-01", "name": "Gula Aren Duplikat", "price": 25000, "stock": 5 }
+
+### 5. Uji harga negatif (harap 400 Bad Request)
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{ "sku": "ERR-01", "name": "Produk Salah", "price": -5000, "stock": 2 }
+
+### 6. Uji manipulasi harga pada preview (harap 200 dengan trustedTotal 90000)
+POST {{baseUrl}}/api/orders/preview
+Content-Type: application/json
+
+{ "sku": "KPI-01", "qty": 2, "price": 1 }
+
+### 7. Ubah stok GUL-01 (harap 200 OK)
+PATCH {{baseUrl}}/api/products/GUL-01
+Content-Type: application/json
+
+{ "stock": 25 }
+
+### 8. Hapus GUL-01 (harap 204 No Content)
+DELETE {{baseUrl}}/api/products/GUL-01
+
+### 9. Ambil SKU tidak ada (harap 404 Not Found)
+GET {{baseUrl}}/api/products/XYZ-99`,
+          },
+        ],
         terminalBlocks: [
           {
-            label:
-              'Blok 1 (Tab Terminal 3) — Simulasi Penyerang Mengirim Harga Palsu Rp 1 lewat File JSON & curl.exe',
+            label: 'Blok 1 (Terminal 2 PowerShell 5.1) — Uji Cepat GET & POST dengan Invoke-RestMethod',
             shellType: 'powershell',
-            command: `[IO.File]::WriteAllText("$PWD\\body-price.json", '{"items":[{"sku":"KOPI-001","qty":1,"unitPrice":1}]}', [Text.UTF8Encoding]::new($false))
-curl.exe -i -X POST http://localhost:4000/api/orders -H "Content-Type: application/json" --data-binary "@body-price.json"
-Remove-Item body-price.json -ErrorAction SilentlyContinue`,
+            command: `Invoke-RestMethod -Uri "http://localhost:4000/api/products" -Method Get
+$bodyPreview = '{"sku":"KPI-01","qty":2,"price":1}'
+Invoke-RestMethod -Uri "http://localhost:4000/api/orders/preview" -Method Post -ContentType "application/json" -Body $bodyPreview`,
+            warningNote:
+              'Jebakan PowerShell 5.1: `curl` tanpa `.exe` adalah alias `Invoke-WebRequest` (sering error dengan `-X`, `-H`, `-d`). Pakai `Invoke-RestMethod`, `curl.exe`, atau file `.http`.',
+          },
+          {
+            label: 'Blok 2 (Terminal 2 PowerShell 5.1) — Uji Status HTTP Mentah dengan curl.exe & File JSON Tanpa BOM',
+            shellType: 'powershell',
+            command: `[IO.File]::WriteAllText("$PWD\\body-produk.json", '{"sku":"GUL-01","name":"Gula Aren 500g","price":25000,"stock":10}', [Text.UTF8Encoding]::new($false))
+curl.exe -i -X POST http://localhost:4000/api/products -H "Content-Type: application/json" --data-binary "@body-produk.json"
+curl.exe -i -X DELETE http://localhost:4000/api/products/GUL-01
+Remove-Item body-produk.json -ErrorAction SilentlyContinue`,
             breakdowns: [
               {
-                command: '[IO.File]::WriteAllText(... UTF8Encoding($false)) + --data-binary "@body-price.json"',
+                command: '[IO.File]::WriteAllText(... UTF8Encoding($false)) + --data-binary "@body-produk.json"',
                 meaning:
-                  'Menulis body JSON tanpa BOM agar aman dari bug escaping tanda kutip di Windows PowerShell 5.1, lalu mengirimkannya utuh. Perhatikan balasan server: totalAmount tetap Rp 19.980 (Rp 18.000 + PPN 11%), BUKAN Rp 1!',
+                  'Menulis JSON UTF-8 tanpa BOM agar aman dari bug tanda kutip di Windows PowerShell 5.1, lalu mengirimkannya utuh memakai `curl.exe`.',
               },
             ],
           },
-          {
-            label: 'Blok 2 (Tab Terminal 3) — Uji Penolakan Kuantitas Negatif (HTTP 400)',
-            shellType: 'powershell',
-            command: `[IO.File]::WriteAllText("$PWD\\body-neg.json", '{"items":[{"sku":"KOPI-001","qty":-3}]}', [Text.UTF8Encoding]::new($false))
-curl.exe -i -X POST http://localhost:4000/api/orders -H "Content-Type: application/json" --data-binary "@body-neg.json"
-Remove-Item body-neg.json -ErrorAction SilentlyContinue`,
-          },
-          {
-            label: 'Blok 3 (Tab Terminal 3 di akar tokokarsa-pos) — Cek Tipe Kedua Sisi & Commit',
-            shellType: 'powershell',
-            command: `npm --prefix server run typecheck
-npm --prefix client run typecheck
-git add .
-git commit -m "feat(phase-4): implement express pos routes, centralized error handler, and server price calculation"`,
-          },
         ],
+        alternativeTrack: {
+          primaryLabel: 'Windows (PowerShell)',
+          secondaryLabel: 'macOS / Linux',
+          secondaryTerminalBlocks: [
+            {
+              label: 'Blok 1 (Bash/Zsh) — Uji GET & Preview Anti-Manipulasi Harga',
+              shellType: 'bash',
+              command: `curl -i http://localhost:4000/api/products
+printf '%s' '{"sku":"KPI-01","qty":2,"price":1}' > /tmp/body-preview.json
+curl -i -X POST http://localhost:4000/api/orders/preview -H "Content-Type: application/json" --data-binary @/tmp/body-preview.json
+rm -f /tmp/body-preview.json`,
+            },
+            {
+              label: 'Blok 2 (Bash/Zsh) — Uji POST 201 & DELETE 204',
+              shellType: 'bash',
+              command: `printf '%s' '{"sku":"GUL-01","name":"Gula Aren 500g","price":25000,"stock":10}' > /tmp/body-produk.json
+curl -i -X POST http://localhost:4000/api/products -H "Content-Type: application/json" --data-binary @/tmp/body-produk.json
+curl -i -X DELETE http://localhost:4000/api/products/GUL-01
+rm -f /tmp/body-produk.json`,
+            },
+          ],
+        },
         verification:
-          'Blok 1 membalas `201 Created` dengan `"totalAmount":19980` (anti-manipulasi harga terbukti!), Blok 2 membalas `400 Bad Request`, dan kedua `typecheck` bersih.',
+          'Uji preview dengan `price: 1` mengembalikan `trustedTotal: 90000` (bukan 2!), tambah `GUL-01` membalas `201 Created`, hapus `GUL-01` membalas `204 No Content`, dan SKU `XYZ-99` membalas `404 Not Found`. Catatan: bila server dimatikan lalu dinyalakan lagi, array RAM kembali ke 4 SKU awal.',
       },
     ],
     troubleshooting: [
       {
-        errorSignature: 'Invoke-WebRequest : A parameter cannot be found that matches parameter name "i"',
-        cause: 'Mengetik `curl` tanpa akhiran `.exe` di Windows PowerShell 5.1.',
-        fix: 'Selalu ketik `curl.exe` lengkap dengan `.exe` di PowerShell Windows.',
+        errorSignature: 'Invoke-WebRequest : A parameter cannot be found that matches parameter name "X" / "H" / "d"',
+        cause: 'Mengetik `curl` tanpa akhiran `.exe` di Windows PowerShell 5.1 (terkena alias `Invoke-WebRequest`).',
+        fix: 'Gunakan `curl.exe` lengkap dengan `--data-binary "@file.json"`, gunakan `Invoke-RestMethod`, atau jalankan lewat Thunder Client / file `.http`.',
+      },
+      {
+        errorSignature: 'ERR_HTTP_HEADERS_SENT: Cannot set headers after they are sent to the client',
+        cause: 'Lupa menulis `return;` setelah mengirim respons awal (`400`, `404`, atau `409`).',
+        fix: 'Pastikan setiap blok `if` yang memanggil `res.status(...).json(...)` langsung diakhiri `return;`.',
+      },
+      {
+        errorSignature: 'EADDRINUSE: address already in use :::4000',
+        cause: 'Server `rawServer.ts` atau proses node lain masih menyala di port `4000`.',
+        fix: 'Tekan `Ctrl + C` pada terminal server sebelumnya sebelum menjalankan `npm.cmd run dev`.',
+      },
+    ],
+  },
+
+  // ============================================================================
+  // FASE 14 — SQL & POSTGRESQL DARI NOL (PROYEK MINI TOKOKARSA POS)
+  // ============================================================================
+  14: {
+    title: 'Proyek Mini: Skema Database TokoKarsa POS & 20 Query Laporan Penjualan',
+    subtitle:
+      'Menyalakan PostgreSQL 16 lokal, merakit 5 tabel relasional TokoKarsa (`schema.sql`), mengisi data awal lengkap termasuk snapshot harga `unit_price` (`seed.sql`), serta menjalankan 20 query laporan penjualan dan stok (`reports.sql`) di `psql`, pgAdmin 4, atau DBeaver.',
+    projectFolderStatus:
+      'Tahap 14 · Folder mandiri `belajar-web/database-tokokarsa/` (SQL murni UTF-8, dijalankan langsung di PostgreSQL 16)',
+    folderTree: `belajar-web/database-tokokarsa/
+├── schema.sql                    # 5 tabel: categories, suppliers, products, transactions, transaction_items
+├── seed.sql                      # Data awal 4 SKU inti + GUL-01 belum laku + OLD-01 arsip + 4 transaksi
+└── reports.sql                   # 20 query laporan penjualan & stok (SELECT, GROUP BY, HAVING, JOIN)`,
+    architectureOverview: {
+      whatWeBuild:
+        'Basis data relasional permanen `tokokarsa_dev` berisi 5 tabel ternormalisasi 3NF, kunci asing `ON DELETE`, snapshot harga `unit_price`, dan 20 query laporan bisnis nyata.',
+      whyItMatters:
+        'Setelah ini data TokoKarsa tidak lagi hilang saat aplikasi dimatikan, angka uang terlindungi dari pembulatan biner (`BIGINT`), dan seluruh laporan keuangan masa lalu tetap akurat walau harga katalog berubah.',
+      flowSummary:
+        'PostgreSQL 16 (:5432) ──▶ schema.sql (5 Tabel) ──▶ seed.sql (Data Uji + Snapshot) ──▶ reports.sql (20 Query Laporan via psql / pgAdmin 4 / DBeaver)',
+      components: [
+        {
+          component: 'schema.sql',
+          purpose: 'Membangun 5 tabel lengkap dengan PK, FK `ON DELETE`, `BIGINT` untuk uang, `TIMESTAMPTZ`, `CHECK`, dan `UNIQUE` gabungan.',
+        },
+        {
+          component: 'seed.sql',
+          purpose: 'Memasukkan `KPI-01`, `TEH-01`, `ROT-01`, `SUS-01`, plus `GUL-01` (belum laku) dan `OLD-01` (arsip soft delete) untuk menguji semua skenario laporan.',
+        },
+        {
+          component: 'reports.sql',
+          purpose: 'Kumpulan 20 query laporan harian (`-- Laporan 01` sampai `-- Laporan 20`) siap dijalankan langsung di terminal maupun alat GUI.',
+        },
+      ],
+    },
+    prerequisites: [
+      'PostgreSQL 16 terpasang (jalur Windows Native atau Docker opsional seperti pada sub-modul 14.2)',
+      'VS Code terpasang untuk membuat file `.sql` ber-encoding UTF-8 murni',
+      'Opsional: pgAdmin 4 (bawaan installer resmi Windows) atau DBeaver Community untuk melihat hasil tabel secara visual',
+    ],
+    steps: [
+      {
+        id: 'f14-lab-1',
+        title: 'Siapkan PostgreSQL 16, PATH psql.exe, Akun tokokarsa & Folder Proyek',
+        goal: 'Memastikan server PostgreSQL hidup di port `5432`, menyiapkan folder `belajar-web/database-tokokarsa/`, serta membuat akun khusus `tokokarsa` dan database `tokokarsa_dev` sesuai prinsip Least Privilege.',
+        whyArchitecturally:
+          'Memisahkan akun proyek (`tokokarsa`) dari akun superuser `postgres` menjaga keamanan lokal dan membiasakan praktik yang dipakai di lingkungan kerja nyata.',
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (PowerShell 5.1) — Cek Servis PostgreSQL & Port 5432',
+            shellType: 'powershell',
+            command: `Get-Service *postgres*
+Test-NetConnection -ComputerName localhost -Port 5432
+mkdir belajar-web\\database-tokokarsa
+cd belajar-web\\database-tokokarsa`,
+            warningNote:
+              'Di Windows PowerShell 5.1 jangan memakai operator `&&`. Jika perintah `psql.exe` nanti tidak dikenali ("is not recognized"), tambahkan folder `C:\\Program Files\\PostgreSQL\\16\\bin` ke Environment Variable PATH Windows (lalu buka ulang terminal) atau panggil lengkap dengan `& "C:\\Program Files\\PostgreSQL\\16\\bin\\psql.exe"`.',
+          },
+          {
+            label: 'Blok 2 (PowerShell 5.1) — Masuk sebagai Admin postgres Sekali Saja',
+            shellType: 'powershell',
+            command: `psql.exe -U postgres -h localhost -p 5432`,
+            warningNote:
+              'Saat diminta Password, huruf dan bintang (*) memang sengaja tidak tampil di layar. Tetap ketik password admin yang kamu buat saat instalasi lalu tekan Enter.',
+          },
+          {
+            label: 'Blok 3 (Shell psql) — Buat User Khusus & Database tokokarsa_dev',
+            shellType: 'psql-interactive',
+            command: `CREATE USER tokokarsa WITH PASSWORD 'rahasia_lokal';
+CREATE DATABASE tokokarsa_dev OWNER tokokarsa;
+\\l
+\\q`,
+            breakdowns: [
+              {
+                command: '\\l',
+                meaning: 'Memastikan database tokokarsa_dev sudah muncul dengan Owner tokokarsa.',
+              },
+              {
+                command: '\\q',
+                meaning: 'Keluar dari sesi superuser postgres agar pekerjaan selanjutnya memakai akun tokokarsa.',
+              },
+            ],
+          },
+        ],
+        alternativeTrack: {
+          primaryLabel: 'Windows (PowerShell)',
+          secondaryLabel: 'macOS / Linux',
+          secondaryTerminalBlocks: [
+            {
+              label: 'Blok 1 (Bash/Zsh) — Cek PostgreSQL & Buat Folder',
+              shellType: 'bash',
+              command: `pg_isready -h localhost -p 5432
+mkdir -p belajar-web/database-tokokarsa
+cd belajar-web/database-tokokarsa`,
+            },
+            {
+              label: 'Blok 2 (Bash/Zsh) — Masuk psql sebagai postgres',
+              shellType: 'bash',
+              command: `psql -U postgres -h localhost -p 5432`,
+            },
+            {
+              label: 'Blok 3 (Shell psql) — Buat User Khusus & Database tokokarsa_dev',
+              shellType: 'psql-interactive',
+              command: `CREATE USER tokokarsa WITH PASSWORD 'rahasia_lokal';
+CREATE DATABASE tokokarsa_dev OWNER tokokarsa;
+\\l
+\\q`,
+            },
+          ],
+        },
+        verification:
+          'Output `\\l` menampilkan `tokokarsa_dev` dimiliki oleh `tokokarsa`, dan `Test-NetConnection` menampilkan `TcpTestSucceeded : True`.',
+      },
+      {
+        id: 'f14-lab-2',
+        title: 'Buat schema.sql (UTF-8 VS Code) & Bangun 5 Tabel Relasional TokoKarsa',
+        goal: 'Membuat file `schema.sql` ber-encoding UTF-8 murni lewat VS Code berisi 5 tabel (`categories`, `suppliers`, `products`, `transactions`, `transaction_items`) lalu menjalankannya ke database `tokokarsa_dev`.',
+        whyArchitecturally:
+          'Menulis file `.sql` langsung di VS Code menghindari jebakan UTF-16 BOM pada PowerShell 5.1 yang sering membuat `psql.exe` gagal membaca baris pertama file.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/database-tokokarsa/schema.sql',
+            language: 'sql',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat file `schema.sql` baru langsung di VS Code (jangan pakai `echo ... > schema.sql` di PowerShell 5.1 agar encoding tetap murni UTF-8).',
+            code: `-- Skema Database TokoKarsa POS (5 tabel relasional 3NF + snapshot harga)
+DROP TABLE IF EXISTS transaction_items;
+DROP TABLE IF EXISTS transactions;
+DROP TABLE IF EXISTS products;
+DROP TABLE IF EXISTS suppliers;
+DROP TABLE IF EXISTS categories;
+
+CREATE TABLE categories (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE suppliers (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE,
+  phone TEXT NOT NULL,
+  city TEXT NOT NULL
+);
+
+CREATE TABLE products (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  sku TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  price BIGINT NOT NULL CHECK (price >= 0),
+  stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
+  category_id BIGINT NOT NULL REFERENCES categories(id) ON DELETE RESTRICT,
+  supplier_id BIGINT REFERENCES suppliers(id) ON DELETE SET NULL,
+  deleted_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE transactions (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  invoice_number TEXT NOT NULL UNIQUE,
+  cashier_name TEXT NOT NULL,
+  payment_method TEXT NOT NULL CHECK (payment_method IN ('CASH', 'QRIS', 'DEBIT')),
+  total_amount BIGINT NOT NULL CHECK (total_amount >= 0),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE transaction_items (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  transaction_id BIGINT NOT NULL REFERENCES transactions(id) ON DELETE CASCADE,
+  product_id BIGINT NOT NULL REFERENCES products(id) ON DELETE RESTRICT,
+  qty INTEGER NOT NULL CHECK (qty > 0),
+  unit_price BIGINT NOT NULL CHECK (unit_price >= 0),
+  UNIQUE (transaction_id, product_id)
+);
+`,
+          },
+        ],
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (PowerShell 5.1) — Jalankan schema.sql ke tokokarsa_dev',
+            shellType: 'powershell',
+            command: `psql.exe -U tokokarsa -h localhost -p 5432 -d tokokarsa_dev -f schema.sql`,
+            warningNote:
+              'Jika `psql.exe` tidak dikenali, gunakan path lengkap `& "C:\\Program Files\\PostgreSQL\\16\\bin\\psql.exe" -U tokokarsa -h localhost -p 5432 -d tokokarsa_dev -f schema.sql`.',
+          },
+          {
+            label: 'Blok 2 (PowerShell 5.1) — Cek Daftar & Struktur Tabel',
+            shellType: 'powershell',
+            command: `psql.exe -U tokokarsa -h localhost -p 5432 -d tokokarsa_dev -c "\\dt" -c "\\d transaction_items"`,
+          },
+        ],
+        alternativeTrack: {
+          primaryLabel: 'Windows (PowerShell)',
+          secondaryLabel: 'macOS / Linux',
+          secondaryTerminalBlocks: [
+            {
+              label: 'Blok 1 (Bash/Zsh) — Jalankan schema.sql ke tokokarsa_dev',
+              shellType: 'bash',
+              command: `psql -U tokokarsa -h localhost -p 5432 -d tokokarsa_dev -f schema.sql`,
+            },
+            {
+              label: 'Blok 2 (Bash/Zsh) — Cek Daftar & Struktur Tabel',
+              shellType: 'bash',
+              command: `psql -U tokokarsa -h localhost -p 5432 -d tokokarsa_dev -c "\\dt" -c "\\d transaction_items"`,
+            },
+          ],
+        },
+        verification:
+          'Terminal mencetak 5 baris `CREATE TABLE`, dan perintah `\\dt` menampilkan `categories`, `products`, `suppliers`, `transaction_items`, serta `transactions`.',
+      },
+      {
+        id: 'f14-lab-3',
+        title: 'Buat seed.sql & Uji Pola Snapshot Harga Secara Nyata',
+        goal: 'Mengisi data awal konsisten (`KPI-01`, `TEH-01`, `ROT-01`, `SUS-01`, plus `GUL-01` belum laku & `OLD-01` arsip soft delete) serta 4 transaksi `INV-2026-001` sampai `INV-2026-004`.',
+        whyArchitecturally:
+          'Data contoh yang sengaja memuat produk belum laku, produk arsip, dan dua harga historis berbeda untuk `KPI-01` (`45000` vs `48000`) memungkinkanmu membuktikan keunggulan `LEFT JOIN`, `IS NULL`, dan snapshot `unit_price`.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/database-tokokarsa/seed.sql',
+            language: 'sql',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Buat file `seed.sql` UTF-8 langsung lewat VS Code agar bebas karakter aneh UTF-16 BOM.',
+            code: `-- Data Awal TokoKarsa POS (4 SKU inti + 1 belum laku + 1 arsip + 4 transaksi)
+INSERT INTO categories (name)
+VALUES ('Minuman'), ('Makanan'), ('Pemanis');
+
+INSERT INTO suppliers (name, phone, city)
+VALUES ('PT Kopi Nusantara', '0812-1111-2222', 'Bandung'),
+       ('CV Pangan Sehat', '0813-3333-4444', 'Jakarta');
+
+INSERT INTO products (sku, name, price, stock, category_id, supplier_id, deleted_at)
+VALUES ('KPI-01', 'Kopi Arabika 250g', 48000, 12, 1, 1, NULL),
+       ('TEH-01', 'Teh Hijau 100g', 22000, 20, 1, 1, NULL),
+       ('ROT-01', 'Roti Gandum', 18000, 15, 2, 2, NULL),
+       ('SUS-01', 'Susu Oat 1L', 35000, 8, 1, 2, NULL),
+       ('GUL-01', 'Gula Aren 500g', 25000, 10, 3, 2, NULL),
+       ('OLD-01', 'Biskuit Musiman', 12000, 0, 2, 2, '2026-12-01 09:00:00+07');
+
+INSERT INTO transactions (invoice_number, cashier_name, payment_method, total_amount, created_at)
+VALUES ('INV-2026-001', 'Budi', 'QRIS', 108000, '2026-12-21 09:15:00+07'),
+       ('INV-2026-002', 'Sari', 'CASH', 101000, '2026-12-22 14:30:00+07'),
+       ('INV-2026-003', 'Budi', 'DEBIT', 84000, '2026-12-23 11:05:00+07'),
+       ('INV-2026-004', 'Sari', 'QRIS', 114000, '2026-12-24 16:45:00+07');
+
+-- Snapshot harga unit_price: KPI-01 pada INV-2026-001 dibeli saat harga masih 45000
+-- lalu pada INV-2026-003 dibeli saat harga sudah naik menjadi 48000!
+INSERT INTO transaction_items (transaction_id, product_id, qty, unit_price)
+SELECT t.id, p.id, 2, 45000
+FROM transactions t INNER JOIN products p ON p.sku = 'KPI-01'
+WHERE t.invoice_number = 'INV-2026-001';
+
+INSERT INTO transaction_items (transaction_id, product_id, qty, unit_price)
+SELECT t.id, p.id, 1, 18000
+FROM transactions t INNER JOIN products p ON p.sku = 'ROT-01'
+WHERE t.invoice_number = 'INV-2026-001';
+
+INSERT INTO transaction_items (transaction_id, product_id, qty, unit_price)
+SELECT t.id, p.id, 3, 22000
+FROM transactions t INNER JOIN products p ON p.sku = 'TEH-01'
+WHERE t.invoice_number = 'INV-2026-002';
+
+INSERT INTO transaction_items (transaction_id, product_id, qty, unit_price)
+SELECT t.id, p.id, 1, 35000
+FROM transactions t INNER JOIN products p ON p.sku = 'SUS-01'
+WHERE t.invoice_number = 'INV-2026-002';
+
+INSERT INTO transaction_items (transaction_id, product_id, qty, unit_price)
+SELECT t.id, p.id, 1, 48000
+FROM transactions t INNER JOIN products p ON p.sku = 'KPI-01'
+WHERE t.invoice_number = 'INV-2026-003';
+
+INSERT INTO transaction_items (transaction_id, product_id, qty, unit_price)
+SELECT t.id, p.id, 2, 18000
+FROM transactions t INNER JOIN products p ON p.sku = 'ROT-01'
+WHERE t.invoice_number = 'INV-2026-003';
+
+INSERT INTO transaction_items (transaction_id, product_id, qty, unit_price)
+SELECT t.id, p.id, 2, 22000
+FROM transactions t INNER JOIN products p ON p.sku = 'TEH-01'
+WHERE t.invoice_number = 'INV-2026-004';
+
+INSERT INTO transaction_items (transaction_id, product_id, qty, unit_price)
+SELECT t.id, p.id, 2, 35000
+FROM transactions t INNER JOIN products p ON p.sku = 'SUS-01'
+WHERE t.invoice_number = 'INV-2026-004';
+`,
+          },
+        ],
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (PowerShell 5.1) — Masukkan Data Awal seed.sql',
+            shellType: 'powershell',
+            command: `psql.exe -U tokokarsa -h localhost -p 5432 -d tokokarsa_dev -f seed.sql`,
+          },
+          {
+            label: 'Blok 2 (PowerShell 5.1) — Uji Constraint CHECK Negatif (Wajib Ditolak!)',
+            shellType: 'powershell',
+            command: `psql.exe -U tokokarsa -h localhost -p 5432 -d tokokarsa_dev -c "INSERT INTO products (sku, name, price, stock, category_id) VALUES ('ERR-01', 'Salah Harga', -500, 1, 1);"`,
+            warningNote:
+              'Perintah ini memang sengaja gagal dengan pesan `violates check constraint` — bukti penjaga tabelmu bekerja!',
+          },
+        ],
+        alternativeTrack: {
+          primaryLabel: 'Windows (PowerShell)',
+          secondaryLabel: 'macOS / Linux',
+          secondaryTerminalBlocks: [
+            {
+              label: 'Blok 1 (Bash/Zsh) — Masukkan Data Awal seed.sql',
+              shellType: 'bash',
+              command: `psql -U tokokarsa -h localhost -p 5432 -d tokokarsa_dev -f seed.sql`,
+            },
+            {
+              label: 'Blok 2 (Bash/Zsh) — Uji Constraint CHECK Negatif (Wajib Ditolak!)',
+              shellType: 'bash',
+              command: `psql -U tokokarsa -h localhost -p 5432 -d tokokarsa_dev -c "INSERT INTO products (sku, name, price, stock, category_id) VALUES ('ERR-01', 'Salah Harga', -500, 1, 1);"`,
+            },
+          ],
+        },
+        verification:
+          '`seed.sql` selesai tanpa error (`INSERT 0 1` muncul untuk tiap item), dan uji `ERR-01` harga `-500` ditolak oleh PostgreSQL.',
+      },
+      {
+        id: 'f14-lab-4',
+        title: 'Buat reports.sql & Jalankan 20 Query Laporan Penjualan & Stok',
+        goal: 'Merakit dan menjalankan 20 query laporan bisnis nyata di `tokokarsa_dev`, lalu membukanya di `psql` maupun pgAdmin 4 / DBeaver untuk melihat hasil tiap laporan dengan nyaman.',
+        whyArchitecturally:
+          'Latihan 20 query berurutan merangkum seluruh perjalanan F14—mulai dari `SELECT`/`ILIKE`/`IS NULL` hingga `GROUP BY`/`HAVING`/`INNER JOIN`/`LEFT JOIN`/`COALESCE`/audit snapshot `unit_price`.',
+        fileSnippets: [
+          {
+            filePath: 'belajar-web/database-tokokarsa/reports.sql',
+            language: 'sql',
+            actionLabel: 'BUAT FILE BARU',
+            instruction:
+              'Simpan seluruh 20 query laporan di file `reports.sql` (UTF-8 lewat VS Code). Kamu juga bisa menyalin satu blok laporan saja ke Query Tool pgAdmin 4 / DBeaver.',
+            code: `-- Kumpulan 20 Query Laporan Penjualan & Stok TokoKarsa POS
+
+-- Laporan 01: Daftar seluruh produk aktif urut abjad SKU
+SELECT sku, name, price, stock
+FROM products
+WHERE deleted_at IS NULL
+ORDER BY sku ASC;
+
+-- Laporan 02: Daftar produk yang sudah diarsipkan (soft delete)
+SELECT sku, name, deleted_at
+FROM products
+WHERE deleted_at IS NOT NULL
+ORDER BY deleted_at DESC;
+
+-- Laporan 03: Cari produk mengandung kata 'kopi' tanpa peka kapital (ILIKE)
+SELECT sku, name, price
+FROM products
+WHERE name ILIKE '%kopi%' AND deleted_at IS NULL;
+
+-- Laporan 04: 2 produk aktif termahal yang stoknya tersedia
+SELECT sku, name, price, stock
+FROM products
+WHERE deleted_at IS NULL AND stock > 0
+ORDER BY price DESC
+LIMIT 2;
+
+-- Laporan 05: Produk dengan stok menipis (<= 10 unit)
+SELECT sku, name, stock
+FROM products
+WHERE deleted_at IS NULL AND stock <= 10
+ORDER BY stock ASC, sku ASC;
+
+-- Laporan 06: Ringkasan jumlah SKU aktif, total stok, harga termurah & termahal
+SELECT COUNT(*) AS active_skus,
+       SUM(stock) AS total_stock,
+       MIN(price) AS min_price,
+       MAX(price) AS max_price
+FROM products
+WHERE deleted_at IS NULL;
+
+-- Laporan 07: Rata-rata harga produk aktif dibulatkan ke Rupiah
+SELECT ROUND(AVG(price)) AS avg_product_price
+FROM products
+WHERE deleted_at IS NULL;
+
+-- Laporan 08: Total nilai persediaan gudang (SUM price * stock)
+SELECT SUM(price * stock) AS total_inventory_value
+FROM products
+WHERE deleted_at IS NULL;
+
+-- Laporan 09: Jumlah SKU & total stok per kategori (INNER JOIN + GROUP BY)
+SELECT c.name AS category_name,
+       COUNT(p.id) AS product_count,
+       COALESCE(SUM(p.stock), 0) AS total_stock
+FROM categories c
+LEFT JOIN products p ON p.category_id = c.id AND p.deleted_at IS NULL
+GROUP BY c.id, c.name
+ORDER BY total_stock DESC;
+
+-- Laporan 10: Kategori yang memiliki minimal 2 produk aktif (HAVING COUNT)
+SELECT c.name AS category_name, COUNT(p.id) AS product_count
+FROM categories c
+INNER JOIN products p ON p.category_id = c.id
+WHERE p.deleted_at IS NULL
+GROUP BY c.id, c.name
+HAVING COUNT(p.id) >= 2
+ORDER BY product_count DESC;
+
+-- Laporan 11: Katalog lengkap produk beserta nama kategori dan kota pemasok
+SELECT p.sku, p.name, c.name AS category_name, s.name AS supplier_name, s.city
+FROM products p
+INNER JOIN categories c ON c.id = p.category_id
+LEFT JOIN suppliers s ON s.id = p.supplier_id
+WHERE p.deleted_at IS NULL
+ORDER BY p.sku ASC;
+
+-- Laporan 12: Rincian item struk INV-2026-001 (INNER JOIN 3 tabel + snapshot unit_price)
+SELECT t.invoice_number, p.sku, p.name, ti.qty, ti.unit_price, ti.qty * ti.unit_price AS subtotal
+FROM transactions t
+INNER JOIN transaction_items ti ON ti.transaction_id = t.id
+INNER JOIN products p ON p.id = ti.product_id
+WHERE t.invoice_number = 'INV-2026-001'
+ORDER BY p.sku ASC;
+
+-- Laporan 13: Total jumlah transaksi & total omzet seluruh toko
+SELECT COUNT(*) AS total_transactions,
+       SUM(total_amount) AS total_revenue
+FROM transactions;
+
+-- Laporan 14: Omzet dan jumlah transaksi per metode pembayaran
+SELECT payment_method,
+       COUNT(*) AS tx_count,
+       SUM(total_amount) AS revenue
+FROM transactions
+GROUP BY payment_method
+ORDER BY revenue DESC;
+
+-- Laporan 15: Performa penjualan per kasir
+SELECT cashier_name,
+       COUNT(*) AS tx_count,
+       SUM(total_amount) AS revenue,
+       ROUND(AVG(total_amount)) AS avg_basket
+FROM transactions
+GROUP BY cashier_name
+ORDER BY revenue DESC;
+
+-- Laporan 16: Produk aktif yang BELUM PERNAH terjual (LEFT JOIN + IS NULL)
+SELECT p.sku, p.name, p.stock
+FROM products p
+LEFT JOIN transaction_items ti ON ti.product_id = p.id
+WHERE p.deleted_at IS NULL AND ti.id IS NULL
+ORDER BY p.sku ASC;
+
+-- Laporan 17: Laporan omzet SEMUA produk aktif (termasuk 0 penjualan lewat COALESCE)
+SELECT p.sku,
+       p.name,
+       COALESCE(SUM(ti.qty), 0) AS total_qty,
+       COALESCE(SUM(ti.qty * ti.unit_price), 0) AS total_revenue
+FROM products p
+LEFT JOIN transaction_items ti ON ti.product_id = p.id
+WHERE p.deleted_at IS NULL
+GROUP BY p.id, p.sku, p.name
+ORDER BY total_revenue DESC, p.sku ASC;
+
+-- Laporan 18: Produk terlaris dengan omzet minimal 100.000 (HAVING SUM)
+SELECT p.sku,
+       p.name,
+       SUM(ti.qty) AS total_qty,
+       SUM(ti.qty * ti.unit_price) AS total_revenue
+FROM transaction_items ti
+INNER JOIN products p ON p.id = ti.product_id
+GROUP BY p.id, p.sku, p.name
+HAVING SUM(ti.qty * ti.unit_price) >= 100000
+ORDER BY total_revenue DESC;
+
+-- Laporan 19: Omzet historis per kategori memakai snapshot ti.unit_price
+SELECT c.name AS category_name,
+       SUM(ti.qty) AS total_qty,
+       SUM(ti.qty * ti.unit_price) AS historical_revenue
+FROM transaction_items ti
+INNER JOIN products p ON p.id = ti.product_id
+INNER JOIN categories c ON c.id = p.category_id
+GROUP BY c.id, c.name
+ORDER BY historical_revenue DESC;
+
+-- Laporan 20: Audit perbedaan harga snapshot (unit_price) vs harga katalog saat ini (p.price)
+SELECT t.invoice_number,
+       p.sku,
+       ti.qty,
+       ti.unit_price AS sold_price,
+       p.price AS current_catalog_price,
+       (p.price - ti.unit_price) AS price_diff
+FROM transaction_items ti
+INNER JOIN transactions t ON t.id = ti.transaction_id
+INNER JOIN products p ON p.id = ti.product_id
+WHERE ti.unit_price <> p.price
+ORDER BY t.invoice_number ASC;
+`,
+          },
+        ],
+        terminalBlocks: [
+          {
+            label: 'Blok 1 (PowerShell 5.1) — Jalankan Seluruh 20 Laporan',
+            shellType: 'powershell',
+            command: `psql.exe -U tokokarsa -h localhost -p 5432 -d tokokarsa_dev -f reports.sql`,
+          },
+        ],
+        alternativeTrack: {
+          primaryLabel: 'Windows (PowerShell)',
+          secondaryLabel: 'macOS / Linux',
+          secondaryTerminalBlocks: [
+            {
+              label: 'Blok 1 (Bash/Zsh) — Jalankan Seluruh 20 Laporan',
+              shellType: 'bash',
+              command: `psql -U tokokarsa -h localhost -p 5432 -d tokokarsa_dev -f reports.sql`,
+            },
+          ],
+        },
+        practicalTips: [
+          'Di pgAdmin 4 atau DBeaver, buat koneksi baru ke Host `localhost`, Port `5432`, Database `tokokarsa_dev`, User `tokokarsa`, lalu blok satu laporan dan tekan tombol Run (F5 di pgAdmin 4 / Ctrl+Enter di DBeaver).',
+          'Perhatikan Laporan 16 menampilkan `GUL-01` (belum pernah terjual) dan Laporan 20 menampilkan `INV-2026-001` `KPI-01` dengan `sold_price = 45000` vs `current_catalog_price = 48000`.',
+        ],
+        verification:
+          'Seluruh 20 query selesai berjalan tanpa error; Laporan 13 menampilkan `4` transaksi dengan total omzet `407000`, Laporan 16 menemukan `GUL-01`, dan Laporan 20 membuktikan snapshot `45000` vs `48000`.',
+      },
+    ],
+    troubleshooting: [
+      {
+        errorSignature: 'psql.exe : The term \'psql.exe\' is not recognized as the name of a cmdlet',
+        cause: 'Folder instalasi PostgreSQL `bin` belum terdaftar di Environment Variable `PATH` Windows.',
+        fix: 'Tambahkan `C:\\Program Files\\PostgreSQL\\16\\bin` ke System PATH lalu buka ulang terminal, atau panggil lengkap `& "C:\\Program Files\\PostgreSQL\\16\\bin\\psql.exe" ...`.',
+      },
+      {
+        errorSignature: 'ERROR: syntax error at or near "\\xFF\\xFE" atau karakter aneh di awal schema.sql',
+        cause: 'File `.sql` dibuat dengan perintah `echo ... > schema.sql` di PowerShell 5.1 yang otomatis menyimpan format UTF-16 LE BOM.',
+        fix: 'Hapus file tersebut lalu buat ulang langsung dari VS Code (pastikan pojok kanan bawah VS Code tertulis `UTF-8`, bukan `UTF-16 LE`).',
+      },
+      {
+        errorSignature: 'ERROR: aggregate functions are not allowed in WHERE',
+        cause: 'Menaruh fungsi `SUM()`, `COUNT()`, atau `AVG()` di dalam klausa `WHERE`.',
+        fix: 'Pindahkan syarat agregasi ke dalam klausa `HAVING` setelah `GROUP BY`.',
       },
     ],
   },

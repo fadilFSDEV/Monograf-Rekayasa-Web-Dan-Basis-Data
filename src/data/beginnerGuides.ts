@@ -37,39 +37,6 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
       },
     ],
   },
-  'f14-m2': {
-    plainExplanation:
-      'Data barang dan uang transaksi kasir tidak boleh disimpan di memori sementara yang hilang saat laptop dimatikan. Kita butuh aplikasi "gudang brankas" bernama PostgreSQL yang hidup terus di latar belakang laptop Anda pada pintu nomor 5432. Di sub-bab ini kita mempelajari bedanya mesin gudang (PostgreSQL) dengan kabel penghubungnya (paket pg di Node.js), serta cara merangkai satu baris kalimat alamat kunci bernama DATABASE_URL agar server kita tahu cara masuk ke brankas tersebut.',
-    reassurance:
-      'Saat nanti Anda masuk ke program psql.exe di terminal dan diminta mengetik Password, layar memang sengaja diam membisu (tidak muncul huruf dan tidak muncul tanda bintang *). Itu fitur keamanan normal agar orang di sebelah Anda tidak bisa menghitung panjang password—cukup ketik passwordnya lalu tekan Enter!',
-    glossary: [
-      {
-        term: 'Database Server (PostgreSQL)',
-        plainMeaning:
-          'Program gudang pencatat tabel data yang berjalan mandiri di laptop/server, terpisah dari kode website Anda.',
-      },
-      {
-        term: 'Driver (paket pg)',
-        plainMeaning:
-          'Kabel penerjemah di dalam folder server/ agar kode Node.js mampu mengirim perintah SQL ke mesin PostgreSQL.',
-      },
-      {
-        term: 'Port (misal :5432)',
-        plainMeaning:
-          'Nomor pintu kamar di dalam satu komputer. Laptop Anda adalah gedungnya (localhost), sedangkan 5432 adalah nomor pintu khusus kamar PostgreSQL.',
-      },
-      {
-        term: 'Least Privilege',
-        plainMeaning:
-          'Kebiasaan aman membuat akun khusus aplikasi (tokokarsa) yang cuma boleh menyentuh satu database proyek ini, bukan memakai akun raja (postgres).',
-      },
-      {
-        term: 'Connection String (DATABASE_URL)',
-        plainMeaning:
-          'Satu baris alamat lengkap berisi nama user, password, alamat komputer, nomor port, dan nama database tujuan.',
-      },
-    ],
-  },
   'f16-m2': {
     plainExplanation:
       'Karena kita memisahkan ruang tampilan kasir (React di pintu nomor 3000) dan ruang dapur server (Express di pintu nomor 4000), browser otomatis curiga saat tampilan pintu 3000 mencoba meminta data ke pintu 4000. Fitur satpam bawaan browser ini bernama CORS. Di sini kita belajar cara memberi "surat izin resmi" di sisi server Express serta memasang jalur terowongan (Vite Proxy) supaya keduanya bisa mengobrol lancar tanpa pesan merah di browser.',
@@ -286,34 +253,6 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
         term: 'Render',
         plainMeaning:
           'Tahap akhir saat browser menggabungkan HTML, CSS, dan JavaScript lalu menggambar halaman utuh di layar.',
-      },
-    ],
-  },
-  'f13-m1': {
-    plainExplanation:
-      'Setelah jalur tersambung, browser dan server berkomunikasi dengan bahasa surat resmi bernama HTTP. Setiap surat permintaan punya Kata Kerja tujuan (GET untuk minta daftar barang, POST untuk kirim pesanan baru), Amplop Keterangan (Headers), Isi Surat (Body JSON), dan Kode Angka Jawaban dari server (200 artinya sukses, 400 artinya salah isi form, 401 belum login, 500 mesin server bermasalah).',
-    reassurance:
-      'Hafalkan saja kepala angkanya: kepala 2xx berarti Kabar Baik (Sukses), kepala 4xx berarti Salah Pengirim/Browser (data kurang atau belum login), dan kepala 5xx berarti Salah Dapur Server (bug di kode backend atau database mati).',
-    glossary: [
-      {
-        term: 'HTTP Method (GET, POST, PATCH, DELETE)',
-        plainMeaning:
-          'Label niat pada surat permintaan: GET cuma membaca data, POST membuat data baru, PATCH mengubah sebagian data, DELETE menghapus.',
-      },
-      {
-        term: 'HTTP Headers',
-        plainMeaning:
-          'Catatan di luar amplop surat, misalnya memberi tahu "isi surat ini berformat JSON" (Content-Type: application/json).',
-      },
-      {
-        term: 'Payload / Body JSON',
-        plainMeaning:
-          'Isi muatan data yang dikirim di dalam surat HTTP, ditulis dalam format teks terstruktur kurung kurawal { "sku": "KOPI-01", "qty": 2 }.',
-      },
-      {
-        term: 'HTTP Status Code',
-        plainMeaning:
-          'Kode 3 angka balasan server agar browser langsung tahu apakah permintaan berhasil (200/201) atau ditolak (400/401/403/404/500).',
       },
     ],
   },
@@ -1791,28 +1730,173 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
   },
 
   // ============================================================================
-  // FASE 04 — BACKEND NODE.JS, EXPRESS & KONTRAK REST API
+  // FASE 13 — HTTP MENDALAM & NODE.JS / EXPRESS
   // ============================================================================
+  'f13-m1': {
+    plainExplanation:
+      'HTTP adalah bahasa surat resmi antara klien dan server. Setiap surat memiliki baris tujuan (Method + Path), catatan amplop (Headers seperti Content-Type dan Cache-Control), baris kosong pemisah, serta isi surat (Body JSON). Balasannya memakai kode angka 3 digit yang jujur: 2xx berarti berhasil, 3xx berarti cache/pengalihan (seperti 304 Not Modified), 4xx berarti salah pengirim, dan 5xx berarti gangguan di sisi server.',
+    reassurance:
+      'Kamu tidak perlu menghafal seluruh kode HTTP sekaligus. Mulai dari yang paling sering dipakai di TokoKarsa: 200, 201, 204, 304, 400, 404, 405, 409, dan 500.',
+    glossary: [
+      {
+        term: 'Stateless',
+        plainMeaning:
+          'Server tidak otomatis mengingat permintaan sebelumnya; setiap pesan HTTP harus membawa informasi yang dibutuhkan untuk diproses.',
+      },
+      {
+        term: 'Idempoten (Idempotent)',
+        plainMeaning:
+          'Operasi yang bila diulang berkali-kali menghasilkan keadaan akhir yang sama, seperti GET, PUT, dan DELETE.',
+      },
+      {
+        term: 'Cache-Control',
+        plainMeaning:
+          'Header yang mengatur boleh tidaknya respons disimpan sementara oleh browser atau perantara jaringan (misalnya no-store atau public, max-age=60).',
+      },
+      {
+        term: 'ETag & If-None-Match',
+        plainMeaning:
+          'Sidik jari versi data yang dikirim server agar pada permintaan berikutnya server cukup membalas 304 Not Modified bila data belum berubah.',
+      },
+    ],
+  },
   'f13-m2': {
     plainExplanation:
-      'Mulai Fase 04 kita masuk ke ruang dapur belakang (server/). Pelajaran mental nomor satu seorang engineer backend adalah: JANGAN PERNAH PERCAYA DATA DARI BROWSER (Never Trust the Client)! Siapa pun pengguna nakal bisa menekan F12 di browsernya lalu memalsukan harga kopi dari Rp18.000 menjadi Rp1. Karena itu, browser hanya boleh mengirim kode barang dan jumlah beli, sedangkan harga resmi WAJIB dihitung ulang oleh server!',
+      'Node.js menjalankan JavaScript langsung di komputer server—bukan di browser—sehingga tidak punya layar DOM (window/document), tetapi punya akses ke file (node:fs/promises), penggabung path lintas sistem operasi (node:path), dan pengaturan lingkungan (process.env). Pelajaran terpenting di backend adalah Never Trust the Client: jangan pernah percaya angka harga atau total yang dikirim browser.',
     reassurance:
-      'Karena alasan tersebut, validasi idealnya diterapkan pada dua lapisan: validasi di React untuk memberikan umpan balik cepat kepada pengguna, dan validasi di Express sebagai pemeriksaan akhir yang tidak dapat dilewati melalui konsol browser.',
+      'Bayangkan server seperti kasir berkaca tebal. Pembeli boleh mengusulkan daftar barang yang ingin dibeli, tetapi kasir wajib mengecek sendiri daftar harga resmi di dalam loket.',
     glossary: [
+      {
+        term: 'Runtime Node.js',
+        plainMeaning:
+          'Lingkungan untuk menjalankan kode JavaScript di luar browser, lengkap dengan modul akses file, jaringan, dan sistem operasi.',
+      },
+      {
+        term: 'Non-Blocking I/O',
+        plainMeaning:
+          'Cara Node.js tetap melayani request lain saat sedang menunggu pembacaan file atau operasi jaringan selesai.',
+      },
+      {
+        term: 'Path Traversal',
+        plainMeaning:
+          'Celah keamanan saat input pengguna berisi ".." sehingga bisa melompat keluar folder data untuk membaca file rahasia.',
+      },
       {
         term: 'Trust Boundary (Batas Kepercayaan)',
         plainMeaning:
-          'Garis pemisah tegas antara zona tidak tepercaya (browser/HP pengguna luar) dan zona tepercaya yang kita kuasai penuh (server & database).',
+          'Garis pemisah antara data luar yang tidak bisa dipercaya (browser/alat uji) dan logika resmi yang dikuasai penuh oleh server.',
+      },
+    ],
+  },
+  'f13-m3': {
+    plainExplanation:
+      'Sebelum memakai framework Express, kita membuat server HTTP murni dengan modul bawaan node:http. Tujuannya sederhana: supaya kamu melihat sendiri bahwa di balik layar, server hanya membaca req.method dan req.url, mengumpulkan potongan body (chunk stream), menulis header Content-Type, lalu menutup balasan dengan res.end().',
+    reassurance:
+      'Wajar jika kode node:http terasa agak panjang dan berulang. Justru pengalaman itulah yang membuatmu langsung paham manfaat Express di sub-modul berikutnya.',
+    glossary: [
+      {
+        term: 'node:http',
+        plainMeaning:
+          'Modul bawaan Node.js untuk membuat server maupun klien HTTP tanpa memasang paket tambahan.',
       },
       {
-        term: 'Price Tampering',
+        term: 'Chunk / Stream',
         plainMeaning:
-          'Serangan memalsukan angka harga atau total diskon di dalam paket request browser sebelum dikirim ke server.',
+          'Potongan data kecil yang mengalir bertahap dari jaringan saat klien mengirim body POST/PATCH ke server.',
       },
       {
-        term: 'Non-Blocking I/O Node.js',
+        term: 'res.writeHead & res.end',
         plainMeaning:
-          'Kemampuan satu server Node.js melayani ratusan kasir bersamaan karena ia tidak ikut bengong saat menunggu database mengambil data.',
+          'Perintah dasar di node:http untuk menulis status + header balasan, lalu mengirim isi akhir sekaligus menutup koneksi respons.',
+      },
+      {
+        term: '405 Method Not Allowed',
+        plainMeaning:
+          'Kode status saat alamat URL benar-benar ada di server, tetapi HTTP Method yang dipakai (misal DELETE pada /api/health) tidak didukung.',
+      },
+    ],
+  },
+  'f13-m4': {
+    plainExplanation:
+      'Express merapikan kerja berulang dari node:http. Cukup pasang express.json() agar teks JSON langsung berubah menjadi objek req.body, lalu pisahkan tiga pintu masuk data: req.params dari segmen jalur URL (/:sku), req.query dari filter setelah tanda tanya (?q=kopi), dan req.body dari muatan JSON.',
+    reassurance:
+      'Biasakan menulis return segera setelah mengirim balasan error (400/404/409). Satu kebiasaan kecil itu menyelamatkanmu dari error ERR_HTTP_HEADERS_SENT.',
+    glossary: [
+      {
+        term: 'Express Router',
+        plainMeaning:
+          'Mini-aplikasi Express untuk mengelompokkan endpoint sejenis (misal semua rute /api/products) ke dalam file terpisah.',
+      },
+      {
+        term: 'req.params vs req.query vs req.body',
+        plainMeaning:
+          'Params ada di jalur URL (/:sku), query ada setelah tanda tanya (?q=kopi), dan body ada di dalam payload JSON POST/PATCH.',
+      },
+      {
+        term: 'In-Memory Array',
+        plainMeaning:
+          'Penyimpanan data sementara di RAM memakai array JavaScript biasa—praktis untuk belajar CRUD sebelum pindah ke penyimpanan permanen.',
+      },
+      {
+        term: 'ERR_HTTP_HEADERS_SENT',
+        plainMeaning:
+          'Error karena server mencoba mengirim balasan kedua untuk satu request yang sebenarnya sudah selesai dibalas.',
+      },
+    ],
+  },
+  'f13-m5': {
+    plainExplanation:
+      'Express bekerja seperti ban berjalan pabrik: setiap request melewati fungsi perantara bernama Middleware secara berurutan dari atas ke bawah. Setiap middleware bisa langsung membalas dan berhenti, meneruskan ke tahap berikut lewat next(), atau melompat ke Error Handler 4-argumen lewat next(err).',
+    reassurance:
+      'Selalu ingat dua hal: (1) urutan app.use sangat menentukan (logger dan express.json di atas, fallback 404 dan errorHandler paling bawah), dan (2) errorHandler wajib memiliki tepat 4 parameter.',
+    glossary: [
+      {
+        term: 'Middleware',
+        plainMeaning:
+          'Fungsi perantara (req, res, next) yang mencatat, mengurai, atau memeriksa request sebelum sampai ke route handler tujuan.',
+      },
+      {
+        term: 'next()',
+        plainMeaning:
+          'Sinyal untuk menyerahkan kendali request ke middleware atau rute berikutnya di dalam pipa Express.',
+      },
+      {
+        term: 'Fallback 404',
+        plainMeaning:
+          'Middleware setelah semua rute yang menangkap alamat URL tak dikenal dan mengembalikan JSON 404 seragam.',
+      },
+      {
+        term: 'Error Handler 4-Argumen',
+        plainMeaning:
+          'Fungsi (err, _req, res, _next) di posisi paling akhir yang menangkap error agar server selalu membalas JSON 500 rapi.',
+      },
+    ],
+  },
+  'f13-m6': {
+    plainExplanation:
+      'Bilah alamat browser hanya nyaman untuk request GET. Agar bisa menguji POST, PATCH, DELETE, serta kasus error (400/404/409), gunakan Thunder Client di VS Code, Postman, file .http, atau perintah terminal. Di Windows PowerShell 5.1, hati-hati: perintah curl biasa sebenarnya adalah alias Invoke-WebRequest sehingga sering gagal dengan flag -X/-H/-d.',
+    reassurance:
+      'Cara paling nyaman bagi pemula di Windows adalah memakai file requests/products.http (ekstensi REST Client) atau Thunder Client, lalu sesekali mencoba curl.exe dan Invoke-RestMethod di terminal.',
+    glossary: [
+      {
+        term: 'Alias curl di PowerShell 5.1',
+        plainMeaning:
+          'Di Windows PowerShell 5.1, mengetik curl memanggil Invoke-WebRequest, bukan program curl asli. Solusinya: ketik curl.exe lengkap.',
+      },
+      {
+        term: 'Invoke-RestMethod',
+        plainMeaning:
+          'Cmdlet bawaan PowerShell untuk mengirim permintaan HTTP (GET/POST/PATCH/DELETE) dan langsung menampilkan hasil JSON sebagai objek.',
+      },
+      {
+        term: 'File .http',
+        plainMeaning:
+          'File teks biasa yang berisi daftar skenario uji HTTP terpisah tanda ### dan bisa langsung dijalankan lewat tombol Send Request.',
+      },
+      {
+        term: 'Happy Path vs Sad Path',
+        plainMeaning:
+          'Happy Path menguji skenario sukses (200/201/204), sedangkan Sad Path sengaja menguji data salah/hilang/duplikat (400/404/409).',
       },
     ],
   },
@@ -1836,29 +1920,6 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
         term: 'Pagination (Penomoran Halaman Data)',
         plainMeaning:
           'Membatasi pengiriman data bertahap (misal 20 transaksi per halaman) supaya server dan browser tidak jebol memuat jutaan baris sekaligus.',
-      },
-    ],
-  },
-  'f13-m4': {
-    plainExplanation:
-      'Bagaimana cara kerja kerangka Express di dalam server? Bayangkan ban berjalan pabrik: saat sepucuk permintaan HTTP masuk, ia melewati berurutan pos-pos pemeriksaan kecil bernama Middleware (pos pembuka izin CORS -> pos pembaca paket JSON -> pos pemeriksa kartu login -> baru masuk ke fungsi pengolah utama) yang disambungkan dengan pemanggilan fungsi next().',
-    reassurance:
-      'Urutan baris app.use(...) di file server/src/index.ts sangat menentukan! Pos pembaca JSON (express.json()) harus selalu dipasang DI ATAS pendaftaran rute API, sedangkan pos penangkap error harus dipasang PALING BAWAH.',
-    glossary: [
-      {
-        term: 'Middleware Express',
-        plainMeaning:
-          'Fungsi pos perantara (req, res, next) yang memeriksa atau menyiapkan data request sebelum sampai ke fungsi rute tujuan.',
-      },
-      {
-        term: 'express.json()',
-        plainMeaning:
-          'Middleware pembuka paket yang menerjemahkan teks JSON kiriman browser menjadi objek JavaScript siap pakai di req.body.',
-      },
-      {
-        term: 'req.params vs req.query vs req.body',
-        plainMeaning:
-          'Tiga tempat titipan data: params di tengah jalur URL (/orders/:id), query setelah tanda tanya (?date=2026-12-19), dan body di dalam paket POST.',
       },
     ],
   },
@@ -1922,107 +1983,302 @@ export const BEGINNER_SUBMODULE_GUIDES: Record<string, BeginnerSubmoduleGuide> =
     ],
   },
   // ============================================================================
-  // FASE 05 — BASIS DATA RELASIONAL POSTGRESQL & TRANSAKSI ACID
+  // FASE 14 — SQL & POSTGRESQL DARI NOL
   // ============================================================================
   'f14-m1': {
     plainExplanation:
-      'Bagaimana cara menyimpan data Produk, Struk Pesanan, dan Rincian Barang yang dibeli supaya tidak berantakan seperti satu lembar Excel raksasa yang penuh kolom duplikat? Di dunia database relasional (SQL), kita memecahnya menjadi tabel-tabel terpisah yang saling terhubung lewat nomor identitas unik (Primary Key & Foreign Key).',
+      'Kalau daftar produk hanya disimpan di dalam array memori server (seperti di F13), semua data akan hilang begitu server dimatikan. Database relasional seperti PostgreSQL menyimpan data secara permanen di disk dalam bentuk tabel rapi—punya nama kolom tetap (seperti sku, name, price, stock) dan satu baris untuk tiap produk. Berbeda dari NoSQL dokumen yang bebas bentuk, tabel relasional menjaga agar setiap baris harga dan stok selalu seragam.',
     reassurance:
-      'Hubungan "Banyak-ke-Banyak" (satu struk berisi banyak produk, dan satu produk bisa dibeli di banyak struk) selalu diselesaikan dengan satu tabel jembatan di tengah bernama order_items (Rincian Baris Struk). Pola ini dipakai di hampir semua aplikasi toko di dunia!',
+      'Membaca perintah SQL pertamamu tidak perlu dihafal mati! Cukup ingat pola kalimat bahasa Inggris sederhana: SELECT (pilih kolom apa) FROM (dari tabel mana), diakhiri titik koma (;).',
     glossary: [
       {
-        term: 'ERD (Entity-Relationship Diagram)',
+        term: 'Database Relasional',
         plainMeaning:
-          'Peta denah tabel-tabel database beserta garis hubungan di antara mereka sebelum kita menulis kode SQL.',
+          'Sistem penyimpanan permanen di disk yang menata data dalam tabel-tabel terstruktur dengan baris dan kolom.',
       },
       {
-        term: 'Primary Key (PK)',
+        term: 'Tabel, Baris & Kolom',
         plainMeaning:
-          'Kolom nomor KTP unik milik setiap baris di sebuah tabel (misal products.id) yang dijamin tidak mungkin kembar dan tidak boleh kosong.',
+          'Tabel adalah satu jenis data (misal products), kolom adalah atributnya (sku, name, price, stock), dan baris (record) adalah satu data utuh seperti satu produk.',
       },
       {
-        term: 'Foreign Key (FK)',
+        term: 'Skema Tetap (Schema)',
         plainMeaning:
-          'Kolom rujukan di tabel anak (misal order_items.order_id) yang menunjuk resmi ke Primary Key tabel induk agar tidak ada data yatim-piatu.',
+          'Aturan struktur kolom dan jenis data di dalam tabel sehingga teks tidak bisa sembarangan masuk ke kolom harga.',
       },
       {
-        term: 'Tabel Jembatan (Junction Table)',
+        term: 'SQL (Structured Query Language)',
         plainMeaning:
-          'Tabel penghubung seperti order_items yang menjembatani hubungan banyak-ke-banyak antara tabel orders dan products.',
+          'Bahasa standar untuk meminta, menambah, mengubah, dan menghapus data di database relasional.',
+      },
+      {
+        term: 'NoSQL Dokumen',
+        plainMeaning:
+          'Jenis database non-relasional yang menyimpan data mirip JSON bebas; cocok untuk catatan fleksibel yang bentuknya sering berubah.',
+      },
+    ],
+  },
+  'f14-m2': {
+    plainExplanation:
+      'PostgreSQL adalah program penyimpanan terpisah yang berjalan di komputermu (localhost) pada pintu nomor 5432. Kamu cukup memilih satu jalur instalasi: Windows Native (ringan RAM lewat winget atau installer resmi, langsung membawa psql dan pgAdmin 4) atau Docker (opsional). Setelah menyala, biasakan membuat akun khusus tokokarsa dan database tokokarsa_dev supaya tidak memakai akun admin utama postgres.',
+    reassurance:
+      'Saat masuk ke psql.exe di terminal dan diminta mengetik password, layar memang sengaja tidak menampilkan huruf maupun tanda bintang (*). Itu fitur keamanan normal—tetap ketik password sampai selesai lalu tekan Enter!',
+    glossary: [
+      {
+        term: 'Port 5432',
+        plainMeaning:
+          'Nomor pintu standar tempat server PostgreSQL di komputermu menerima koneksi.',
+      },
+      {
+        term: 'Least Privilege',
+        plainMeaning:
+          'Kebiasaan aman membuat akun khusus proyek (tokokarsa) yang hanya menguasai databasenya sendiri, bukan memakai superuser postgres.',
+      },
+      {
+        term: 'psql',
+        plainMeaning:
+          'Alat terminal bawaan PostgreSQL untuk mengetik query SQL dan perintah pintas (meta-command) langsung dari command line.',
+      },
+      {
+        term: 'Meta-Command psql',
+        plainMeaning:
+          'Perintah pintas di dalam psql yang diawali tanda garis miring terbalik (\\) tanpa titik koma, seperti \\l, \\c, \\dt, dan \\q.',
+      },
+      {
+        term: 'Alat GUI (pgAdmin 4 / DBeaver)',
+        plainMeaning:
+          'Aplikasi visual agar kamu bisa melihat daftar database dan isi tabel dengan tampilan mirip spreadsheet.',
       },
     ],
   },
   'f14-m3': {
     plainExplanation:
-      'Database PostgreSQL bisa menjadi penjaga gawang paling tangguh kalau kita memasang aturan tipe data dan larangan (Constraints) langsung di tingkat tabel. Misalnya: uang Rupiah WAJIB disimpan sebagai bilangan bulat (INTEGER/BIGINT), bukan angka desimal pecahan (FLOAT) yang punya bug pembulatan komputer; dan kolom stok kita pasangi sabuk pengaman CHECK (stock >= 0) sehingga mustahil bisa minus!',
+      'Perintah CREATE TABLE membuat kerangka tabel beserta aturan tipe data setiap kolomnya. Aturan emas untuk uang di PostgreSQL: JANGAN PERNAH memakai FLOAT/REAL/DOUBLE karena pecahan biner bisa menimbulkan selisih pembulatan receh! Gunakan BIGINT (Rupiah utuh) atau NUMERIC(12, 2) (presisi desimal). Untuk waktu, selalu gunakan TIMESTAMPTZ agar zona waktu server dan toko tidak pernah meleset.',
     reassurance:
-      'Kenapa barang yang sudah pernah terjual tidak boleh dihapus permanen dengan DELETE (Hard Delete)? Karena kalau produknya dihapus, riwayat struk bulan lalu akan kehilangan nama barangnya! Solusinya adalah Soft Delete: cukup beri kolom penanda is_active = false atau archived_at.',
+      'Aturan seperti NOT NULL, UNIQUE, DEFAULT, dan CHECK (price >= 0) adalah penjaga otomatis di tingkat tabel. Kamu tidak perlu khawatir data minus atau SKU kembar menyelinap masuk.',
     glossary: [
       {
-        term: 'DDL (Data Definition Language)',
+        term: 'CREATE TABLE',
         plainMeaning:
-          'Perintah SQL pembentuk kerangka tabel seperti CREATE TABLE dan ALTER TABLE.',
+          'Perintah SQL untuk membuat tabel baru beserta nama kolom, tipe data, dan aturan penjaganya.',
       },
       {
-        term: 'CHECK Constraint',
+        term: 'NUMERIC(12, 2) / BIGINT',
         plainMeaning:
-          'Hukum penjaga langsung di dalam tabel PostgreSQL, misalnya menolak keras penyimpanan jika nilai stok kurang dari nol (stock >= 0).',
+          'Tipe data angka eksak yang aman untuk menyimpan uang (BIGINT untuk Rupiah bulat, NUMERIC untuk angka desimal presisi).',
+      },
+      {
+        term: 'FLOAT (Hindari untuk Uang!)',
+        plainMeaning:
+          'Tipe bilangan pecahan biner yang bisa meleset sedikit saat dihitung, sehingga dilarang untuk harga dan saldo.',
       },
       {
         term: 'TIMESTAMPTZ',
         plainMeaning:
-          'Tipe kolom waktu PostgreSQL yang otomatis memperhitungkan zona waktu (WIB/UTC) sehingga laporan pergantian hari tidak meleset.',
+          'Tipe data waktu yang menyimpan zona waktu secara aman sehingga jam transaksi tidak meleset antara UTC dan WIB.',
       },
       {
-        term: 'Soft Delete',
+        term: 'CHECK / NOT NULL / UNIQUE',
         plainMeaning:
-          'Menonaktifkan data dengan kolom penanda (tanpa menghapus baris fisiknya) demi menjaga keutuhan riwayat transaksi keuangan.',
+          'Aturan penjaga kolom: NOT NULL melarang kosong, UNIQUE melarang kembar, dan CHECK menolak nilai yang melanggar syarat seperti harga minus.',
       },
     ],
   },
-  'f14-m9': {
+  'f14-m4': {
     plainExplanation:
-      'Normalisasi adalah seni merapikan tabel agar satu fakta cukup disimpan di satu tempat (misal ganti nama produk cukup ubah 1 baris di tabel products). TETAPI ada pengecualian emas di sistem kasir: saat pembeli beli Kopi seharga Rp18.000 hari ini, kita WAJIB menyalin angka 18.000 itu ke kolom unit_price di tabel order_items (Snapshot Historis). Kenapa? Supaya ketika bulan depan harga kopi naik jadi Rp22.000, angka di struk bulan lalu tidak ikut berubah!',
+      'Setelah tabel dibuat, kita mengisi baris data dengan INSERT INTO ... VALUES (...) lalu membacanya kembali dengan SELECT. Untuk menyaring produk tertentu gunakan WHERE, untuk mengurutkan gunakan ORDER BY (ASC atau DESC), dan untuk membatasi jumlah baris gunakan LIMIT. Saat mencari kata di nama produk, pakai ILIKE agar pencarian tidak peduli huruf besar atau kecil.',
     reassurance:
-      'Memahami kapan harus merapikan (Normalisasi) dan kapan wajib membekukan salinan harga saat transaksi (Snapshot Historis) adalah ciri pembeda antara sekadar penghafal sintaks SQL dan perancang sistem bisnis sejati.',
+      'Ingat urutan penulisan klausa agar tidak bingung: SELECT (kolom) → FROM (tabel) → WHERE (saringan) → ORDER BY (urutan) → LIMIT (batas).',
     glossary: [
       {
-        term: 'Normalisasi (1NF–3NF)',
+        term: 'INSERT INTO ... VALUES',
         plainMeaning:
-          'Aturan penataan tabel database agar bebas dari duplikasi data yang membingungkan saat diperbarui.',
+          'Perintah SQL untuk menambahkan satu atau beberapa baris data baru ke dalam sebuah tabel.',
       },
       {
-        term: 'Snapshot Historis (Denormalisasi Terkendali)',
+        term: 'WHERE',
         plainMeaning:
-          'Menyalin nilai harga saat detik pembelian (unit_price) ke tabel rincian struk agar kenaikan harga di masa depan tidak merusak arsip masa lalu.',
+          'Klausa penyaring baris agar hanya data yang memenuhi syarat tertentu saja yang ditampilkan.',
+      },
+      {
+        term: 'ORDER BY & LIMIT',
+        plainMeaning:
+          'ORDER BY mengurutkan hasil (ASC kecil ke besar, DESC besar ke kecil), sedangkan LIMIT membatasi jumlah baris yang ditampilkan.',
+      },
+      {
+        term: 'LIKE vs ILIKE',
+        plainMeaning:
+          'Operator pencarian potongan teks dengan wildcard (% dan _). LIKE peka huruf besar/kecil, sedangkan ILIKE milik PostgreSQL mengabaikannya.',
+      },
+      {
+        term: 'RETURNING *',
+        plainMeaning:
+          'Tambahan praktis di akhir INSERT PostgreSQL untuk langsung menampilkan kembali baris yang baru saja tersimpan.',
+      },
+    ],
+  },
+  'f14-m5': {
+    plainExplanation:
+      'Untuk mengubah isi data gunakan UPDATE ... SET ... WHERE ..., dan untuk menghapus baris permanen gunakan DELETE FROM ... WHERE .... Selalu pastikan ada WHERE, karena tanpanya seluruh baris di tabel akan ikut berubah atau terhapus! Untuk data produk penting, praktik terbaiknya adalah soft delete: isi kolom waktu deleted_at = NOW() alih-alih menghapus permanen, lalu saring produk aktif dengan WHERE deleted_at IS NULL.',
+    reassurance:
+      'Kebiasaan aman sebelum menekan Enter pada UPDATE atau DELETE: jalankan dulu SELECT dengan syarat WHERE yang sama untuk melihat baris mana saja yang akan terkena perubahan.',
+    glossary: [
+      {
+        term: 'UPDATE ... SET ... WHERE',
+        plainMeaning:
+          'Perintah SQL untuk mengubah nilai kolom pada baris tertentu yang cocok dengan syarat WHERE.',
+      },
+      {
+        term: 'DELETE FROM ... WHERE',
+        plainMeaning:
+          'Perintah SQL untuk menghapus baris secara permanen (hard delete). Wajib memakai WHERE kecuali sengaja mengosongkan tabel.',
+      },
+      {
+        term: 'Soft Delete (deleted_at)',
+        plainMeaning:
+          'Cara mengarsipkan data tanpa menghapus fisiknya dengan mengisi kolom waktu deleted_at (NULL = masih aktif, terisi = diarsipkan).',
+      },
+      {
+        term: 'IS NULL vs = NULL',
+        plainMeaning:
+          'Di SQL, nilai kosong (NULL) harus dicek dengan IS NULL atau IS NOT NULL; menulis "= NULL" tidak pernah cocok dengan baris mana pun.',
+      },
+      {
+        term: 'NOW()',
+        plainMeaning:
+          'Fungsi bawaan PostgreSQL untuk mengambil tanggal dan jam saat ini lengkap dengan zona waktu.',
+      },
+    ],
+  },
+  'f14-m6': {
+    plainExplanation:
+      'Fungsi agregasi membantu kamu merangkum puluhan baris menjadi angka laporan yang langsung terbaca pemilik toko: COUNT(*) menghitung jumlah baris, SUM() menjumlahkan angka, AVG() mencari rata-rata, MIN() mencari terkecil, dan MAX() mencari terbesar. Kalau ingin dihitung per kelompok (seperti per kategori), pakai GROUP BY. Ingat: syarat untuk baris mentah masuk di WHERE, sedangkan syarat untuk hasil penjumlahan kelompok wajib masuk di HAVING.',
+    reassurance:
+      'Kalau kamu pernah mendapat error "must appear in the GROUP BY clause" atau "aggregate functions are not allowed in WHERE", itu sangat normal! Cukup cek kembali apakah semua kolom biasa sudah di GROUP BY dan syarat SUM()/COUNT() sudah pindah ke HAVING.',
+    glossary: [
+      {
+        term: 'Fungsi Agregasi',
+        plainMeaning:
+          'Fungsi SQL yang merangkum banyak baris menjadi satu angka: COUNT, SUM, AVG, MIN, dan MAX.',
+      },
+      {
+        term: 'GROUP BY',
+        plainMeaning:
+          'Klausa untuk mengelompokkan baris yang nilainya sama (misal semua barang berkategori Minuman) sebelum dihitung.',
+      },
+      {
+        term: 'HAVING',
+        plainMeaning:
+          'Penyaring khusus untuk kelompok SETELAH agregasi dihitung (misal hanya tampilkan kategori dengan SUM(stock) >= 20).',
+      },
+      {
+        term: 'Alias (AS)',
+        plainMeaning:
+          'Nama panggilan rapi untuk kolom hasil query agar mudah dibaca pada tabel laporan.',
+      },
+      {
+        term: 'ROUND(AVG(...))',
+        plainMeaning:
+          'Cara membulatkan hasil rata-rata harga ke bilangan Rupiah terdekat agar tidak memunculkan banyak angka di belakang koma.',
+      },
+    ],
+  },
+  'f14-m7': {
+    plainExplanation:
+      'Supaya data toko tidak berantakan dan tidak ditulis berulang-ulang, kita memisahkannya ke beberapa tabel yang saling terhubung. Peta hubungan ini disebut ERD. Setiap tabel punya PRIMARY KEY (nomor KTP unik), dan tabel anak menyimpan FOREIGN KEY (REFERENCES) untuk menunjuk induknya. Hubungan satu-ke-banyak (1:N) menaruh FK di sisi banyak, sedangkan hubungan banyak-ke-banyak (M:N) dipecah memakai tabel penghubung seperti transaction_items.',
+    reassurance:
+      'Jangan bingung memilih aturan ON DELETE! Pegang rumus praktis: RESTRICT untuk melindungi produk yang sudah terjual, CASCADE untuk item rincian yang memang ikut induk struknya, dan SET NULL kalau kolom penghubungnya boleh dikosongkan.',
+    glossary: [
+      {
+        term: 'PRIMARY KEY (PK)',
+        plainMeaning:
+          'Kolom identitas unik (biasanya id otomatis) yang tidak boleh kosong dan tidak boleh kembar dalam satu tabel.',
+      },
+      {
+        term: 'FOREIGN KEY (FK)',
+        plainMeaning:
+          'Kolom rujukan (REFERENCES) yang memastikan ID induk yang disimpan benar-benar ada di tabel asalnya.',
+      },
+      {
+        term: 'ERD (Entity Relationship Diagram)',
+        plainMeaning:
+          'Gambar peta yang menunjukkan daftar tabel, kolom kunci, dan cara tabel-tabel tersebut saling terhubung.',
+      },
+      {
+        term: 'Relasi 1:N & M:N',
+        plainMeaning:
+          '1:N berarti satu induk punya banyak anak (kategori → produk). M:N berarti banyak ke banyak (transaksi ↔ produk) yang wajib dipecah lewat tabel penghubung.',
+      },
+      {
+        term: 'Junction Table (Tabel Penghubung)',
+        plainMeaning:
+          'Tabel perantara seperti transaction_items yang menghubungkan dua tabel pada relasi M:N.',
       },
     ],
   },
   'f14-m8': {
     plainExplanation:
-      'Data yang tadi kita pisah rapi ke beberapa tabel bisa digabungkan kembali kapan saja saat membuat laporan menggunakan perintah JOIN, lalu dikelompokkan per hari atau per produk memakai GROUP BY dan dijumlahkan memakai SUM() atau COUNT().',
+      'Data yang dipisah rapi di beberapa tabel bisa digabungkan kembali saat membuat laporan menggunakan JOIN. INNER JOIN hanya menampilkan baris yang punya pasangan di kedua tabel (cocok untuk mencetak struk), sedangkan LEFT JOIN tetap menampilkan semua baris di tabel kiri meski belum punya penjualan di tabel kanan (kosongnya tampil NULL). Bungkus NULL dengan COALESCE(nilai, 0) supaya laporan tetap bersih menampilkan angka 0.',
     reassurance:
-      'Bedakan INNER JOIN dan LEFT JOIN dengan mudah: INNER JOIN hanya menampilkan produk yang SUDAH PERNAH laku terjual, sedangkan LEFT JOIN menampilkan SEMUA produk di gudang (termasuk produk yang belum laku sama sekali dengan angka penjualan 0).',
+      'Biasakan memberi alias pendek pada nama tabel (products p, categories c, transactions t, transaction_items ti) agar penulisan kolom tetap singkat dan tidak pernah bentrok nama kolom id atau name.',
     glossary: [
       {
-        term: 'INNER JOIN vs LEFT JOIN',
+        term: 'INNER JOIN',
         plainMeaning:
-          'INNER JOIN hanya menggabungkan baris yang punya pasangan di kedua tabel; LEFT JOIN tetap membawa semua baris tabel kiri walau pasangannya kosong.',
+          'Menggabungkan dua tabel dan hanya menampilkan baris yang punya pasangan cocok di kedua sisi.',
       },
       {
-        term: 'GROUP BY & Agregasi (SUM, COUNT)',
+        term: 'LEFT JOIN',
         plainMeaning:
-          'Mengelompokkan banyak baris transaksi berdasarkan kategori/produk lalu menghitung total omzet atau jumlah struknya.',
+          'Menjaga semua baris tabel kiri tetap muncul walau pasangannya di tabel kanan kosong (bernilai NULL).',
+      },
+      {
+        term: 'Alias Tabel',
+        plainMeaning:
+          'Singkatan 1–2 huruf untuk tabel di dalam query (contoh: p untuk products, ti untuk transaction_items) agar penulisan kolom singkat dan jelas.',
       },
       {
         term: 'COALESCE(nilai, 0)',
         plainMeaning:
-          'Fungsi penyelamat SQL untuk mengubah hasil kosong (NULL) ketika belum ada penjualan hari ini menjadi angka 0 yang bersih.',
+          'Fungsi penyelamat yang mengubah hasil NULL menjadi angka 0 agar laporan mudah dibaca.',
       },
       {
-        term: 'CTE (WITH ... AS)',
+        term: 'Filter ON vs WHERE pada LEFT JOIN',
         plainMeaning:
-          'Cara memecah query laporan SQL yang panjang menjadi tahapan-tahapan bernama rapi di bagian atas sehingga mudah dibaca.',
+          'Menaruh syarat tabel kanan di WHERE membuang baris NULL sehingga merusak LEFT JOIN; letakkan di klausa ON bila ingin menjaga seluruh baris kiri.',
+      },
+    ],
+  },
+  'f14-m9': {
+    plainExplanation:
+      'Normalisasi 1NF–3NF adalah cara merapikan tabel agar satu informasi cukup disimpan di satu tempat (misal nomor telepon pemasok di tabel suppliers, bukan diulang di ratusan baris produk). Namun ada satu pengecualian wajib di aplikasi kasir: saat pelanggan membeli Kopi seharga 45.000 hari ini, kita WAJIB menyalin harga itu ke kolom unit_price di tabel transaction_items (snapshot harga). Dengan begitu, saat bulan depan harga Kopi naik jadi 50.000, angka di struk kemarin tidak ikut berubah!',
+    reassurance:
+      'Bisa membedakan kapan harus merapikan data master (3NF) dan kapan wajib membekukan salinan harga saat transaksi (snapshot) adalah bekal terpenting sebelum kamu masuk ke database lanjutan.',
+    glossary: [
+      {
+        term: 'Constraints',
+        plainMeaning:
+          'Lima penjaga otomatis pada tabel SQL: NOT NULL, UNIQUE, CHECK, DEFAULT, dan FOREIGN KEY.',
+      },
+      {
+        term: '1NF (First Normal Form)',
+        plainMeaning:
+          'Aturan agar setiap kolom hanya berisi satu nilai tunggal (bukan daftar dipisah koma) dan tabel punya PRIMARY KEY.',
+      },
+      {
+        term: '2NF & 3NF',
+        plainMeaning:
+          'Aturan agar kolom biasa hanya bergantung pada kunci utama tabelnya sendiri, sehingga atribut pemasok dipisah ke tabel suppliers.',
+      },
+      {
+        term: 'Update Anomaly',
+        plainMeaning:
+          'Masalah data tidak sinkron saat fakta yang sama disimpan di banyak baris lalu hanya sebagian yang ikut diperbarui.',
+      },
+      {
+        term: 'Snapshot Harga (unit_price)',
+        plainMeaning:
+          'Salinan harga resmi yang dikunci di transaction_items saat transaksi terjadi supaya kenaikan harga katalog tidak mengubah laporan lama.',
       },
     ],
   },

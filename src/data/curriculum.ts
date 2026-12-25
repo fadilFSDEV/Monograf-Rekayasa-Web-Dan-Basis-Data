@@ -724,18 +724,18 @@ export const PHASE_META: PhaseMeta[] = [
     "id": 13,
     "blockId": "D",
     "status": "ready",
-    "edition": "migrated",
+    "edition": "new",
     "layer": "Blok D · Backend & Database",
     "title": "HTTP Mendalam & Node.js / Express",
     "shortTitle": "HTTP, Node & Express",
-    "subtitle": "Anatomi HTTP lengkap, runtime Node.js, prinsip Never Trust the Client, routing & middleware Express. Memuat simulator, tantangan, misi, praktik laptop, dan kuis dari Fase 04 lama.",
+    "subtitle": "Anatomi HTTP lengkap & caching, runtime Node.js (fs, path, process.env) dan prinsip Never Trust the Client, server HTTP pertama tanpa framework (node:http), routing & middleware Express, hingga menguji API dengan Thunder Client, Postman, curl.exe, Invoke-RestMethod, dan file .http.",
     "estimatedMinutes": 1080,
-    "posMilestone": "Server REST API produk & transaksi TokoKarsa (Express)",
+    "posMilestone": "CRUD API produk TokoKarsa in-memory (Express + array, belum database)",
     "hasSimulator": true,
     "simulatorId": "rest-api",
-    "submoduleCount": 3,
+    "submoduleCount": 6,
     "labStepCount": 4,
-    "quizCount": 8,
+    "quizCount": 10,
     "submodules": [
       {
         "id": "f13-m1",
@@ -745,54 +745,90 @@ export const PHASE_META: PhaseMeta[] = [
       {
         "id": "f13-m2",
         "code": "13.2",
-        "title": "Runtime Node.js, Arsitektur Server & Prinsip \"Never Trust the Client\""
+        "title": "Node.js Runtime (fs, path, process.env) & \"Never Trust the Client\""
+      },
+      {
+        "id": "f13-m3",
+        "code": "13.3",
+        "title": "Server HTTP Pertama Tanpa Framework (node:http)"
       },
       {
         "id": "f13-m4",
         "code": "13.4",
-        "title": "Express Core: Routing, Parameter Request & Pipa Middleware (next)"
+        "title": "Express: Routing, req.params, req.query, req.body & express.Router()"
+      },
+      {
+        "id": "f13-m5",
+        "code": "13.5",
+        "title": "Middleware & next(): Pipa Eksekusi, Urutan & Error Handler 4-Argumen"
+      },
+      {
+        "id": "f13-m6",
+        "code": "13.6",
+        "title": "Menguji API: Thunder Client, Postman, curl.exe, Invoke-RestMethod & File .http"
       }
     ]
   },
   {
     "id": 14,
     "blockId": "D",
-    "status": "partial",
+    "status": "ready",
+    "edition": "new",
     "layer": "Blok D · Backend & Database",
     "title": "SQL & PostgreSQL dari Nol",
     "shortTitle": "SQL & PostgreSQL",
-    "subtitle": "Basis data relasional, ERD, DDL, CRUD SQL, agregasi, JOIN, constraints, dan normalisasi. Saat ini berisi materi awal hasil pemindahan dari kurikulum lama.",
+    "subtitle": "Belajar database relasional PostgreSQL dari nol: tabel/baris/kolom, instalasi lokal & alat GUI (psql, pgAdmin 4, DBeaver), CREATE TABLE dengan tipe uang eksak & TIMESTAMPTZ, INSERT/SELECT/UPDATE/DELETE & soft delete, agregasi GROUP BY/HAVING, relasi ERD 1:N & M:N, INNER/LEFT JOIN laporan penjualan, hingga constraints, normalisasi 1NF–3NF, dan pola snapshot harga.",
     "estimatedMinutes": 1320,
     "posMilestone": "Skema database TokoKarsa + 20 query laporan penjualan",
     "hasSimulator": false,
-    "submoduleCount": 5,
-    "labStepCount": 1,
-    "quizCount": 1,
+    "submoduleCount": 9,
+    "labStepCount": 4,
+    "quizCount": 10,
     "submodules": [
       {
         "id": "f14-m1",
         "code": "14.1",
-        "title": "Relasional SQL vs NoSQL & Pemodelan ERD TokoKarsa (1:N & M:N)"
+        "title": "Apa Itu Database Relasional: Tabel, Baris, Kolom & SQL vs NoSQL"
       },
       {
         "id": "f14-m2",
         "code": "14.2",
-        "title": "Menyalakan PostgreSQL Lokal (Windows Native / Docker) & Arsitektur DATABASE_URL"
+        "title": "Instal PostgreSQL & Alat GUI: psql, pgAdmin/DBeaver & Docker Opsional"
       },
       {
         "id": "f14-m3",
         "code": "14.3",
-        "title": "DDL PostgreSQL: Tipe Data Tepat, Constraints & Soft Delete"
+        "title": "CREATE TABLE & Tipe Data: Uang Eksak (NUMERIC / BIGINT) & TIMESTAMPTZ"
+      },
+      {
+        "id": "f14-m4",
+        "code": "14.4",
+        "title": "INSERT & SELECT Dasar: WHERE, ORDER BY, LIMIT & LIKE / ILIKE"
+      },
+      {
+        "id": "f14-m5",
+        "code": "14.5",
+        "title": "UPDATE & DELETE: Bahaya Tanpa WHERE & Pola Soft Delete (deleted_at)"
+      },
+      {
+        "id": "f14-m6",
+        "code": "14.6",
+        "title": "Agregasi: COUNT, SUM, AVG, MIN, MAX, GROUP BY & HAVING"
+      },
+      {
+        "id": "f14-m7",
+        "code": "14.7",
+        "title": "Relasi & ERD: PRIMARY KEY, FOREIGN KEY, Relasi 1:N & M:N"
       },
       {
         "id": "f14-m8",
         "code": "14.8",
-        "title": "Query Analitik: INNER/LEFT JOIN, GROUP BY, HAVING & CTE (WITH)"
+        "title": "JOIN: INNER JOIN, LEFT JOIN & Latihan Laporan Penjualan TokoKarsa"
       },
       {
         "id": "f14-m9",
         "code": "14.9",
-        "title": "Normalisasi 1NF–3NF vs Denormalisasi Terkendali (Snapshot Historis)"
+        "title": "Constraints & Normalisasi (1NF–3NF) serta Pola Snapshot Harga"
       }
     ]
   },

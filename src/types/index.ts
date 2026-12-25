@@ -165,6 +165,7 @@ export interface ScratchMission {
   milestoneName: string;
   scenario: string;
   fileName: string;
+  runnableInSandbox?: boolean;
   requirements: string[];
   guidedSteps: GuidedScratchStep[];
   starterCode: string;

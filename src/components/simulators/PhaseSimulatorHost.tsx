@@ -69,7 +69,7 @@ export function PhaseSimulatorHost({
       case 'react-state':
         return <Phase3ReactStateSimulator onInteract={onInteract} basicStateOnly={phaseId === 11} />;
       case 'rest-api':
-        return <Phase4RestApiSimulator onInteract={onInteract} />;
+        return <Phase4RestApiSimulator onInteract={onInteract} expressInMemoryOnly={phaseId === 13} />;
       case 'postgres-acid':
         return <Phase5PostgresAcidSimulator onInteract={onInteract} />;
       case 'auth-security':
